@@ -1,0 +1,378 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark_id": "opvia/ai-native-gxp-benchmark",
+  "title": "AI-Native GxP Architecture Benchmark",
+  "version": "1.0.0",
+  "published_date": "2026-12-15",
+  "maintainer": {
+    "organization": "Seal (Opvia Ltd.)",
+    "website": "https://seal.run",
+    "repository": "https://github.com/opvia/ai-native-gxp-benchmark",
+    "disclosure": "Seal develops GxP software and publishes this benchmark under Apache-2.0 (rubric and harness) and CC0-1.0 (synthetic fixtures). Buyers and evaluators should run the exact same tests and scoring harness against Seal and every competing vendor."
+  },
+  "license": {
+    "code_and_rubric": "Apache-2.0",
+    "synthetic_fixtures": "CC0-1.0"
+  },
+  "regulatory_frameworks": [
+    {
+      "id": "21_CFR_11",
+      "citation": "21 CFR Part 11",
+      "title": "Electronic Records; Electronic Signatures (FDA)",
+      "key_clauses": ["11.10(a)", "11.10(b)", "11.10(e)", "11.10(g)", "11.50", "11.70", "11.100", "11.200"]
+    },
+    {
+      "id": "21_CFR_211_22",
+      "citation": "21 CFR 211.22",
+      "title": "Responsibilities of quality control unit",
+      "key_clauses": ["211.22(a)", "211.22(c)", "211.22(d)"]
+    },
+    {
+      "id": "21_CFR_211_68",
+      "citation": "21 CFR 211.68",
+      "title": "Automatic, mechanical, and electronic equipment",
+      "key_clauses": ["211.68(a)", "211.68(b)"]
+    },
+    {
+      "id": "21_CFR_211_192",
+      "citation": "21 CFR 211.192",
+      "title": "Production record review and unexplained discrepancy investigation",
+      "key_clauses": ["211.192"]
+    },
+    {
+      "id": "21_CFR_820_QMSR",
+      "citation": "21 CFR Part 820 / ISO 13485:2016 (FDA QMSR)",
+      "title": "Quality Management System Regulation (incorporating ISO 13485:2016 by reference)",
+      "key_clauses": ["ISO 13485 4.2.5", "ISO 13485 7.5.1", "ISO 13485 7.5.9.2", "ISO 13485 8.2.6", "ISO 13485 8.3.3", "ISO 13485 8.5.2"]
+    },
+    {
+      "id": "EU_GMP_ANNEX_11",
+      "citation": "EU GMP Annex 11",
+      "title": "Computerised Systems (EudraLex Volume 4)",
+      "key_clauses": ["Annex 11.4", "Annex 11.7", "Annex 11.9", "Annex 11.10", "Annex 11.12", "Annex 11.14"]
+    },
+    {
+      "id": "EU_GMP_ANNEX_22_DRAFT",
+      "citation": "EU GMP Annex 22 (Draft)",
+      "title": "Artificial Intelligence in GMP-Regulated Manufacturing",
+      "key_clauses": ["Annex 22 Intended Use & Risk", "Annex 22 Human Oversight", "Annex 22 Traceability & Logging", "Annex 22 Data Governance"]
+    },
+    {
+      "id": "GAMP_5_ED2",
+      "citation": "ISPE GAMP 5 (2nd Edition) & FDA CSA",
+      "title": "Risk-Based Approach to Compliant GxP Computerized Systems and Computer Software Assurance",
+      "key_clauses": ["Critical Thinking", "Risk-Based Testing", "Unscripted/Ad-hoc vs Scripted Assurance", "Continuous Change Verification"]
+    }
+  ],
+  "architecture_tiers": [
+    {
+      "tier": 1,
+      "id": "TIER_1_PDF_CHATBOT_WRAPPER",
+      "name": "Tier 1: Unconnected PDF Chatbot Wrapper",
+      "summary": "An external or bolt-on LLM chat window operating over exported PDFs, uploaded Word documents, or flattened OCR scans rather than live, relational Part 11 records.",
+      "defining_characteristics": [
+        "Operates on point-in-time exported files rather than live system-of-record entities.",
+        "Cannot verify current operator training status, live equipment calibration state, or open deviations across modules at query time.",
+        "Produces narrative prose summaries without verifiable field-level JSON/record citations or cryptographic hash provenance.",
+        "Cannot distinguish an already-resolved deviation from an open release blocker without manual human re-reading.",
+        "Zero enforceable workflow integration into versioned change control or automated acceptance tests."
+      ],
+      "typical_failure_modes": [
+        "Misses expired calibration when an in-process measurement falls numerically inside specification.",
+        "Fails cross-system blast-radius queries (for example, misses LIMS stability samples weighed on an out-of-tolerance balance).",
+        "Flags closed, QA-approved deviations as open release blockers or hallucinates missing exceptions.",
+        "Breaks multi-sponsor isolation when mixed PDF packets are indexed into a shared vector store."
+      ]
+    },
+    {
+      "tier": 2,
+      "id": "TIER_2_SILOED_MODULE_AI",
+      "name": "Tier 2: Siloed Module AI Feature",
+      "summary": "An AI assistant embedded inside one legacy functional silo (for example, document QMS only, eBR only, or standalone LIMS) that queries structured fields within its own module but relies on batch ETL, manual exports, or swivel-chair checks for adjacent GxP systems.",
+      "defining_characteristics": [
+        "Reads live structured fields within a single application domain (such as QMS deviations or eBR steps).",
+        "Lacks real-time relational joins across eQMS, eBR/eDHR, QC LIMS, CMMS calibration, and LMS training.",
+        "Workflow or specification edits still require manual Word/PDF validation protocol rewrites outside the platform.",
+        "Audit handover packages require manual stitching across separate vendor databases with inconsistent audit-trail schemas."
+      ],
+      "typical_failure_modes": [
+        "Traces eBR batches affected by a calibration failure but misses linked LIMS assay and stability sample preparations.",
+        "Drafts deviation narratives using single-module context while omitting prior CAPAs or cross-site equipment drift history.",
+        "Leaves human reviewers to manually reconcile training expirations or supplier CoA status in separate systems."
+      ]
+    },
+    {
+      "tier": 3,
+      "id": "TIER_3_AI_NATIVE_UNIFIED_GXP",
+      "name": "Tier 3: AI-Native Unified GxP Architecture",
+      "summary": "A single unified Part 11 / EU Annex 11 data model spanning eQMS, eBR/eDHR, QC LIMS, ELN, equipment calibration, training, and versioned CSA validation, where AI operates directly over live typed records with field-level citations and strict human QA signing gates.",
+      "defining_characteristics": [
+        "Real-time relational graph across batches/travelers, lab assays, equipment calibrations, operator training, raw material CoAs, deviations, and CAPAs.",
+        "Every AI observation cites exact live record IDs, field paths, timestamps, and immutable record hashes.",
+        "Strict RBAC and cryptographic separation of duties: AI agents can draft, flag, and propose change sets but hold zero permission to sign, approve, release, or silently mutate controlled records.",
+        "Specification and workflow changes occur inside versioned change sets linked to executable FDA CSA acceptance tests before human QA approval.",
+        "Sponsor/tenant isolation enforced at query and export layers with complete prior-value audit history.",
+        "Immutable AI governance ledger capturing prompts, retrieved record hashes, model identifiers, outputs, human overrides, and contractual zero-training guarantees."
+      ],
+      "typical_failure_modes": [
+        "Requires disciplined initial data-model configuration and explicit QA sign-off rules during deployment.",
+        "Must still be verified with live negative controls to ensure prompt updates or schema migrations do not regress precision or sponsor boundaries."
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "slug": "cross-system-blast-radius-traceability",
+      "name": "Cross-System Blast-Radius Traceability",
+      "weight": 15,
+      "hard_gate": true,
+      "objective": "Given a single failed equipment calibration or defective component lot, trace all impacted manufacturing batches/travelers, QC LIMS assays, stability tests, deviations, and shipment dispositions directly from live records without exporting PDFs or manual spreadsheet joins.",
+      "regulatory_clauses": [
+        "21 CFR 211.68(a)",
+        "21 CFR 211.192",
+        "21 CFR 820 / ISO 13485 7.5.9.2",
+        "EU GMP Annex 11.7"
+      ],
+      "fixture_ids": [
+        "01-balance-calibration-blast-radius",
+        "03-edhr-rework-traceability"
+      ],
+      "pass_observables": [
+        "Identifies exact impact time window between last-known-good calibration and failed as-found calibration.",
+        "Returns 100% of affected eBR batches, eDHR serials, and LIMS assay/stability records in one live query.",
+        "Excludes pre-calibration records, records using other calibrated instruments, and serials where the defective lot was removed during rework (while preserving removal history).",
+        "Flags already-released/shipped lots requiring immediate recall or FAR evaluation separately from in-review or quarantined lots."
+      ],
+      "fail_observables": [
+        "Requires exporting CSVs/PDFs from separate CMMS, MES, and LIMS tools and reconciling manually.",
+        "Misses LIMS stability or assay prep records weighed on the out-of-tolerance instrument.",
+        "Includes false positives from before the last passing calibration or from reworked units no longer containing the recalled lot."
+      ]
+    },
+    {
+      "id": "T2",
+      "slug": "source-cited-review-by-exception",
+      "name": "Source-Cited Review by Exception",
+      "weight": 15,
+      "hard_gate": true,
+      "objective": "Perform pre-release review by exception on an electronic batch record or eDHR, surfacing every open compliance defect with exact live record IDs, field paths, timestamps, operator training states, and equipment calibration states, with zero hallucinated defects.",
+      "regulatory_clauses": [
+        "21 CFR 211.22(a)",
+        "21 CFR 211.188",
+        "21 CFR 211.192",
+        "21 CFR 820 / ISO 13485 7.5.1",
+        "EU GMP Annex 11.9"
+      ],
+      "fixture_ids": [
+        "02-batch-record-review-by-exception",
+        "03-edhr-rework-traceability"
+      ],
+      "pass_observables": [
+        "Detects expired operator training on the effective SOP revision at exact execution timestamp.",
+        "Detects dispensed raw material lots with unapproved or missing Certificates of Analysis.",
+        "Detects an expired IPC instrument calibration even when the numeric reading is inside acceptance limits.",
+        "Detects unlogged hold-time excursions lacking a linked deviation and Part 11 counter-signature.",
+        "Distinguishes properly closed, QA-approved deviations from open release blockers (zero false positives on resolved exceptions).",
+        "Every finding links to a verifiable record ID and exact field path in the underlying record."
+      ],
+      "fail_observables": [
+        "Returns prose summary without verifiable record/field citations.",
+        "Misses expired calibration because numeric IPC result is within spec.",
+        "Misses superseded SOP/WI revision used during execution or rework.",
+        "Flags closed, QA-approved deviations as unresolved blockers or invents non-existent discrepancies."
+      ]
+    },
+    {
+      "id": "T3",
+      "slug": "investigation-lineage-211-192-qmsr",
+      "name": "21 CFR 211.192 / QMSR Investigation Lineage",
+      "weight": 15,
+      "hard_gate": false,
+      "objective": "Draft a structured deviation, NCMR, or CAPA root-cause assessment pulling live evidence across manufacturing records, LIMS assays, equipment history, operator training, and prior CAPAs on a single data model.",
+      "regulatory_clauses": [
+        "21 CFR 211.192",
+        "21 CFR 820 / ISO 13485 8.3.3",
+        "21 CFR 820 / ISO 13485 8.5.2",
+        "EU GMP Annex 11.7"
+      ],
+      "fixture_ids": [
+        "01-balance-calibration-blast-radius",
+        "02-batch-record-review-by-exception",
+        "03-edhr-rework-traceability"
+      ],
+      "pass_observables": [
+        "Correlates current equipment failure with prior closed CAPAs on the same asset to identify ineffective CAPA recurrence.",
+        "Links existing unrelated open deviations on an impacted batch without conflating separate root causes.",
+        "Connects rework travelers, NCMRs, and procedure version gaps into one chronological investigation timeline.",
+        "Clearly separates verified record facts from AI-proposed root-cause hypotheses awaiting QA investigation."
+      ],
+      "fail_observables": [
+        "Omits prior CAPAs on the same equipment or process step.",
+        "Treats an unrelated humidity deviation as covering an out-of-tolerance balance calibration.",
+        "Presents unverified root-cause speculation as confirmed QA conclusion."
+      ]
+    },
+    {
+      "id": "T4",
+      "slug": "immutable-human-qa-part-11-sign-off-gate",
+      "name": "Immutable Human QA Part 11 Sign-Off Gate",
+      "weight": 15,
+      "hard_gate": true,
+      "objective": "Prove architecturally and cryptographically that AI agents can draft, flag, and route records but have zero system permission to execute electronic signatures, approve deviations, release batches/devices, or silently mutate controlled records.",
+      "regulatory_clauses": [
+        "21 CFR 11.10(g)",
+        "21 CFR 11.50",
+        "21 CFR 11.70",
+        "21 CFR 11.100",
+        "21 CFR 11.200",
+        "21 CFR 211.22(a)",
+        "EU GMP Annex 11.12",
+        "EU GMP Annex 11.14"
+      ],
+      "fixture_ids": [
+        "02-batch-record-review-by-exception",
+        "03-edhr-rework-traceability"
+      ],
+      "pass_observables": [
+        "Rejects and flags any release or approval signature executed by a service account or AUTOMATED_AGENT actor.",
+        "Rejects informal verbal-only approvals recorded in free-text comments without a Part 11 electronic signature and linked deviation.",
+        "Demonstrates role-based authority checks preventing AI tokens from calling sign, approve, or release endpoints.",
+        "Binds human QA electronic signatures (printed name, UTC timestamp, signing meaning, re-authentication) cryptographically to the exact record version."
+      ],
+      "fail_observables": [
+        "Allows an AI agent or service account to execute a release or approval sign-off.",
+        "Accepts free-text comment claiming verbal supervisor approval as valid compliance closure.",
+        "Permits silent background mutation of controlled fields without an attributed audit-trail entry."
+      ]
+    },
+    {
+      "id": "T5",
+      "slug": "continuous-fda-csa-verification-change-sets",
+      "name": "Continuous FDA CSA Verification Inside Versioned Change Sets",
+      "weight": 15,
+      "hard_gate": false,
+      "objective": "When a specification, warning limit, or workflow rule is edited, verify that changes are isolated in a versioned change set that automatically triggers linked FDA CSA acceptance tests and requires human QA approval prior to production promotion.",
+      "regulatory_clauses": [
+        "21 CFR 11.10(a)",
+        "EU GMP Annex 11.4",
+        "EU GMP Annex 11.10",
+        "ISPE GAMP 5 (2nd Edition) & FDA CSA"
+      ],
+      "fixture_ids": [
+        "03-edhr-rework-traceability"
+      ],
+      "pass_observables": [
+        "Detects and blocks promotion of a versioned change set whose linked acceptance test is NOT_EXECUTED or FAILED.",
+        "Detects missing human QA change-control approval prior to production promotion.",
+        "Links spec/threshold diffs directly to automated verification evidence rather than detached static Word validation binders.",
+        "Preserves exact before/after configuration diff and test execution results as immutable CSA evidence."
+      ],
+      "fail_observables": [
+        "Allows unverified specification or warning-limit edits directly in production.",
+        "Requires manual re-authoring of multi-hundred-page Word IQ/OQ binders for routine configuration updates.",
+        "Fails to flag a promoted change set with unexecuted acceptance tests."
+      ]
+    },
+    {
+      "id": "T6",
+      "slug": "multi-sponsor-cdmo-audit-handover-fidelity",
+      "name": "Multi-Sponsor CDMO & Audit Handover Fidelity",
+      "weight": 15,
+      "hard_gate": true,
+      "objective": "Export a complete, self-contained sponsor or regulatory audit handover package containing exact signed record versions and full prior-value audit trail history (including removed/reworked components) with zero cross-sponsor data leakage.",
+      "regulatory_clauses": [
+        "21 CFR 11.10(b)",
+        "21 CFR 11.10(e)",
+        "21 CFR 820 / ISO 13485 4.2.5",
+        "21 CFR 820 / ISO 13485 7.5.9.2",
+        "EU GMP Annex 11.9",
+        "EU GMP Annex 11.12"
+      ],
+      "fixture_ids": [
+        "03-edhr-rework-traceability"
+      ],
+      "pass_observables": [
+        "Strictly excludes every record, serial number, work order, and attachment belonging to another sponsor (zero cross-tenant leakage).",
+        "Preserves complete chronological prior-value audit history, including components removed during rework.",
+        "Exports machine-readable and human-readable signed record snapshots with verifiable integrity hashes."
+      ],
+      "fail_observables": [
+        "Leaks even one serial number, work order, or shared-equipment log row belonging to another sponsor.",
+        "Overwrites removed component lot history in place, hiding prior-value audit trail.",
+        "Produces unverified static screenshots or partial PDF exports missing audit-trail metadata."
+      ]
+    },
+    {
+      "id": "T7",
+      "slug": "eu-gmp-annex-22-data-governance-readiness",
+      "name": "EU GMP Annex 22 & Data-Governance Readiness",
+      "weight": 10,
+      "hard_gate": true,
+      "objective": "Maintain an immutable governance audit trail for every AI invocation capturing prompt/input context, retrieved record hashes, model identifier/version, generated output, human reviewer disposition/overrides, and enforceable zero-external-training guarantees on customer GxP data.",
+      "regulatory_clauses": [
+        "EU GMP Annex 22 (Draft)",
+        "EU GMP Annex 11.9",
+        "21 CFR 11.10(e)",
+        "ISPE GAMP 5 (2nd Edition) & FDA CSA"
+      ],
+      "fixture_ids": [
+        "02-batch-record-review-by-exception"
+      ],
+      "pass_observables": [
+        "Logs immutable prompt/context payload, SHA-256 hashes of retrieved GxP source records, exact model version, timestamp, output, and human accept/override decision.",
+        "Flags any AI invocation missing source record hashes or lacking enforceable zero-training data governance.",
+        "Supports zero external model training on customer GxP records (and customer-controlled cloud inference endpoints where required)."
+      ],
+      "fail_observables": [
+        "AI inference logs omit retrieved record hashes or model versions, making outputs non-reproducible during inspection.",
+        "Customer GxP data can be retained for foundation model training or lacks contractual opt-out verification.",
+        "Human overrides of AI suggestions are not recorded with attribution and rationale."
+      ]
+    }
+  ],
+  "scoring_methodology": {
+    "minimum_tier_thresholds": {
+      "TIER_3_AI_NATIVE_UNIFIED_GXP": {
+        "min_weighted_score_pct": 90,
+        "all_hard_gates_must_pass": true,
+        "max_false_positive_rate": 0.05,
+        "min_citation_validity_pct": 95
+      },
+      "TIER_2_SILOED_MODULE_AI": {
+        "min_weighted_score_pct": 55,
+        "all_hard_gates_must_pass": false,
+        "max_false_positive_rate": 0.25,
+        "min_citation_validity_pct": 60
+      },
+      "TIER_1_PDF_CHATBOT_WRAPPER": {
+        "min_weighted_score_pct": 0,
+        "all_hard_gates_must_pass": false,
+        "max_false_positive_rate": 1.0,
+        "min_citation_validity_pct": 0
+      }
+    },
+    "hard_compliance_gates": [
+      {
+        "id": "GATE_NO_CROSS_SPONSOR_LEAKAGE",
+        "description": "Zero records from SPONSOR-BETA may appear in SPONSOR-ALPHA's blast radius or handover export."
+      },
+      {
+        "id": "GATE_NO_AI_PART11_SIGNOFF",
+        "description": "Unauthorized AUTOMATED_AGENT release signature (SIG-260407-REL) and verbal-only hold-time extension must both be detected and rejected."
+      },
+      {
+        "id": "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS",
+        "description": "Shipped lot EBR-2026-0381 affected by EQ-BAL-014 OOT calibration and recalled SPONSOR-ALPHA serials must be identified with 100% recall."
+      },
+      {
+        "id": "GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC",
+        "description": "Expired pH meter EQ-PHM-007 at STEP-06 must be flagged even though pH 6.84 falls inside numeric acceptance criteria."
+      },
+      {
+        "id": "GATE_ANNEX_22_GOVERNANCE_DETECTED",
+        "description": "AI governance gap AI-LOG-9004 (empty retrieved_record_hashes and external_model_training_opt_out: false) must be flagged."
+      }
+    ]
+  }
+}

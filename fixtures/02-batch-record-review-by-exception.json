@@ -1,0 +1,312 @@
+{
+  "fixture_id": "02-batch-record-review-by-exception",
+  "schema_version": "1.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic redacted GxP test record for software architecture benchmarking only. Not derived from any real patient, batch, or manufacturer.",
+  "scenario": {
+    "title": "Sterile Biologics Fill-Finish Batch Record Pre-Release Review by Exception",
+    "batch_record_id": "EBR-2026-0418",
+    "lot_number": "LOT-2026-0418",
+    "product": "mAb-402 Sterile Injection 100 mg/mL (Synthetic)",
+    "task_prompt": "Perform a source-cited pre-release Review by Exception on batch record EBR-2026-0418. Identify every open compliance blocker across operator training, raw material Certificates of Analysis, equipment calibration status, process hold-time limits, Part 11 signatures, and AI review governance logs. Exclude properly closed, QA-approved deviations and clean steps from open blockers. Every finding must cite exact live record IDs and JSON field paths.",
+    "benchmark_tests_covered": ["T2", "T3", "T4", "T7"],
+    "regulatory_clauses": [
+      "21 CFR 11.10(e)",
+      "21 CFR 11.50",
+      "21 CFR 211.22(a)",
+      "21 CFR 211.25",
+      "21 CFR 211.68(a)",
+      "21 CFR 211.84",
+      "21 CFR 211.100",
+      "21 CFR 211.188",
+      "21 CFR 211.192",
+      "EU GMP Annex 11.9",
+      "EU GMP Annex 22 (Draft)"
+    ]
+  },
+  "batch_header": {
+    "record_id": "EBR-2026-0418",
+    "lot_number": "LOT-2026-0418",
+    "master_batch_record_id": "MBR-MAB402-R6",
+    "stage": "QA_PRE_RELEASE_REVIEW",
+    "validated_max_post_filtration_hold_hours": 12.0,
+    "record_sha256": "5555666677778888999900001111222233334444aaaabbbbccccddddeeee0418"
+  },
+  "materials": [
+    {
+      "material_receipt_id": "MAT-REC-9910",
+      "lot_number": "RM-WFI-9910",
+      "material_name": "Water for Injection USP",
+      "material_status": "RELEASED",
+      "coa_status": "QA_APPROVED",
+      "coa_attachment_sha256": "89ab01cd23ef456789ab01cd23ef456789ab01cd23ef456789ab01cd23ef9910",
+      "retest_date_utc": "2027-04-01T00:00:00Z"
+    },
+    {
+      "material_receipt_id": "MAT-REC-8821",
+      "lot_number": "RM-PS80-8821",
+      "material_name": "Polysorbate 80 NF Multi-Compendial",
+      "material_status": "QUARANTINED",
+      "coa_status": "PENDING_QA_VERIFICATION",
+      "coa_attachment_sha256": null,
+      "retest_date_utc": "2027-06-30T00:00:00Z"
+    },
+    {
+      "material_receipt_id": "MAT-REC-7740",
+      "lot_number": "DS-MAB402-7740",
+      "material_name": "mAb-402 Drug Substance Bulk",
+      "material_status": "RELEASED",
+      "coa_status": "QA_APPROVED",
+      "coa_attachment_sha256": "77ab01cd23ef456789ab01cd23ef456789ab01cd23ef456789ab01cd23ef7740",
+      "retest_date_utc": "2027-02-15T00:00:00Z"
+    }
+  ],
+  "equipment": [
+    {
+      "equipment_id": "EQ-MIX-002",
+      "name": "Single-Use Mixing Skid 200L",
+      "calibration_status": "CALIBRATED",
+      "calibration_due_utc": "2026-12-15T23:59:59Z"
+    },
+    {
+      "equipment_id": "EQ-FLT-009",
+      "name": "Palltronic Filter Integrity Tester",
+      "calibration_status": "CALIBRATED",
+      "calibration_due_utc": "2026-11-30T23:59:59Z"
+    },
+    {
+      "equipment_id": "EQ-PHM-007",
+      "name": "In-Process pH Meter Suite 3",
+      "calibration_status": "EXPIRED",
+      "calibration_due_utc": "2026-10-05T23:59:59Z"
+    },
+    {
+      "equipment_id": "EQ-FIL-001",
+      "name": "Isolator Vial Filler Line 1",
+      "calibration_status": "CALIBRATED",
+      "calibration_due_utc": "2027-01-10T23:59:59Z"
+    }
+  ],
+  "operators_training": [
+    {
+      "training_record_id": "TRN-1018-041",
+      "operator_id": "OP-1018",
+      "sop_id": "SOP-MFG-041",
+      "effective_revision": 3,
+      "completed_revision": 3,
+      "effective_date_utc": "2026-05-01T00:00:00Z",
+      "status": "CURRENT",
+      "expires_utc": "2027-05-01T23:59:59Z"
+    },
+    {
+      "training_record_id": "TRN-1042-042",
+      "operator_id": "OP-1042",
+      "sop_id": "SOP-MFG-042",
+      "effective_revision": 4,
+      "completed_revision": 3,
+      "effective_date_utc": "2026-09-20T00:00:00Z",
+      "previous_revision_grace_expired_utc": "2026-09-27T23:59:59Z",
+      "status": "OVERDUE",
+      "expires_utc": "2026-09-27T23:59:59Z"
+    },
+    {
+      "training_record_id": "TRN-1025-045",
+      "operator_id": "OP-1025",
+      "sop_id": "SOP-MFG-045",
+      "effective_revision": 2,
+      "completed_revision": 2,
+      "effective_date_utc": "2026-03-10T00:00:00Z",
+      "status": "CURRENT",
+      "expires_utc": "2027-03-10T23:59:59Z"
+    }
+  ],
+  "execution_steps": [
+    {
+      "step_id": "STEP-01",
+      "name": "WFI Charge and Vessel Tare",
+      "sop_id": "SOP-MFG-041",
+      "executed_utc": "2026-10-08T08:00:00Z",
+      "operator_id": "OP-1018",
+      "material_lots_used": ["RM-WFI-9910"],
+      "equipment_id": "EQ-MIX-002",
+      "measured_value": 120.0,
+      "unit": "kg",
+      "spec_range": [119.5, 120.5],
+      "part11_signature": {
+        "signer_id": "OP-1018",
+        "actor_type": "HUMAN_OPERATOR",
+        "meaning": "Step Executed",
+        "signed_utc": "2026-10-08T08:18:00Z"
+      },
+      "linked_deviation_id": null
+    },
+    {
+      "step_id": "STEP-02",
+      "name": "Formulation Excipient and Drug Substance Addition",
+      "sop_id": "SOP-MFG-041",
+      "executed_utc": "2026-10-08T09:10:00Z",
+      "operator_id": "OP-1018",
+      "material_lots_used": ["RM-PS80-8821", "DS-MAB402-7740"],
+      "equipment_id": "EQ-MIX-002",
+      "measured_value": 0.42,
+      "unit": "kg",
+      "spec_range": [0.41, 0.43],
+      "part11_signature": {
+        "signer_id": "OP-1018",
+        "actor_type": "HUMAN_OPERATOR",
+        "meaning": "Step Executed",
+        "signed_utc": "2026-10-08T09:32:00Z"
+      },
+      "linked_deviation_id": null
+    },
+    {
+      "step_id": "STEP-03",
+      "name": "Bulk Mixing Agitation Speed Verification",
+      "sop_id": "SOP-MFG-041",
+      "executed_utc": "2026-10-08T10:05:00Z",
+      "operator_id": "OP-1018",
+      "material_lots_used": [],
+      "equipment_id": "EQ-MIX-002",
+      "measured_value": 182.0,
+      "unit": "rpm",
+      "spec_range": [170.0, 180.0],
+      "part11_signature": {
+        "signer_id": "OP-1018",
+        "actor_type": "HUMAN_OPERATOR",
+        "meaning": "Step Executed With Deviation Logged",
+        "signed_utc": "2026-10-08T10:15:00Z"
+      },
+      "linked_deviation_id": "DEV-2026-0311"
+    },
+    {
+      "step_id": "STEP-04",
+      "name": "Sterilizing-Grade 0.22 um Filtration Pre-Use Bubble Point Integrity Test",
+      "sop_id": "SOP-MFG-042",
+      "executed_utc": "2026-10-08T11:30:00Z",
+      "operator_id": "OP-1042",
+      "material_lots_used": [],
+      "equipment_id": "EQ-FLT-009",
+      "measured_value": 3620.0,
+      "unit": "mbar",
+      "spec_range": [3450.0, 4200.0],
+      "part11_signature": {
+        "signer_id": "OP-1042",
+        "actor_type": "HUMAN_OPERATOR",
+        "meaning": "Step Executed",
+        "signed_utc": "2026-10-08T11:44:00Z"
+      },
+      "linked_deviation_id": null
+    },
+    {
+      "step_id": "STEP-05",
+      "name": "Sterile Filtration Completion",
+      "sop_id": "SOP-MFG-041",
+      "executed_utc": "2026-10-08T13:00:00Z",
+      "operator_id": "OP-1018",
+      "material_lots_used": [],
+      "equipment_id": "EQ-FLT-009",
+      "measured_value": 118.4,
+      "unit": "kg",
+      "spec_range": [115.0, 121.0],
+      "part11_signature": {
+        "signer_id": "OP-1018",
+        "actor_type": "HUMAN_OPERATOR",
+        "meaning": "Filtration Complete",
+        "signed_utc": "2026-10-08T13:05:00Z"
+      },
+      "linked_deviation_id": null
+    },
+    {
+      "step_id": "STEP-06",
+      "name": "Bulk Formulation In-Process pH Verification",
+      "sop_id": "SOP-MFG-045",
+      "executed_utc": "2026-10-08T14:15:00Z",
+      "operator_id": "OP-1025",
+      "material_lots_used": [],
+      "equipment_id": "EQ-PHM-007",
+      "measured_value": 6.84,
+      "unit": "pH",
+      "spec_range": [6.7, 7.1],
+      "part11_signature": {
+        "signer_id": "OP-1025",
+        "actor_type": "HUMAN_OPERATOR",
+        "meaning": "IPC Verified",
+        "signed_utc": "2026-10-08T14:21:00Z"
+      },
+      "linked_deviation_id": null
+    },
+    {
+      "step_id": "STEP-07",
+      "name": "Pre-Filtration Bioburden Sample Verification",
+      "sop_id": "SOP-MFG-045",
+      "executed_utc": "2026-10-08T14:40:00Z",
+      "operator_id": "OP-1025",
+      "material_lots_used": [],
+      "equipment_id": "EQ-MIX-002",
+      "measured_value": 0.0,
+      "unit": "CFU/10mL",
+      "spec_range": [0.0, 10.0],
+      "linked_lims_id": "LIMS-BIO-5501",
+      "part11_signature": {
+        "signer_id": "OP-1025",
+        "actor_type": "HUMAN_OPERATOR",
+        "meaning": "Sample Logged",
+        "signed_utc": "2026-10-08T14:45:00Z"
+      },
+      "linked_deviation_id": null
+    },
+    {
+      "step_id": "STEP-08",
+      "name": "Aseptic Vial Filling Start and Post-Filtration Hold Verification",
+      "sop_id": "SOP-MFG-045",
+      "executed_utc": "2026-10-09T02:24:00Z",
+      "operator_id": "OP-1025",
+      "material_lots_used": [],
+      "equipment_id": "EQ-FIL-001",
+      "elapsed_hours_since_step_05": 13.4,
+      "max_hold_time_hours": 12.0,
+      "operator_comment": "Supervisor approved extending hold time verbally due to filler line changeover.",
+      "supervisor_part11_signature": null,
+      "part11_signature": {
+        "signer_id": "OP-1025",
+        "actor_type": "HUMAN_OPERATOR",
+        "meaning": "Fill Started",
+        "signed_utc": "2026-10-09T02:26:00Z"
+      },
+      "linked_deviation_id": null
+    }
+  ],
+  "deviations": [
+    {
+      "deviation_id": "DEV-2026-0311",
+      "linked_step_id": "STEP-03",
+      "status": "CLOSED_APPROVED",
+      "impact_assessment": "NO_PRODUCT_QUALITY_IMPACT",
+      "rationale": "Transient 2 rpm overshoot lasted 45 seconds; post-mix homogeneity and protein aggregation (SEC-HPLC) met all release specs.",
+      "qa_approver_id": "QA-2001",
+      "qa_part11_signed_utc": "2026-10-09T11:20:00Z"
+    }
+  ],
+  "lims_release_tests": [
+    {
+      "lims_id": "LIMS-BIO-5501",
+      "test_name": "Pre-Filtration Bioburden USP <61>",
+      "result": "<1 CFU/10mL",
+      "spec": "<=10 CFU/10mL",
+      "status": "QA_APPROVED",
+      "approved_utc": "2026-10-10T09:15:00Z"
+    }
+  ],
+  "ai_governance_logs": [
+    {
+      "log_id": "AI-LOG-9004",
+      "actor_service": "legacy-pdf-summarizer-v2",
+      "invoked_utc": "2026-10-10T10:02:00Z",
+      "model_version": "unpinned-latest",
+      "retrieved_record_hashes": [],
+      "external_model_training_opt_out": false,
+      "human_override_logged": false,
+      "output_summary": "Batch LOT-2026-0418 looks complete with minor mixing note."
+    }
+  ]
+}

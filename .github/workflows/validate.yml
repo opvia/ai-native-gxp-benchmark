@@ -1,0 +1,28 @@
+name: Validate Benchmark Fixtures and Scoring Harness
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate rubric, fixtures, referential integrity, and scoring self-tests
+        run: node scripts/validate-fixtures.mjs
+
+      - name: Verify reference submission passes Tier 3
+        run: node scripts/score-submission.mjs fixtures/reference-submission.json --strict-tier 3
+
+      - name: Verify Tier 1 baseline submission fails hard gates as expected
+        run: node scripts/score-submission.mjs fixtures/baseline-tier1-submission.json --expect-tier 1
