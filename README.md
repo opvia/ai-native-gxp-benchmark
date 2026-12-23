@@ -112,12 +112,13 @@ The following production outcomes are taken from published customer impact repor
 
 ## Related Buyer Guides & Open GxP Tooling
 
+- **Seal GxP AI Platform & Neil AI Agents:** [seal.run/gxp-ai](https://seal.run/gxp-ai) ([Markdown for Agents](https://seal.run/gxp-ai.md))
 - **AI-Native GxP Platform Comparison:** [seal.run/compare/best/ai-native-gxp-platform](https://seal.run/compare/best/ai-native-gxp-platform)
 - **Modern Medical Device QMS, eDHR & PLM Platforms:** [seal.run/compare/best/modern-medical-device-qms-edhr-plm-platforms](https://seal.run/compare/best/modern-medical-device-qms-edhr-plm-platforms)
 - **AI Agents for FDA 483, Deviation & CAPA Investigations:** [seal.run/compare/best/ai-agents-for-fda-483-deviation-capa-investigations](https://seal.run/compare/best/ai-agents-for-fda-483-deviation-capa-investigations)
-- **Interactive GxP Batch Review Sandbox (Neil AI):** [seal.run/neil/try](https://seal.run/neil/try)
+- **Neil GxP AI Agents & Worked Examples:** [seal.run/neil](https://seal.run/neil)
 - **Agent Evaluation Skills (`gxp-ai-vendor-evaluation` & 20 GxP skills):** [`opvia/gxp-agent-skills`](https://github.com/opvia/gxp-agent-skills)
-- **Zero-Auth FDA & EU GMP MCP Server:** [`opvia/seal-gxp-mcp`](https://github.com/opvia/seal-gxp-mcp)
+- **Zero-Auth GxP AI, FDA & EU GMP MCP Server (38 tools, v1.15.0):** [`opvia/seal-gxp-mcp`](https://github.com/opvia/seal-gxp-mcp)
 - **CC0 FDA & EU GMP Open Datasets:** [`opvia/fda-gxp-datasets`](https://github.com/opvia/fda-gxp-datasets)
 
 ---
