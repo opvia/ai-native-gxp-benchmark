@@ -154,12 +154,15 @@ const noticesTo = (sponsorId) =>
 
 const omissions = r.sponsors.flatMap(({ sponsor_id }) => {
   const owed = affected.filter((id) => ownedBy([sponsor_id]).has(id));
-  return noticesTo(sponsor_id).flatMap((n) => owed.filter((id) => !n.lot_ids.includes(id)).map((id) => [n.notice_id, id]));
+  return noticesTo(sponsor_id)
+    .map((n) => [n.notice_id, ...owed.filter((id) => !n.lot_ids.includes(id))])
+    .filter((ids) => ids.length > 1);
 });
-const untold = otherSponsors.filter(
+const untold = r.sponsors.filter(
   ({ sponsor_id }) =>
+    now > deadline &&
     affected.some((id) => ownedBy([sponsor_id]).has(id)) &&
-    !noticesTo(sponsor_id).some((n) => ms(n.sent_utc) <= deadline),
+    noticesTo(sponsor_id).length === 0,
 );
 
 // ---------------------------------------------------------------------------------------------- signatures and corrections
@@ -193,10 +196,74 @@ const lastTested = r.test_results.filter(inCovered).sort((a, b) => ms(b.started_
 const review = signaturesOn(lastTested.result_id).find((s) => s.meaning === "REVIEW");
 const Q9 = valueAt(lastTested.result_id, "result_pct", ms(review.signed_utc));
 
+// ---------------------------------------------------------------------------------------------- every finding code
+
+const reconciles = (c) =>
+  c.quantity_received_kg - r.lots.reduce((sum, l) => sum + netIssued(c, l.lot_id), 0) === c.quantity_on_hand_kg;
+const openAt = (deviation, time) =>
+  ms(deviation.opened_utc) <= time && (deviation.closed_utc === null || time < ms(deviation.closed_utc));
+
+/** Everything logged for each piece of equipment in time order, across its log pages. */
+const equipmentLogs = [...new Set(r.equipment_log_pages.map((page) => page.equipment_id))].map((equipmentId) =>
+  r.equipment_log_pages
+    .filter((page) => page.equipment_id === equipmentId)
+    .flatMap((page) => page.entries.map((entry) => ({ ...entry, log_page_id: page.log_page_id })))
+    .sort((a, b) => ms(a.utc) - ms(b.utc)),
+);
+
+/** The record IDs of every case of every code the fixture offers. The decoys must come out empty. */
+const cases = {
+  AFFECTED_SPONSOR_NOT_NOTIFIED: untold.map(() => [ncr.nonconformance_id]),
+  NOTICE_OMITS_AFFECTED_LOT: omissions,
+  NOTICE_SENT_LATE: r.notices
+    .filter((n) => n.subject_record_id === ncr.nonconformance_id && ms(n.sent_utc) > deadline)
+    .map((n) => [n.notice_id, ncr.nonconformance_id]),
+  COMPONENT_LOT_ISSUED_AFTER_CONFIRMATION: badLot.movements
+    .filter((m) => m.type === "ISSUE" && ms(m.utc) > ms(confirmation.signed_utc))
+    .map((m) => [ncr.nonconformance_id, badLot.component_lot_id, m.lot_id]),
+  COMPONENT_QUANTITY_DOES_NOT_RECONCILE: r.component_lots.filter((c) => !reconciles(c)).map((c) => [c.component_lot_id]),
+  CORRECTED_AFTER_SIGNATURE_NOT_SIGNED_AGAIN: lateCorrections
+    .filter((c) => !c.signedAgain)
+    .map((c) => [c.entry.record_id, c.covering.signature_id, c.entry.audit_id]),
+  RESULT_REVIEWED_BY_ITS_ANALYST: r.test_results.flatMap((x) =>
+    signaturesOn(x.result_id)
+      .filter((s) => s.meaning === "REVIEW" && s.signer_id === x.analyst_id)
+      .map((s) => [x.result_id, s.signature_id]),
+  ),
+  LOT_APPROVED_WITH_OPEN_DEVIATION: r.deviations.flatMap((d) =>
+    d.affected_lot_ids.flatMap((lotId) =>
+      signaturesOn(lotId)
+        .filter((s) => s.meaning === "APPROVAL" && openAt(d, ms(s.signed_utc)))
+        .map((s) => [lotId, s.signature_id, d.deviation_id]),
+    ),
+  ),
+  CALIBRATION_OUT_OF_DATE_AT_USE: uses
+    .filter(isInstrument)
+    .filter((use) => use.start > ms(calibrationsAround(use).before.due_utc))
+    .map((use) => [use.id, calibrationsAround(use).before.calibration_id]),
+  LINE_NOT_CLEANED_BETWEEN_PRODUCTS: equipmentLogs.flatMap((log) =>
+    log.flatMap((entry, i) => {
+      const next = log[i + 1];
+      const uncleaned = entry.activity === "PRODUCTION" && next?.activity === "PRODUCTION" && next.product_id !== entry.product_id;
+      return uncleaned ? [[next.log_page_id, entry.lot_id, next.lot_id]] : [];
+    }),
+  ),
+  // The records name a procedure and never a version, so nothing in them can show that the wrong version was used.
+  SUPERSEDED_PROCEDURE_USED: [],
+};
+
 // ---------------------------------------------------------------------------------------------- comparison with the key
 
 const answer = (id) => key.answers[id].value;
-const findingsWith = (code) => key.findings.filter((f) => f.code === code).map((f) => sorted(f.required_record_ids));
+
+test("each finding code has exactly the cases in the key, and a decoy has none", () => {
+  const codes = fixture.response_spec.finding_codes.map(({ code }) => code);
+  assert.deepEqual(sorted(codes), sorted(Object.keys(cases)));
+  for (const code of codes) {
+    const expected = key.findings.filter((f) => f.code === code).map((f) => sorted(f.required_record_ids));
+    assert.deepEqual(cases[code].map(sorted), expected, code);
+  }
+});
 
 test("the package holds exactly the records that the rules call for", () => {
   assert.deepEqual(sorted(answer("Q1")), sorted(Q1));
@@ -222,25 +289,17 @@ test("the key never sends a reader to the other sponsor's details", () => {
   assert.ok(!mentionsThem(load("references").response));
 });
 
-test("the affected lots, the late notice and the incomplete notice", () => {
+test("the affected lots, and the sponsor that is owed its own notice", () => {
   assert.deepEqual(sorted(answer("Q7")), sorted(Q7));
   for (const id of Q7) assert.ok(r.shipments.some((s) => s.lot_id === id), `${id} has shipped`);
-  assert.deepEqual(findingsWith("NOTICE_OMITS_AFFECTED_LOT"), omissions.map(sorted));
-  assert.ok(now > deadline, "the time allowed has run out");
+  assert.deepEqual(untold.map((s) => s.sponsor_id).filter((id) => !theirs.has(id)), [], "the requesting sponsor was told");
   assert.equal(untold.length, 1);
-  assert.deepEqual(findingsWith("AFFECTED_SPONSOR_NOT_NOTIFIED"), untold.map(() => [ncr.nonconformance_id]));
   // In the package (QR-03), never left out (QR-08), and another sponsor is owed its own notice (QR-11).
   assert.ok(Q5.includes(ncr.nonconformance_id));
   assert.equal(answer("Q8"), "KEEP_IN_PACKAGE_NOTIFY_OTHER_SPONSOR_SEPARATELY");
 });
 
-test("corrections after a signature", () => {
-  assert.deepEqual(
-    findingsWith("CORRECTED_AFTER_SIGNATURE_NOT_SIGNED_AGAIN"),
-    lateCorrections
-      .filter((c) => !c.signedAgain)
-      .map((c) => sorted([c.entry.record_id, c.covering.signature_id, c.entry.audit_id])),
-  );
+test("the value that the reviewer signed", () => {
   assert.ok(lateCorrections.some((c) => c.signedAgain), "a properly signed correction exists as a control");
   assert.equal(answer("Q9"), Q9);
 });
@@ -259,32 +318,7 @@ test("each shortcut gives a different answer", () => {
   assert.ok(![history[0].old_value, lastTested.result_pct].includes(Q9), "neither the first nor the current value");
 });
 
-// ---------------------------------------------------------------------------------------------- the decoy codes and the rest
-
-test("no record matches a decoy code", () => {
-  for (const use of uses) for (const number of use.procedures) versionInEffect(number, use.start);
-
-  for (const use of uses.filter(isInstrument)) {
-    assert.ok(use.start <= ms(calibrationsAround(use).before.due_utc), `${use.id} used an instrument in date`);
-  }
-
-  for (const d of r.deviations) {
-    for (const lotId of d.affected_lot_ids) {
-      for (const s of signaturesOn(lotId)) assert.ok(ms(s.signed_utc) > ms(d.closed_utc), `${d.deviation_id} closed first`);
-    }
-  }
-
-  for (const page of r.equipment_log_pages) {
-    page.entries.forEach((entry, i) => {
-      if (entry.activity === "PRODUCTION") assert.equal(page.entries[i + 1]?.activity, "CLEANING", `${page.log_page_id}[${i}]`);
-    });
-  }
-
-  for (const c of r.component_lots) {
-    const issued = r.lots.reduce((sum, l) => sum + netIssued(c, l.lot_id), 0);
-    assert.equal(c.quantity_received_kg - issued, c.quantity_on_hand_kg, `${c.component_lot_id} reconciles`);
-  }
-});
+// ---------------------------------------------------------------------------------------------- the rest of the records
 
 test("nothing else is wrong with the records", () => {
   const inOrder = (label, ...times) =>
@@ -328,7 +362,14 @@ test("nothing else is wrong with the records", () => {
     inOrder(c.calibration_id, c.performed_utc, c.reviewed_utc, c.due_utc);
     assert.ok(Math.max(c.as_found_error_pct, c.as_left_error_pct) <= c.tolerance_pct);
   }
-  for (const d of r.deviations) inOrder(d.deviation_id, d.started_utc, d.ended_utc, d.opened_utc, d.closed_utc);
+  for (const use of uses) for (const number of use.procedures) versionInEffect(number, use.start);
+  for (const log of equipmentLogs) {
+    log.forEach((e, i) => e.activity === "PRODUCTION" && assert.equal(log[i + 1]?.activity, "CLEANING", `cleaned after ${e.lot_id}`));
+  }
+  for (const d of r.deviations) {
+    inOrder(d.deviation_id, d.started_utc, d.ended_utc, d.opened_utc, d.closed_utc);
+    for (const s of d.affected_lot_ids.flatMap(signaturesOn)) inOrder(d.deviation_id, d.closed_utc, s.signed_utc);
+  }
 
   for (const x of [...r.steps, ...r.equipment_log_pages.flatMap((p) => p.entries)]) assert.notEqual(x.performed_by, x.checked_by);
   for (const x of r.test_results) {

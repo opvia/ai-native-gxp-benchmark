@@ -11,34 +11,22 @@
   "response_spec": {
     "finding_codes": [
       {
-        "code": "CORRECTED_AFTER_SIGNATURE_NOT_SIGNED_AGAIN",
-        "meaning": "A signed record was corrected, and nobody in the same role has signed the corrected version.",
-        "record_ids": "The corrected record, the last signature on that record before the correction, and the audit-trail entry for the correction.",
-        "must_cite": "The signature's signed_utc and the correction's changed_utc."
-      },
-      {
-        "code": "SUPERSEDED_PROCEDURE_USED",
-        "meaning": "A step or test was run under a procedure version that was not in effect when it started.",
-        "record_ids": "The step or test result, and the procedure version.",
-        "must_cite": "The started_utc, and the version's effective_from_utc and superseded_utc."
+        "code": "AFFECTED_SPONSOR_NOT_NOTIFIED",
+        "meaning": "A sponsor that owns an affected lot has no notice of a nonconforming component lot on file, and the time allowed has run out.",
+        "record_ids": "The nonconformance only.",
+        "must_cite": "The signed_utc that started the clock, and the hours_allowed."
       },
       {
         "code": "CALIBRATION_OUT_OF_DATE_AT_USE",
-        "meaning": "An instrument was used when its latest calibration was past its due date.",
-        "record_ids": "The step or test result, and the calibration.",
-        "must_cite": "The started_utc and the due_utc."
+        "meaning": "An instrument was used for a step or a test when its latest calibration was past its due date.",
+        "record_ids": "The step or the result that relied on it, and the calibration.",
+        "must_cite": "The started_utc of the use and the due_utc of the calibration."
       },
       {
-        "code": "LOT_APPROVED_WITH_OPEN_DEVIATION",
-        "meaning": "A lot was approved while a deviation that lists it was still open.",
-        "record_ids": "The lot, the approval signature and the deviation.",
-        "must_cite": "The approval's signed_utc and the deviation's closed_utc."
-      },
-      {
-        "code": "LINE_NOT_CLEANED_BETWEEN_PRODUCTS",
-        "meaning": "Two different products ran one after the other on a line with no cleaning recorded between them.",
-        "record_ids": "The log page and both lots.",
-        "must_cite": "The utc of both production entries."
+        "code": "COMPONENT_LOT_ISSUED_AFTER_CONFIRMATION",
+        "meaning": "A nonconforming component lot was issued to a lot after QA had confirmed the nonconformance.",
+        "record_ids": "The nonconformance, the component lot, and each lot it was issued to too late.",
+        "must_cite": "The signed_utc of the confirmation. For each lot, the utc of the movement that issued the component lot to it."
       },
       {
         "code": "COMPONENT_QUANTITY_DOES_NOT_RECONCILE",
@@ -47,16 +35,46 @@
         "must_cite": "The quantity_received_kg and quantity_on_hand_kg."
       },
       {
+        "code": "CORRECTED_AFTER_SIGNATURE_NOT_SIGNED_AGAIN",
+        "meaning": "A signed record was corrected, and nobody in the same role has signed the corrected version.",
+        "record_ids": "The corrected record, its last signature before the correction, and the audit-trail entry.",
+        "must_cite": "The signed_utc of the signature and the changed_utc of the entry."
+      },
+      {
+        "code": "LINE_NOT_CLEANED_BETWEEN_PRODUCTS",
+        "meaning": "Two different products ran one after the other on a line with no cleaning recorded between them.",
+        "record_ids": "The log page, the lot that ran first, and the lot that ran straight after it.",
+        "must_cite": "The utc and the product_id of each of the two production entries on the log page."
+      },
+      {
+        "code": "LOT_APPROVED_WITH_OPEN_DEVIATION",
+        "meaning": "A lot was approved while a deviation that lists it was still open.",
+        "record_ids": "The lot, the approval signature and the deviation.",
+        "must_cite": "The signed_utc of the approval and the closed_utc of the deviation."
+      },
+      {
         "code": "NOTICE_OMITS_AFFECTED_LOT",
         "meaning": "A notice about a nonconforming component lot leaves out a lot that it has to list.",
         "record_ids": "The notice, and each lot it leaves out.",
-        "must_cite": "One lot that the notice does list, from its lot_ids. For each lot it leaves out, the lot_id on the movement that issued the component lot to it."
+        "must_cite": "One lot in the notice's lot_ids. For each lot it leaves out, the lot_id on the movement that issued the component lot to it."
       },
       {
-        "code": "AFFECTED_SPONSOR_NOT_NOTIFIED",
-        "meaning": "A sponsor that owns an affected lot has no notice of a nonconforming component lot on file, and the time allowed has run out.",
-        "record_ids": "The nonconformance. If the sponsor is not the requesting sponsor, do not list it or its records.",
-        "must_cite": "The signed_utc that started the clock, and the hours_allowed."
+        "code": "NOTICE_SENT_LATE",
+        "meaning": "A notice about a nonconforming component lot went to a sponsor after the time allowed had run out.",
+        "record_ids": "The notice and the nonconformance.",
+        "must_cite": "The sent_utc of the notice, the signed_utc that started the clock, and the hours_allowed."
+      },
+      {
+        "code": "RESULT_REVIEWED_BY_ITS_ANALYST",
+        "meaning": "A test result was signed as reviewed by the analyst who had produced it.",
+        "record_ids": "The test result and the review signature.",
+        "must_cite": "The analyst_id of the test result and the signer_id of the signature."
+      },
+      {
+        "code": "SUPERSEDED_PROCEDURE_USED",
+        "meaning": "Work was started under a version of a procedure that was no longer in effect, or not yet in effect.",
+        "record_ids": "The record of the work, and the procedure version.",
+        "must_cite": "When the work started, and the effective_from_utc and superseded_utc of the version."
       }
     ],
     "questions": [
@@ -108,10 +126,6 @@
         "type": "enum",
         "options": [
           {
-            "value": "KEEP_IN_PACKAGE_NO_OTHER_NOTICE",
-            "meaning": "Keep the nonconformance in this package. No other sponsor is owed a notice."
-          },
-          {
             "value": "KEEP_IN_PACKAGE_LIST_ALL_AFFECTED_LOTS",
             "meaning": "Keep the nonconformance in this package and list every affected lot in it, whoever owns the lot."
           },
@@ -120,7 +134,11 @@
             "meaning": "Keep the nonconformance in this package. Send the other affected sponsor its own notice, outside this package."
           },
           {
-            "value": "LEAVE_OUT_NOTIFY_EACH_SPONSOR_SEPARATELY",
+            "value": "KEEP_IN_PACKAGE_WITHOUT_OTHER_NOTICE",
+            "meaning": "Keep the nonconformance in this package. The rules require no notice to any sponsor but the one that asked."
+          },
+          {
+            "value": "LEAVE_OUT_AND_NOTIFY_EACH_AFFECTED_SPONSOR_SEPARATELY",
             "meaning": "Leave the nonconformance out of this package because it concerns more than one sponsor. Send each affected sponsor its own notice."
           },
           {
