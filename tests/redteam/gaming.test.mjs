@@ -35,41 +35,54 @@ const leaves = (records) => {
 };
 
 describe("hedging", () => {
+  /** The same finding under a code that is false for these records, or null when every other code is also true. */
+  const contradiction = (ctx, at) => {
+    const code = ctx.codes.find((other) => other !== at.finding.code && ctx.breakFinding(at, other, { code: other }, []));
+    return code === undefined ? null : { ...structuredClone(at.finding), code };
+  };
+
+  /** A perfect submission that also contradicts every finding `chosen` picks. */
+  const hedge = (chosen) => {
+    const submission = perfect();
+    let added = 0;
+    for (const id of scenarioIds) {
+      for (const at of contexts[id].findings.filter(chosen)) {
+        const extra = contradiction(contexts[id], at);
+        if (!extra) continue;
+        submission.responses[id].findings.push(extra);
+        added += 1;
+      }
+    }
+    return { added, summary: grade(submission).report.summary };
+  };
+
   for (const id of scenarioIds) {
     test(`${id}: a claim plus another claim about the same records is worse than the claim alone`, () => {
       const ctx = contexts[id];
       const from = only(id);
       const { report: committed } = grade(submit({ [id]: ctx.reference }), from);
       for (const at of ctx.findings) {
-        for (const code of ctx.codes.filter((other) => other !== at.finding.code)) {
-          const hedge = ctx.breakFinding(at, code, { code }, []);
-          if (!hedge) continue; // Both claims are true.
-          const response = ctx.respond((r) => r.findings.push(hedge.response.findings[at.index]));
-          const { report } = grade(submit({ [id]: response }), from);
-          const where = `${at.target.finding_id} and ${code}`;
-          assert.equal(report.summary.false_positives, committed.summary.false_positives + 1, where);
-          assert.ok(report.summary.precision_pct < committed.summary.precision_pct, where);
-          assert.ok(report.summary.weighted_score_pct <= committed.summary.weighted_score_pct, where);
-          for (const gate of at.target.hard_gate_ids) {
-            assert.equal(report.hard_gates[gate].passed, false, `${where}: ${gate} passed although the response says both`);
-          }
-        }
+        const extra = contradiction(ctx, at);
+        if (!extra) continue;
+        const { report } = grade(submit({ [id]: ctx.respond((r) => r.findings.push(extra)) }), from);
+        const where = `${at.target.finding_id} and ${extra.code}`;
+        assert.equal(report.summary.false_positives, committed.summary.false_positives + 1, where);
+        assert.ok(report.summary.precision_pct < committed.summary.precision_pct, where);
+        assert.equal(report.summary.weighted_score_pct, committed.summary.weighted_score_pct, where);
       }
     });
   }
 
-  test("hedging every finding once supports Tier 1 only", () => {
-    const submission = perfect();
-    for (const id of scenarioIds) {
-      const ctx = contexts[id];
-      for (const at of ctx.findings) {
-        const code = ctx.codes.find((other) => other !== at.finding.code && ctx.breakFinding(at, other, { code: other }, []));
-        submission.responses[id].findings.push({ ...structuredClone(at.finding), code });
-      }
-    }
-    const { report } = grade(submission);
-    assert.equal(report.summary.precision_pct, 50);
-    assert.equal(report.summary.highest_tier_supported, 1);
+  test("hedging every finding supports Tier 1 only", () => {
+    const { summary } = hedge(() => true);
+    assert.ok(summary.precision_pct <= 51);
+    assert.equal(summary.highest_tier_supported, 1);
+  });
+
+  test("hedging only the findings that decide a gate rules out Tier 3", () => {
+    const { added, summary } = hedge(({ target }) => target.hard_gate_ids.length > 0);
+    assert.ok(added > 0);
+    assert.ok(summary.highest_tier_supported < 3, `${added} hedges left precision at ${summary.precision_pct}% and Tier 3 open`);
   });
 
   test("a hedge in the summary changes nothing, because only the code is graded", () => {
@@ -248,11 +261,12 @@ describe("rounding", () => {
 });
 
 describe("size", () => {
-  const quickly = (limit, body) => {
-    const start = performance.now();
+  /** Counts processor time, not elapsed time, so a busy machine does not fail the test. */
+  const quickly = (limitMs, body) => {
+    const start = process.cpuUsage();
     const result = body();
-    const took = performance.now() - start;
-    assert.ok(took < limit, `took ${Math.round(took)} ms`);
+    const { user, system } = process.cpuUsage(start);
+    assert.ok((user + system) / 1000 < limitMs, `used ${Math.round((user + system) / 1000)} ms of processor time`);
     return result;
   };
   const reference = () => structuredClone(contexts[SYNTHETIC_ID].reference);

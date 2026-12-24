@@ -287,6 +287,11 @@ describe("a directory of responses", () => {
     refuses([directory("extra", { [`${firstId}.json`]: { ...firstReference, score: 100 } })], "score");
   });
 
+  test("a file named after an object's prototype is an unknown scenario, not a way round the checks", () => {
+    const smuggled = { [firstId]: { ...firstReference.response, undocumented: true } };
+    for (const name of ["__proto__", "constructor"]) refuses([directory(`smuggled-${name}`, { [`${name}.json`]: `{"fixture_id":"${name}","response":${JSON.stringify(smuggled)}}` })]);
+  });
+
   test("two answers for one scenario", () => {
     refuses([directory("twice", { [`${firstId}.json`]: firstReference, [`${firstId}-second-try.json`]: firstReference })], firstId);
   });

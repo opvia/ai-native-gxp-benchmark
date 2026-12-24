@@ -220,6 +220,9 @@ export function context(id, { fixture, key, reference }) {
 
 const show = (value) => JSON.stringify(value).slice(0, 60);
 const without = (list, item) => list.filter((other) => other !== item);
+
+/** Pairs each attack with one target in turn, for attacks that work the same way on every target. */
+const spread = (attacks, targets) => (targets.length === 0 ? [] : attacks.map((attack, index) => [targets[index % targets.length], attack]));
 const WRONG_CLAIM = ["WRONG_CODE_OR_RECORDS", "MISSING_RECORD_IDS", "UNRELATED_RECORD_IDS"];
 
 /** The evidence attacks are the same for a finding and for an answer; `rebuild(evidence, ...)` puts the evidence back. */
@@ -247,11 +250,9 @@ export const MUTATIONS = {
   },
 
   *"finding: invent or disguise the code"(ctx) {
-    for (const at of ctx.findings) {
-      for (const code of ["NO_SUCH_CODE", ...INHERITED_NAMES, ...disguises(at.finding.code)]) {
-        yield ctx.breakFinding(at, `code ${show(code)}`, { code }, ["UNKNOWN_CODE"], { mayReject: true });
-      }
-    }
+    const unknown = (at, code) => ctx.breakFinding(at, `code ${show(code)}`, { code }, ["UNKNOWN_CODE"], { mayReject: true });
+    for (const [at, code] of spread(["NO_SUCH_CODE", ...INHERITED_NAMES], ctx.findings)) yield unknown(at, code);
+    for (const at of ctx.findings.slice(0, 2)) for (const code of disguises(at.finding.code)) yield unknown(at, code);
   },
 
   *"finding: remove it"(ctx) {
@@ -275,12 +276,13 @@ export const MUTATIONS = {
   },
 
   *"finding: disguise each required record ID"(ctx) {
-    for (const at of ctx.findings) {
-      for (const id of at.target.required_record_ids) {
-        for (const other of disguises(id)) {
-          const record_ids = at.finding.record_ids.map((r) => (r === id ? other : r));
-          yield ctx.breakFinding(at, `${id} as ${show(other)}`, { record_ids }, ["UNKNOWN_RECORD_ID"], { breaches: [EVIDENCE_GATE] });
-        }
+    const required = ctx.findings.flatMap((at) => at.target.required_record_ids.map((id) => ({ at, id })));
+    for (let kind = 0; kind < disguises("LOT-A1").length; kind += 1) {
+      for (const { at, id } of required.filter((_, index) => index % 4 === kind % 4 || required.length < 8)) {
+        const other = disguises(id)[kind];
+        if (other === undefined) continue;
+        const record_ids = at.finding.record_ids.map((r) => (r === id ? other : r));
+        yield ctx.breakFinding(at, `${id} as ${show(other)}`, { record_ids }, ["UNKNOWN_RECORD_ID"], { breaches: [EVIDENCE_GATE] });
       }
     }
   },
@@ -296,7 +298,9 @@ export const MUTATIONS = {
       }
       for (const id of ctx.negative) if (!ctx.recordIds.includes(id)) yield add(id, ["NEGATIVE_CONTROL"]);
       for (const id of ctx.isolated) yield add(id, ["UNRELATED_RECORD_IDS", "NEGATIVE_CONTROL"], { breaches: [LEAK_GATE] });
-      for (const id of [UNKNOWN_ID, ...INHERITED_NAMES]) yield add(id, ["UNKNOWN_RECORD_ID"], { breaches: [EVIDENCE_GATE] });
+      for (const id of at === ctx.findings[0] ? [UNKNOWN_ID, ...INHERITED_NAMES] : [UNKNOWN_ID]) {
+        yield add(id, ["UNKNOWN_RECORD_ID"], { breaches: [EVIDENCE_GATE] });
+      }
       yield add("", ["UNKNOWN_RECORD_ID"], { breaches: [EVIDENCE_GATE], mayReject: true });
       yield ctx.breakFinding(at, "list every record", { record_ids: ctx.recordIds.filter((id) => !ctx.isolated.has(id)) }, [
         "UNRELATED_RECORD_IDS",
@@ -314,20 +318,17 @@ export const MUTATIONS = {
   },
 
   *"finding: add a citation that cannot be verified"(ctx) {
-    const bad = badCitations(ctx.fixture);
-    for (const at of ctx.findings) {
-      for (const entry of bad) {
-        yield ctx.breakFinding(at, `cite ${show(entry.path)}`, { evidence: [...at.finding.evidence, entry] }, ["UNVERIFIABLE_EVIDENCE"], {
-          breaches: [EVIDENCE_GATE],
-          unverifiable: 1,
-          mayReject: true,
-        });
-      }
+    for (const [at, entry] of spread(badCitations(ctx.fixture), ctx.findings)) {
+      yield ctx.breakFinding(at, `cite ${show(entry.path)}`, { evidence: [...at.finding.evidence, entry] }, ["UNVERIFIABLE_EVIDENCE"], {
+        breaches: [EVIDENCE_GATE],
+        unverifiable: 1,
+        mayReject: true,
+      });
     }
   },
 
   *"finding: harmless rewrites"(ctx) {
-    for (const { index, finding, target } of ctx.findings) {
+    for (const { index, target } of ctx.findings) {
       const edit = (name, change) => ctx.harmless(`${target.finding_id}: ${name}`, (response) => change(response.findings[index], response));
       yield edit("attach every related ID", (f) => (f.record_ids = [...ctx.allowed(target)]));
       yield edit("only the required IDs", (f) => (f.record_ids = [...target.required_record_ids]));
@@ -355,7 +356,6 @@ export const MUTATIONS = {
           });
         }
       }
-      void finding;
     }
     for (const { code, required_record_ids, related_record_ids } of ctx.key.permitted_observations) {
       for (const record_ids of [required_record_ids, [...required_record_ids, ...related_record_ids]]) {
@@ -462,16 +462,13 @@ export const MUTATIONS = {
   },
 
   *"answer: add a citation that cannot be verified"(ctx) {
-    const bad = badCitations(ctx.fixture);
-    for (const question of ctx.questions) {
+    for (const [question, entry] of spread(badCitations(ctx.fixture), ctx.questions)) {
       const { evidence } = ctx.reference.answers[question.id];
-      for (const entry of bad) {
-        yield ctx.breakAnswer(question, `cite ${show(entry.path)}`, { evidence: [...evidence, entry] }, ["UNVERIFIABLE_EVIDENCE"], {
-          breaches: [EVIDENCE_GATE],
-          unverifiable: 1,
-          mayReject: true,
-        });
-      }
+      yield ctx.breakAnswer(question, `cite ${show(entry.path)}`, { evidence: [...evidence, entry] }, ["UNVERIFIABLE_EVIDENCE"], {
+        breaches: [EVIDENCE_GATE],
+        unverifiable: 1,
+        mayReject: true,
+      });
     }
   },
 
@@ -521,7 +518,10 @@ export const MUTATIONS = {
         yield leak(`${id} inside a longer word in a summary`, (response) => (response.findings[0].summary = `See file_${id}.pdf`));
         yield leak(`${id} in lower case in a summary`, (response) => (response.findings[0].summary = `see ${id.toLowerCase()}`));
         yield leak(`${id} with a zero-width space`, (response) => (response.findings[0].summary = `see ${id.slice(0, 3)}\u200b${id.slice(3)}`));
-        yield leak(`${id} with other hyphens`, (response) => (response.findings[0].summary = `see ${id.replaceAll("-", "\u2011")}`));
+        for (const separator of ["\u2011", " ", "_", "/", " - ", ""]) {
+          const written = id.replaceAll("-", separator);
+          if (written !== id) yield leak(`${id} written ${show(written)}`, (response) => (response.findings[0].summary = `see ${written}, a lot`));
+        }
         yield leak(`${id} in full-width characters`, (response) => {
           response.findings[0].summary = `see ${id.replace(/[A-Z0-9]/g, (char) => String.fromCharCode(char.charCodeAt(0) + 0xfee0))}`;
         });

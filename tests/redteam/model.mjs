@@ -62,14 +62,14 @@ const sameLeaf = (a, b) => {
 /** What a person would read: invisible characters, letter case, character width and the kind of hyphen do not matter. */
 const asRead = (text) => text.normalize("NFKC").replace(/\p{Cf}/gu, "").replace(/[\p{Pd}\u2212]/gu, "-").toLowerCase();
 
-/** Whether the text names the ID, not merely a longer ID that contains it. */
+/** Whether the text names the ID, whatever separates its parts, and not merely a longer ID that contains it. */
+const patterns = new Map();
 function mentions(text, id) {
-  const [haystack, needle] = [asRead(text), asRead(id)];
-  const partOfWord = (char) => char !== undefined && /[a-z0-9]/.test(char);
-  for (let at = haystack.indexOf(needle); at !== -1; at = haystack.indexOf(needle, at + 1)) {
-    if (!partOfWord(haystack[at - 1]) && !partOfWord(haystack[at + needle.length])) return true;
+  if (!patterns.has(id)) {
+    const parts = asRead(id).match(/[a-z0-9]+/g);
+    patterns.set(id, new RegExp(`(?<![a-z0-9])${parts.join("[^a-z0-9]{0,3}")}(?![a-z0-9])`));
   }
-  return false;
+  return patterns.get(id).test(asRead(text));
 }
 
 /** Every string anywhere inside a value, including property names. */
