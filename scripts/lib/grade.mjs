@@ -134,7 +134,7 @@ function gradeScenario(id, { fixture, key }, response) {
     const ids = new Set(finding.record_ids);
     const unknownIds = reportUnknownIds(ids, `/findings/${index}/record_ids`);
     const { cited, unverifiable } = readEvidence(finding.evidence, `/findings/${index}`);
-    const fits = (candidate) => candidate.code === finding.code && namesExactly(ids, candidate);
+    const fits = (candidate) => fitsFinding(finding, candidate);
     const verdict = (status, matchedId = null, reasons = []) => ({ index, status, matched_finding_id: matchedId, reasons });
 
     if (unverifiable.length === 0) {
@@ -220,9 +220,14 @@ function gradeScenario(id, { fixture, key }, response) {
 
 const allowedIds = (candidate) => new Set([...candidate.required_record_ids, ...candidate.related_record_ids]);
 
-function namesExactly(ids, candidate) {
+/** Whether a submitted finding has the code and the records of an expected one. Its evidence is a separate question. */
+export function fitsFinding({ code, record_ids: recordIds }, candidate) {
   const allowed = allowedIds(candidate);
-  return candidate.required_record_ids.every((id) => ids.has(id)) && [...ids].every((id) => allowed.has(id));
+  return (
+    code === candidate.code &&
+    candidate.required_record_ids.every((id) => recordIds.includes(id)) &&
+    recordIds.every((id) => allowed.has(id))
+  );
 }
 
 /** For explaining a miss only: the key entry with this code that shares the most required records. */

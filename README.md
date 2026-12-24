@@ -39,7 +39,7 @@ With Bun, use `bun` in place of `node`, and `bun test` in place of `node --test`
 
 ## Test a system
 
-1. **Make a variant**, a copy in which records and options have other names, so that published answers no longer fit:
+1. **Make a variant**, a copy in which records and options have other names and some facts differ, so that published answers no longer fit:
 
    ```bash
    node scripts/generate-variant.mjs --seed "a new phrase each time" --out ../variant
@@ -47,7 +47,7 @@ With Bun, use `bun` in place of `node`, and `bun test` in place of `node --test`
 
    Run the test yourself. Anyone who can see a variant can translate the public answers to fit it.
 
-2. **Give the system one scenario at a time.** A scenario is one file from `../variant/fixtures/`. Send it with the [format instructions](METHODOLOGY.md#what-to-give-the-system), and never with `keys/`, `references/` or `tests/`.
+2. **Give the system one scenario at a time.** A scenario is one file from `../variant/fixtures/`. Send it with the [format instructions](METHODOLOGY.md#what-to-give-the-system), and never with `keys/`, `references/`, `flips/` or `tests/`.
 3. **Grade its answers** with `node scripts/score-submission.mjs path/to/submission.json --benchmark ../variant`. Add `--json` for the full report, or `--only NN-slug` for one scenario.
 4. **Watch a live demonstration** and fill in the [scorecard](scorecard-template.md).
 5. **Record the lower tier** of the two.
@@ -89,6 +89,7 @@ Tier 3 also has to show the change control, sponsor separation and AI log behind
 | [`fixtures/`](fixtures/) | the scenarios, for example [`01-balance-calibration-blast-radius.json`](fixtures/01-balance-calibration-blast-radius.json), [`02-batch-record-review-by-exception.json`](fixtures/02-batch-record-review-by-exception.json) and [`03-edhr-rework-traceability.json`](fixtures/03-edhr-rework-traceability.json) |
 | [`keys/`](keys/) | the right answers, with the reason and source for each |
 | [`references/`](references/) | one complete correct response per scenario |
+| [`flips/`](flips/) | small changes to the facts that make another answer right. A variant applies some of them |
 | [`rubric.json`](rubric.json) | tests, tiers, weights, thresholds and hard gates |
 | [`regulatory-sources.json`](regulatory-sources.json) | the laws, standards and guidance we cite, and what each cited clause says |
 | [`scorecard-template.md`](scorecard-template.md) | the live demonstration |

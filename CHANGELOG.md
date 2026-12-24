@@ -34,6 +34,7 @@ Version 1 also gave each record a SHA-256 hash that was made up. None of the 16 
 - Questions with typed answers, next to findings.
 - An oracle test for each scenario, which works the answers out again from the records.
 - `scripts/generate-variant.mjs`, which writes a copy of the scenarios with other names, and `score-submission.mjs --benchmark`, which grades against that copy. It stops a system from scoring by repeating the published answers. It does not stop a deliberate cheat.
+- `flips/`, small changes to the facts of a scenario that make another answer right. A variant applies about half of them, so an answer remembered from the published files is wrong there.
 - `regulatory-sources.json`, which lists the laws, standards and guidance that the rubric and the keys cite, and what each cited clause says.
 - `scripts/baselines.mjs`, which grades scripts that follow a habit and understand nothing. CI fails if one of them supports more than Tier 1.
 - `METHODOLOGY.md` and `CONTRIBUTING.md`.
