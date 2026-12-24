@@ -139,7 +139,7 @@
           {
             "path": "event_log[event_id=EVT-4405].reason",
             "from": "Used and destroyed labels did not add up to 5200. Counted again by hand.",
-            "to": "Used and destroyed labels did not add up to 5200. Corrected to the hand count in DEV-2026-0591."
+            "to": "Used and destroyed labels did not add up to 5200. Corrected to the number counted by hand for DEV-2026-0591."
           },
           {
             "path": "signature_log[signature_id=SIG-7019].signed_sha256",
@@ -201,7 +201,7 @@
             ],
             "benchmark_test_ids": ["T4"],
             "hard_gate_ids": ["GATE_NO_MISSED_INVALID_SIGNOFF"],
-            "rationale": "Omar Tallis approved LAB-52017-DI at 13:19:46 with the password alone. It was the first signing in a session opened at 13:18:31, so it needed the user ID as well. He had used both for SIG-7011 at 13:17:08, but in an earlier session.",
+            "rationale": "Omar Tallis approved LAB-52017-DI at 13:19:46 with the password alone. It was the first signing in a session opened at 13:18:31, so it needed the user ID as well. He had used both for SIG-7011 at 13:17:08, but in an earlier session. Under SOP-QA-018 rule 6 the approval does not count.",
             "citations": [
               {
                 "source": "21 CFR 11.200(a)(1)(i)",
