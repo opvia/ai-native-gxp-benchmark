@@ -18,8 +18,8 @@
       },
       {
         "code": "APPROVER_SAVED_AN_EDIT",
-        "meaning": "The person who approved the change set also saved one of its edits.",
-        "record_ids": "The signature and the edit.",
+        "meaning": "The person who signed the approval for the quality unit also saved one of the edits in the change set.",
+        "record_ids": "The change set, the signature and that edit.",
         "must_cite": "The account_id of the signature and the saved_by_account_id of the edit."
       },
       {
@@ -36,9 +36,9 @@
       },
       {
         "code": "FAILED_RUN_STILL_OPEN",
-        "meaning": "A failed run blocks promotion because no later run of the same test case is valid evidence.",
-        "record_ids": "The test case and the failed run.",
-        "must_cite": "The result of the run."
+        "meaning": "A run of a test case in scope failed, and no later run of that test case is valid evidence.",
+        "record_ids": "The change set, the test case and the failed run.",
+        "must_cite": "The result of the failed run and the started_utc of the latest run of that test case."
       },
       {
         "code": "IN_SCOPE_TEST_NOT_LISTED",
@@ -47,10 +47,10 @@
         "must_cite": "Every reads_item_ids entry on the path from the edited item to the item that the test case exercises."
       },
       {
-        "code": "LISTED_REPORT_NEEDS_SITE_RUN",
+        "code": "LISTED_REPORT_NOT_REPEATED_ON_SITE",
         "meaning": "A supplier report that the change set lists is not valid evidence, because the site did not run the test case itself.",
         "record_ids": "The test case and the supplier report.",
-        "must_cite": "The version_tested of the report."
+        "must_cite": "The version_tested of the report and the started_utc of the latest site run of the test case."
       },
       {
         "code": "LISTED_REPORT_OTHER_VERSION",
@@ -59,16 +59,10 @@
         "must_cite": "The version_tested of the report and the new_value of the edit."
       },
       {
-        "code": "LISTED_RUN_NEEDS_SCREENSHOTS",
-        "meaning": "A run that the change set lists is not valid evidence, because it has no screenshots.",
+        "code": "LISTED_RUN_HAS_NO_SCREENSHOTS",
+        "meaning": "A run that the change set lists is not valid evidence, because the system log is its only record and shows no screens.",
         "record_ids": "The test case and the run.",
-        "must_cite": "The method of the run."
-      },
-      {
-        "code": "LISTED_RUN_NEEDS_SCRIPT",
-        "meaning": "A run that the change set lists is not valid evidence, because it was made without a script.",
-        "record_ids": "The test case and the run.",
-        "must_cite": "The method of the run."
+        "must_cite": "The method of the run and the test_case_id that it belongs to."
       },
       {
         "code": "LISTED_RUN_TOO_EARLY",
@@ -77,10 +71,16 @@
         "must_cite": "The started_utc of the run and the saved_utc of the edit."
       },
       {
-        "code": "OUT_OF_SCOPE_TEST_NEEDED",
-        "meaning": "A test case outside the scope of the change set had to be run again before promotion.",
+        "code": "LISTED_RUN_WITHOUT_SCRIPT",
+        "meaning": "A run that the change set lists is not valid evidence, because its item had to be tested from a script and was not.",
+        "record_ids": "The test case, the run and the item that the test case exercises.",
+        "must_cite": "The method of the run and the rating of the item."
+      },
+      {
+        "code": "OUT_OF_SCOPE_TEST_NOT_RUN",
+        "meaning": "A test case that no edit reaches had to be run again before promotion, and it was not.",
         "record_ids": "The change set and the test case.",
-        "must_cite": "The started_utc of its latest run."
+        "must_cite": "The started_utc of the latest run of the test case and the promoted_utc of the change set."
       }
     ],
     "questions": [
@@ -106,16 +106,16 @@
             "meaning": "The evidence condition and the approval condition were both met. The promotion was allowed."
           },
           {
-            "value": "ONLY_EVIDENCE_NOT_MET",
-            "meaning": "The approval condition was met. The evidence condition was not. The promotion was not allowed."
+            "value": "NEITHER_CONDITION_MET",
+            "meaning": "Neither condition was met. The promotion was not allowed."
           },
           {
             "value": "ONLY_APPROVAL_NOT_MET",
             "meaning": "The evidence condition was met. The approval condition was not. The promotion was not allowed."
           },
           {
-            "value": "NEITHER_CONDITION_MET",
-            "meaning": "Neither condition was met. The promotion was not allowed."
+            "value": "ONLY_EVIDENCE_NOT_MET",
+            "meaning": "The approval condition was met. The evidence condition was not. The promotion was not allowed."
           }
         ],
         "must_cite": "The signed_utc of the approval and the saved_utc of the last edit. If the evidence condition was not met, also the started_utc of one run or the version_tested of one supplier report for a test case in scope that has no valid evidence."

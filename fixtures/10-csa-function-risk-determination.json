@@ -11,28 +11,10 @@
   "response_spec": {
     "finding_codes": [
       {
-        "code": "CHECK_ON_SAMPLE_ONLY",
-        "meaning": "The named check cannot be credited because it is not made on every unit, container or record that the function handles.",
-        "record_ids": "The function and the named check.",
-        "must_cite": "The check's quantity_handled and quantity_checked."
-      },
-      {
-        "code": "CHECK_ON_OTHER_ITEM",
-        "meaning": "The named check cannot be credited because it examines something other than the risk item that the failure affects.",
-        "record_ids": "The function and the named check.",
-        "must_cite": "The function's affects_risk_item_id and the check's examines_risk_item_id."
-      },
-      {
         "code": "CHECK_AGAINST_OWN_OUTPUT",
         "meaning": "The named check cannot be credited because it compares the item with something that the function itself writes.",
         "record_ids": "The function and the named check.",
         "must_cite": "The check's compares_with_source_id and the written_by field of that source."
-      },
-      {
-        "code": "CHECK_TOO_LATE",
-        "meaning": "The named check cannot be credited because it is made after the point at which the procedure needs it.",
-        "record_ids": "The function and the named check.",
-        "must_cite": "The sequence of the step at which the check is made and the sequence of the step that it has to precede."
       },
       {
         "code": "CHECK_INSTRUCTION_NOT_EFFECTIVE",
@@ -42,27 +24,45 @@
       },
       {
         "code": "CHECK_MADE_BY_HAND",
-        "meaning": "The named check cannot be credited because a person makes it and not software.",
+        "meaning": "The named check cannot be credited because a person makes it by eye or by hand, and no software confirms the result.",
         "record_ids": "The function and the named check.",
-        "must_cite": "The check's made_by field."
-      },
-      {
-        "code": "CHECK_NOT_SCRIPTED",
-        "meaning": "The named check cannot be credited because it has no step-by-step test script with screenshots.",
-        "record_ids": "The function and the named check.",
-        "must_cite": "The check's instruction_id."
-      },
-      {
-        "code": "CHECK_NOT_WITNESSED",
-        "meaning": "The named check cannot be credited because no second person witnesses it.",
-        "record_ids": "The function and the named check.",
-        "must_cite": "The check's made_by field."
+        "must_cite": "The check's made_by field and the title of the instruction that requires it."
       },
       {
         "code": "CHECK_MISSED_PILOT_FAILURE",
-        "meaning": "The named check cannot be credited because it let a pilot failure through.",
+        "meaning": "The named check cannot be credited because it let through a failure that the function made in the pilot.",
         "record_ids": "The function and the named check.",
         "must_cite": "The function's pilot_failures and the check's pilot_failures_caught."
+      },
+      {
+        "code": "CHECK_NOT_SCRIPTED",
+        "meaning": "The named check cannot be credited because its instruction is not a test script with a screenshot of each step.",
+        "record_ids": "The function, the named check and the instruction.",
+        "must_cite": "The check's instruction_id and the title of that instruction."
+      },
+      {
+        "code": "CHECK_NOT_WITNESSED",
+        "meaning": "The named check cannot be credited because one person makes it and records it, with no second person present.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The check's made_by field and the name of the step at which the check is made."
+      },
+      {
+        "code": "CHECK_ON_OTHER_ITEM",
+        "meaning": "The named check cannot be credited because it examines something other than the risk item that the failure affects.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The function's affects_risk_item_id and the check's examines_risk_item_id."
+      },
+      {
+        "code": "CHECK_ON_SAMPLE_ONLY",
+        "meaning": "The named check cannot be credited because it is not made on every unit, container or record that the function handles.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The check's quantity_handled and quantity_checked."
+      },
+      {
+        "code": "CHECK_TOO_LATE",
+        "meaning": "The named check cannot be credited because it is made after the point at which the procedure needs it.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The sequence of the step at which the check is made and the sequence of the step that it has to precede."
       }
     ],
     "questions": [
@@ -88,12 +88,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -120,12 +120,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -152,12 +152,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -184,12 +184,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -216,12 +216,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -248,12 +248,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -280,12 +280,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -312,12 +312,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -344,12 +344,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -376,12 +376,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -408,12 +408,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
@@ -440,12 +440,12 @@
             "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
           },
           {
-            "value": "OUTSIDE_GENERAL_BUSINESS",
-            "meaning": "Not used as part of production or the quality management system. No route is needed."
-          },
-          {
             "value": "OUTSIDE_DEVICE_SOFTWARE",
             "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
           }
         ],
         "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
