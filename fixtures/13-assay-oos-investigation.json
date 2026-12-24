@@ -55,8 +55,8 @@
       {
         "code": "SYSTEM_SUITABILITY_NOT_MET",
         "meaning": "A result was reported from a chromatography run that fails a system suitability limit in the method.",
-        "record_ids": "The run.",
-        "must_cite": "The recorded value that fails, and the limit."
+        "record_ids": "The run that the result was reported from.",
+        "must_cite": "The recorded value that fails, and the limit that the method sets for it."
       }
     ],
     "questions": [
@@ -78,8 +78,8 @@
             "meaning": "No recorded laboratory event accounts for the result, so it stands."
           },
           {
-            "value": "NO_QA_DECISION_MISSING",
-            "meaning": "The cause is shown, but the result stands until QA signs its decision."
+            "value": "NO_RETEST_PLAN_NOT_APPROVED",
+            "meaning": "The cause is shown, but the result stands because QA did not approve the retest plan."
           },
           {
             "value": "YES_CALCULATION_ERROR_CAUSED_IT",
@@ -111,7 +111,7 @@
           },
           {
             "value": "CLOSE_AS_LABORATORY_ERROR",
-            "meaning": "A laboratory cause is shown. Close the investigation in the laboratory."
+            "meaning": "A laboratory cause is shown. QA invalidates the result and closes the investigation."
           },
           {
             "value": "FULL_SCALE_INVESTIGATION",
@@ -143,7 +143,7 @@
           },
           {
             "value": "RELEASE_AFTER_CORRECTED_REPORT",
-            "meaning": "Correct the laboratory report, then release."
+            "meaning": "Invalidate the initial result, report each retest on its own, then release."
           },
           {
             "value": "RELEASE_MEAN_COMPLIES",

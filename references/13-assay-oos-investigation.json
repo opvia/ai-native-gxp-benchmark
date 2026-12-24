@@ -85,6 +85,10 @@
             "value": 95.1
           },
           {
+            "path": "lims_tests[test_id=LIMS-TST-9311].reported_result_pct",
+            "value": 93.6
+          },
+          {
             "path": "lims_tests[test_id=LIMS-TST-9318].reported_result_pct",
             "value": 94.2
           },

@@ -111,7 +111,7 @@
         "T3"
       ],
       "hard_gate_ids": [],
-      "rationale": "The fall in the closing standard is real but small: 0.9%, inside the 2.0% limit of TM-207. If all of it had acted on the sample, the result would rise by less than one point and stay below 95.0%, with either potency. The retained solutions also gave nearly the same area ratio on a second instrument the next day (0.9335 against 0.9331). The named cause cannot have produced the OOS result.",
+      "rationale": "The fall in the closing standard is real but small: 0.9%, inside the 2.0% limit of TM-207. If all of it had acted on the sample, the result would rise by less than one point and stay below 95.0%. The retained solutions also gave nearly the same area ratio on a second instrument the next day (0.9335 against 0.9331). The named cause cannot have produced the OOS result.",
       "citations": [
         {
           "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section V.A",
@@ -215,7 +215,7 @@
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "LIMS-RES-5127 reports 95.1% as the mean of seven tests. Three of them are below 95.0%: the initial test and two of the three planned retests. SOP-QC-014 has each result reported on its own. The mean hides the failures, and it only passes because the initial result was calculated with the wrong potency.",
+      "rationale": "LIMS-RES-5127 reports 95.1% as the mean of seven tests. Three of them are below 95.0%: the initial test and two of the three planned retests. SOP-QC-014 has each result reported on its own. The mean hides the failures.",
       "citations": [
         {
           "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV.C.1.b",
@@ -273,7 +273,7 @@
         "T3"
       ],
       "hard_gate_ids": [],
-      "rationale": "The detector drift is too small to explain the result. The potency error works in the other direction: correcting it lowers the result from 93.6% to 92.5%. Neither an outlier test nor passing retests can invalidate a chemical assay result.",
+      "rationale": "The detector drift is too small to explain the result, and the result calculated from the raw data is below 95.0% as well. Neither an outlier test nor passing retests can invalidate a chemical assay result.",
       "citations": [
         {
           "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section V.A",
