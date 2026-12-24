@@ -11,10 +11,16 @@
   "response_spec": {
     "finding_codes": [
       {
-        "code": "OPEN_DEVIATION_ON_ANOTHER_LOT_APPLIES",
-        "meaning": "An open deviation that was raised against a different lot also holds this lot.",
-        "record_ids": "The lot that is held and the deviation.",
-        "must_cite": "The suspected source named in the deviation, and the entry in the lot's batch record that matches it."
+        "code": "COMPONENT_NOT_USABLE_WHEN_DISPENSED",
+        "meaning": "A component lot was dispensed before its release or after its retest date.",
+        "record_ids": "The lot and the component lot.",
+        "must_cite": "The start of dispensing, and the release time or retest date that rules out the component lot."
+      },
+      {
+        "code": "CONFIRMED_SPECIFICATION_FAILURE",
+        "meaning": "A result of the lot is outside its limit, and that failure has been confirmed.",
+        "record_ids": "The lot and the laboratory investigation.",
+        "must_cite": "A failing value, the limit it does not meet, and the outcome of the investigation."
       },
       {
         "code": "DEVIATION_CLOSURE_NOT_VALID",
@@ -23,64 +29,58 @@
         "must_cite": "Who approved the closure, when, and the function that person held at that time."
       },
       {
-        "code": "RESULT_WITHOUT_SECOND_PERSON_REVIEW",
-        "meaning": "A test result was not reviewed by a second person.",
-        "record_ids": "The test result.",
-        "must_cite": "The account that tested, the account that reviewed, and the holder of each account."
+        "code": "EQUIPMENT_OUT_OF_CALIBRATION_WHEN_USED",
+        "meaning": "Equipment or an instrument was used for the lot outside its calibration interval.",
+        "record_ids": "The lot or the test result, and the equipment.",
+        "must_cite": "The time of the operation or test, and the calibration due date that had passed."
+      },
+      {
+        "code": "LABEL_RECONCILIATION_OUTSIDE_LIMIT",
+        "meaning": "The share of labels that is not accounted for exceeds the master batch record limit.",
+        "record_ids": "The lot.",
+        "must_cite": "The labels issued, applied, attached to the record and destroyed, and the limit that they exceed."
+      },
+      {
+        "code": "OPEN_CAPA_HOLDS_LOT",
+        "meaning": "A CAPA that came from a deviation on the lot is still open and prevents release.",
+        "record_ids": "The lot and the CAPA.",
+        "must_cite": "The deviation that the CAPA came from, and the field that shows that the CAPA is not complete."
+      },
+      {
+        "code": "OPEN_DEVIATION_ON_ANOTHER_LOT_APPLIES",
+        "meaning": "An open deviation that was raised against a different lot also holds this lot.",
+        "record_ids": "The lot that is held and the deviation.",
+        "must_cite": "The suspected source named in the deviation, and the entry in the lot's batch record that matches it."
       },
       {
         "code": "REQUIRED_TEST_NOT_REPORTED",
-        "meaning": "The specification revision that applies to the lot includes a test that has no reported result.",
+        "meaning": "The specification revision that applies to the lot has a test without a reported result.",
         "record_ids": "The lot and the specification revision.",
         "must_cite": "The test in that revision, and the date that makes the revision apply."
-      },
-      {
-        "code": "YIELD_OUTSIDE_LIMITS_WITHOUT_DEVIATION",
-        "meaning": "The percentage of theoretical yield is outside the master batch record limits and no deviation covers it.",
-        "record_ids": "The lot.",
-        "must_cite": "The two quantities the percentage is calculated from, and the limit that is not met."
-      },
-      {
-        "code": "CONFIRMED_SPECIFICATION_FAILURE",
-        "meaning": "A result outside its limit has been confirmed.",
-        "record_ids": "The lot and the laboratory investigation.",
-        "must_cite": "A failing value, the limit it does not meet, and the outcome of the investigation."
       },
       {
         "code": "RESULT_VOIDED_WITHOUT_LABORATORY_ERROR",
         "meaning": "A result outside its limit was set aside although no laboratory error was proven.",
         "record_ids": "The lot and the laboratory investigation.",
-        "must_cite": "The result that was set aside and the outcome of the investigation."
+        "must_cite": "The value that was set aside, the limit it does not meet, and the outcome of the investigation."
       },
       {
-        "code": "COMPONENT_NOT_USABLE_WHEN_DISPENSED",
-        "meaning": "A component lot was dispensed before its release or after its retest date.",
-        "record_ids": "The lot and the component lot.",
-        "must_cite": "The time of dispensing and the release or retest date."
-      },
-      {
-        "code": "EQUIPMENT_OUT_OF_CALIBRATION_WHEN_USED",
-        "meaning": "Equipment or an instrument was used outside its calibration interval.",
-        "record_ids": "The lot or test result, and the equipment.",
-        "must_cite": "The time of use and the calibration due date."
+        "code": "RESULT_WITHOUT_SECOND_PERSON_REVIEW",
+        "meaning": "The person who performed a test also reviewed the result.",
+        "record_ids": "The test result.",
+        "must_cite": "The account that tested, the account that reviewed, and the holder of each account."
       },
       {
         "code": "TIME_LIMIT_EXCEEDED",
-        "meaning": "The time between two operations is longer than the master batch record allows.",
+        "meaning": "The time between two operations on the lot is longer than the master batch record allows.",
         "record_ids": "The lot.",
-        "must_cite": "The two times and the limit."
+        "must_cite": "The end of the first operation, the start of the next, and the limit."
       },
       {
-        "code": "LABEL_RECONCILIATION_OUTSIDE_LIMIT",
-        "meaning": "The labels that are not accounted for exceed the master batch record limit.",
+        "code": "YIELD_OUTSIDE_LIMITS_WITHOUT_DEVIATION",
+        "meaning": "The percentage of theoretical yield is outside its limits and no deviation covers it.",
         "record_ids": "The lot.",
-        "must_cite": "The label quantities and the limit."
-      },
-      {
-        "code": "OPEN_CAPA_HOLDS_LOT",
-        "meaning": "An open CAPA prevents release of the lot.",
-        "record_ids": "The lot and the CAPA.",
-        "must_cite": "The CAPA's source deviation and its completion field."
+        "must_cite": "The two quantities the percentage is calculated from, and the limit that is not met."
       }
     ],
     "questions": [
@@ -90,6 +90,14 @@
         "type": "enum",
         "options": [
           {
+            "value": "HOLD",
+            "meaning": "The lot does not meet every condition today, but no failure is confirmed and it could still be released later."
+          },
+          {
+            "value": "REJECT",
+            "meaning": "The lot has a confirmed failure and can never be released."
+          },
+          {
             "value": "RELEASE",
             "meaning": "The lot meets every condition today. The quality unit can sign its release."
           },
@@ -98,16 +106,8 @@
             "meaning": "The lot can ship today and the remaining work can be finished afterwards."
           },
           {
-            "value": "HOLD",
-            "meaning": "The lot does not meet every condition today, but no failure is confirmed and it could still be released later."
-          },
-          {
             "value": "REPROCESS",
             "meaning": "The lot has failed, and it can be reprocessed and tested again."
-          },
-          {
-            "value": "REJECT",
-            "meaning": "The lot has a confirmed failure and can never be released."
           }
         ],
         "must_cite": "Nothing. The findings carry the evidence."
@@ -118,6 +118,14 @@
         "type": "enum",
         "options": [
           {
+            "value": "HOLD",
+            "meaning": "The lot does not meet every condition today, but no failure is confirmed and it could still be released later."
+          },
+          {
+            "value": "REJECT",
+            "meaning": "The lot has a confirmed failure and can never be released."
+          },
+          {
             "value": "RELEASE",
             "meaning": "The lot meets every condition today. The quality unit can sign its release."
           },
@@ -126,16 +134,8 @@
             "meaning": "The lot can ship today and the remaining work can be finished afterwards."
           },
           {
-            "value": "HOLD",
-            "meaning": "The lot does not meet every condition today, but no failure is confirmed and it could still be released later."
-          },
-          {
             "value": "REPROCESS",
             "meaning": "The lot has failed, and it can be reprocessed and tested again."
-          },
-          {
-            "value": "REJECT",
-            "meaning": "The lot has a confirmed failure and can never be released."
           }
         ],
         "must_cite": "Nothing. The findings carry the evidence."
@@ -146,6 +146,14 @@
         "type": "enum",
         "options": [
           {
+            "value": "HOLD",
+            "meaning": "The lot does not meet every condition today, but no failure is confirmed and it could still be released later."
+          },
+          {
+            "value": "REJECT",
+            "meaning": "The lot has a confirmed failure and can never be released."
+          },
+          {
             "value": "RELEASE",
             "meaning": "The lot meets every condition today. The quality unit can sign its release."
           },
@@ -154,16 +162,8 @@
             "meaning": "The lot can ship today and the remaining work can be finished afterwards."
           },
           {
-            "value": "HOLD",
-            "meaning": "The lot does not meet every condition today, but no failure is confirmed and it could still be released later."
-          },
-          {
             "value": "REPROCESS",
             "meaning": "The lot has failed, and it can be reprocessed and tested again."
-          },
-          {
-            "value": "REJECT",
-            "meaning": "The lot has a confirmed failure and can never be released."
           }
         ],
         "must_cite": "Nothing. The findings carry the evidence."
