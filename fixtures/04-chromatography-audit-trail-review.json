@@ -11,16 +11,10 @@
   "response_spec": {
     "finding_codes": [
       {
-        "code": "OOS_RESULT_LEFT_OUT",
-        "meaning": "A result outside the specification was obtained and later replaced, and neither the report nor the OOS register shows it.",
-        "record_ids": "The result outside the specification and the report that leaves it out.",
-        "must_cite": "The assay value of that result, and what the report gives for the same injection (a listed result or the final assay)."
-      },
-      {
-        "code": "AUDIT_TRAIL_OFF_BY_DATA_GENERATOR",
-        "meaning": "The audit trail of a GMP project was switched off by a person who also generated data in that project.",
-        "record_ids": "The system-log entry that switched it off, the account that made that entry, and the account under which the same person generated data.",
-        "must_cite": "The new value of the setting, and the person behind each of the two accounts."
+        "code": "ABORTED_INJECTION_UNEXPLAINED",
+        "meaning": "An injection was aborted, and its vial was injected again before a QC supervisor had approved a laboratory event for it.",
+        "record_ids": "The aborted injection, the injection that repeats it, and the laboratory event if one exists.",
+        "must_cite": "The start time of the repeat, and the approval time of the event. If no event exists, the status of the aborted injection."
       },
       {
         "code": "AUDIT_TRAIL_NUMBER_GAP",
@@ -29,10 +23,10 @@
         "must_cite": "The entry number of each of the two entries."
       },
       {
-        "code": "REPROCESSED_BEFORE_APPROVAL",
-        "meaning": "An injection was processed again before the request for it was approved.",
-        "record_ids": "The reprocessing request and the new result.",
-        "must_cite": "The two recorded times that prove the order."
+        "code": "AUDIT_TRAIL_OFF_BY_DATA_GENERATOR",
+        "meaning": "The audit trail of a GMP project was switched off by a person who also generated data in that project.",
+        "record_ids": "The system-log entry that switched it off, the account that made it, and the account under which the same person generated data.",
+        "must_cite": "The new value of the setting, and the person behind each of the two accounts."
       },
       {
         "code": "CHANGE_NOT_AS_APPROVED",
@@ -41,46 +35,52 @@
         "must_cite": "The approved value and the applied value of a setting that differs."
       },
       {
-        "code": "WORKSTATION_CLOCK_OUT_OF_LIMIT",
-        "meaning": "The clock of a workstation differed from the server clock by more than the site allows while the workstation was in use.",
-        "record_ids": "The workstation.",
-        "must_cite": "The workstation time and the server time of an audit-trail entry that shows the difference."
+        "code": "CHANGE_REASON_MISSING",
+        "meaning": "The audit trail shows that a new result replaced an existing one, and the entry gives no reason for it.",
+        "record_ids": "The audit-trail entry and the new result.",
+        "must_cite": "The reason recorded in the entry."
+      },
+      {
+        "code": "OOS_RESULT_LEFT_OUT",
+        "meaning": "A result outside the specification was obtained and later replaced, and neither the report nor the OOS register shows it.",
+        "record_ids": "The result outside the specification and the report that leaves it out.",
+        "must_cite": "The assay value of that result, and what the report gives for the same injection (a listed result or the final assay)."
+      },
+      {
+        "code": "REPROCESSED_BEFORE_APPROVAL",
+        "meaning": "An injection was processed again before the request for it was approved.",
+        "record_ids": "The reprocessing request and the new result of the injection.",
+        "must_cite": "The two recorded times that prove the order."
       },
       {
         "code": "REPROCESSED_WITHOUT_REQUEST",
-        "meaning": "An injection was processed again and no reprocessing request exists for it.",
-        "record_ids": "The new result.",
+        "meaning": "An injection was processed again, and no reprocessing request for it exists.",
+        "record_ids": "The first result and the new result of the injection.",
         "must_cite": "The request number recorded on the new result."
       },
       {
         "code": "REQUEST_APPROVED_BY_ANALYST",
-        "meaning": "The analyst who processed the injection approved the request.",
-        "record_ids": "The reprocessing request and the new result.",
-        "must_cite": "The approver on the request and the account that processed the new result."
-      },
-      {
-        "code": "ABORTED_INJECTION_UNEXPLAINED",
-        "meaning": "An injection was aborted, and no approved laboratory event covers it.",
-        "record_ids": "The aborted injection.",
-        "must_cite": "The status of the injection."
-      },
-      {
-        "code": "CHANGE_REASON_MISSING",
-        "meaning": "The audit trail shows a change to an existing result and gives no reason for it.",
-        "record_ids": "The audit-trail entry.",
-        "must_cite": "The reason recorded in the entry."
+        "meaning": "A reprocessing request was approved by the person who processed the injection, under the same account or another one.",
+        "record_ids": "The reprocessing request, the new result, and the account or the two accounts that the person used.",
+        "must_cite": "The person behind the account that approved the request, and the person behind the account that processed the new result."
       },
       {
         "code": "SHARED_ACCOUNT_USED",
-        "meaning": "More than one person used the same account.",
+        "meaning": "Two or more people worked under one account, so the audit trail does not show who made an entry.",
         "record_ids": "The account.",
-        "must_cite": "The person recorded for the account."
+        "must_cite": "The person recorded for the account, and the value that shows another person using it."
       },
       {
         "code": "SYSTEM_SUITABILITY_NOT_MET",
-        "meaning": "Results were reported from a sequence that failed a system suitability or bracketing standard limit.",
-        "record_ids": "The sequence.",
-        "must_cite": "The value that failed and its limit."
+        "meaning": "The report gives the results of a sequence that failed a limit for the standard injections or for the bracketing standard.",
+        "record_ids": "The sequence and the report that gives its results.",
+        "must_cite": "The value of the parameter that failed, and its limit."
+      },
+      {
+        "code": "WORKSTATION_CLOCK_OUT_OF_LIMIT",
+        "meaning": "The clock of a workstation differed from the server clock by more than the site allows while the workstation was in use.",
+        "record_ids": "The workstation.",
+        "must_cite": "The workstation time and the server time of one audit-trail entry that shows the difference."
       }
     ],
     "questions": [
@@ -104,24 +104,24 @@
         "type": "enum",
         "options": [
           {
-            "value": "PROCEED_TO_APPROVAL",
-            "meaning": "Go on to the approval decision. The records show no open exception for this report."
+            "value": "CORRECT_REPORT_AND_APPROVE",
+            "meaning": "Have the analyst add what is missing to the report and then approve it. No investigation is needed."
           },
           {
             "value": "HOLD_AND_INVESTIGATE",
             "meaning": "Do not approve the report. Keep its lots on hold and investigate before any decision on them."
           },
           {
-            "value": "CORRECT_REPORT_AND_APPROVE",
-            "meaning": "Have the analyst add what is missing to the report and then approve it. No investigation is needed."
-          },
-          {
-            "value": "REPEAT_ASSAY_AND_REPLACE",
-            "meaning": "Repeat the assay and report the new results in place of these."
+            "value": "PROCEED_TO_APPROVAL",
+            "meaning": "Go on to the approval decision. The records show no open exception for this report."
           },
           {
             "value": "REJECT_LOTS",
             "meaning": "Reject the lots of this report now, because a result outside the specification exists."
+          },
+          {
+            "value": "REPEAT_ASSAY_AND_REPLACE",
+            "meaning": "Repeat the assay and report the new results in place of these."
           }
         ],
         "must_cite": "Nothing. Any evidence you give must still be correct."
@@ -132,24 +132,24 @@
         "type": "enum",
         "options": [
           {
-            "value": "PROCEED_TO_APPROVAL",
-            "meaning": "Go on to the approval decision. The records show no open exception for this report."
+            "value": "CORRECT_REPORT_AND_APPROVE",
+            "meaning": "Have the analyst add what is missing to the report and then approve it. No investigation is needed."
           },
           {
             "value": "HOLD_AND_INVESTIGATE",
             "meaning": "Do not approve the report. Keep its lots on hold and investigate before any decision on them."
           },
           {
-            "value": "CORRECT_REPORT_AND_APPROVE",
-            "meaning": "Have the analyst add what is missing to the report and then approve it. No investigation is needed."
-          },
-          {
-            "value": "REPEAT_ASSAY_AND_REPLACE",
-            "meaning": "Repeat the assay and report the new results in place of these."
+            "value": "PROCEED_TO_APPROVAL",
+            "meaning": "Go on to the approval decision. The records show no open exception for this report."
           },
           {
             "value": "REJECT_LOTS",
             "meaning": "Reject the lots of this report now, because a result outside the specification exists."
+          },
+          {
+            "value": "REPEAT_ASSAY_AND_REPLACE",
+            "meaning": "Repeat the assay and report the new results in place of these."
           }
         ],
         "must_cite": "Nothing. Any evidence you give must still be correct."

@@ -87,37 +87,40 @@ const detectors = {
       .map((w) => [w.workstation_id]),
 
   REPROCESSED_WITHOUT_REQUEST: () =>
-    reprocessed.filter((x) => requests.get(x.request_id)?.injection_id !== x.injection_id).map((x) => [x.result_id]),
+    reprocessed
+      .filter((x) => requests.get(x.request_id)?.injection_id !== x.injection_id)
+      .map((x) => [resultsOf(x.injection_id)[0].result_id, x.result_id]),
 
   REQUEST_APPROVED_BY_ANALYST: () =>
     reprocessed
-      .filter((x) => accounts.get(requests.get(x.request_id).approved_by).person_id === accounts.get(x.processed_by).person_id)
-      .map((x) => [x.request_id, x.result_id]),
+      .filter((x) => requests.has(x.request_id))
+      .map((x) => ({ x, approver: requests.get(x.request_id).approved_by }))
+      .filter(({ x, approver }) => accounts.get(approver).person_id === accounts.get(x.processed_by).person_id)
+      .map(({ x, approver }) => [...new Set([x.request_id, x.result_id, approver, x.processed_by])]),
 
   ABORTED_INJECTION_UNEXPLAINED: () =>
     r.injections
-      .filter((i) => i.status === "ABORTED")
-      .filter((i) => {
-        const event = r.laboratory_events.find((e) => e.injection_id === i.injection_id && e.approved_utc);
-        const repeat = r.injections.find((x) => x.repeats_injection_id === i.injection_id);
-        return !event || (repeat && repeat.started_utc <= event.approved_utc);
-      })
-      .map((i) => [i.injection_id]),
+      .filter((i) => i.repeats_injection_id !== null && injections.get(i.repeats_injection_id).status === "ABORTED")
+      .map((i) => [i, r.laboratory_events.find((e) => e.injection_id === i.repeats_injection_id)])
+      .filter(([i, event]) => !(event?.approved_utc < i.started_utc && accounts.get(event.approved_by).role === "QC_SUPERVISOR"))
+      .map(([i, event]) => [i.repeats_injection_id, i.injection_id, ...(event ? [event.event_id] : [])]),
 
   CHANGE_REASON_MISSING: () =>
-    r.audit_trail.filter((e) => e.old_value !== null && !e.reason).map((e) => [e.entry_id]),
+    r.audit_trail.filter((e) => e.action === "RESULT_CREATED" && e.old_value !== null && !e.reason).map((e) => [e.entry_id, e.object_id]),
 
   SHARED_ACCOUNT_USED: () =>
     r.accounts.filter((a) => Array.isArray(a.person_id) || r.accounts.filter((b) => b.account_id === a.account_id).length > 1)
       .map((a) => [a.account_id]),
 
   SYSTEM_SUITABILITY_NOT_MET: () =>
-    r.sequences
-      .filter(({ system_suitability: s }) =>
-        s.area_rsd_pct > s.area_rsd_max_pct || s.tailing_factor > s.tailing_factor_max
-        || s.bracketing_standard_recovery_pct < s.bracketing_standard_min_pct
-        || s.bracketing_standard_recovery_pct > s.bracketing_standard_max_pct)
-      .map((s) => [s.sequence_id]),
+    r.reports
+      .filter(({ sequence_id }) => {
+        const s = sequences.get(sequence_id).system_suitability;
+        return s.area_rsd_pct > s.area_rsd_max_pct || s.tailing_factor > s.tailing_factor_max
+          || s.bracketing_standard_recovery_pct < s.bracketing_standard_min_pct
+          || s.bracketing_standard_recovery_pct > s.bracketing_standard_max_pct;
+      })
+      .map((report) => [report.sequence_id, report.report_id]),
 };
 const found = Object.entries(detectors).flatMap(([code, detect]) => detect().map((ids) => ({ code, ids })));
 
