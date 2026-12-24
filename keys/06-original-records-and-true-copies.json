@@ -1,0 +1,562 @@
+{
+  "fixture_id": "06-original-records-and-true-copies",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F06-01",
+      "code": "STATIC_COPY_OF_DATA_FILE",
+      "required_record_ids": [
+        "ORG-502",
+        "CPY-603"
+      ],
+      "related_record_ids": [
+        "LOT-61012",
+        "MR-08",
+        "IR-01",
+        "P-41",
+        "P-42",
+        "P-43",
+        "LDS-1",
+        "ARC-2",
+        "CHG-2026-171",
+        "SOP-QA-040"
+      ],
+      "required_evidence": [
+        [
+          "originals[record_id=ORG-502].form"
+        ],
+        [
+          "copies[copy_id=CPY-603].file_format"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "ORG-502 is a spectrum data file. Its only copy, CPY-603, is a PDF. The PDF shows the spectrum, the results, the signatures and the audit trail, and a second person found no difference, but nobody can process it again. SOP-QA-040 rule 3 says that a PDF does not replace such a file. The dissolution file ORG-505 also has a PDF, but a data file is kept next to it.",
+      "citations": [
+        {
+          "source": "21 CFR 211.180(d)",
+          "supports": "Records may be kept as original records or as true copies, meaning accurate reproductions of the original records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.180"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 10",
+          "supports": "The spectral file of an FT-IR instrument is dynamic and can be reprocessed. A static record or printout of it would not satisfy the requirement to keep original records or true copies.",
+          "url": "https://www.fda.gov/media/119267/download"
+        },
+        {
+          "source": "MHRA guidance, GxP Data Integrity Guidance and Definitions (March 2018), section 6.11.2",
+          "supports": "Data must be kept in a dynamic form where this is critical to their integrity or later verification.",
+          "url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F06-02",
+      "code": "ORIGINAL_CHANGED_AFTER_COPY",
+      "required_record_ids": [
+        "ORG-506",
+        "CPY-606"
+      ],
+      "related_record_ids": [
+        "LOT-61026",
+        "P-41",
+        "P-42",
+        "P-43",
+        "LDS-1",
+        "ARC-2",
+        "CHG-2026-171",
+        "SOP-QA-040"
+      ],
+      "required_evidence": [
+        [
+          "originals[record_id=ORG-506].last_changed_utc"
+        ],
+        [
+          "copies[copy_id=CPY-606].made_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The file was copied on 6 October and compared on 7 October. On 22 October a wrong sample weight was corrected, the results were calculated again, and the reviewer signed. The archive still holds only the copy with the old results. ORG-509 also changed after its first copy, but it was copied and compared again.",
+      "citations": [
+        {
+          "source": "21 CFR 211.180(d)",
+          "supports": "Records may be kept as original records or as true copies, meaning accurate reproductions of the original records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.180"
+        },
+        {
+          "source": "MHRA guidance, GxP Data Integrity Guidance and Definitions (March 2018), section 6.11.2",
+          "supports": "A true copy has been verified to have the same information as the original, including the data that describe its context, content and structure.",
+          "url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F06-03",
+      "code": "MIGRATION_PASSED_WITH_LOSS",
+      "required_record_ids": [
+        "MCK-01"
+      ],
+      "related_record_ids": [
+        "MR-03",
+        "MR-07",
+        "MR-14",
+        "MR-06",
+        "MR-18",
+        "KF-02",
+        "GC-01",
+        "HPLC-03",
+        "LOT-61007",
+        "LOT-61012",
+        "LOT-61019",
+        "LOT-61026",
+        "P-41",
+        "P-42",
+        "P-43",
+        "P-44",
+        "P-46",
+        "LDS-1",
+        "CHG-2026-171",
+        "SOP-QA-040"
+      ],
+      "required_evidence": [
+        [
+          "migrated_results[row_id=MR-03].in_lds1.instrument",
+          "migrated_results[row_id=MR-07].in_lds1.instrument",
+          "migrated_results[row_id=MR-14].in_lds1.instrument",
+          "migrated_results[row_id=MR-06].in_lds1.value",
+          "migrated_results[row_id=MR-18].in_lds1.tested_local"
+        ],
+        [
+          "migrated_results[row_id=MR-03].in_lims2.instrument",
+          "migrated_results[row_id=MR-07].in_lims2.instrument",
+          "migrated_results[row_id=MR-14].in_lims2.instrument",
+          "migrated_results[row_id=MR-06].in_lims2.value",
+          "migrated_results[row_id=MR-18].in_lims2.tested_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5",
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "MCK-01 counted the rows and compared the values that read as numbers, and it passed. Three water results lost their instrument, KF-02. One impurity result changed from <0.05 to 0.05, so a result that was too small to measure now reads as a measured value. One ethanol test moved by an hour, because summer time was converted as winter time. None of this is an allowed difference. The two rows that are not in LIMS-2 are no loss: the change record names them as training runs.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 11 (2011), clause 4.8",
+          "supports": "When data move to another format or system, validation should include checks that they are not altered in value or meaning.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        },
+        {
+          "source": "PIC/S guidance PI 041-1 (July 2021), section 9.4, item 2",
+          "supports": "A data migration should include appropriate verification that the migration is complete.",
+          "url": "https://picscheme.org/docview/4234"
+        },
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Input to and output from a computer system must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    {
+      "finding_id": "F06-04",
+      "code": "TYPED_VALUE_DIFFERS_FROM_PRINTOUT",
+      "required_record_ids": [
+        "TE-21",
+        "ORG-503"
+      ],
+      "related_record_ids": [
+        "CPY-609",
+        "LOT-61012",
+        "P-41",
+        "P-42",
+        "P-44",
+        "CHG-2026-171",
+        "SOP-QA-040"
+      ],
+      "required_evidence": [
+        [
+          "typed_entries[entry_id=TE-21].typed_value"
+        ],
+        [
+          "originals[record_id=ORG-503].readings[reading=pH].value"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The printout shows pH 7.28. The typed value is 7.82. Two digits were swapped, and the second person did not notice. Both values are inside the limits, so a limit check would not show the error either. TE-25 had the same mistake, but the comparison found it and it was corrected.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Input to a computer system must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 6",
+          "supports": "Critical data entered manually should get an additional check on their accuracy.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        },
+        {
+          "source": "MHRA guidance, GxP Data Integrity Guidance and Definitions (March 2018), section 6.11.2",
+          "supports": "Manual transcriptions should be verified by a second person or a validated system.",
+          "url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F06-05",
+      "code": "BACKUP_WITHOUT_VALID_RESTORE_TEST",
+      "required_record_ids": [
+        "BKS-LIMS"
+      ],
+      "related_record_ids": [
+        "RST-32",
+        "CHG-2026-188",
+        "P-45",
+        "P-46",
+        "ST-1",
+        "ST-2",
+        "CHG-2026-171",
+        "SOP-QA-040"
+      ],
+      "required_evidence": [
+        [
+          "restore_tests[test_id=RST-32].finished_utc"
+        ],
+        [
+          "change_records[change_id=CHG-2026-188].implemented_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The LIMS-2 backup last passed a restore test on 13 March. The set moved to other storage on 30 October, and it has not been tested since. The test is less than 12 months old, but SOP-QA-040 rule 8 says that a move cancels it. Without LDS-1, LIMS-2 would be the only place that holds the results. The archive set was tested after the move. It failed once because the test server was full, and then it passed.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 11 (2011), clause 7.2",
+          "supports": "The ability to restore backed-up data should be checked during validation and monitored periodically.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        },
+        {
+          "source": "MHRA guidance, GxP Data Integrity Guidance and Definitions (March 2018), section 6.17.2",
+          "supports": "Backup and recovery processes should be validated and periodically tested.",
+          "url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf"
+        },
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Backup data must be exact and complete, and secure from alteration, inadvertent erasure or loss.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    {
+      "finding_id": "F06-06",
+      "code": "DESTRUCTION_DATE_TOO_EARLY",
+      "required_record_ids": [
+        "DSP-71",
+        "LOT-61007"
+      ],
+      "related_record_ids": [
+        "BR-61007",
+        "P-45",
+        "P-47",
+        "CHG-2026-171",
+        "SOP-QA-040"
+      ],
+      "required_evidence": [
+        [
+          "destruction_plan[plan_id=DSP-71].planned_utc"
+        ],
+        [
+          "lots[lot_id=LOT-61007].certified_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The batch was certified on 2 March 2022, so its record must be kept until 2 March 2027. That is later than one year after expiry, which was 31 December 2025. The plan says 18 January 2027, exactly five years after manufacture. The five years were counted from the wrong event.",
+      "citations": [
+        {
+          "source": "EU GMP Chapter 4, 4.11",
+          "supports": "Batch documentation must be kept for one year after the expiry of the batch or at least five years after its certification by the Qualified Person, whichever is longer.",
+          "url": "https://health.ec.europa.eu/document/download/104b3eb8-81a7-4858-9419-cb06562adb66_en?filename=chapter4_01-2011_en.pdf"
+        },
+        {
+          "source": "21 CFR 211.180(a)",
+          "supports": "Batch records must be kept for at least 1 year after the expiration date of the batch.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.180"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "MR-03",
+        "MR-06",
+        "MR-07",
+        "MR-14",
+        "MR-18"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "MR-03, MR-07 and MR-14 name the instrument KF-02 on LDS-1 and none in LIMS-2. MR-06 lost its < sign. MR-18 was tested at 13:20 local time, which is 11:20 UTC, but LIMS-2 says 12:20. Every other difference is on the list of allowed differences. The appearance tests never had an instrument.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 11 (2011), clause 4.8",
+          "supports": "When data move to another format or system, validation should include checks that they are not altered in value or meaning.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        },
+        {
+          "source": "MHRA guidance, GxP Data Integrity Guidance and Definitions (March 2018), section 6.8",
+          "supports": "Migration may change the format of data, but not their content or meaning.",
+          "url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf"
+        }
+      ]
+    },
+    "Q2": {
+      "value": "2030-09-30T23:59:59Z",
+      "required_evidence": [
+        [
+          "lots[lot_id=LOT-61026].expiry_utc"
+        ],
+        [
+          "lots[lot_id=LOT-61026].certified_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "One year after expiry is 30 September 2030 at 23:59:59 UTC. Five years after certification is 12 November 2029. The later one counts.",
+      "citations": [
+        {
+          "source": "EU GMP Chapter 4, 4.11",
+          "supports": "Batch documentation must be kept for one year after the expiry of the batch or at least five years after its certification by the Qualified Person, whichever is longer.",
+          "url": "https://health.ec.europa.eu/document/download/104b3eb8-81a7-4858-9419-cb06562adb66_en?filename=chapter4_01-2011_en.pdf"
+        },
+        {
+          "source": "21 CFR 211.180(a)",
+          "supports": "Batch records must be kept for at least 1 year after the expiration date of the batch.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.180"
+        }
+      ]
+    },
+    "Q3": {
+      "value": [
+        "ORG-501",
+        "ORG-503",
+        "ORG-504",
+        "ORG-505",
+        "ORG-507",
+        "ORG-508",
+        "ORG-509",
+        "ORG-510",
+        "ORG-511",
+        "ORG-512"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Two originals have no true copy. ORG-502 is a data file with only a PDF, and ORG-506 changed after its only copy was made. ORG-508 was copied to another file format, but the copy can be processed again and holds everything else as well. The scans of the paper records are complete. The scan of ORG-503 is a true copy even though the value typed from the paper is wrong.",
+      "citations": [
+        {
+          "source": "21 CFR 211.180(d)",
+          "supports": "Records may be kept as original records or as true copies, meaning accurate reproductions of the original records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.180"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 9",
+          "supports": "Electronic copies can be true copies if they keep the content and meaning of the original, including the metadata and the static or dynamic nature of the record.",
+          "url": "https://www.fda.gov/media/119267/download"
+        }
+      ]
+    },
+    "Q4": {
+      "value": "PAPER_ONLY",
+      "required_evidence": [
+        [
+          "restore_tests[test_id=RST-34].finished_utc"
+        ],
+        [
+          "restore_tests[test_id=RST-32].finished_utc"
+        ],
+        [
+          "change_records[change_id=CHG-2026-188].implemented_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5",
+        "T6"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "Every paper original that is left has a complete scan that a second person compared, and the archive backup passed a restore test after it moved. So rule 1 allows step 6. The wrong pH value in LIMS-2 does not change that, because the scan shows the right one. Step 5 has to wait. Two data files have no true copy, five result rows do not meet rule 6, and the backup of LIMS-2 does not count.",
+      "citations": [
+        {
+          "source": "21 CFR 211.180(d)",
+          "supports": "Records may be kept as original records or as true copies, meaning accurate reproductions of the original records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.180"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 7.2",
+          "supports": "The ability to restore backed-up data should be checked during validation and monitored periodically.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 4.8",
+          "supports": "When data move to another format or system, validation should include checks that they are not altered in value or meaning.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "ORG-501",
+      "why_clean": "Copied as a data file after its last change, and compared."
+    },
+    {
+      "record_id": "CPY-602",
+      "why_clean": "A complete data file, compared by a second person."
+    },
+    {
+      "record_id": "ORG-505",
+      "why_clean": "Its PDF is kept next to a data file that can be processed again."
+    },
+    {
+      "record_id": "CPY-604",
+      "why_clean": "A PDF for reading. CPY-605 is the true copy of the same original."
+    },
+    {
+      "record_id": "CPY-605",
+      "why_clean": "A complete data file, compared by a second person."
+    },
+    {
+      "record_id": "ORG-508",
+      "why_clean": "Copied as a data file in another format, which rule 3 allows."
+    },
+    {
+      "record_id": "CPY-607",
+      "why_clean": "Another file format, but complete, and processed again with the same results."
+    },
+    {
+      "record_id": "ORG-509",
+      "why_clean": "Changed after the first copy, then copied and compared again."
+    },
+    {
+      "record_id": "CPY-608",
+      "why_clean": "Outdated, but replaced by CPY-614."
+    },
+    {
+      "record_id": "CPY-614",
+      "why_clean": "Made after the last change to the original. P-44 made it and P-42 compared it."
+    },
+    {
+      "record_id": "ORG-511",
+      "why_clean": "Destroyed after its scan had been compared, after QA had approved, and while the archive backup still counted."
+    },
+    {
+      "record_id": "CPY-601",
+      "why_clean": "Compared by a second person two days before the paper was destroyed."
+    },
+    {
+      "record_id": "ORG-507",
+      "why_clean": "All 48 pages were scanned after the last entry."
+    },
+    {
+      "record_id": "CPY-611",
+      "why_clean": "Has one page more than the logbook, because of a cover sheet. P-44 compared it but did not make it."
+    },
+    {
+      "record_id": "ORG-504",
+      "why_clean": "The scan is complete, and both weights were typed correctly in grams."
+    },
+    {
+      "record_id": "TE-22",
+      "why_clean": "250.46 mg is 0.2505 g when rounded to four decimal places."
+    },
+    {
+      "record_id": "TE-23",
+      "why_clean": "251.12 mg is 0.2511 g when rounded to four decimal places."
+    },
+    {
+      "record_id": "ORG-510",
+      "why_clean": "The scan is complete, and the value was rounded correctly."
+    },
+    {
+      "record_id": "TE-24",
+      "why_clean": "7.046 is 7.05 when rounded to two decimal places."
+    },
+    {
+      "record_id": "ORG-512",
+      "why_clean": "The scan is complete, and the typed value was corrected."
+    },
+    {
+      "record_id": "TE-25",
+      "why_clean": "Typed wrongly at first, then found in the comparison and corrected with a reason."
+    },
+    {
+      "record_id": "MR-05",
+      "why_clean": "The date looks different because local time became UTC. The moment is the same."
+    },
+    {
+      "record_id": "MR-09",
+      "why_clean": "An appearance test uses no instrument. The field was empty on LDS-1 as well."
+    },
+    {
+      "record_id": "MR-11",
+      "why_clean": "Kept its < sign."
+    },
+    {
+      "record_id": "MR-12",
+      "why_clean": "The unit ppm became mg/kg, which the change record allows. The time is right."
+    },
+    {
+      "record_id": "MR-20",
+      "why_clean": "Kept its instrument."
+    },
+    {
+      "record_id": "BKS-ARC",
+      "why_clean": "Passed a restore test after it moved to other storage."
+    },
+    {
+      "record_id": "RST-33",
+      "why_clean": "Failed because the test server was full. The test was repeated and passed."
+    },
+    {
+      "record_id": "RST-34",
+      "why_clean": "The passed test after the move."
+    },
+    {
+      "record_id": "DSP-72",
+      "why_clean": "Later than five years after certification, which is the later of the two periods."
+    },
+    {
+      "record_id": "DSP-73",
+      "why_clean": "Later than one year after expiry, which is the later of the two periods."
+    },
+    {
+      "record_id": "DSP-74",
+      "why_clean": "No date is planned yet, so none is too early."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
