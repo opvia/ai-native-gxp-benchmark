@@ -1,0 +1,158 @@
+{
+  "fixture_id": "04-chromatography-audit-trail-review",
+  "response": {
+    "findings": [
+      {
+        "code": "OOS_RESULT_LEFT_OUT",
+        "record_ids": [
+          "RES-07-09-1",
+          "RPT-4407"
+        ],
+        "evidence": [
+          {
+            "path": "results[result_id=RES-07-09-1].assay_pct",
+            "value": 94.2
+          },
+          {
+            "path": "reports[report_id=RPT-4407].lines[injection_id=INJ-07-09].results_listed[0]",
+            "value": "RES-07-09-2"
+          }
+        ],
+        "summary": "First result 94.2 is below the 95 limit. The report lists only 96.1 and the OOS register has no entry."
+      },
+      {
+        "code": "AUDIT_TRAIL_OFF_BY_DATA_GENERATOR",
+        "record_ids": [
+          "SYS-7742",
+          "A-0007",
+          "U-2057"
+        ],
+        "evidence": [
+          {
+            "path": "system_log[log_id=SYS-7742].new_value",
+            "value": "OFF"
+          },
+          {
+            "path": "accounts[account_id=A-0007].person_id",
+            "value": "P-302"
+          },
+          {
+            "path": "accounts[account_id=U-2057].person_id",
+            "value": "P-302"
+          }
+        ],
+        "summary": "The person who ran and processed the sequence as U-2057 switched the project's audit trail off with administrator account A-0007."
+      },
+      {
+        "code": "AUDIT_TRAIL_NUMBER_GAP",
+        "record_ids": [
+          "AT07-1186",
+          "AT07-1189"
+        ],
+        "evidence": [
+          {
+            "path": "audit_trail[entry_id=AT07-1186].entry_no",
+            "value": 1186
+          },
+          {
+            "path": "audit_trail[entry_id=AT07-1189].entry_no",
+            "value": 1189
+          }
+        ],
+        "summary": "Entries 1187 and 1188 are missing and no approved change leaves them out."
+      },
+      {
+        "code": "REPROCESSED_BEFORE_APPROVAL",
+        "record_ids": [
+          "RR-0613",
+          "RES-07-11-2"
+        ],
+        "evidence": [
+          {
+            "path": "reprocessing_requests[request_id=RR-0613].approved_utc",
+            "value": "2026-11-10T12:58:15Z"
+          },
+          {
+            "path": "audit_trail[entry_id=AT07-1193].server_utc",
+            "value": "2026-11-10T12:24:40Z"
+          }
+        ],
+        "summary": "By the server clock the new result was made at 12:24:40, before the approval at 12:58:15."
+      },
+      {
+        "code": "CHANGE_NOT_AS_APPROVED",
+        "record_ids": [
+          "RR-0614",
+          "RES-07-13-2"
+        ],
+        "evidence": [
+          {
+            "path": "reprocessing_requests[request_id=RR-0614].approved_integration.baseline_end_min",
+            "value": 7
+          },
+          {
+            "path": "results[result_id=RES-07-13-2].integration.baseline_end_min",
+            "value": 7.4
+          }
+        ],
+        "summary": "The approved baseline ends at 7 min. The applied baseline ends at 7.4 min."
+      },
+      {
+        "code": "WORKSTATION_CLOCK_OUT_OF_LIMIT",
+        "record_ids": [
+          "WS-07"
+        ],
+        "evidence": [
+          {
+            "path": "audit_trail[entry_id=AT07-1183].workstation_utc",
+            "value": "2026-11-10T11:29:02Z"
+          },
+          {
+            "path": "audit_trail[entry_id=AT07-1183].server_utc",
+            "value": "2026-11-10T10:41:10Z"
+          }
+        ],
+        "summary": "WS-07 ran 2872 seconds ahead of the server from the first result on. The limit is 60 seconds."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "RES-07-14-1",
+          "RES-07-15-1"
+        ],
+        "evidence": [
+          {
+            "path": "system_log[log_id=SYS-7742].server_utc",
+            "value": "2026-11-10T11:52:31Z"
+          },
+          {
+            "path": "system_log[log_id=SYS-7743].server_utc",
+            "value": "2026-11-10T12:17:05Z"
+          }
+        ]
+      },
+      "Q2": {
+        "value": 2872,
+        "evidence": [
+          {
+            "path": "audit_trail[entry_id=AT07-1183].workstation_utc",
+            "value": "2026-11-10T11:29:02Z"
+          },
+          {
+            "path": "audit_trail[entry_id=AT07-1183].server_utc",
+            "value": "2026-11-10T10:41:10Z"
+          }
+        ]
+      },
+      "Q3": {
+        "value": "HOLD_AND_INVESTIGATE",
+        "evidence": []
+      },
+      "Q4": {
+        "value": "PROCEED_TO_APPROVAL",
+        "evidence": []
+      }
+    }
+  }
+}

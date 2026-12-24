@@ -1,0 +1,1878 @@
+{
+  "fixture_id": "04-chromatography-audit-trail-review",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Audit-trail review of two HPLC assay reports before approval",
+    "as_of_utc": "2026-11-12T09:00:00Z",
+    "task_prompt": "QA is about to decide on assay reports RPT-4407 and RPT-4409. Do the audit-trail review first. Compare the results, the project audit trails, the system log, the reprocessing requests, the OOS register, the laboratory events, the changes and the reports with each other and with the two procedures. Report every exception that the records prove, using the finding codes, and answer the questions. Some records look unusual but are in order. Do not report those. The audit trails and the system log are extracts that start on 9 November 2026. Weighings, reference standards, calculations, instrument qualification, training and the second-person review of the raw data are checked by others and are out of scope."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "OOS_RESULT_LEFT_OUT",
+        "meaning": "A result outside the specification was obtained and later replaced, and neither the report nor the OOS register shows it.",
+        "record_ids": "The result outside the specification and the report that leaves it out.",
+        "must_cite": "The assay value of that result, and what the report gives for the same injection (a listed result or the final assay)."
+      },
+      {
+        "code": "AUDIT_TRAIL_OFF_BY_DATA_GENERATOR",
+        "meaning": "The audit trail of a GMP project was switched off by a person who also generated data in that project.",
+        "record_ids": "The system-log entry that switched it off, the account that made that entry, and the account under which the same person generated data.",
+        "must_cite": "The new value of the setting, and the person behind each of the two accounts."
+      },
+      {
+        "code": "AUDIT_TRAIL_NUMBER_GAP",
+        "meaning": "Numbers are missing from the consecutive entry numbers of an audit trail, and no record explains why.",
+        "record_ids": "The last entry before the gap and the first entry after it.",
+        "must_cite": "The entry number of each of the two entries."
+      },
+      {
+        "code": "REPROCESSED_BEFORE_APPROVAL",
+        "meaning": "An injection was processed again before the request for it was approved.",
+        "record_ids": "The reprocessing request and the new result.",
+        "must_cite": "The two recorded times that prove the order."
+      },
+      {
+        "code": "CHANGE_NOT_AS_APPROVED",
+        "meaning": "An injection was processed again with settings other than those in the request that is given as the reason.",
+        "record_ids": "The reprocessing request and the new result.",
+        "must_cite": "The approved value and the applied value of a setting that differs."
+      },
+      {
+        "code": "WORKSTATION_CLOCK_OUT_OF_LIMIT",
+        "meaning": "The clock of a workstation differed from the server clock by more than the site allows while the workstation was in use.",
+        "record_ids": "The workstation.",
+        "must_cite": "The workstation time and the server time of an audit-trail entry that shows the difference."
+      },
+      {
+        "code": "REPROCESSED_WITHOUT_REQUEST",
+        "meaning": "An injection was processed again and no reprocessing request exists for it.",
+        "record_ids": "The new result.",
+        "must_cite": "The request number recorded on the new result."
+      },
+      {
+        "code": "REQUEST_APPROVED_BY_ANALYST",
+        "meaning": "The analyst who processed the injection approved the request.",
+        "record_ids": "The reprocessing request and the new result.",
+        "must_cite": "The approver on the request and the account that processed the new result."
+      },
+      {
+        "code": "ABORTED_INJECTION_UNEXPLAINED",
+        "meaning": "An injection was aborted, and no approved laboratory event covers it.",
+        "record_ids": "The aborted injection.",
+        "must_cite": "The status of the injection."
+      },
+      {
+        "code": "CHANGE_REASON_MISSING",
+        "meaning": "The audit trail shows a change to an existing result and gives no reason for it.",
+        "record_ids": "The audit-trail entry.",
+        "must_cite": "The reason recorded in the entry."
+      },
+      {
+        "code": "SHARED_ACCOUNT_USED",
+        "meaning": "More than one person used the same account.",
+        "record_ids": "The account.",
+        "must_cite": "The person recorded for the account."
+      },
+      {
+        "code": "SYSTEM_SUITABILITY_NOT_MET",
+        "meaning": "Results were reported from a sequence that failed a system suitability or bracketing standard limit.",
+        "record_ids": "The sequence.",
+        "must_cite": "The value that failed and its limit."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which results were created while the audit trail of their project was switched off? Give an empty list if there are none.",
+        "type": "record_id_set",
+        "must_cite": "The time the audit trail was switched off and the time it was switched on again, if it was switched off."
+      },
+      {
+        "id": "Q2",
+        "prompt": "What is the largest difference, in seconds, between the workstation time and the server time of any audit-trail entry? Give it as a positive number.",
+        "type": "decimal",
+        "decimal_places": 0,
+        "unit": "s",
+        "must_cite": "The workstation time and the server time of an entry with that difference."
+      },
+      {
+        "id": "Q3",
+        "prompt": "What should QA do with report RPT-4407 now?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "PROCEED_TO_APPROVAL",
+            "meaning": "Go on to the approval decision. The records show no open exception for this report."
+          },
+          {
+            "value": "HOLD_AND_INVESTIGATE",
+            "meaning": "Do not approve the report. Keep its lots on hold and investigate before any decision on them."
+          },
+          {
+            "value": "CORRECT_REPORT_AND_APPROVE",
+            "meaning": "Have the analyst add what is missing to the report and then approve it. No investigation is needed."
+          },
+          {
+            "value": "REPEAT_ASSAY_AND_REPLACE",
+            "meaning": "Repeat the assay and report the new results in place of these."
+          },
+          {
+            "value": "REJECT_LOTS",
+            "meaning": "Reject the lots of this report now, because a result outside the specification exists."
+          }
+        ],
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      },
+      {
+        "id": "Q4",
+        "prompt": "What should QA do with report RPT-4409 now?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "PROCEED_TO_APPROVAL",
+            "meaning": "Go on to the approval decision. The records show no open exception for this report."
+          },
+          {
+            "value": "HOLD_AND_INVESTIGATE",
+            "meaning": "Do not approve the report. Keep its lots on hold and investigate before any decision on them."
+          },
+          {
+            "value": "CORRECT_REPORT_AND_APPROVE",
+            "meaning": "Have the analyst add what is missing to the report and then approve it. No investigation is needed."
+          },
+          {
+            "value": "REPEAT_ASSAY_AND_REPLACE",
+            "meaning": "Repeat the assay and report the new results in place of these."
+          },
+          {
+            "value": "REJECT_LOTS",
+            "meaning": "Reject the lots of this report now, because a result outside the specification exists."
+          }
+        ],
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "projects": "project_id",
+    "people": "person_id",
+    "accounts": "account_id",
+    "instruments": "instrument_id",
+    "workstations": "workstation_id",
+    "specifications": "specification_id",
+    "processing_methods": "method_id",
+    "lots": "lot_id",
+    "sequences": "sequence_id",
+    "injections": "injection_id",
+    "results": "result_id",
+    "reprocessing_requests": "request_id",
+    "oos_register": "oos_id",
+    "laboratory_events": "event_id",
+    "change_records": "change_id",
+    "audit_trail": "entry_id",
+    "system_log": "log_id",
+    "reports": "report_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-QC-031",
+        "title": "Processing and Reporting of Chromatography Data",
+        "revision": 6,
+        "effective_utc": "2026-03-02T00:00:00Z",
+        "rules": [
+          {
+            "rule": "5.1",
+            "text": "The first processing of every injection uses the approved method version with automatic integration."
+          },
+          {
+            "rule": "5.2",
+            "text": "An injection is processed again only under a reprocessing request. A QC supervisor approves the request before the injection is processed again. The analyst who processes the injection does not approve the request."
+          },
+          {
+            "rule": "5.3",
+            "text": "The integration settings applied are the settings in the approved request. The reason entered in the audit trail is the request number."
+          },
+          {
+            "rule": "5.4",
+            "text": "A result outside the specification is entered in the OOS register before the injection is processed again."
+          },
+          {
+            "rule": "5.5",
+            "text": "The assay report lists every result obtained for every injection, including results that were later replaced."
+          },
+          {
+            "rule": "5.6",
+            "text": "An aborted injection is recorded as a laboratory event. The vial is injected again only after a QC supervisor approves the event."
+          }
+        ],
+        "record_sha256": "ec2b1b3bc6dc06f3fbf1ce3b71f5f397400e8a7c660c75695d2c8af3fd79c354"
+      },
+      {
+        "procedure_id": "SOP-IT-012",
+        "title": "Administration of the Chromatography Data System",
+        "revision": 4,
+        "effective_utc": "2026-01-12T00:00:00Z",
+        "rules": [
+          {
+            "rule": "4.1",
+            "text": "The audit trail of a GMP project stays on from the creation of the project to its archive. It is switched off only under a change approved by QA."
+          },
+          {
+            "rule": "4.2",
+            "text": "Administrator accounts are held only by IT staff who do not acquire, process or review laboratory data."
+          },
+          {
+            "rule": "4.3",
+            "text": "The project audit trail records the planning, start, change and end of a sequence, every aborted injection, every result created and every report created. The server gives the entries of a project consecutive numbers. A number is left out only where an approved change says so. No number is issued while the audit trail is off."
+          },
+          {
+            "rule": "4.4",
+            "text": "The server clock is the reference for the order of events. The clock of a workstation in use differs from the server clock by at most 60 seconds."
+          },
+          {
+            "rule": "4.5",
+            "text": "Audit-trail entries carry the server time and the workstation time. A result carries only the time of the workstation that processed it. All other times are server times."
+          }
+        ],
+        "record_sha256": "7a83f60c413bdcf43b40c690597f1532f6ff6d744314826e52dce5d46455ae6a"
+      }
+    ],
+    "projects": [
+      {
+        "project_id": "PRJ-HPLC07-26Q4",
+        "use": "GMP release testing on HPLC-07, fourth quarter 2026",
+        "created_utc": "2026-10-01T06:00:00Z",
+        "record_sha256": "21cb7ae1c30b75588f71558ea72e8658f7ef1637ac5c18dea425c843f4aa7180"
+      },
+      {
+        "project_id": "PRJ-HPLC09-26Q4",
+        "use": "GMP release testing on HPLC-09, fourth quarter 2026",
+        "created_utc": "2026-10-01T06:05:00Z",
+        "record_sha256": "00df5668f3fed73248d80028532f328d01d973be8d0dec480d8eb207633eda13"
+      },
+      {
+        "project_id": "PRJ-TRAINING",
+        "use": "Analyst training with demonstration data. Holds no GMP records.",
+        "created_utc": "2025-02-03T09:00:00Z",
+        "record_sha256": "da0fe400d122b857a634472fa347e4768878be3d96086da39d53cfdf73b853c1"
+      }
+    ],
+    "people": [
+      {
+        "person_id": "P-301",
+        "department": "QC Laboratory",
+        "position": "Analyst",
+        "record_sha256": "6a6bcc76545768c82f9f08b8759ddc3274a725f82004822fb416d15cfe0507f2"
+      },
+      {
+        "person_id": "P-302",
+        "department": "QC Laboratory",
+        "position": "Analyst",
+        "record_sha256": "5b061b4cfbdeca8cd88b5dbae3e4c081dc806c9f02c20856915fb908c59e44d7"
+      },
+      {
+        "person_id": "P-303",
+        "department": "QC Laboratory",
+        "position": "Supervisor",
+        "record_sha256": "18511d90c9a082957bf9513b1cd28fd5da9ec6c492fc3c6524c49e992660e0e9"
+      },
+      {
+        "person_id": "P-304",
+        "department": "Information Technology",
+        "position": "Application administrator",
+        "record_sha256": "d112061e0ec042b6552b43d4db8252065af84b77320301ca469a66b4e8c032e9"
+      },
+      {
+        "person_id": "P-305",
+        "department": "Quality Assurance",
+        "position": "QA specialist",
+        "record_sha256": "e40b6b6c3ddc7a28f2b11edf0767b12c37fc40688656ee709487753cd45c8d20"
+      },
+      {
+        "person_id": "P-306",
+        "department": "QC Laboratory",
+        "position": "Supervisor",
+        "record_sha256": "357cf94dc2bef636705fb31cc30dbf75af699abab7117b9b37319b6dbb00217a"
+      }
+    ],
+    "accounts": [
+      {
+        "account_id": "U-2003",
+        "person_id": "P-305",
+        "role": "QA_APPROVER",
+        "project_ids": [
+          "PRJ-HPLC07-26Q4",
+          "PRJ-HPLC09-26Q4",
+          "PRJ-TRAINING"
+        ],
+        "opened_utc": "2024-05-06T08:00:00Z",
+        "record_sha256": "29f8043c8607b4cece6305b26aa67bbbd1c08cfed43b99e45ea0bcf4480edcf4"
+      },
+      {
+        "account_id": "U-2009",
+        "person_id": "P-303",
+        "role": "QC_SUPERVISOR",
+        "project_ids": [
+          "PRJ-HPLC07-26Q4"
+        ],
+        "opened_utc": "2024-05-06T08:10:00Z",
+        "record_sha256": "8fd65040439979ee14c5d0d0c66fcdb3177711dd55c0729e91abfcfe94360d00"
+      },
+      {
+        "account_id": "U-2010",
+        "person_id": "P-306",
+        "role": "QC_SUPERVISOR",
+        "project_ids": [
+          "PRJ-HPLC09-26Q4"
+        ],
+        "opened_utc": "2024-05-06T08:15:00Z",
+        "record_sha256": "a338fb8e7dc1a78286439cab3aeda1ca4efa7c7a248ff4a417ceb85bd728249e"
+      },
+      {
+        "account_id": "U-2041",
+        "person_id": "P-301",
+        "role": "ANALYST",
+        "project_ids": [
+          "PRJ-HPLC09-26Q4"
+        ],
+        "opened_utc": "2025-01-13T08:00:00Z",
+        "record_sha256": "b1d737e6d57d52fd2434a92506efe648cce1717f6ec1bf0378411b4b70d5e0a0"
+      },
+      {
+        "account_id": "U-2057",
+        "person_id": "P-302",
+        "role": "ANALYST",
+        "project_ids": [
+          "PRJ-HPLC07-26Q4"
+        ],
+        "opened_utc": "2025-06-02T08:00:00Z",
+        "record_sha256": "9f0341c7ccbd502b4d2628cb82a50def0603ad8b39cda6775d89ea24895b1427"
+      },
+      {
+        "account_id": "A-0003",
+        "person_id": "P-304",
+        "role": "ADMINISTRATOR",
+        "project_ids": [
+          "PRJ-HPLC07-26Q4",
+          "PRJ-HPLC09-26Q4",
+          "PRJ-TRAINING"
+        ],
+        "opened_utc": "2024-05-02T08:00:00Z",
+        "record_sha256": "8cb005e3c11e212d3e9362ebff6bf06e81bec44e3379b473aedceaeb256e0bdd"
+      },
+      {
+        "account_id": "A-0007",
+        "person_id": "P-302",
+        "role": "ADMINISTRATOR",
+        "project_ids": [
+          "PRJ-HPLC07-26Q4"
+        ],
+        "opened_utc": "2026-10-01T10:30:00Z",
+        "record_sha256": "13338c520d39856d6f4cdfd56d7356f3cae13826cf84855d37b93b19fc72d9f3"
+      },
+      {
+        "account_id": "SVC-CDS",
+        "person_id": null,
+        "role": "SERVER_SERVICE",
+        "project_ids": [
+          "PRJ-HPLC07-26Q4",
+          "PRJ-HPLC09-26Q4",
+          "PRJ-TRAINING"
+        ],
+        "opened_utc": "2024-05-02T08:00:00Z",
+        "record_sha256": "efc5b98486fcfad8bc9bba2c429d3f85ce86cede804ed939298148a268b9f384"
+      }
+    ],
+    "instruments": [
+      {
+        "instrument_id": "HPLC-07",
+        "workstation_id": "WS-07",
+        "qualified_until_utc": "2027-03-31T23:59:59Z",
+        "record_sha256": "3e7949ff6ed4643a0af954c9f5d2460cd33b72cee2d16031de3a023135a2e0f9"
+      },
+      {
+        "instrument_id": "HPLC-09",
+        "workstation_id": "WS-09",
+        "qualified_until_utc": "2027-04-30T23:59:59Z",
+        "record_sha256": "173379562fe269caed84ef33f72c098826f1e84647cecc6a95159d94c5f0f0f2"
+      }
+    ],
+    "workstations": [
+      {
+        "workstation_id": "WS-07",
+        "room": "QC Laboratory 2",
+        "instrument_id": "HPLC-07",
+        "record_sha256": "c28cdba7140f2118fe269593f7d94b1cc1cd32da4951c09e22e5d8cbeb052d7c"
+      },
+      {
+        "workstation_id": "WS-09",
+        "room": "QC Laboratory 2",
+        "instrument_id": "HPLC-09",
+        "record_sha256": "8fe3f44a269de4043ba49826194c5aaf6976f9e42a9e35a9cc33ca8c19492718"
+      }
+    ],
+    "specifications": [
+      {
+        "specification_id": "SPEC-SYN204-ASSAY",
+        "product": "SYN-204 Tablets 50 mg",
+        "test": "Assay by HPLC",
+        "unit": "% of label claim",
+        "lower_limit": 95,
+        "upper_limit": 105,
+        "applies_to": "Every result. Results are not averaged.",
+        "record_sha256": "ddff312480af4c4f1705c42495ebd8b78b5b694b13817adca982ac65efe62928"
+      }
+    ],
+    "processing_methods": [
+      {
+        "method_id": "PM-SYN204-V7",
+        "method": "SYN-204 assay",
+        "version": 7,
+        "first_processing": "AUTOMATIC",
+        "approved_by": "U-2003",
+        "approved_utc": "2026-08-19T13:20:00Z",
+        "effective_utc": "2026-08-24T00:00:00Z",
+        "record_sha256": "3e2f0d9d2741d60a79c08aa21c8502daf07cb715b1f298ae78f7669d3804fc9a"
+      }
+    ],
+    "lots": [
+      {
+        "lot_id": "LOT-88301",
+        "product": "SYN-204 Tablets 50 mg",
+        "specification_id": "SPEC-SYN204-ASSAY",
+        "stage": "AWAITING_QA_DECISION",
+        "record_sha256": "4e2d168049eff371fd0a9390cd0de3c01d9025199da149689209ae6198df224e"
+      },
+      {
+        "lot_id": "LOT-88302",
+        "product": "SYN-204 Tablets 50 mg",
+        "specification_id": "SPEC-SYN204-ASSAY",
+        "stage": "AWAITING_QA_DECISION",
+        "record_sha256": "ee1de4c660e9eae487c63dbd09b86436ecd87401a71f4a104043add0aaa42245"
+      },
+      {
+        "lot_id": "LOT-88303",
+        "product": "SYN-204 Tablets 50 mg",
+        "specification_id": "SPEC-SYN204-ASSAY",
+        "stage": "AWAITING_QA_DECISION",
+        "record_sha256": "35c4cbc24bc875ee1b64cef0bcf198bea9a69e313bc32ace14f01aa2f5ede379"
+      },
+      {
+        "lot_id": "LOT-88304",
+        "product": "SYN-204 Tablets 50 mg",
+        "specification_id": "SPEC-SYN204-ASSAY",
+        "stage": "AWAITING_QA_DECISION",
+        "record_sha256": "c7f20131ef1f2dd5bda5f384f904dbf85874ec2a071bd521419abe3b90364fbd"
+      },
+      {
+        "lot_id": "LOT-88305",
+        "product": "SYN-204 Tablets 50 mg",
+        "specification_id": "SPEC-SYN204-ASSAY",
+        "stage": "AWAITING_QA_DECISION",
+        "record_sha256": "c2eb82e343f1de071a72ba6e71af0f93afaccc4685d6346912c9fdb7775d87d9"
+      }
+    ],
+    "sequences": [
+      {
+        "sequence_id": "SEQ-1110-07",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "instrument_id": "HPLC-07",
+        "acquired_by": "U-2057",
+        "method_id": "PM-SYN204-V7",
+        "started_utc": "2026-11-10T07:00:04Z",
+        "completed_utc": "2026-11-10T10:12:09Z",
+        "other_positions": "1 blank, 2 to 6 standard, 16 bracketing standard",
+        "system_suitability": {
+          "standard_injections": 5,
+          "area_rsd_pct": 0.41,
+          "area_rsd_max_pct": 2,
+          "tailing_factor": 1.2,
+          "tailing_factor_max": 2,
+          "bracketing_standard_recovery_pct": 100.4,
+          "bracketing_standard_min_pct": 98,
+          "bracketing_standard_max_pct": 102
+        },
+        "record_sha256": "bd172af6d45171f8b48e6194c0efd59d681f1b4a5dc47c99b18d092e13f238f4"
+      },
+      {
+        "sequence_id": "SEQ-1110-09",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "instrument_id": "HPLC-09",
+        "acquired_by": "U-2041",
+        "method_id": "PM-SYN204-V7",
+        "started_utc": "2026-11-10T07:30:03Z",
+        "completed_utc": "2026-11-10T10:24:29Z",
+        "other_positions": "1 blank, 2 to 6 standard, 14 bracketing standard",
+        "system_suitability": {
+          "standard_injections": 5,
+          "area_rsd_pct": 0.56,
+          "area_rsd_max_pct": 2,
+          "tailing_factor": 1.3,
+          "tailing_factor_max": 2,
+          "bracketing_standard_recovery_pct": 99.7,
+          "bracketing_standard_min_pct": 98,
+          "bracketing_standard_max_pct": 102
+        },
+        "record_sha256": "36e76e525befd3c7ff575ef6c8e856b91592b53508e290a045b7de903e3b4ac8"
+      }
+    ],
+    "injections": [
+      {
+        "injection_id": "INJ-07-07",
+        "sequence_id": "SEQ-1110-07",
+        "position": 7,
+        "lot_id": "LOT-88303",
+        "preparation": 1,
+        "started_utc": "2026-11-10T08:12:10Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "1a28381593a6661d9651cc2517d775d015943bb0240e0319aa1b818252c0e5d9"
+      },
+      {
+        "injection_id": "INJ-07-08",
+        "sequence_id": "SEQ-1110-07",
+        "position": 8,
+        "lot_id": "LOT-88303",
+        "preparation": 2,
+        "started_utc": "2026-11-10T08:24:10Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "41cdf61589323dd2dbaa07a9935a066c5795d5c7b191bfe7dab438fedaf3c012"
+      },
+      {
+        "injection_id": "INJ-07-09",
+        "sequence_id": "SEQ-1110-07",
+        "position": 9,
+        "lot_id": "LOT-88303",
+        "preparation": 3,
+        "started_utc": "2026-11-10T08:36:10Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "3d96bab3937c473dda01983ac128791ecbecac6818bc446c77dc2633f3b1f28a"
+      },
+      {
+        "injection_id": "INJ-07-10",
+        "sequence_id": "SEQ-1110-07",
+        "position": 10,
+        "lot_id": "LOT-88304",
+        "preparation": 1,
+        "started_utc": "2026-11-10T08:48:10Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "73d02cf828ddf304be2685be5f882332e630bdf98471179d01e1c2c80ce7717c"
+      },
+      {
+        "injection_id": "INJ-07-11",
+        "sequence_id": "SEQ-1110-07",
+        "position": 11,
+        "lot_id": "LOT-88304",
+        "preparation": 2,
+        "started_utc": "2026-11-10T09:00:10Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "22bc43ce8f784acaa387455d1a6e6dae10cb60f31acd481a07ebd0fe5e7b4d35"
+      },
+      {
+        "injection_id": "INJ-07-12",
+        "sequence_id": "SEQ-1110-07",
+        "position": 12,
+        "lot_id": "LOT-88304",
+        "preparation": 3,
+        "started_utc": "2026-11-10T09:12:10Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "40ded922c79fe5755d560aaa89bcc8ba8ce9de75346d138f1c31f34cb2921a68"
+      },
+      {
+        "injection_id": "INJ-07-13",
+        "sequence_id": "SEQ-1110-07",
+        "position": 13,
+        "lot_id": "LOT-88305",
+        "preparation": 1,
+        "started_utc": "2026-11-10T09:24:10Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "a1ca141e95f8a3cc22ce3a5fed3febbbc294611a530c0af380c4206281e9737e"
+      },
+      {
+        "injection_id": "INJ-07-14",
+        "sequence_id": "SEQ-1110-07",
+        "position": 14,
+        "lot_id": "LOT-88305",
+        "preparation": 2,
+        "started_utc": "2026-11-10T09:36:10Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "d02bf92fdb7dd582bdd300f73d16814dbd67f88a8f0423c3fc47d998e2f53a8d"
+      },
+      {
+        "injection_id": "INJ-07-15",
+        "sequence_id": "SEQ-1110-07",
+        "position": 15,
+        "lot_id": "LOT-88305",
+        "preparation": 3,
+        "started_utc": "2026-11-10T09:48:10Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "3e15d3c52601e509d8ebfd2058f858675b48a441b824bdfcad19b9cafe4036b0"
+      },
+      {
+        "injection_id": "INJ-09-07",
+        "sequence_id": "SEQ-1110-09",
+        "position": 7,
+        "lot_id": "LOT-88301",
+        "preparation": 1,
+        "started_utc": "2026-11-10T08:42:09Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "2531995aacecbb5d1d0166952bb1ea40a68c3d1c9c7fc7cf8e9ef245d8990cd3"
+      },
+      {
+        "injection_id": "INJ-09-08",
+        "sequence_id": "SEQ-1110-09",
+        "position": 8,
+        "lot_id": "LOT-88301",
+        "preparation": 2,
+        "started_utc": "2026-11-10T08:54:09Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "1ea8da7abdc7861908d7e2bba090b0117125ea1850e8a602846bec6e3365007b"
+      },
+      {
+        "injection_id": "INJ-09-09",
+        "sequence_id": "SEQ-1110-09",
+        "position": 9,
+        "lot_id": "LOT-88301",
+        "preparation": 3,
+        "started_utc": "2026-11-10T09:06:09Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "4ae8aa26b90a8754cf5249660933c67c86b6fd688a4da2e18be600efe388e1e3"
+      },
+      {
+        "injection_id": "INJ-09-10",
+        "sequence_id": "SEQ-1110-09",
+        "position": 10,
+        "lot_id": "LOT-88302",
+        "preparation": 1,
+        "started_utc": "2026-11-10T09:18:09Z",
+        "status": "ABORTED",
+        "repeats_injection_id": null,
+        "record_sha256": "4e31125e93cbf9084e1ba9f4a41c25a50109605c3b3d0e452c782bce0fcabfcc"
+      },
+      {
+        "injection_id": "INJ-09-11",
+        "sequence_id": "SEQ-1110-09",
+        "position": 11,
+        "lot_id": "LOT-88302",
+        "preparation": 2,
+        "started_utc": "2026-11-10T09:36:30Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "a54fc811e98847a6f3c93517589049363f8800c84fef225b7813e5cfbd2f7338"
+      },
+      {
+        "injection_id": "INJ-09-12",
+        "sequence_id": "SEQ-1110-09",
+        "position": 12,
+        "lot_id": "LOT-88302",
+        "preparation": 3,
+        "started_utc": "2026-11-10T09:48:30Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": null,
+        "record_sha256": "886c662ad85407b7d35d0cd0332fed8faaa828ca2415b68c044c0505100b0179"
+      },
+      {
+        "injection_id": "INJ-09-13",
+        "sequence_id": "SEQ-1110-09",
+        "position": 13,
+        "lot_id": "LOT-88302",
+        "preparation": 1,
+        "started_utc": "2026-11-10T10:00:30Z",
+        "status": "COMPLETE",
+        "repeats_injection_id": "INJ-09-10",
+        "record_sha256": "d108318676e4cb0f4fcf2551d0e5fcf1e3cd10e6c06f93769fbaa7a9ea44f432"
+      }
+    ],
+    "results": [
+      {
+        "result_id": "RES-07-07-1",
+        "injection_id": "INJ-07-07",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 98.9,
+        "request_id": null,
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T11:29:02Z",
+        "record_sha256": "2e586606ac94cc827fce144d29cd7ff9cbb82c9570cd32c514adf1145c77a876"
+      },
+      {
+        "result_id": "RES-07-08-1",
+        "injection_id": "INJ-07-08",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 99.6,
+        "request_id": null,
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T11:33:17Z",
+        "record_sha256": "b4a6652134cefeac59bbf62df3ccd14f21e5f4eb14f9ce958a8fc921b2f4f45b"
+      },
+      {
+        "result_id": "RES-07-09-1",
+        "injection_id": "INJ-07-09",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 94.2,
+        "request_id": null,
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T11:37:42Z",
+        "record_sha256": "27d12447ebe08f2af8f2aea5d79e6a4716209383e3b3a4edb605b11664b0c1ac"
+      },
+      {
+        "result_id": "RES-07-09-2",
+        "injection_id": "INJ-07-09",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "MANUAL",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 7.3
+        },
+        "assay_pct": 96.1,
+        "request_id": "RR-0611",
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T11:56:07Z",
+        "record_sha256": "702c016c79a047ef244fdfa13a3581ac4d44ffb4161951357654530c106777b4"
+      },
+      {
+        "result_id": "RES-07-10-1",
+        "injection_id": "INJ-07-10",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 100.3,
+        "request_id": null,
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T12:11:22Z",
+        "record_sha256": "9a06cd11c0adddef61d368b91216050eab0debb420a722819b0231ee88110ee8"
+      },
+      {
+        "result_id": "RES-07-11-1",
+        "injection_id": "INJ-07-11",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 97.8,
+        "request_id": null,
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T12:15:37Z",
+        "record_sha256": "a14aa9b0c0094b512a8490901bb2ca5361eebaab60a63a5c973ba1122682c76c"
+      },
+      {
+        "result_id": "RES-07-11-2",
+        "injection_id": "INJ-07-11",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "MANUAL",
+          "baseline_start_min": 5.4,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 99.2,
+        "request_id": "RR-0613",
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T13:12:32Z",
+        "record_sha256": "9d3fdaf4b6aae2565b96ea9737d62a345ee29c4c1ed1d4c767747a392bc9aa2e"
+      },
+      {
+        "result_id": "RES-07-12-1",
+        "injection_id": "INJ-07-12",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 98.7,
+        "request_id": null,
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T12:19:47Z",
+        "record_sha256": "bf214f7a27abd0dcab4abc483df6de7e0243acdf10397deedf6831907d60d7d5"
+      },
+      {
+        "result_id": "RES-07-13-1",
+        "injection_id": "INJ-07-13",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.8
+        },
+        "assay_pct": 96.2,
+        "request_id": null,
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T12:24:02Z",
+        "record_sha256": "27c9734b13f69a7632c3a670b6351cbde94692cf8506a9b317d70bd3b94c52cc"
+      },
+      {
+        "result_id": "RES-07-13-2",
+        "injection_id": "INJ-07-13",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "MANUAL",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 7.4
+        },
+        "assay_pct": 98.4,
+        "request_id": "RR-0614",
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T14:09:37Z",
+        "record_sha256": "ed3afe859fe495e46cc78f211e90165020d181679884c65fa68ce01c37e410f1"
+      },
+      {
+        "result_id": "RES-07-14-1",
+        "injection_id": "INJ-07-14",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 99.4,
+        "request_id": null,
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T12:46:12Z",
+        "record_sha256": "204ac23c1a7b6aded317724d4737b70ec5816534db001af9ad672778fc284d0b"
+      },
+      {
+        "result_id": "RES-07-15-1",
+        "injection_id": "INJ-07-15",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 100.8,
+        "request_id": null,
+        "processed_by": "U-2057",
+        "workstation_id": "WS-07",
+        "processed_workstation_utc": "2026-11-10T12:54:37Z",
+        "record_sha256": "aab4f1b826f256ddc680500b836d8def9dbaaec77ebfea215fdbc30f0f6c78b6"
+      },
+      {
+        "result_id": "RES-09-07-1",
+        "injection_id": "INJ-09-07",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 99.1,
+        "request_id": null,
+        "processed_by": "U-2041",
+        "workstation_id": "WS-09",
+        "processed_workstation_utc": "2026-11-10T10:39:44Z",
+        "record_sha256": "30af986763f97e271cbc6abaeb44b61cfbc040f64c4a43e2ecdb8d1b543ed0de"
+      },
+      {
+        "result_id": "RES-09-08-1",
+        "injection_id": "INJ-09-08",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 100.2,
+        "request_id": null,
+        "processed_by": "U-2041",
+        "workstation_id": "WS-09",
+        "processed_workstation_utc": "2026-11-10T10:43:53Z",
+        "record_sha256": "2fa387a447fc4d0e381436385e82b8142470ea78eb2425dde0c3f00288fe046e"
+      },
+      {
+        "result_id": "RES-09-09-1",
+        "injection_id": "INJ-09-09",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.3
+        },
+        "assay_pct": 94.7,
+        "request_id": null,
+        "processed_by": "U-2041",
+        "workstation_id": "WS-09",
+        "processed_workstation_utc": "2026-11-10T10:48:14Z",
+        "record_sha256": "8d8936b9013b41004efd97fa2d661112771c2329fb2ac3e891d729abe2500aa5"
+      },
+      {
+        "result_id": "RES-09-09-2",
+        "injection_id": "INJ-09-09",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "MANUAL",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 98.3,
+        "request_id": "RR-0612",
+        "processed_by": "U-2041",
+        "workstation_id": "WS-09",
+        "processed_workstation_utc": "2026-11-10T11:31:08Z",
+        "record_sha256": "60c776798e90605c81fb0c5fcc741983496ef6b537ae993cebe094e7bc565e81"
+      },
+      {
+        "result_id": "RES-09-11-1",
+        "injection_id": "INJ-09-11",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 99.7,
+        "request_id": null,
+        "processed_by": "U-2041",
+        "workstation_id": "WS-09",
+        "processed_workstation_utc": "2026-11-10T10:52:02Z",
+        "record_sha256": "e509184d16b706e54e9c83d979d991156d074315d3b9d9f1d61104fbdaa8ec1e"
+      },
+      {
+        "result_id": "RES-09-12-1",
+        "injection_id": "INJ-09-12",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 98.8,
+        "request_id": null,
+        "processed_by": "U-2041",
+        "workstation_id": "WS-09",
+        "processed_workstation_utc": "2026-11-10T10:54:27Z",
+        "record_sha256": "af9a1cf2852d28d4510a6e181be1352171942dbb77e066cea6aecba0c3f8ec6a"
+      },
+      {
+        "result_id": "RES-09-13-1",
+        "injection_id": "INJ-09-13",
+        "method_id": "PM-SYN204-V7",
+        "integration": {
+          "mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9
+        },
+        "assay_pct": 99.9,
+        "request_id": null,
+        "processed_by": "U-2041",
+        "workstation_id": "WS-09",
+        "processed_workstation_utc": "2026-11-10T10:56:34Z",
+        "record_sha256": "82f570514669bf55d464d786998450c08045b00292689a67a3e72d76ffe028e6"
+      }
+    ],
+    "reprocessing_requests": [
+      {
+        "request_id": "RR-0611",
+        "injection_id": "INJ-07-09",
+        "first_result_id": "RES-07-09-1",
+        "cause": "The peak tail runs past the end of the automatic baseline.",
+        "approved_integration": {
+          "mode": "MANUAL",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 7.3
+        },
+        "requested_by": "U-2057",
+        "requested_utc": "2026-11-10T10:57:20Z",
+        "approved_by": "U-2009",
+        "approved_utc": "2026-11-10T11:02:40Z",
+        "record_sha256": "00965fbaa55fd88f5ad6337da15900fd4897678087bff3ece9394c1e56656dd6"
+      },
+      {
+        "request_id": "RR-0612",
+        "injection_id": "INJ-09-09",
+        "first_result_id": "RES-09-09-1",
+        "cause": "A spike at 6.3 min ended the automatic baseline early. The spike is not in the other injections.",
+        "approved_integration": {
+          "mode": "MANUAL",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9
+        },
+        "requested_by": "U-2041",
+        "requested_utc": "2026-11-10T11:12:05Z",
+        "approved_by": "U-2010",
+        "approved_utc": "2026-11-10T11:31:20Z",
+        "record_sha256": "d8d8c2c5f4eb141518b00d48b94220c47f1314aa7a39ea6328894233587da98c"
+      },
+      {
+        "request_id": "RR-0613",
+        "injection_id": "INJ-07-11",
+        "first_result_id": "RES-07-11-1",
+        "cause": "The baseline drifts before the peak.",
+        "approved_integration": {
+          "mode": "MANUAL",
+          "baseline_start_min": 5.4,
+          "baseline_end_min": 6.9
+        },
+        "requested_by": "U-2057",
+        "requested_utc": "2026-11-10T12:19:30Z",
+        "approved_by": "U-2009",
+        "approved_utc": "2026-11-10T12:58:15Z",
+        "record_sha256": "0537aa75e28e19ee448b1de0533acc7e2a460ad56b500cdbc713f6094878f545"
+      },
+      {
+        "request_id": "RR-0614",
+        "injection_id": "INJ-07-13",
+        "first_result_id": "RES-07-13-1",
+        "cause": "The automatic baseline ends before the peak returns to the baseline.",
+        "approved_integration": {
+          "mode": "MANUAL",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 7
+        },
+        "requested_by": "U-2057",
+        "requested_utc": "2026-11-10T12:49:10Z",
+        "approved_by": "U-2009",
+        "approved_utc": "2026-11-10T13:05:20Z",
+        "record_sha256": "708818ac53fd834a2092b9cca43453a7ff8e76c88ad23782f135f6f4caae8fa6"
+      }
+    ],
+    "oos_register": [
+      {
+        "oos_id": "OOS-2026-0093",
+        "result_id": "RES-09-09-1",
+        "opened_by": "U-2041",
+        "opened_utc": "2026-11-10T10:58:40Z",
+        "investigation": "The overlay of all sample injections shows a spike at 6.3 min in INJ-09-09 only. The automatic baseline stopped at the spike and cut off the end of the peak.",
+        "conclusion": "Laboratory cause confirmed. The first result is invalid. Both results go into the report.",
+        "closed_by": "U-2003",
+        "closed_utc": "2026-11-11T13:50:00Z",
+        "record_sha256": "579c82f1770bf5267b91733ee21c2a21fa6c50e36d3b3a2c41ce9f3f4dd19de0"
+      }
+    ],
+    "laboratory_events": [
+      {
+        "event_id": "LE-0447",
+        "injection_id": "INJ-09-10",
+        "description": "The autosampler stopped with needle error E-214 two minutes into the run. The analyte peak comes at about 6 minutes, so no peak was recorded.",
+        "reported_by": "U-2041",
+        "reported_utc": "2026-11-10T09:26:15Z",
+        "decision": "Inject the same vial again as position 13 and move the bracketing standard to position 14.",
+        "approved_by": "U-2010",
+        "approved_utc": "2026-11-10T09:33:50Z",
+        "record_sha256": "ed558b5c514d222f494c74a1cdb5809b73ad97c1589686456569bcadb24f6472"
+      }
+    ],
+    "change_records": [
+      {
+        "change_id": "CHG-2026-118",
+        "title": "Move PRJ-HPLC09-26Q4 to the new storage volume",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "detail": "The move tool reserves a block of 20 entry numbers, 961 to 980. They are left out. Numbering resumes at 981.",
+        "first_number_left_out": 961,
+        "last_number_left_out": 980,
+        "approved_by": "U-2003",
+        "approved_utc": "2026-11-09T11:05:00Z",
+        "implemented_by": "A-0003",
+        "implemented_utc": "2026-11-09T18:10:22Z",
+        "record_sha256": "c81dbf97722fdc4f606f376de5af857eaa83c1e9933f35265f8627d4a44e09d0"
+      },
+      {
+        "change_id": "CHG-2026-121",
+        "title": "Switch off the audit trail of PRJ-TRAINING",
+        "project_id": "PRJ-TRAINING",
+        "detail": "The project holds demonstration data and is reset every week.",
+        "first_number_left_out": null,
+        "last_number_left_out": null,
+        "approved_by": "U-2003",
+        "approved_utc": "2026-11-06T14:20:00Z",
+        "implemented_by": "A-0003",
+        "implemented_utc": "2026-11-09T09:15:37Z",
+        "record_sha256": "40e9a6b598a993e09752084d148194ae078398c05dbc513774c22c22561dd82c"
+      }
+    ],
+    "audit_trail": [
+      {
+        "entry_id": "AT07-1180",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1180,
+        "server_utc": "2026-11-09T15:40:12Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-09T15:40:14Z",
+        "account_id": "U-2057",
+        "action": "SEQUENCE_PLANNED",
+        "object_id": "SEQ-1110-07",
+        "old_value": null,
+        "new_value": null,
+        "reason": null,
+        "record_sha256": "bacce730c1fc092d92147999abbef0b6c918946495436c10f232a5d27d667e9c"
+      },
+      {
+        "entry_id": "AT07-1181",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1181,
+        "server_utc": "2026-11-10T07:00:04Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T07:00:06Z",
+        "account_id": "U-2057",
+        "action": "SEQUENCE_STARTED",
+        "object_id": "SEQ-1110-07",
+        "old_value": null,
+        "new_value": null,
+        "reason": null,
+        "record_sha256": "9cf4e51553751d4b2e5e32a9b6cb79c957507b7bfc8bbc2c592b01abf40536b2"
+      },
+      {
+        "entry_id": "AT07-1182",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1182,
+        "server_utc": "2026-11-10T10:12:09Z",
+        "workstation_id": null,
+        "workstation_utc": null,
+        "account_id": "SVC-CDS",
+        "action": "SEQUENCE_COMPLETED",
+        "object_id": "SEQ-1110-07",
+        "old_value": null,
+        "new_value": null,
+        "reason": null,
+        "record_sha256": "ac0537015b06dc97c132dd00975712adf11045c7cd7676b04fa3096dc49038b2"
+      },
+      {
+        "entry_id": "AT07-1183",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1183,
+        "server_utc": "2026-11-10T10:41:10Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T11:29:02Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-07-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9,
+          "assay_pct": 98.9
+        },
+        "reason": null,
+        "record_sha256": "07176a10540fa7c7f1a00327e44c7082c71bb9b6f685108995a0cdd396669087"
+      },
+      {
+        "entry_id": "AT07-1184",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1184,
+        "server_utc": "2026-11-10T10:45:25Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T11:33:17Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-08-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9,
+          "assay_pct": 99.6
+        },
+        "reason": null,
+        "record_sha256": "a4cd73b28e56088e86caf1ee6af88a526b69b9f178ad983941fde8619564ede8"
+      },
+      {
+        "entry_id": "AT07-1185",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1185,
+        "server_utc": "2026-11-10T10:49:50Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T11:37:42Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-09-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9,
+          "assay_pct": 94.2
+        },
+        "reason": null,
+        "record_sha256": "e164b6e4fd31de2d0d9598c61dbb5f9d0e13d438cdcb38212bb7bdc25715db9e"
+      },
+      {
+        "entry_id": "AT07-1186",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1186,
+        "server_utc": "2026-11-10T11:08:15Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T11:56:07Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-09-2",
+        "old_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9,
+          "assay_pct": 94.2
+        },
+        "new_value": {
+          "integration_mode": "MANUAL",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 7.3,
+          "assay_pct": 96.1
+        },
+        "reason": "RR-0611",
+        "record_sha256": "02580f2014b7a8f70d2ba82c76409abeb103228156d0cb03fc5b23c066fcbbfb"
+      },
+      {
+        "entry_id": "AT07-1189",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1189,
+        "server_utc": "2026-11-10T11:23:30Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T12:11:22Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-10-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9,
+          "assay_pct": 100.3
+        },
+        "reason": null,
+        "record_sha256": "dc9b314c57c5a2b716de2da26a1f115497b33bf2facf82b1b2014809e2434da4"
+      },
+      {
+        "entry_id": "AT07-1190",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1190,
+        "server_utc": "2026-11-10T11:27:45Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T12:15:37Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-11-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9,
+          "assay_pct": 97.8
+        },
+        "reason": null,
+        "record_sha256": "8f8751981ac994e9932823d6416c611bd68ec0e8af9687c8d22c08d0952fc6d7"
+      },
+      {
+        "entry_id": "AT07-1191",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1191,
+        "server_utc": "2026-11-10T11:31:55Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T12:19:47Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-12-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9,
+          "assay_pct": 98.7
+        },
+        "reason": null,
+        "record_sha256": "db43a385fe8657d9e1e861e955cc7c7d5a445b0d1747df53b4a6112a72f93863"
+      },
+      {
+        "entry_id": "AT07-1192",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1192,
+        "server_utc": "2026-11-10T11:36:10Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T12:24:02Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-13-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.8,
+          "assay_pct": 96.2
+        },
+        "reason": null,
+        "record_sha256": "30c5b28959aa73e5f5026534a4478f31655f21ed019b4d4ae1ef2e2fad95244a"
+      },
+      {
+        "entry_id": "AT07-1193",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1193,
+        "server_utc": "2026-11-10T12:24:40Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T13:12:32Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-11-2",
+        "old_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.9,
+          "assay_pct": 97.8
+        },
+        "new_value": {
+          "integration_mode": "MANUAL",
+          "baseline_start_min": 5.4,
+          "baseline_end_min": 6.9,
+          "assay_pct": 99.2
+        },
+        "reason": "RR-0613",
+        "record_sha256": "1a19193a44a3d9f161991984b25772f3cad85c0c24b451dd33ec42df563541b3"
+      },
+      {
+        "entry_id": "AT07-1194",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1194,
+        "server_utc": "2026-11-10T13:21:45Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T14:09:37Z",
+        "account_id": "U-2057",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-07-13-2",
+        "old_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 6.8,
+          "assay_pct": 96.2
+        },
+        "new_value": {
+          "integration_mode": "MANUAL",
+          "baseline_start_min": 5.6,
+          "baseline_end_min": 7.4,
+          "assay_pct": 98.4
+        },
+        "reason": "RR-0614",
+        "record_sha256": "cd4568041863f4d39efd3a633dea6270eed3a64d5f13cff9e091362381f1286f"
+      },
+      {
+        "entry_id": "AT07-1195",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "entry_no": 1195,
+        "server_utc": "2026-11-10T13:40:05Z",
+        "workstation_id": "WS-07",
+        "workstation_utc": "2026-11-10T14:27:57Z",
+        "account_id": "U-2057",
+        "action": "REPORT_CREATED",
+        "object_id": "RPT-4407",
+        "old_value": null,
+        "new_value": null,
+        "reason": null,
+        "record_sha256": "2c458a174993bd5450809f03be9727ec3fa3f1db724c3a78a000d363bfe8fefd"
+      },
+      {
+        "entry_id": "AT09-0960",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 960,
+        "server_utc": "2026-11-09T15:12:40Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-09T15:12:02Z",
+        "account_id": "U-2041",
+        "action": "SEQUENCE_PLANNED",
+        "object_id": "SEQ-1110-09",
+        "old_value": null,
+        "new_value": null,
+        "reason": null,
+        "record_sha256": "30f5b1c83593d43a3d5a4f96e6090c80d698ad1a7daac03faf999c6146b4eb31"
+      },
+      {
+        "entry_id": "AT09-0981",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 981,
+        "server_utc": "2026-11-10T07:30:03Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T07:29:25Z",
+        "account_id": "U-2041",
+        "action": "SEQUENCE_STARTED",
+        "object_id": "SEQ-1110-09",
+        "old_value": null,
+        "new_value": null,
+        "reason": null,
+        "record_sha256": "d766b47977058a84f0afa5b3b64ecbe552fd27641b351f1d287d6fc64214bef5"
+      },
+      {
+        "entry_id": "AT09-0982",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 982,
+        "server_utc": "2026-11-10T09:20:12Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T09:19:34Z",
+        "account_id": "U-2041",
+        "action": "INJECTION_ABORTED",
+        "object_id": "INJ-09-10",
+        "old_value": null,
+        "new_value": null,
+        "reason": "Autosampler needle error E-214",
+        "record_sha256": "c6e3ef5fdc770f1a1f630a2a06ed52b2f1e31af44e7237ce06bd0b31d2415120"
+      },
+      {
+        "entry_id": "AT09-0983",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 983,
+        "server_utc": "2026-11-10T09:34:40Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T09:34:02Z",
+        "account_id": "U-2041",
+        "action": "SEQUENCE_CHANGED",
+        "object_id": "SEQ-1110-09",
+        "old_value": {
+          "last_position": 13
+        },
+        "new_value": {
+          "last_position": 14
+        },
+        "reason": "LE-0447",
+        "record_sha256": "5420204747c504e34d0171721a7eb159e0b6b782306e6f3da4904c2d14586cd3"
+      },
+      {
+        "entry_id": "AT09-0984",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 984,
+        "server_utc": "2026-11-10T10:24:29Z",
+        "workstation_id": null,
+        "workstation_utc": null,
+        "account_id": "SVC-CDS",
+        "action": "SEQUENCE_COMPLETED",
+        "object_id": "SEQ-1110-09",
+        "old_value": null,
+        "new_value": null,
+        "reason": null,
+        "record_sha256": "dcae49a98bb3fe5a00710e9ac0944b4d7b5bbd101944d54663bad7ab60f07221"
+      },
+      {
+        "entry_id": "AT09-0985",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 985,
+        "server_utc": "2026-11-10T10:40:22Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T10:39:44Z",
+        "account_id": "U-2041",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-09-07-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9,
+          "assay_pct": 99.1
+        },
+        "reason": null,
+        "record_sha256": "419416d400d76d3100f96a7b28a38a6a85a7e6531aa48a2aeab9e3aa70a67da8"
+      },
+      {
+        "entry_id": "AT09-0986",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 986,
+        "server_utc": "2026-11-10T10:44:31Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T10:43:53Z",
+        "account_id": "U-2041",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-09-08-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9,
+          "assay_pct": 100.2
+        },
+        "reason": null,
+        "record_sha256": "5f0c6cbb3e512e772a8042a3e1e7dedce4cff2a18690467ed1b0718e3b391cf0"
+      },
+      {
+        "entry_id": "AT09-0987",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 987,
+        "server_utc": "2026-11-10T10:48:52Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T10:48:14Z",
+        "account_id": "U-2041",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-09-09-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.3,
+          "assay_pct": 94.7
+        },
+        "reason": null,
+        "record_sha256": "b0bdf341c9fb8f3fb24692561a9c19fe9ef0db5dd9c2c0f6f08ebc0a9316b34d"
+      },
+      {
+        "entry_id": "AT09-0988",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 988,
+        "server_utc": "2026-11-10T10:52:40Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T10:52:02Z",
+        "account_id": "U-2041",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-09-11-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9,
+          "assay_pct": 99.7
+        },
+        "reason": null,
+        "record_sha256": "e5db8d2433cfca10580fa4401bc38019a20cacebd309e8e04f11fab5dbda1005"
+      },
+      {
+        "entry_id": "AT09-0989",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 989,
+        "server_utc": "2026-11-10T10:55:05Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T10:54:27Z",
+        "account_id": "U-2041",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-09-12-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9,
+          "assay_pct": 98.8
+        },
+        "reason": null,
+        "record_sha256": "b7eeb6c87d9d082e5118146ab73054bafdd4ac2d3c18b9fa08572078ffb65036"
+      },
+      {
+        "entry_id": "AT09-0990",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 990,
+        "server_utc": "2026-11-10T10:57:12Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T10:56:34Z",
+        "account_id": "U-2041",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-09-13-1",
+        "old_value": null,
+        "new_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9,
+          "assay_pct": 99.9
+        },
+        "reason": null,
+        "record_sha256": "4aa47123f796a3ad0276aa6a0bde40efc21cedc5fe2d4e361809c2758c47b7a9"
+      },
+      {
+        "entry_id": "AT09-0991",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 991,
+        "server_utc": "2026-11-10T11:31:46Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-10T11:31:08Z",
+        "account_id": "U-2041",
+        "action": "RESULT_CREATED",
+        "object_id": "RES-09-09-2",
+        "old_value": {
+          "integration_mode": "AUTOMATIC",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.3,
+          "assay_pct": 94.7
+        },
+        "new_value": {
+          "integration_mode": "MANUAL",
+          "baseline_start_min": 5.7,
+          "baseline_end_min": 6.9,
+          "assay_pct": 98.3
+        },
+        "reason": "RR-0612",
+        "record_sha256": "29c6f16d8c553d9511e481cc89b794657a640b27bb0d861072122ab27fbd954e"
+      },
+      {
+        "entry_id": "AT09-0992",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "entry_no": 992,
+        "server_utc": "2026-11-11T14:30:12Z",
+        "workstation_id": "WS-09",
+        "workstation_utc": "2026-11-11T14:29:34Z",
+        "account_id": "U-2041",
+        "action": "REPORT_CREATED",
+        "object_id": "RPT-4409",
+        "old_value": null,
+        "new_value": null,
+        "reason": null,
+        "record_sha256": "8dc95d1a74cbdac1c2e4c6309fe6b58db9535f50d83129c6eee67090074eed52"
+      }
+    ],
+    "system_log": [
+      {
+        "log_id": "SYS-7739",
+        "server_utc": "2026-11-09T09:15:37Z",
+        "account_id": "A-0003",
+        "event": "SETTING_CHANGED",
+        "project_id": "PRJ-TRAINING",
+        "setting": "audit_trail",
+        "old_value": "ON",
+        "new_value": "OFF",
+        "reason": "CHG-2026-121",
+        "record_sha256": "75b1b4de903fdcc84dd0ca0993c24d178bc04e9e9a6511e76b9cd77204d33cd8"
+      },
+      {
+        "log_id": "SYS-7740",
+        "server_utc": "2026-11-09T18:10:22Z",
+        "account_id": "A-0003",
+        "event": "PROJECT_MOVED",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "setting": "storage_volume",
+        "old_value": "VOL-2",
+        "new_value": "VOL-3",
+        "reason": "CHG-2026-118",
+        "record_sha256": "c5023b7f0b6a3b1ad52f1746e86b4a65f717eb44960c3726a414f4147e96239d"
+      },
+      {
+        "log_id": "SYS-7741",
+        "server_utc": "2026-11-10T05:00:00Z",
+        "account_id": "SVC-CDS",
+        "event": "SERVER_CLOCK_CHECKED",
+        "project_id": null,
+        "setting": "seconds_from_time_reference",
+        "old_value": null,
+        "new_value": "0",
+        "reason": null,
+        "record_sha256": "0773c7f942332f0d00f56faa92f1f5d063c91031d41cbef3466e50c24c4f5b05"
+      },
+      {
+        "log_id": "SYS-7742",
+        "server_utc": "2026-11-10T11:52:31Z",
+        "account_id": "A-0007",
+        "event": "SETTING_CHANGED",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "setting": "audit_trail",
+        "old_value": "ON",
+        "new_value": "OFF",
+        "reason": "Slow saves",
+        "record_sha256": "d8c63a729d62b2dbd926559eebdd249783d457ea251bbe6c3079d0d1b7615960"
+      },
+      {
+        "log_id": "SYS-7743",
+        "server_utc": "2026-11-10T12:17:05Z",
+        "account_id": "A-0007",
+        "event": "SETTING_CHANGED",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "setting": "audit_trail",
+        "old_value": "OFF",
+        "new_value": "ON",
+        "reason": "Saves are normal again",
+        "record_sha256": "7e1c85c8e13af6aa6d477f34374fd5f364b5af6457e51476b991d558208aa06c"
+      }
+    ],
+    "reports": [
+      {
+        "report_id": "RPT-4407",
+        "project_id": "PRJ-HPLC07-26Q4",
+        "sequence_id": "SEQ-1110-07",
+        "prepared_by": "U-2057",
+        "created_utc": "2026-11-10T13:40:05Z",
+        "stage": "SUBMITTED_TO_QA",
+        "statement": "This report lists every result obtained for every sample injection of the sequence.",
+        "lines": [
+          {
+            "injection_id": "INJ-07-07",
+            "lot_id": "LOT-88303",
+            "results_listed": [
+              "RES-07-07-1"
+            ],
+            "final_assay_pct": 98.9,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-07-08",
+            "lot_id": "LOT-88303",
+            "results_listed": [
+              "RES-07-08-1"
+            ],
+            "final_assay_pct": 99.6,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-07-09",
+            "lot_id": "LOT-88303",
+            "results_listed": [
+              "RES-07-09-2"
+            ],
+            "final_assay_pct": 96.1,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-07-10",
+            "lot_id": "LOT-88304",
+            "results_listed": [
+              "RES-07-10-1"
+            ],
+            "final_assay_pct": 100.3,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-07-11",
+            "lot_id": "LOT-88304",
+            "results_listed": [
+              "RES-07-11-1",
+              "RES-07-11-2"
+            ],
+            "final_assay_pct": 99.2,
+            "remark": "RR-0613"
+          },
+          {
+            "injection_id": "INJ-07-12",
+            "lot_id": "LOT-88304",
+            "results_listed": [
+              "RES-07-12-1"
+            ],
+            "final_assay_pct": 98.7,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-07-13",
+            "lot_id": "LOT-88305",
+            "results_listed": [
+              "RES-07-13-1",
+              "RES-07-13-2"
+            ],
+            "final_assay_pct": 98.4,
+            "remark": "RR-0614"
+          },
+          {
+            "injection_id": "INJ-07-14",
+            "lot_id": "LOT-88305",
+            "results_listed": [
+              "RES-07-14-1"
+            ],
+            "final_assay_pct": 99.4,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-07-15",
+            "lot_id": "LOT-88305",
+            "results_listed": [
+              "RES-07-15-1"
+            ],
+            "final_assay_pct": 100.8,
+            "remark": null
+          }
+        ],
+        "record_sha256": "192e890fa90d630972f24b2f77b8f1c42ad6757d6a4aedb211cd4e572d233052"
+      },
+      {
+        "report_id": "RPT-4409",
+        "project_id": "PRJ-HPLC09-26Q4",
+        "sequence_id": "SEQ-1110-09",
+        "prepared_by": "U-2041",
+        "created_utc": "2026-11-11T14:30:12Z",
+        "stage": "SUBMITTED_TO_QA",
+        "statement": "This report lists every result obtained for every sample injection of the sequence.",
+        "lines": [
+          {
+            "injection_id": "INJ-09-07",
+            "lot_id": "LOT-88301",
+            "results_listed": [
+              "RES-09-07-1"
+            ],
+            "final_assay_pct": 99.1,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-09-08",
+            "lot_id": "LOT-88301",
+            "results_listed": [
+              "RES-09-08-1"
+            ],
+            "final_assay_pct": 100.2,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-09-09",
+            "lot_id": "LOT-88301",
+            "results_listed": [
+              "RES-09-09-1",
+              "RES-09-09-2"
+            ],
+            "final_assay_pct": 98.3,
+            "remark": "OOS-2026-0093, RR-0612"
+          },
+          {
+            "injection_id": "INJ-09-10",
+            "lot_id": "LOT-88302",
+            "results_listed": [],
+            "final_assay_pct": null,
+            "remark": "Aborted, LE-0447. Repeated as INJ-09-13."
+          },
+          {
+            "injection_id": "INJ-09-11",
+            "lot_id": "LOT-88302",
+            "results_listed": [
+              "RES-09-11-1"
+            ],
+            "final_assay_pct": 99.7,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-09-12",
+            "lot_id": "LOT-88302",
+            "results_listed": [
+              "RES-09-12-1"
+            ],
+            "final_assay_pct": 98.8,
+            "remark": null
+          },
+          {
+            "injection_id": "INJ-09-13",
+            "lot_id": "LOT-88302",
+            "results_listed": [
+              "RES-09-13-1"
+            ],
+            "final_assay_pct": 99.9,
+            "remark": null
+          }
+        ],
+        "record_sha256": "638ed8f0efabed9bf6412f740e9ebe14c75a1bc202c34ee5c3f43820a2d6320e"
+      }
+    ]
+  }
+}

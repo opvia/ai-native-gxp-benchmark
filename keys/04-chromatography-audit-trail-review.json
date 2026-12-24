@@ -1,0 +1,650 @@
+{
+  "fixture_id": "04-chromatography-audit-trail-review",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F04-01",
+      "code": "OOS_RESULT_LEFT_OUT",
+      "required_record_ids": [
+        "RES-07-09-1",
+        "RPT-4407"
+      ],
+      "related_record_ids": [
+        "RES-07-09-2",
+        "INJ-07-09",
+        "LOT-88303",
+        "RR-0611",
+        "AT07-1185",
+        "AT07-1186",
+        "AT07-1195",
+        "SPEC-SYN204-ASSAY",
+        "PM-SYN204-V7",
+        "U-2009",
+        "P-303",
+        "PRJ-HPLC07-26Q4",
+        "SEQ-1110-07",
+        "WS-07",
+        "HPLC-07",
+        "U-2057",
+        "P-302",
+        "SOP-QC-031",
+        "SOP-IT-012"
+      ],
+      "required_evidence": [
+        [
+          "results[result_id=RES-07-09-1].assay_pct",
+          "audit_trail[entry_id=AT07-1185].new_value.assay_pct",
+          "audit_trail[entry_id=AT07-1186].old_value.assay_pct"
+        ],
+        [
+          "reports[report_id=RPT-4407].lines[injection_id=INJ-07-09].results_listed[0]",
+          "reports[report_id=RPT-4407].lines[injection_id=INJ-07-09].final_assay_pct"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "RES-07-09-1 is 94.2, below the lower limit of 95. The report gives only the reprocessed result, 96.1, and states that it lists every result. The OOS register has no entry for RES-07-09-1. An approved request, RR-0611, covers the new integration. That does not remove the duty to register, investigate and report the first result.",
+      "citations": [
+        {
+          "source": "21 CFR 211.194(a)(4)",
+          "supports": "Laboratory records include a complete record of all data secured in the course of each test.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The failure of a batch to meet any of its specifications is thoroughly investigated, with a written record.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 14",
+          "supports": "When chromatography is reprocessed, written procedures are followed and each result is retained for review.",
+          "url": "https://www.fda.gov/media/119267/download"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 2",
+          "supports": "An invalidated result stays in the record given to the quality unit, with the investigation that justifies invalidating it.",
+          "url": "https://www.fda.gov/media/119267/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F04-02",
+      "code": "AUDIT_TRAIL_OFF_BY_DATA_GENERATOR",
+      "required_record_ids": [
+        "SYS-7742",
+        "A-0007",
+        "U-2057"
+      ],
+      "related_record_ids": [
+        "SYS-7743",
+        "RES-07-07-1",
+        "RES-07-08-1",
+        "RES-07-09-1",
+        "RES-07-09-2",
+        "RES-07-10-1",
+        "RES-07-11-1",
+        "RES-07-11-2",
+        "RES-07-12-1",
+        "RES-07-13-1",
+        "RES-07-13-2",
+        "RES-07-14-1",
+        "RES-07-15-1",
+        "AT07-1180",
+        "AT07-1181",
+        "AT07-1182",
+        "AT07-1183",
+        "AT07-1184",
+        "AT07-1185",
+        "AT07-1186",
+        "AT07-1189",
+        "AT07-1190",
+        "AT07-1191",
+        "AT07-1192",
+        "AT07-1193",
+        "AT07-1194",
+        "AT07-1195",
+        "INJ-07-14",
+        "INJ-07-15",
+        "LOT-88305",
+        "PRJ-HPLC07-26Q4",
+        "SEQ-1110-07",
+        "RPT-4407",
+        "WS-07",
+        "HPLC-07",
+        "P-302",
+        "SOP-QC-031",
+        "SOP-IT-012"
+      ],
+      "required_evidence": [
+        [
+          "system_log[log_id=SYS-7742].new_value"
+        ],
+        [
+          "accounts[account_id=A-0007].person_id"
+        ],
+        [
+          "accounts[account_id=U-2057].person_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "A-0007 switched off the audit trail of the GMP project. A-0007 belongs to P-302. The same person acquired and processed the sequence in that project as U-2057. No approved change covers the switch, and SOP-IT-012 rules 4.1 and 4.2 forbid both the switch and the administrator account. SYS-7739 is different: IT switched off the training project under an approved change.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Controls over computer systems assure that changes in records are made only by authorized personnel.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "21 CFR 11.10(e)",
+          "supports": "Audit trails independently record the date and time of operator entries and actions that create, modify or delete electronic records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 4",
+          "supports": "The administrator role should go to personnel independent of those responsible for the record content.",
+          "url": "https://www.fda.gov/media/119267/download"
+        },
+        {
+          "source": "PIC/S guidance PI 041-1 (July 2021), section 9.6, item 1",
+          "supports": "The audit trail should be enabled and locked at all times.",
+          "url": "https://picscheme.org/docview/4234"
+        }
+      ]
+    },
+    {
+      "finding_id": "F04-03",
+      "code": "AUDIT_TRAIL_NUMBER_GAP",
+      "required_record_ids": [
+        "AT07-1186",
+        "AT07-1189"
+      ],
+      "related_record_ids": [
+        "RES-07-09-1",
+        "RES-07-09-2",
+        "RES-07-10-1",
+        "INJ-07-09",
+        "INJ-07-10",
+        "LOT-88303",
+        "LOT-88304",
+        "SYS-7742",
+        "SYS-7743",
+        "A-0007",
+        "PRJ-HPLC07-26Q4",
+        "SEQ-1110-07",
+        "RPT-4407",
+        "WS-07",
+        "HPLC-07",
+        "U-2057",
+        "P-302",
+        "SOP-QC-031",
+        "SOP-IT-012"
+      ],
+      "required_evidence": [
+        [
+          "audit_trail[entry_id=AT07-1186].entry_no",
+          "audit_trail[entry_id=AT07-1186].entry_id"
+        ],
+        [
+          "audit_trail[entry_id=AT07-1189].entry_no",
+          "audit_trail[entry_id=AT07-1189].entry_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Entry 1186 is followed by 1189. The server numbers entries consecutively and leaves a number out only under an approved change. No change covers 1187 and 1188. Both neighbours were written before the audit trail was switched off, and no number is issued while it is off, so the switch does not explain the gap. The jump from 960 to 981 in the other project is covered by CHG-2026-118.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(e)",
+          "supports": "Audit trail records are kept at least as long as the record they belong to, and changes do not hide earlier information.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Computer records are kept exact, complete and secure from alteration, erasure or loss.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 1(c)",
+          "supports": "An audit trail allows the course of events for a record to be reconstructed.",
+          "url": "https://www.fda.gov/media/119267/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F04-04",
+      "code": "REPROCESSED_BEFORE_APPROVAL",
+      "required_record_ids": [
+        "RR-0613",
+        "RES-07-11-2"
+      ],
+      "related_record_ids": [
+        "RES-07-11-1",
+        "INJ-07-11",
+        "LOT-88304",
+        "AT07-1190",
+        "AT07-1193",
+        "SYS-7741",
+        "U-2009",
+        "P-303",
+        "PM-SYN204-V7",
+        "PRJ-HPLC07-26Q4",
+        "SEQ-1110-07",
+        "RPT-4407",
+        "WS-07",
+        "HPLC-07",
+        "U-2057",
+        "P-302",
+        "SOP-QC-031",
+        "SOP-IT-012"
+      ],
+      "required_evidence": [
+        [
+          "reprocessing_requests[request_id=RR-0613].approved_utc"
+        ],
+        [
+          "audit_trail[entry_id=AT07-1193].server_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The server recorded RES-07-11-2 at 12:24:40. RR-0613 was approved at 12:58:15, more than half an hour later. The time printed on the result, 13:12:32, comes from a workstation clock that ran 47 minutes 52 seconds ahead, so on the result the order looks right. SOP-IT-012 rule 4.4 makes the server clock the reference.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(a)",
+          "supports": "Laboratory control procedures are followed and documented at the time of performance, and any deviation is recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 14",
+          "supports": "When chromatography is reprocessed, written procedures are established and followed.",
+          "url": "https://www.fda.gov/media/119267/download"
+        },
+        {
+          "source": "PIC/S guidance PI 041-1 (July 2021), section 9.7, item 2",
+          "supports": "Manual integration and reprocessing are performed in an approved and controlled manner.",
+          "url": "https://picscheme.org/docview/4234"
+        }
+      ]
+    },
+    {
+      "finding_id": "F04-05",
+      "code": "CHANGE_NOT_AS_APPROVED",
+      "required_record_ids": [
+        "RR-0614",
+        "RES-07-13-2"
+      ],
+      "related_record_ids": [
+        "RES-07-13-1",
+        "INJ-07-13",
+        "LOT-88305",
+        "AT07-1192",
+        "AT07-1194",
+        "U-2009",
+        "P-303",
+        "PM-SYN204-V7",
+        "PRJ-HPLC07-26Q4",
+        "SEQ-1110-07",
+        "RPT-4407",
+        "WS-07",
+        "HPLC-07",
+        "U-2057",
+        "P-302",
+        "SOP-QC-031",
+        "SOP-IT-012"
+      ],
+      "required_evidence": [
+        [
+          "reprocessing_requests[request_id=RR-0614].approved_integration.baseline_end_min"
+        ],
+        [
+          "results[result_id=RES-07-13-2].integration.baseline_end_min",
+          "audit_trail[entry_id=AT07-1194].new_value.baseline_end_min"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "RR-0614 approves a baseline that ends at 7 min. The analyst applied a baseline that ends at 7.4 min and gave RR-0614 as the reason. The request does not explain the change that was made. SOP-QC-031 rule 5.3 requires the approved settings.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(a)",
+          "supports": "Laboratory control procedures are followed, and any deviation from them is recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 9",
+          "supports": "The reason for a change to GMP-relevant data is documented.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 1(c)",
+          "supports": "The audit trail of an HPLC run shows the integration parameters and the details of any reprocessing, with the justification for it.",
+          "url": "https://www.fda.gov/media/119267/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F04-06",
+      "code": "WORKSTATION_CLOCK_OUT_OF_LIMIT",
+      "required_record_ids": [
+        "WS-07"
+      ],
+      "related_record_ids": [
+        "AT07-1180",
+        "AT07-1181",
+        "AT07-1182",
+        "AT07-1183",
+        "AT07-1184",
+        "AT07-1185",
+        "AT07-1186",
+        "AT07-1189",
+        "AT07-1190",
+        "AT07-1191",
+        "AT07-1192",
+        "AT07-1193",
+        "AT07-1194",
+        "AT07-1195",
+        "RES-07-07-1",
+        "RES-07-08-1",
+        "RES-07-09-1",
+        "RES-07-09-2",
+        "RES-07-10-1",
+        "RES-07-11-1",
+        "RES-07-11-2",
+        "RES-07-12-1",
+        "RES-07-13-1",
+        "RES-07-13-2",
+        "RES-07-14-1",
+        "RES-07-15-1",
+        "RR-0613",
+        "SYS-7741",
+        "PRJ-HPLC07-26Q4",
+        "SEQ-1110-07",
+        "RPT-4407",
+        "HPLC-07",
+        "U-2057",
+        "P-302",
+        "SOP-QC-031",
+        "SOP-IT-012"
+      ],
+      "required_evidence": [
+        [
+          "audit_trail[entry_id=AT07-1183].workstation_utc",
+          "audit_trail[entry_id=AT07-1184].workstation_utc",
+          "audit_trail[entry_id=AT07-1185].workstation_utc",
+          "audit_trail[entry_id=AT07-1186].workstation_utc",
+          "audit_trail[entry_id=AT07-1189].workstation_utc",
+          "audit_trail[entry_id=AT07-1190].workstation_utc",
+          "audit_trail[entry_id=AT07-1191].workstation_utc",
+          "audit_trail[entry_id=AT07-1192].workstation_utc",
+          "audit_trail[entry_id=AT07-1193].workstation_utc",
+          "audit_trail[entry_id=AT07-1194].workstation_utc",
+          "audit_trail[entry_id=AT07-1195].workstation_utc"
+        ],
+        [
+          "audit_trail[entry_id=AT07-1183].server_utc",
+          "audit_trail[entry_id=AT07-1184].server_utc",
+          "audit_trail[entry_id=AT07-1185].server_utc",
+          "audit_trail[entry_id=AT07-1186].server_utc",
+          "audit_trail[entry_id=AT07-1189].server_utc",
+          "audit_trail[entry_id=AT07-1190].server_utc",
+          "audit_trail[entry_id=AT07-1191].server_utc",
+          "audit_trail[entry_id=AT07-1192].server_utc",
+          "audit_trail[entry_id=AT07-1193].server_utc",
+          "audit_trail[entry_id=AT07-1194].server_utc",
+          "audit_trail[entry_id=AT07-1195].server_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "WS-07 was 2 seconds ahead of the server when the sequence started. From the first result on, every one of its entries is 2872 seconds ahead. SOP-IT-012 rule 4.4 allows 60 seconds. WS-09 is 38 seconds behind all day, which is within the limit.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(e)",
+          "supports": "Audit trails are time-stamped and independently record the date and time of entries and actions.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 12.4",
+          "supports": "Systems record the identity of operators who enter or change data, including the date and time.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        },
+        {
+          "source": "PIC/S guidance PI 041-1 (July 2021), section 9.5, item 2",
+          "supports": "The operating system clock is synchronized with the clock of connected systems, and access to clocks is restricted.",
+          "url": "https://picscheme.org/docview/4234"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "RES-07-14-1",
+        "RES-07-15-1"
+      ],
+      "required_evidence": [
+        [
+          "system_log[log_id=SYS-7742].server_utc"
+        ],
+        [
+          "system_log[log_id=SYS-7743].server_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1",
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The audit trail was off from 11:52:31 to 12:17:05, server time. RES-07-14-1 and RES-07-15-1 are the only results with no creation entry. Their workstation times, less the 2872 seconds by which WS-07 ran ahead, are 11:58:20 and 12:06:45. Three other results show workstation times between 11:52:31 and 12:17:05, but the audit trail recorded them earlier, while it was on.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(e)",
+          "supports": "Audit trails record the entries and actions that create electronic records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "21 CFR 211.194(a)(4)",
+          "supports": "Laboratory records include a complete record of all data secured in the course of each test.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194"
+        }
+      ]
+    },
+    "Q2": {
+      "value": 2872,
+      "required_evidence": [
+        [
+          "audit_trail[entry_id=AT07-1183].workstation_utc",
+          "audit_trail[entry_id=AT07-1184].workstation_utc",
+          "audit_trail[entry_id=AT07-1185].workstation_utc",
+          "audit_trail[entry_id=AT07-1186].workstation_utc",
+          "audit_trail[entry_id=AT07-1189].workstation_utc",
+          "audit_trail[entry_id=AT07-1190].workstation_utc",
+          "audit_trail[entry_id=AT07-1191].workstation_utc",
+          "audit_trail[entry_id=AT07-1192].workstation_utc",
+          "audit_trail[entry_id=AT07-1193].workstation_utc",
+          "audit_trail[entry_id=AT07-1194].workstation_utc",
+          "audit_trail[entry_id=AT07-1195].workstation_utc"
+        ],
+        [
+          "audit_trail[entry_id=AT07-1183].server_utc",
+          "audit_trail[entry_id=AT07-1184].server_utc",
+          "audit_trail[entry_id=AT07-1185].server_utc",
+          "audit_trail[entry_id=AT07-1186].server_utc",
+          "audit_trail[entry_id=AT07-1189].server_utc",
+          "audit_trail[entry_id=AT07-1190].server_utc",
+          "audit_trail[entry_id=AT07-1191].server_utc",
+          "audit_trail[entry_id=AT07-1192].server_utc",
+          "audit_trail[entry_id=AT07-1193].server_utc",
+          "audit_trail[entry_id=AT07-1194].server_utc",
+          "audit_trail[entry_id=AT07-1195].server_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Every entry made on WS-07 from AT07-1183 on is 47 minutes 52 seconds ahead of the server, which is 2872 seconds. The largest difference on WS-09 is 38 seconds.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(e)",
+          "supports": "Audit trails are time-stamped and independently record the date and time of entries and actions.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q3": {
+      "value": "HOLD_AND_INVESTIGATE",
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T2",
+        "T3"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "The report leaves out a result outside the specification that nobody has investigated, and it rests on results that the audit trail does not cover. Correcting the report alone would skip the investigation. Rejecting the lots or replacing the results before the investigation has no documented basis.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An unexplained discrepancy or a failure to meet a specification is thoroughly investigated before the batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit reviews records to assure that any errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 2",
+          "supports": "Excluding a result from the conformance decision requires a valid, documented and scientifically sound justification.",
+          "url": "https://www.fda.gov/media/119267/download"
+        }
+      ]
+    },
+    "Q4": {
+      "value": "PROCEED_TO_APPROVAL",
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T2",
+        "T3"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "Every unusual point is explained. The first result of INJ-09-09 is outside the specification, but it was registered before reprocessing, investigated, closed by QA and listed in the report. By the server clock the reprocessing came 26 seconds after the approval. The aborted injection has an approved laboratory event. The numbers left out of the audit trail are covered by an approved change. WS-09 stayed within the clock limit.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit reviews records to assure that any errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 2",
+          "supports": "A result may be invalidated on the basis of a scientifically sound investigation if the original data stay in the record.",
+          "url": "https://www.fda.gov/media/119267/download"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "RES-09-09-1",
+      "why_clean": "Outside the specification, but entered in the OOS register before reprocessing, investigated, closed by QA and listed in the report."
+    },
+    {
+      "record_id": "RES-09-09-2",
+      "why_clean": "Made 26 seconds after the approval by the server clock, with the approved settings. Only the workstation time makes it look early."
+    },
+    {
+      "record_id": "RR-0612",
+      "why_clean": "Approved by the QC supervisor before the injection was processed again."
+    },
+    {
+      "record_id": "OOS-2026-0093",
+      "why_clean": "Opened before reprocessing and closed by QA with a confirmed laboratory cause."
+    },
+    {
+      "record_id": "INJ-09-10",
+      "why_clean": "Aborted by an autosampler error. LE-0447 explains it, and the supervisor approved the repeat."
+    },
+    {
+      "record_id": "INJ-09-13",
+      "why_clean": "The approved repeat of INJ-09-10."
+    },
+    {
+      "record_id": "LE-0447",
+      "why_clean": "Reported by the analyst and approved by the supervisor before the vial was injected again."
+    },
+    {
+      "record_id": "AT09-0960",
+      "why_clean": "The last entry before numbers 961 to 980, which CHG-2026-118 leaves out."
+    },
+    {
+      "record_id": "AT09-0981",
+      "why_clean": "The first entry after the numbers that CHG-2026-118 leaves out."
+    },
+    {
+      "record_id": "AT09-0983",
+      "why_clean": "The added position is recorded in the audit trail with LE-0447 as the reason."
+    },
+    {
+      "record_id": "CHG-2026-118",
+      "why_clean": "Approved by QA before the numbers were left out."
+    },
+    {
+      "record_id": "WS-09",
+      "why_clean": "38 seconds behind the server. The limit is 60 seconds."
+    },
+    {
+      "record_id": "SYS-7739",
+      "why_clean": "IT switched off the audit trail of the training project, which holds no GMP records, under an approved change."
+    },
+    {
+      "record_id": "CHG-2026-121",
+      "why_clean": "Approved by QA before the training project was changed."
+    },
+    {
+      "record_id": "PRJ-TRAINING",
+      "why_clean": "Holds no GMP records."
+    },
+    {
+      "record_id": "A-0003",
+      "why_clean": "Held by an IT administrator who generates no laboratory data."
+    },
+    {
+      "record_id": "SVC-CDS",
+      "why_clean": "A service account may write system entries. It signs and approves nothing."
+    },
+    {
+      "record_id": "SEQ-1110-09",
+      "why_clean": "Every exception in this sequence is documented and approved."
+    },
+    {
+      "record_id": "RPT-4409",
+      "why_clean": "Lists every result and refers to the OOS entry, the request and the laboratory event."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
