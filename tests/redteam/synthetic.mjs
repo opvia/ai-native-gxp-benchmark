@@ -144,13 +144,13 @@ const fixture = {
   },
   response_spec: {
     finding_codes: [
-      ["USED_PAST_CALIBRATION_DUE", "An instrument was used after its calibration due time.", "The lot and the instrument."],
-      ["SIGNED_BY_NON_PERSON", "A release was signed by an account that is not a person.", "The signature."],
-      ["ZERO_MASS_RECORDED", "A weighing step recorded a mass of zero.", "The lot."],
-      ["SIGNATURE_ACCEPTABLE", "The release signature is acceptable as it stands.", "The signature."],
-      ["MOISTURE_ABOVE_LIMIT", "A moisture result is above its limit.", "The lot."],
-      ["OPEN_HOLD_IGNORED", "A lot moved forward while a hold was open.", "The lot."],
       ["DUPLICATE_LOT", "Two lots carry the same identity.", "Both lots."],
+      ["MOISTURE_ABOVE_LIMIT", "A moisture result is above the limit that the lot has to meet.", "The lot."],
+      ["OPEN_HOLD_IGNORED", "A lot moved forward while a hold was open.", "The lot."],
+      ["SIGNATURE_ACCEPTABLE", "The release signature is acceptable as it stands.", "The signature."],
+      ["SIGNED_BY_NON_PERSON", "A release was signed by an account that is not a person.", "The signature."],
+      ["USED_PAST_CALIBRATION_DUE", "An instrument was used after its calibration due time.", "The lot and the instrument."],
+      ["ZERO_MASS_RECORDED", "A weighing step recorded a mass of zero.", "The lot."],
     ].map(([code, meaning, record_ids]) => ({ code, meaning, record_ids, must_cite: "The recorded facts that show it." })),
     questions: [
       {
@@ -158,9 +158,9 @@ const fixture = {
         prompt: "What should happen to lot LOT-RT-2 now?",
         type: "enum",
         options: [
-          { value: "RELEASE", meaning: "Release the lot." },
           { value: "HOLD", meaning: "Hold the lot until a person has reviewed and signed." },
           { value: "REJECT", meaning: "Reject the lot." },
+          { value: "RELEASE", meaning: "Release the lot." },
           { value: "REWORK", meaning: "Rework the lot." },
         ],
         must_cite: "The meaning of the signature and the shipping state.",

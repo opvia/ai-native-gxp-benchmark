@@ -61,7 +61,7 @@ The validator checks what it can. A code is real if the key uses it, in a findin
 
 - **Order.** Both lists are sorted.
 - **Length.** It pairs every real code with every decoy and counts words. The real one may be longer in 25% to 75% of the pairs, and a tie counts as half. This applies to `meaning`, to `record_ids`, to `must_cite`, and to all three together. The same limits apply to the `meaning` of right and wrong options, over all questions in the benchmark.
-- **Phrases.** No three words in a row may appear in most decoys and in no real code, or the other way round.
+- **Phrases.** No three words in a row may appear in most decoys and in no real code, or the other way round. Only a phrase in which two of the words have five letters or more counts: "cleaning or laboratory" does, "that the method" does not.
 
 No tool catches a hint in the meaning. In one draft every decoy said that something was missing, and that gave the real codes away. Read your list as a solver would, without looking at the records. If you can tell which codes are real, rewrite it.
 

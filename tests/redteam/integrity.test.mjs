@@ -37,7 +37,7 @@ const DAMAGE = {
   "an identity for a collection that is not there": ({ fixture }) => (fixture.identity_keys.samples = "sample_id"),
   "a record without its identity": ({ fixture }) => edit(fixture, "accounts", 1, (record) => delete record.account_id),
   "one identity on two records": ({ fixture }) => edit(fixture, "accounts", 1, (record) => (record.account_id = "INS-RT-2")),
-  "too few distractor codes": ({ fixture }) => fixture.response_spec.finding_codes.splice(3, 2),
+  "too few distractor codes": ({ fixture }) => fixture.response_spec.finding_codes.splice(0, 2),
   "one code listed twice": ({ fixture }) => fixture.response_spec.finding_codes.push(fixture.response_spec.finding_codes[0]),
   "too few wrong options": ({ fixture }) => fixture.response_spec.questions[0].options.splice(2, 1),
   "one option listed twice": ({ fixture }) => fixture.response_spec.questions[0].options.push(fixture.response_spec.questions[0].options[0]),

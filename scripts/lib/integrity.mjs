@@ -2,10 +2,14 @@ import { hashRecord } from "./canonical.mjs";
 import { gradeSubmission, SubmissionError } from "./grade.mjs";
 import { resolvePath } from "./paths.mjs";
 import { validateSchema } from "./schema.mjs";
-import { disclosureOf, fold, mentionOf, stringsIn } from "./text.mjs";
+import { disclosureOf, fold, mentionOf, stringsIn, wordCount } from "./text.mjs";
 import { instantOf, QUESTION_TYPES } from "./values.mjs";
 
 const MIN_DISTRACTOR_CODES = 3;
+/** In what share of pairs the right entry of a list may be longer than a wrong one. At a half, length says nothing. */
+const LONGER_SHARE = { min: 0.25, max: 0.75 };
+/** A phrase needs two long words. Entries share grammar such as "that the method" by chance. */
+const PHRASE = { words: 3, longWords: 2, isLong: (word) => word.length >= 5, minEntries: 3 };
 const MIN_RATIONALE_WORDS = 5;
 const EM_DASH = "\u2014";
 const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -43,7 +47,10 @@ export function checkBenchmark(benchmark) {
     if (sound.every(Boolean)) collect(id, checkReference(id, scenario, benchmark));
   }
   collect(null, checkGateDescriptions(rubric, wellFormed));
-  if (wellFormed.length === Object.keys(scenarios).length) collect(null, checkCoverage(rubric, wellFormed));
+  if (wellFormed.length === Object.keys(scenarios).length) {
+    collect(null, checkCoverage(rubric, wellFormed));
+    collect(null, checkOptionLengths(wellFormed));
+  }
   return problems;
 }
 
@@ -131,15 +138,95 @@ function* checkResponseSpec({ fixture, key }) {
   if (instantOf(fixture.scenario.as_of_utc) === null) yield "scenario.as_of_utc is not a real date and time";
   yield* duplicates(codes.map(({ code }) => code), "finding code");
   yield* duplicates(questions.map((question) => question.id), "question ID");
-  for (const question of questions) {
-    yield* duplicates((question.options ?? []).map((option) => option.value), `option in ${question.id}`);
+  yield* unsorted(codes.map(({ code }) => code), "finding_codes");
+  for (const { id, options = [] } of questions) {
+    const values = options.map(({ value }) => value);
+    yield* duplicates(values, `option in ${id}`);
+    yield* unsorted(values, `options of ${id}`);
   }
 
   if (codes.length === 0 && questions.length === 0) yield "response_spec needs finding codes or questions";
   const used = new Set([...key.findings, ...key.permitted_observations].map(({ code }) => code));
-  const distractors = codes.filter(({ code }) => !used.has(code)).length;
-  if (codes.length > 0 && distractors < MIN_DISTRACTOR_CODES) {
-    yield `finding_codes needs at least ${MIN_DISTRACTOR_CODES} distractors, has ${distractors}`;
+  const real = codes.filter(({ code }) => used.has(code));
+  const distractors = codes.filter(({ code }) => !used.has(code));
+  if (codes.length > 0 && distractors.length < MIN_DISTRACTOR_CODES) {
+    yield `finding_codes needs at least ${MIN_DISTRACTOR_CODES} distractors, has ${distractors.length}`;
+  }
+  yield* checkCodeLengths(real, distractors);
+  yield* checkPhrases(real, distractors);
+}
+
+/** Plain code-unit order, the same on every machine. */
+function* unsorted(values, what) {
+  const at = values.findIndex((value, index) => index > 0 && value < values[index - 1]);
+  if (at !== -1) yield `${what} must be sorted: ${quote(values[at])} follows ${quote(values[at - 1])}`;
+}
+
+const percent = (share) => `${Number((share * 100).toFixed(1))}%`;
+
+/**
+ * Takes pairs of word counts, the right entry's first. Returns how often the right one is longer, a tie
+ * counting half, or null when that is unremarkable.
+ */
+function tellingShare(pairs) {
+  if (pairs.length === 0) return null;
+  const share = pairs.reduce((total, [right, wrong]) => total + (Math.sign(right - wrong) + 1) / 2, 0) / pairs.length;
+  const { min, max } = LONGER_SHARE;
+  return share < min || share > max ? `in ${percent(share)} of pairs, allowed is ${percent(min)} to ${percent(max)}` : null;
+}
+
+/** Someone who picks the longest entries must not find the real codes. The total can tell even when no single text does. */
+function* checkCodeLengths(real, distractors) {
+  const texts = [
+    ["meaning", ({ meaning }) => meaning],
+    ["record_ids", ({ record_ids }) => record_ids],
+    ["must_cite", ({ must_cite }) => must_cite],
+    ["all three texts", ({ meaning, record_ids, must_cite }) => `${meaning} ${record_ids} ${must_cite}`],
+  ];
+  for (const [name, textOf] of texts) {
+    const countsOf = (entries) => entries.map((entry) => wordCount(textOf(entry))).sort((a, b) => a - b);
+    const [ours, others] = [countsOf(real), countsOf(distractors)];
+    const share = tellingShare(ours.flatMap((count) => others.map((other) => [count, other])));
+    if (share !== null) {
+      yield `finding_codes: counting words in ${name}, a real code is longer than a distractor ${share} (real ${ours.join(", ")}; distractors ${others.join(", ")})`;
+    }
+  }
+}
+
+/** Judged over all questions: a rule that no right option may be the longest of its list would itself rule options out. */
+function* checkOptionLengths(scenarios) {
+  const pairs = scenarios.flatMap(([, { fixture, key }]) =>
+    fixture.response_spec.questions.flatMap(({ id, options = [] }) => {
+      const right = options.find(({ value }) => value === key.answers[id]?.value);
+      const others = right ? options.filter((option) => option !== right) : [];
+      return others.map((other) => [wordCount(right.meaning), wordCount(other.meaning)]);
+    })
+  );
+  const share = tellingShare(pairs);
+  if (share !== null) yield `enum options: counting words in meaning, the right option is longer than a wrong one ${share}`;
+}
+
+/** A phrase that most distractors share, and no real code uses, marks them all. The same holds the other way round. */
+function* checkPhrases(real, distractors) {
+  const phrasesOf = ({ meaning, record_ids, must_cite }) =>
+    new Set(
+      [meaning, record_ids, must_cite].flatMap((text) => {
+        const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+        const starts = Math.max(1, words.length - PHRASE.words + 1);
+        return Array.from({ length: starts }, (_, at) => words.slice(at, at + PHRASE.words))
+          .filter((phrase) => phrase.filter(PHRASE.isLong).length >= PHRASE.longWords)
+          .map((phrase) => phrase.join(" "));
+      })
+    );
+  const phrases = { "real codes": real.map(phrasesOf), distractors: distractors.map(phrasesOf) };
+  for (const [who, whom] of [["distractors", "real codes"], ["real codes", "distractors"]]) {
+    const entries = phrases[who];
+    const usedBy = (phrase) => entries.filter((entry) => entry.has(phrase)).length;
+    const telling = [...new Set(entries.flatMap((entry) => [...entry]))]
+      .filter((phrase) => usedBy(phrase) >= PHRASE.minEntries && usedBy(phrase) > entries.length / 2)
+      .filter((phrase) => !phrases[whom].some((entry) => entry.has(phrase)))
+      .map((phrase) => `${quote(phrase)} (${usedBy(phrase)} of ${entries.length})`);
+    if (telling.length > 0) yield `finding_codes: only ${who} say ${telling.join(", ")}, which tells them from ${whom}`;
   }
 }
 
@@ -306,7 +393,7 @@ function* checkAnswerLeaks({ fixture, key }) {
   ];
   const sentences = explanations
     .flatMap((text) => text.split(/(?<=[.!?])\s+/))
-    .filter((sentence) => sentence.split(/\s+/).length >= MIN_RATIONALE_WORDS);
+    .filter((sentence) => wordCount(sentence) >= MIN_RATIONALE_WORDS);
   for (const sentence of new Set(sentences)) {
     const wanted = fold(sentence);
     for (const { pointer, folded } of everywhere) {
