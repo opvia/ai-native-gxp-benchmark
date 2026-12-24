@@ -6,7 +6,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after } from "node:test";
+import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadBenchmark } from "../../scripts/lib/load.mjs";
 import { makeVariant } from "../../scripts/lib/variant.mjs";
@@ -19,6 +19,11 @@ const workspace = mkdtempSync(join(tmpdir(), "gxp-variant-"));
 after(() => rmSync(workspace, { recursive: true, force: true }));
 cpSync(join(ROOT, "scripts", "lib"), join(workspace, "scripts", "lib"), { recursive: true });
 for (const folder of ["fixtures", "keys", "references", ORACLES]) mkdirSync(join(workspace, folder), { recursive: true });
+
+// Node calls the hook above as soon as no test is running, even while the next oracle is still being loaded.
+let allLoaded;
+const loading = new Promise((resolve) => { allLoaded = resolve; });
+test("every oracle can be loaded", { timeout: 60_000 }, () => loading);
 
 const benchmark = loadBenchmark();
 const names = readdirSync(join(ROOT, ORACLES)).filter((name) => name.endsWith(SUFFIX)).map((name) => name.slice(0, -SUFFIX.length));
@@ -42,3 +47,4 @@ for (const id of names) {
   writeFileSync(file, oracle);
   await import(pathToFileURL(file).href); // registers the tests of the oracle as part of this file
 }
+allLoaded();

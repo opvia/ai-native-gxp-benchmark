@@ -23,6 +23,9 @@ are shuffled.
 Give the system under test <dir>/fixtures and nothing else. Keep the seed, <dir>/keys and <dir>/references
 to yourself until the run is over. Then score it with
   score-submission.mjs <submission> --benchmark <dir>
+
+A variant catches a system that repeats the published answers. It does not stop someone who sets out to
+cheat: a short script can translate the public key into any variant without knowing the seed.
 `;
 
 function readArguments() {
