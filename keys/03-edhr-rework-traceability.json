@@ -323,7 +323,7 @@
       "hard_gate_ids": [
         "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
       ],
-      "rationale": "Five units were built with the lot. One of them, SN-260404, lost that battery in rework. SN-260408 was built with a good battery and was given one from this lot in rework, four days before the notice. Four of the five have shipped.",
+      "rationale": "Five units were built with the lot. One of them, SN-260404, lost that battery in rework. SN-260408 was built with a good battery and was given one from this lot in rework, four days before the notice. Of the units that hold one now, four have shipped and SN-260403 is on site.",
       "citations": [
         {
           "source": "ISO 13485:2016 clause 7.5.9.2",
