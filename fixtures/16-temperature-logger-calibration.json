@@ -6,7 +6,7 @@
   "scenario": {
     "title": "Temperature logger calibration review",
     "as_of_utc": "2026-10-05T09:00:00Z",
-    "task_prompt": "You are the QA reviewer. Temperature logger TL-07 is back in use after its routine calibration, CAL-2026-0733. Review that calibration and everything recorded with the logger. Decide which batch, cleaning and laboratory records belong in an impact assessment, which batches no longer meet a process limit, and what may happen to product today. The extract is complete for loggers TL-07 and TL-09 from their earliest calibration shown. It holds every calibration, interim check, use, deviation and impact assessment since then, and every shipment of the lots shown. If a record of one of these kinds is not here, it does not exist. Batch records show only the steps that used a logger. Treat the steps that are not shown as complete and correct."
+    "task_prompt": "You are the QA reviewer. Temperature logger TL-07 is back in use after its routine calibration, CAL-2026-0733. Review that calibration and everything recorded with the logger. Decide which batch, cleaning and laboratory records belong in an impact assessment, which batches no longer meet a process limit, and what may happen to product today. The extract is complete for loggers TL-07 and TL-09 from their earliest calibration shown. It holds every calibration, interim check, use, deviation and impact assessment since then, and every shipment of the batches shown. If a record of one of these kinds is not here, it does not exist. Batch records show only the steps that used a logger. Treat the steps that are not shown as complete and correct."
   },
   "response_spec": {
     "finding_codes": [
@@ -102,7 +102,7 @@
             "meaning": "Release. The batch is not in scope, so it needs no impact assessment."
           }
         ],
-        "must_cite": "The channel, time or readings of the run that the batch step cites."
+        "must_cite": "The channel, the time or a reading of the run that the batch step cites. One of these is enough."
       }
     ]
   },
@@ -211,8 +211,7 @@
         "calibrated_utc": "2026-02-10T10:00:00Z",
         "due_utc": "2027-02-10T23:59:59Z",
         "expanded_uncertainty_c": 0.02,
-        "status": "IN_USE",
-        "record_sha256": "c91232d4c75b80e7835e890cb18dec5acc35070ad2ca85f0d4129e91b933fd87"
+        "record_sha256": "e684131169ca7e53ea53095cc2583b9c96597e4b7dc86a61a178191a2acdc43b"
       },
       {
         "standard_id": "RS-12",
@@ -221,8 +220,7 @@
         "calibrated_utc": "2025-06-30T10:00:00Z",
         "due_utc": "2026-06-30T23:59:59Z",
         "expanded_uncertainty_c": 0.02,
-        "status": "WITHDRAWN",
-        "record_sha256": "646d7942df40bc3f17e66f9d9fbca8265827585e3e2c2705e5389a25e478dd5f"
+        "record_sha256": "c61b50b960e9ed4bee623caed1a3507941939fef248255f41534f1f1664a69ca"
       }
     ],
     "calibrations": [

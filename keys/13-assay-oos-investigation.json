@@ -223,8 +223,13 @@
           "url": "https://www.fda.gov/media/158416/download"
         },
         {
-          "source": "21 CFR 211.194(a)(4) and (6)",
-          "supports": "Laboratory records hold all data from each test, and the results compared with the specification.",
+          "source": "21 CFR 211.194(a)(4)",
+          "supports": "Laboratory records include a complete record of all data obtained in each test.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194"
+        },
+        {
+          "source": "21 CFR 211.194(a)(6)",
+          "supports": "Laboratory records state the results of the tests and how they compare with the specification.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.194"
         }
       ]
@@ -301,8 +306,13 @@
           "url": "https://www.ecfr.gov/current/title-21/section-211.192"
         },
         {
-          "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III and IV",
-          "supports": "If no laboratory error is found, a full-scale investigation follows. Rejecting the batch does not remove the need for it.",
+          "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III",
+          "supports": "Rejecting the batch does not remove the need to investigate.",
+          "url": "https://www.fda.gov/media/158416/download"
+        },
+        {
+          "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV",
+          "supports": "If no laboratory error is found, a full-scale investigation should follow.",
           "url": "https://www.fda.gov/media/158416/download"
         }
       ]

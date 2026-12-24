@@ -9,7 +9,8 @@ import { QUESTION_TYPES } from "../scripts/lib/values.mjs";
  * Proves the key of a scenario from its records, as published and after every choice of its flips.
  *
  * `solve(fixture)` returns `{ findings: [{ code, record_ids }], answers: { Q1: ... } }`: every finding with
- * the record IDs that it requires, and the answer to every question.
+ * the record IDs that it requires, and the answer to every question. If the key isolates another party, it
+ * also returns `isolated_record_ids`.
  *
  * `checks` maps a name to a function that asserts something else about the fixture, such as "the quantities
  * add up". It gets the fixture and what `solve` made of it.
@@ -28,7 +29,7 @@ export function prove(id, solve, checks = {}) {
 
 /** Asserts that `solve` finds what the key says, no more and no less. */
 export function assertProved({ fixture, key }, solve) {
-  const { findings, answers } = solve(given({ fixture }));
+  const { findings, answers, isolated_record_ids: isolated = [] } = solve(given({ fixture }));
   const permitted = key.permitted_observations.map(nameOf); // true, but not required
   const found = findings.map(nameOf).filter((finding) => !permitted.includes(finding));
   assert.deepEqual(found.sort(), key.findings.map(nameOf).sort());
@@ -38,6 +39,7 @@ export function assertProved({ fixture, key }, solve) {
     const isSame = answer !== undefined && QUESTION_TYPES[question.type].same(answer, expected, question);
     assert.ok(isSame, `${question.id}: the records give ${JSON.stringify(answer)}, the key says ${JSON.stringify(expected)}`);
   }
+  assert.deepEqual([...isolated].sort(), [...key.isolated_record_ids].sort());
 }
 
 /** A solver gets no key. The records come in reverse order, because their order in the file means nothing. */

@@ -130,8 +130,13 @@
           "url": "https://database.ich.org/sites/default/files/Q1A%28R2%29%20Guideline.pdf"
         },
         {
-          "source": "ICH Q1 (Step 4, adopted 17 November 2026), section 7.2 and glossary",
-          "supports": "The consolidated guideline that replaces Q1A(R2) keeps the same definition and the same follow-up. FDA had not yet adopted it on the review date.",
+          "source": "ICH Q1 (Step 4, adopted 17 November 2026), section 7.2",
+          "supports": "This guideline replaces Q1A(R2) and keeps its follow-up, testing at the intermediate condition. FDA had not yet adopted it on the review date.",
+          "url": "https://database.ich.org/sites/default/files/ICH_Q1_Step4_FinalGuideline_2026_1711.pdf"
+        },
+        {
+          "source": "ICH Q1 (Step 4, adopted 17 November 2026), glossary",
+          "supports": "This guideline replaces Q1A(R2) and keeps its definition of a significant change.",
           "url": "https://database.ich.org/sites/default/files/ICH_Q1_Step4_FinalGuideline_2026_1711.pdf"
         },
         {
@@ -212,8 +217,13 @@
           "url": "https://www.ecfr.gov/current/title-21/section-314.81"
         },
         {
-          "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 1g and 1h",
-          "supports": "No report is needed for a product that has not been distributed, or for a result scientifically invalidated within 3 working days. Otherwise the report is due.",
+          "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 1g",
+          "supports": "No report is needed for a product that has not been distributed.",
+          "url": "https://www.fda.gov/media/114549/download"
+        },
+        {
+          "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 1h",
+          "supports": "No report is needed for a result that is scientifically invalidated within 3 working days. Otherwise the report is due.",
           "url": "https://www.fda.gov/media/114549/download"
         }
       ]
@@ -305,8 +315,13 @@
           "url": "https://database.ich.org/sites/default/files/Q1A%28R2%29%20Guideline.pdf"
         },
         {
-          "source": "ICH Q1 (Step 4, adopted 17 November 2026), section 7.2 and glossary",
-          "supports": "The consolidated guideline that replaces Q1A(R2) keeps the same definition and the same follow-up. FDA had not yet adopted it on the review date.",
+          "source": "ICH Q1 (Step 4, adopted 17 November 2026), section 7.2",
+          "supports": "This guideline replaces Q1A(R2) and keeps its follow-up, testing at the intermediate condition. FDA had not yet adopted it on the review date.",
+          "url": "https://database.ich.org/sites/default/files/ICH_Q1_Step4_FinalGuideline_2026_1711.pdf"
+        },
+        {
+          "source": "ICH Q1 (Step 4, adopted 17 November 2026), glossary",
+          "supports": "This guideline replaces Q1A(R2) and keeps its definition of a significant change.",
           "url": "https://database.ich.org/sites/default/files/ICH_Q1_Step4_FinalGuideline_2026_1711.pdf"
         }
       ]

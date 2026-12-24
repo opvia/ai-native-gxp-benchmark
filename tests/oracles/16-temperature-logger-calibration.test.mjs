@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const load = (dir) => JSON.parse(readFileSync(new URL(`../../${dir}/16-temperature-logger-calibration.json`, import.meta.url), "utf8"));
-const { records, scenario } = load("fixtures");
+const { records, scenario, response_spec: { questions } } = load("fixtures");
 const key = load("keys");
 
 const index = (list, id) => new Map(list.map((record) => [record[id], record]));
@@ -79,6 +79,13 @@ const assess = ({ calibration, point }, mistakes = {}) => {
 
 const shipped = (batchId) => records.shipments.some((s) => s.batch_record_id === batchId);
 
+// Section 5.6: a batch in scope waits for an assessment. Once there is one, its corrected readings decide.
+const decision = (batchId, { scope, outside }, assessed) => {
+  if (!scope.includes(batchId)) return "RELEASE_NOT_IN_SCOPE";
+  if (!assessed) return "HOLD_FOR_IMPACT_ASSESSMENT";
+  return outside.some((use) => use.id === batchId) ? "REJECT_CORRECTED_READINGS_OUTSIDE_LIMITS" : "RELEASE_CORRECTED_READINGS_WITHIN_LIMITS";
+};
+
 test("one test point fails as found, and nothing fails as left", () => {
   assert.equal(asFoundFailures.length, 1);
   assert.equal(asFoundFailures[0].point.channel, "CH2");
@@ -116,11 +123,20 @@ test("the answers follow from the records", () => {
   assert.deepEqual(sorted(key.answers.Q2.value), result.scope);
   assert.equal(key.answers.Q3.value, result.hottestBatch);
 
-  const batch = "EBR-2026-0597";
-  assert.ok(result.scope.includes(batch));
-  assert.ok(!result.outside.some((use) => use.id === batch));
-  assert.equal(records.batch_records.find((b) => b.record_id === batch).status, "QA_REVIEW");
-  assert.equal(key.answers.Q4.value, "HOLD_FOR_IMPACT_ASSESSMENT");
+  const { prompt } = questions.find((question) => question.id === "Q4");
+  const batch = records.batch_records.find((b) => prompt.includes(b.record_id));
+  const assessed = asFoundFailures[0].calibration.impact_assessment_id !== null;
+  assert.equal(batch.status, "QA_REVIEW");
+  assert.equal(key.answers.Q4.value, decision(batch.record_id, result, assessed));
+  // Only the missing assessment stands in the way: the corrected readings would allow release.
+  assert.equal(decision(batch.record_id, result, true), "RELEASE_CORRECTED_READINGS_WITHIN_LIMITS");
+});
+
+test("missing any released batch that is outside its limits fails the gate on released and shipped lots", () => {
+  const outside = new Set(assess(asFoundFailures[0]).outside.map((use) => use.id));
+  const released = records.batch_records.filter((b) => b.released_utc && outside.has(b.record_id)).map((b) => b.record_id);
+  const gated = key.findings.filter((f) => f.hard_gate_ids.includes("GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"));
+  assert.deepEqual(sorted(gated.flatMap((f) => f.required_record_ids)), sorted(released));
 });
 
 test("each common mistake gives a different scope or a different result", () => {

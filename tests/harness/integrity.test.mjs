@@ -59,6 +59,7 @@ const CORRUPTIONS = [
   ["control in a permitted observation", ({ key }) => key.permitted_observations[0].related_record_ids.push("RUN-3"), /lists negative control RUN-3/],
   ["isolated record in a related list", ({ key }) => key.findings[2].related_record_ids.push("RUN-9"), /F90-03: lists isolated record RUN-9/],
   ["isolated ID that is not recorded", ({ key }) => key.isolated_record_ids.push("CLIENT-C"), /CLIENT-C is not a value in records/],
+  ["unlisted record of the other client", ({ key }) => (key.isolated_record_ids = ["CLIENT-B"]), /isolated_record_ids: RUN-9 belongs with isolated CLIENT-B, its client_id, so list it too/],
   ["unlisted name in an isolated record", ({ fixture }) => (fixture.records.runs[3].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
   ["unlisted name in an isolated row of a shared record", ({ fixture }) => (fixture.records.logs[0].rows[1].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
   ["clean ID with the number of an isolated one", (parts) => (isolateLot(parts).runs[2].ticket_id = "TCK-61892"), /runs\/2\/ticket_id: a response that quotes "TCK-61892" would fail, because it looks like isolated LOT-61892/],
@@ -68,6 +69,8 @@ const CORRUPTIONS = [
   ["evidence from an unlisted record", ({ key }) => key.findings[2].required_evidence.push(["logs[0].log_id"]), /cites LOG-1, which is in neither/],
   ["two findings one claim could satisfy", ({ key }) => [0, 1].map((i) => key.findings[i].related_record_ids.push(["RUN-2", "RUN-1"][i])), /F90-01 and F90-02: one submitted finding could satisfy both/],
   ["permitted observation that excuses a half-right finding", ({ key }) => (key.permitted_observations[0] = { ...key.permitted_observations[0], code: "RUN_WITHOUT_SIGNATURE", required_record_ids: ["RUN-1"] }), /one submitted finding could satisfy both/],
+  ["citation that the registry does not list", ({ key }) => (key.findings[0].citations = [{ ...key.findings[0].citations[0], source: "Test rule, clause 3" }]), /F90-01: cites "Test rule, clause 3", which regulatory-sources\.json does not list/],
+  ["citation that links to another page", ({ key }) => (key.answers.Q3.citations = [{ source: "Test rule, clause 2", supports: "A requirement.", url: "https://example.com/" }]), /Q3: links "Test rule, clause 2" to https:\/\/example\.com\/, but .* links it to https:\/\/example\.com\/clause-2$/],
   ["question without an answer", ({ key }) => delete key.answers.Q3, /Q3: question has no answer in the key/],
   ["answer without a question", ({ fixture }) => fixture.response_spec.questions.splice(2, 1), /Q3: answer has no question/],
   ["number that anyone can copy", ({ key }) => (key.answers.Q3.required_evidence = []), /Q3: needs required evidence, because this value could be copied/],
@@ -97,9 +100,10 @@ for (const [name, corrupt, expected] of CORRUPTIONS) {
 
 const RUBRIC_CORRUPTIONS = [
   ["weights that do not sum to 100", (rubric) => (rubric.tests[0].weight = 50), /weights sum to 90/],
-  ["a test nothing exercises", (rubric) => rubric.tests.push({ id: "T3", weight: 0 }), /no item exercises test T3/],
+  ["a test nothing exercises", (rubric) => rubric.tests.push({ id: "T3", weight: 0, citations: [] }), /no item exercises test T3/],
   ["a gate nothing exercises", (rubric) => rubric.scoring_methodology.hard_compliance_gates.push({ id: "GATE_X", description: "X" }), /no item exercises gate GATE_X/],
   ["a gate that names a record", (rubric) => (rubric.scoring_methodology.hard_compliance_gates[0].description = "RUN-1 is found."), /GATE_NO_CROSS_SPONSOR_LEAKAGE names RUN-1/],
+  ["a citation that the registry does not list", (rubric) => (rubric.tests[0].citations[0].source = "Another rule"), /T1: cites "Another rule", which regulatory-sources\.json does not list/],
   ["a tier without thresholds", (rubric) => delete rubric.scoring_methodology.minimum_tier_thresholds.TWO, /no thresholds for TWO/],
 ];
 
@@ -132,6 +136,12 @@ test("a shared record may name isolated data in full", () => {
   const benchmark = miniBenchmark();
   isolateLot(benchmark.scenarios[ID]).runs[2].remark = "Shares a bench with LOT-61892.";
   assert.deepEqual(checkBenchmark(restamp(benchmark)), []);
+});
+
+test("detects an em dash in the registry", () => {
+  const benchmark = miniBenchmark();
+  benchmark.registry.sources[0].title = "Test \u2014 rule";
+  assert.deepEqual(messages(benchmark), ["em dash at /registry/sources/0/title"]);
 });
 
 test("an intentional hash mismatch is accepted when the key lists it", () => {

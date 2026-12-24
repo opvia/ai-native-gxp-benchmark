@@ -300,7 +300,7 @@ describe("a directory of responses", () => {
 describe("the validator", () => {
   test("requires an oracle for every scenario, and one that is about that scenario", () => {
     const copy = path.join(scratch, "repository");
-    for (const name of ["fixtures", "keys", "references", "rubric.json", "schemas", "scripts", "tests/oracles"]) {
+    for (const name of ["fixtures", "keys", "references", "rubric.json", "regulatory-sources.json", "schemas", "scripts", "tests/oracles"]) {
       cpSync(path.join(ROOT, name), path.join(copy, name), { recursive: true });
     }
     const oracle = `tests/oracles/${firstId}.test.mjs`;

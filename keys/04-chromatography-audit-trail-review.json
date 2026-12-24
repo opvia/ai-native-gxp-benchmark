@@ -323,7 +323,7 @@
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
         },
         {
-          "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 9",
+          "source": "EU GMP Annex 11 (2011), clause 9",
           "supports": "The reason for a change to GMP-relevant data is documented.",
           "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         },
@@ -419,7 +419,7 @@
           "url": "https://www.ecfr.gov/current/title-21/section-11.10"
         },
         {
-          "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 12.4",
+          "source": "EU GMP Annex 11 (2011), clause 12.4",
           "supports": "Systems record the identity of operators who enter or change data, including the date and time.",
           "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         },

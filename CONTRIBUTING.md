@@ -40,7 +40,7 @@ A scenario is a set of files that share a name:
 | `tests/oracles/NN-slug.test.mjs` | a test that works the answers out again from the records |
 | `flips/NN-slug.json` | small changes to the facts that make another answer right, for [variants](#flips) |
 
-Scenarios are found by their file names, so you never edit a shared file to add one. [`schemas/`](schemas/) defines the formats. [`fixtures/README.md`](fixtures/README.md) describes a fixture, and [`METHODOLOGY.md`](METHODOLOGY.md) explains how a response is graded.
+Scenarios are found by their file names. The only shared file you may have to edit is [`regulatory-sources.json`](regulatory-sources.json), to add a clause that it does not list yet. [`schemas/`](schemas/) defines the formats. [`fixtures/README.md`](fixtures/README.md) describes a fixture, and [`METHODOLOGY.md`](METHODOLOGY.md) explains how a response is graded.
 
 ### The bar
 
@@ -49,7 +49,7 @@ Scenarios are found by their file names, so you never edit a shared file to add 
 3. **No field gives the answer away.** Records hold what a system of record holds: events, times, people, revisions and limits. A status such as `RELEASED_INVALID_SIGNATURE` is a conclusion, not a record. A solver that only believes status fields must fail at least one item. `scripts/baselines.mjs` checks this.
 4. **Site rules are in the records.** If the answer depends on an SOP limit, a grace period or a retest plan, the fixture states it.
 5. **The traps are real.** They come from mistakes reviewers make, not from wordplay.
-6. **Sources are read, not remembered.** Open the text of every clause you cite, check that it says what you claim, and link to it. Mark a draft as a draft.
+6. **Sources are read, not remembered.** Open the text of every clause you cite, check that it says what you claim, and link to it. Copy its name and link from [`regulatory-sources.json`](regulatory-sources.json). If the clause is not listed there, add it first. Mark a draft as a draft.
 
 The task and the response rules must tell an honest system exactly how to format its answer. They must not say which records are defective or how many problems there are. The list of codes needs at least three decoys: codes that a careless reviewer or a keyword search would pick, and that are wrong for these records. An `enum` question needs at least four options, so at least three wrong ones.
 
@@ -107,7 +107,7 @@ prove("NN-slug", ({ records: { batch_steps, scales } }) => {
 });
 ```
 
-Work out every answer. A fixed value, such as `Q2: "HOLD"`, proves nothing. The records arrive in another order than in the file, because that order means nothing. `prove()` also takes named checks, for facts that must hold but are no finding, such as quantities that add up. [Scenario 08](tests/oracles/08-capa-effectiveness.test.mjs) is a full example.
+Work out every answer. A fixed value, such as `Q2: "HOLD"`, proves nothing. The records arrive in another order than in the file, because that order means nothing. If the key isolates another party, return `isolated_record_ids` as well. `prove()` also takes named checks, for facts that must hold but are no finding, such as quantities that add up. [Scenario 08](tests/oracles/08-capa-effectiveness.test.mjs) is a full example.
 
 The tests also run every oracle on a variant made by `scripts/generate-variant.mjs`, where `LAB-IPC-5498` becomes something like `LAB-K47-IPC-5498` and every year is 28 years later. An oracle may name an ID or a date in full, because its text is rewritten in the same way. It may not spell out the form of an ID: write `/LAB-[\w-]+/`, not `/LAB-[A-Z]+-\d+/`. Dates of real rules belong in `citations`, the only place where they do not move.
 
@@ -147,6 +147,7 @@ A model may have been trained on this repository and remember its answers. A fli
 |---|---|
 | `records` | `change` names a field, its published value and the new one. `add` takes new records by collection, without a hash. `remove` takes record IDs |
 | `key` | only what becomes different. `null` removes a finding or a negative control. A new finding needs every field. For a finding or answer that stays, name the fields that change |
+| `key.isolated_record_ids` | what to `add` to that list and what to `remove` from it, for a flip that changes data of the other party |
 | `together` | what holds when several flips apply that change the same thing |
 | `fixed_answers` | multiple-choice questions whose answer no small change can move, each with the reason |
 
