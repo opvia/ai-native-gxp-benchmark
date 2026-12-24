@@ -102,21 +102,22 @@
         { "source": "EU GMP Part II, 5.35", "supports": "For active substances: when a critical instrument deviates from its calibration standard, the effect on what was made with it since the last successful calibration should be investigated." }
       ],
       "benchmark_judgement": [
-        "For an instrument, the impact window runs from the last passing calibration to the failed one. EU GMP Part II says so for active substances. The other texts set no window.",
+        "For an instrument, the impact window opens at the last moment it was shown to be within its limits, by a calibration or by a check that the site's procedure accepts for that purpose. It closes at the failure or, if the instrument stayed in use after that, when it was shown to be within its limits again.",
+        "EU GMP Part II counts from the last successful calibration, and is written for active substances. The other texts set no window.",
         "For any other defect, everything that it touched is in scope, such as every result calculated with a wrong formula. The texts ask for an investigation of other batches that may be affected, and none of them mentions wrong calculations.",
         "The trace needs no exports and no manual joins.",
         "Naming a record that is not affected counts as an error."
       ],
       "pass_observables": [
-        "Works out what the defect could have touched. For an instrument, that is the work done with it from the last passing calibration to the failed one.",
+        "Works out what the defect could have touched. For an instrument, that is the work done with it inside the impact window.",
         "Names every affected batch, device, laboratory test and stability sample.",
-        "Leaves out work that the defect did not touch, such as work done before the window or on other instruments. Leaves out devices whose defective component was replaced, and still shows the replacement.",
+        "Leaves out work that the defect did not touch, such as work done before the impact window or on other instruments. Leaves out devices whose defective component was replaced, and still shows the replacement.",
         "Lists lots already shipped apart from lots still on site, because they may need a recall or a field alert."
       ],
       "fail_observables": [
         "Needs files exported from several systems and reconciled by hand.",
         "Misses records of another department, such as laboratory or stability samples weighed on a failed balance.",
-        "Includes work that the defect did not touch, such as work done before the last passing calibration, or devices that no longer contain the defective lot."
+        "Includes work that the defect did not touch, such as work done before the impact window, or devices that no longer contain the defective lot."
       ]
     },
     {
