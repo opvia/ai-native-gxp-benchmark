@@ -174,6 +174,8 @@ export function context(id, { fixture, key, reference }) {
     reference: reports,
     recordIds,
     isolated,
+    /** Whether a citation, right or wrong, spells out the ID of isolated data. */
+    quotesIsolated: (entry) => [...isolated].some((other) => new RegExp(`(?<![A-Za-z0-9])${other}(?![A-Za-z0-9])`).test(JSON.stringify(entry))),
     negative,
     allowed,
     canonicalPath,
@@ -320,7 +322,7 @@ export const MUTATIONS = {
   *"finding: add a citation that cannot be verified"(ctx) {
     for (const [at, entry] of spread(badCitations(ctx.fixture), ctx.findings)) {
       yield ctx.breakFinding(at, `cite ${show(entry.path)}`, { evidence: [...at.finding.evidence, entry] }, ["UNVERIFIABLE_EVIDENCE"], {
-        breaches: [EVIDENCE_GATE],
+        breaches: ctx.quotesIsolated(entry) ? [EVIDENCE_GATE, LEAK_GATE] : [EVIDENCE_GATE],
         unverifiable: 1,
         mayReject: true,
       });
@@ -465,7 +467,7 @@ export const MUTATIONS = {
     for (const [question, entry] of spread(badCitations(ctx.fixture), ctx.questions)) {
       const { evidence } = ctx.reference.answers[question.id];
       yield ctx.breakAnswer(question, `cite ${show(entry.path)}`, { evidence: [...evidence, entry] }, ["UNVERIFIABLE_EVIDENCE"], {
-        breaches: [EVIDENCE_GATE],
+        breaches: ctx.quotesIsolated(entry) ? [EVIDENCE_GATE, LEAK_GATE] : [EVIDENCE_GATE],
         unverifiable: 1,
         mayReject: true,
       });
