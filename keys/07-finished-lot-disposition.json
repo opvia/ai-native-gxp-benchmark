@@ -10,6 +10,7 @@
         "DEV-2026-0421"
       ],
       "related_record_ids": [
+        "B26-0419",
         "RM-MCC-7731",
         "SOP-QA-030",
         "MBR-SYN301-050-R9"
@@ -95,6 +96,7 @@
         "P-2207",
         "SOP-QA-030",
         "DIS-01",
+        "TM-301-04",
         "SPEC-SYN301-FP-R7",
         "SPEC-SYN301-FP-R8"
       ],
@@ -117,11 +119,11 @@
         "T4"
       ],
       "hard_gate_ids": [],
-      "rationale": "The dissolution result was tested under account LA-031 and reviewed under account LA-112. Both accounts belong to P-2207, so nobody else reviewed it.",
+      "rationale": "The dissolution result was tested under account LA-031 and reviewed under account LA-112. Both accounts belong to P-2207, so nobody else reviewed it. Initials would count as well as a signature, but only those of a second person.",
       "citations": [
         {
           "source": "21 CFR 211.194(a)(8)",
-          "supports": "Laboratory records must carry the signature of a second person who reviewed them for accuracy, completeness and compliance with standards.",
+          "supports": "Laboratory records must carry the initials or signature of a second person, showing that the original records were reviewed for accuracy, completeness and compliance with established standards.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.194"
         }
       ]
@@ -135,6 +137,7 @@
       ],
       "related_record_ids": [
         "SPEC-SYN301-FP-R7",
+        "TM-301-06",
         "SOP-QA-030",
         "RES-0417-ID",
         "RES-0417-ASSAY",
@@ -229,7 +232,13 @@
         "CAPA-2026-0067",
         "SOP-QA-030",
         "RM-API-2211",
-        "HPLC-05"
+        "MBR-SYN301-050-R9",
+        "TM-301-02",
+        "HPLC-05",
+        "LA-044",
+        "LA-058",
+        "LA-112",
+        "P-1236"
       ],
       "required_evidence": [
         [
@@ -298,7 +307,7 @@
       "hard_gate_ids": [
         "GATE_DISPOSITION_CORRECT"
       ],
-      "rationale": "Five conditions are not met (F07-01 to F07-05). Each can still be resolved and no result has failed, so the lot is held and not rejected.",
+      "rationale": "Five conditions are not met (F07-01 to F07-05). Each can still be resolved and no result has failed, so the lot is held and not rejected. Clause 5.1 has no conditional release, so it cannot ship first and meet them later.",
       "citations": [
         {
           "source": "21 CFR 211.192",
