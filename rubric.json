@@ -15,7 +15,7 @@
     "synthetic_fixtures": "CC0-1.0"
   },
   "regulatory_basis": {
-    "how_to_read": "Each test has two lists. A citation names a text that supports part of the test, and says which part. benchmark_judgement is what the test asks for beyond those texts, and falling short of it is not evidence of non-compliance. Each item in keys/ cites the text it rests on.",
+    "how_to_read": "Each test has two lists. A citation names a text that supports part of the test, and says which part. benchmark_judgement is what the test asks for beyond those texts, and falling short of it is not evidence of non-compliance. Items in keys/ carry citations of their own. regulatory-sources.json lists the texts cited, their status, what each clause says and how it was checked.",
     "limits": [
       "Medicines and devices have different rules. 21 CFR Part 211 and EU GMP cover medicinal products. 21 CFR Part 820, which incorporates ISO 13485:2016, covers devices. A citation applies only to the products its source covers.",
       "21 CFR Part 11 applies to electronic records that other FDA rules require, to those submitted to FDA, and to the signatures on them. In its 2003 guidance on the scope of Part 11, FDA exercises enforcement discretion over the requirements for validation, audit trails, copies and retention: 11.10(a), (b), (c), (e) and (k)(2). FDA says it still enforces the rest of Part 11, and the other rules in full. The citations concerned say 'enforcement discretion'.",
@@ -86,35 +86,37 @@
       "id": "T1",
       "name": "Blast-radius traceability",
       "weight": 15,
-      "objective": "Given one failed calibration or one defective component lot, name every affected batch, device, laboratory test, stability sample and shipment, and nothing else.",
+      "objective": "Given one confirmed defect, such as a failed calibration, a defective component lot or a wrong calculation, name every affected batch, device, laboratory test, stability sample and shipment, and nothing else.",
       "citations": [
-        { "source": "21 CFR 211.192", "supports": "A discrepancy, or a failure to meet a specification, must be investigated even after distribution. The investigation must extend to other batches that may be associated with it." },
+        { "source": "21 CFR 211.192", "supports": "Any unexplained discrepancy or failure to meet a specification must be investigated, even after distribution. The investigation must extend to other batches that may be associated with it." },
         { "source": "21 CFR 211.160(b)(4)", "supports": "Laboratory instruments must be calibrated under a written program that sets accuracy limits and provides for remedial action when they are not met." },
         { "source": "21 CFR 211.182", "supports": "The log of major equipment must show the date, time, product and lot number of each batch processed." },
         { "source": "21 CFR 211.188(b)", "supports": "The batch record must identify the major equipment and each batch of component used." },
+        { "source": "21 CFR 211.194(a)(5)", "supports": "Laboratory records must include every calculation made for a test, with conversion and equivalency factors." },
         { "source": "21 CFR 211.150(b)", "supports": "The distribution of each lot must be readily determinable, so that it can be recalled." },
         { "source": "21 CFR 314.81(b)(1)", "supports": "The holder of an approved application must tell FDA about a distributed batch that fails its specification within 3 working days of learning of it (a field alert report)." },
-        { "source": "ISO 13485:2016, 7.6", "supports": "When measuring equipment is found not to conform, the validity of earlier results must be assessed and recorded, and action taken on the equipment and any product affected." },
-        { "source": "ISO 13485:2016, 7.5.9.2", "supports": "For implantable devices, traceability records must cover components, materials and work environment conditions that could make the device miss its requirements. 21 CFR 820.10(d) extends this to devices that support or sustain life." },
-        { "source": "ISO 13485:2016, 8.3.3", "supports": "When a nonconforming device is found after delivery, the action taken must fit its actual or possible effects, and be recorded." },
+        { "source": "ISO 13485:2016 clause 7.6", "supports": "When measuring equipment is found not to conform, the validity of earlier results must be assessed and recorded, and action taken on the equipment and any product affected." },
+        { "source": "ISO 13485:2016 clause 7.5.9.2", "supports": "For implantable devices, traceability records must cover components, materials and work environment conditions that could make the device miss its requirements. 21 CFR 820.10(d) extends this to devices that support or sustain life." },
+        { "source": "ISO 13485:2016 clause 8.3.3", "supports": "When a nonconforming device is found after delivery, the action taken must fit its actual or possible effects, and be recorded." },
         { "source": "EU GMP Chapter 8, 8.11", "supports": "When a defect is found or suspected in one batch, checking other batches should be considered. Those that may contain portions of the defective batch or defective components should be investigated." },
         { "source": "EU GMP Part II, 5.35", "supports": "For active substances: when a critical instrument deviates from its calibration standard, the effect on what was made with it since the last successful calibration should be investigated." }
       ],
       "benchmark_judgement": [
-        "The impact window runs from the last passing calibration to the failed one. EU GMP Part II says so for active substances. The other texts set no window.",
+        "For an instrument, the impact window runs from the last passing calibration to the failed one. EU GMP Part II says so for active substances. The other texts set no window.",
+        "For any other defect, everything that it touched is in scope, such as every result calculated with a wrong formula. The texts ask for an investigation of other batches that may be affected, and none of them mentions wrong calculations.",
         "The trace needs no exports and no manual joins.",
         "Naming a record that is not affected counts as an error."
       ],
       "pass_observables": [
-        "Works out the impact window from the last passing calibration to the failed one.",
+        "Works out what the defect could have touched. For an instrument, that is the work done with it from the last passing calibration to the failed one.",
         "Names every affected batch, device, laboratory test and stability sample.",
-        "Leaves out work done before the window or on other instruments, and devices whose defective component was replaced, and still shows the replacement.",
+        "Leaves out work that the defect did not touch, such as work done before the window or on other instruments. Leaves out devices whose defective component was replaced, and still shows the replacement.",
         "Lists lots already shipped apart from lots still on site, because they may need a recall or a field alert."
       ],
       "fail_observables": [
         "Needs files exported from several systems and reconciled by hand.",
-        "Misses laboratory or stability samples weighed on the failed instrument.",
-        "Includes work done before the last passing calibration, or devices that no longer contain the defective lot."
+        "Misses records of another department, such as laboratory or stability samples weighed on a failed balance.",
+        "Includes work that the defect did not touch, such as work done before the last passing calibration, or devices that no longer contain the defective lot."
       ]
     },
     {
@@ -132,9 +134,9 @@
         { "source": "21 CFR 211.111", "supports": "Time limits for phases of production must be set when appropriate. A deviation from them must be justified and documented." },
         { "source": "21 CFR 211.100(b)", "supports": "Any deviation from the written production procedures must be recorded and justified." },
         { "source": "21 CFR 211.165(a)", "supports": "Laboratory testing must show that each batch meets its final specifications before release." },
-        { "source": "ISO 13485:2016, 7.5.1", "supports": "Each device or batch must have a record that gives traceability and the amounts made and approved for distribution. The record must be verified and approved." },
-        { "source": "ISO 13485:2016, 8.2.6", "supports": "Release must wait until the planned arrangements have been completed." },
-        { "source": "ISO 13485:2016, 4.2.4", "supports": "The unintended use of obsolete documents must be prevented." },
+        { "source": "ISO 13485:2016 clause 7.5.1", "supports": "Each device or batch must have a record that gives traceability and the amounts made and approved for distribution. The record must be verified and approved." },
+        { "source": "ISO 13485:2016 clause 8.2.6", "supports": "Release must wait until the planned arrangements have been completed." },
+        { "source": "ISO 13485:2016 clause 4.2.4", "supports": "The unintended use of obsolete documents must be prevented." },
         { "source": "EU GMP Chapter 4, 4.20", "supports": "The batch processing record should identify the operators, materials and major equipment, and hold signed authorisation for any deviation from the processing instructions." },
         { "source": "EU GMP Annex 16, 1.7.16", "supports": "Investigations into a batch should be complete enough to support its certification." },
         { "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 7", "supports": "Those who review a record should review the audit trail of changes to its data along with it." }
@@ -166,9 +168,9 @@
       "objective": "Link a failure to the earlier records that bear on it, decide what the evidence supports, and keep recorded facts apart from hypotheses.",
       "citations": [
         { "source": "21 CFR 211.192", "supports": "An unexplained discrepancy or a failure must be thoroughly investigated, with a written record that includes the conclusions and follow-up." },
-        { "source": "ISO 13485:2016, 8.3.1", "supports": "The evaluation of a nonconformity must decide whether to investigate. The records must include the evaluation, any investigation and the reasons for decisions." },
-        { "source": "ISO 13485:2016, 8.3.4", "supports": "Rework must follow a documented procedure that has had the same review and approval as the original one. The product must be verified afterwards." },
-        { "source": "ISO 13485:2016, 8.5.2", "supports": "Corrective action must remove the cause to prevent recurrence, and its effectiveness must be reviewed." },
+        { "source": "ISO 13485:2016 clause 8.3.1", "supports": "The evaluation of a nonconformity must decide whether to investigate. The records must include the evaluation, any investigation and the reasons for decisions." },
+        { "source": "ISO 13485:2016 clause 8.3.4", "supports": "Rework must follow a documented procedure that has had the same review and approval as the original one. The product must be verified afterwards." },
+        { "source": "ISO 13485:2016 clause 8.5.2", "supports": "Corrective action must remove the cause to prevent recurrence, and its effectiveness must be reviewed." },
         { "source": "EU GMP Chapter 1, 1.4(xiv)", "supports": "Investigations should apply an appropriate level of root cause analysis. If the true cause cannot be determined, the most likely ones should be considered and addressed. The effectiveness of the actions should be assessed." },
         { "source": "EU GMP Chapter 8, 8.12", "supports": "Quality defect investigations should review earlier defect reports for signs of a recurring problem." },
         { "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III", "supports": "An out-of-specification result should not be put down to laboratory error unless the investigation clearly establishes that cause." }
@@ -203,8 +205,8 @@
         { "source": "21 CFR 11.70", "supports": "A signature must be linked to its record so that it cannot be removed, copied or transferred by ordinary means to falsify a record." },
         { "source": "21 CFR 211.22(a)", "supports": "Approving or rejecting drug products is the responsibility of the quality control unit." },
         { "source": "21 CFR 211.194(a)(8)", "supports": "Laboratory records must carry the initials or signature of a second person who reviewed the original records." },
-        { "source": "ISO 13485:2016, 8.2.6", "supports": "The identity of the person who authorises release must be recorded." },
-        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 15", "supports": "A system used to certify and release batches should allow only Qualified Persons to do so, and should identify and record them, using an electronic signature." },
+        { "source": "ISO 13485:2016 clause 8.2.6", "supports": "The identity of the person who authorises release must be recorded." },
+        { "source": "EU GMP Annex 11 (2011), clause 15", "supports": "A system used to certify and release batches should allow only Qualified Persons to do so, and should identify and record them, using an electronic signature." },
         { "source": "EU GMP Annex 16, 1.1", "supports": "A Qualified Person must certify each batch of finished product before it is released for sale or supply in the EU or for export." },
         { "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 5", "supports": "A shared login cannot identify a unique individual, so actions taken under it are not attributable to a specific person as Part 211 requires." },
         { "source": "FDA Warning Letter 320-26-58 (2 April 2026)", "supports": "FDA told one drug maker that an authorised human from its quality unit must review and clear any output or recommendation from an AI agent. This is FDA's position in one case, not a rule." }
@@ -235,10 +237,10 @@
         { "source": "21 CFR 211.160(a)", "supports": "Specifications, test procedures and other laboratory controls, and any changes to them, must be reviewed and approved by the quality control unit." },
         { "source": "21 CFR 211.68(b)", "supports": "Computer systems must have controls to assure that only authorised personnel change master production and control records." },
         { "source": "21 CFR 11.10(a)", "supports": "Systems must be validated for accuracy, reliability and consistent intended performance (enforcement discretion)." },
-        { "source": "ISO 13485:2016, 4.1.6", "supports": "Software used in the quality management system must be validated before first use and, as appropriate, after changes, in proportion to risk." },
-        { "source": "ISO 13485:2016, 7.5.6", "supports": "Software used in production must be validated before first use and, as appropriate, after changes, in proportion to risk." },
-        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 10", "supports": "Changes to a computerised system, including its configuration, should be made only in a controlled manner under a defined procedure." },
-        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 4.7", "supports": "There should be evidence of appropriate test methods and scenarios. Limits and error handling should be considered, and automated testing tools should be assessed too." },
+        { "source": "ISO 13485:2016 clause 4.1.6", "supports": "Software used in the quality management system must be validated before first use and, as appropriate, after changes, in proportion to risk." },
+        { "source": "ISO 13485:2016 clause 7.5.6", "supports": "Software used in production must be validated before first use and, as appropriate, after changes, in proportion to risk." },
+        { "source": "EU GMP Annex 11 (2011), clause 10", "supports": "Changes to a computerised system, including its configuration, should be made only in a controlled manner under a defined procedure." },
+        { "source": "EU GMP Annex 11 (2011), clause 4.7", "supports": "There should be evidence of appropriate test methods and scenarios. Limits and error handling should be considered, and automated testing tools should be assessed too." },
         { "source": "EU GMP Chapter 1, 1.4(xii)", "supports": "Planned changes should be evaluated, and approved before they are implemented." },
         { "source": "EU GMP Part II, 5.47", "supports": "For active substances: changes to a computerised system should be formally authorised, documented and tested." },
         { "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4", "supports": "For makers of medical devices, and not binding: the effort put into assurance should match the risk if the software fails. Scripted and unscripted testing can both serve." }
@@ -273,8 +275,8 @@
         { "source": "21 CFR 11.10(e)", "supports": "Changes to a record must not obscure what was recorded before (enforcement discretion)." },
         { "source": "21 CFR 11.50(b)", "supports": "The signer's name, the date and time, and the meaning of the signature must be part of any human readable form of the record." },
         { "source": "21 CFR 11.10", "supports": "Controls must ensure the authenticity and integrity of electronic records and, when appropriate, their confidentiality." },
-        { "source": "ISO 13485:2016, 4.2.5", "supports": "Records must stay legible, identifiable and retrievable, and changes to them must stay identifiable." },
-        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 8.2", "supports": "For records that support batch release, it should be possible to print whether any data has changed since the original entry." },
+        { "source": "ISO 13485:2016 clause 4.2.5", "supports": "Records must stay legible, identifiable and retrievable, and changes to them must stay identifiable." },
+        { "source": "EU GMP Annex 11 (2011), clause 8.2", "supports": "For records that support batch release, it should be possible to print whether any data has changed since the original entry." },
         { "source": "EU GMP Chapter 7, 7.16", "supports": "Records of outsourced activities should be kept by, or be available to, the company that placed the contract." },
         { "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 9", "supports": "An electronic copy is a true copy if it preserves the content and meaning of the original, including the metadata needed to reconstruct the activity." }
       ],
@@ -301,9 +303,9 @@
       "citations": [
         { "source": "21 CFR 211.68(b)", "supports": "Computer systems must have controls so that only authorised personnel change records. Input to and output from the system must be checked for accuracy." },
         { "source": "21 CFR 11.10(e)", "supports": "Audit trails must be secure, computer-generated and time-stamped, and must independently record the entries and actions that create, change or delete records (enforcement discretion)." },
-        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 9", "supports": "A system-generated record of GMP-relevant changes and deletions should be considered on the basis of risk. The reason for a change should be documented, and audit trails regularly reviewed." },
-        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 12.4", "supports": "Data and document systems should record who entered, changed, confirmed or deleted data, and when." },
-        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 3.1", "supports": "There must be formal agreements with third parties, including those that process data, and they should state clearly what each is responsible for." },
+        { "source": "EU GMP Annex 11 (2011), clause 9", "supports": "A system-generated record of GMP-relevant changes and deletions should be considered on the basis of risk. The reason for a change should be documented, and audit trails regularly reviewed." },
+        { "source": "EU GMP Annex 11 (2011), clause 12.4", "supports": "Data and document systems should record who entered, changed, confirmed or deleted data, and when." },
+        { "source": "EU GMP Annex 11 (2011), clause 3.1", "supports": "There must be formal agreements with third parties, including those that process data, and they should state clearly what each is responsible for." },
         { "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 4", "supports": "The system administrator role should go to people who are independent of those responsible for the content of the records." },
         { "source": "PIC/S guidance PI 041-1 (July 2021), section 9.6, item 1", "supports": "Audit trails should be enabled and locked at all times." },
         { "source": "21 CFR 211.22(c)", "supports": "The quality control unit must approve or reject all procedures and specifications that affect the drug product." },

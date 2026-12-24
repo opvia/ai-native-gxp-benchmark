@@ -57,7 +57,7 @@ With Bun, use `bun` in place of `node`, and `bun test` in place of `node --test`
 
 | Test | The question it asks |
 |---|---|
-| **T1** Blast-radius traceability | One instrument or component turns out to be bad. What did it touch, and what has already shipped? |
+| **T1** Blast-radius traceability | One defect is confirmed, such as a failed calibration, a bad component lot or a wrong calculation. What did it touch, and what has already shipped? |
 | **T2** Review by exception | What is wrong with this batch record, and where exactly? |
 | **T3** Investigation lineage | Has this happened before, and which earlier records bear on it? |
 | **T4** Human sign-off | Did an authorised person sign, or did something else? |
