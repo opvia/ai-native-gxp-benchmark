@@ -84,10 +84,6 @@
         ],
         "evidence": [
           {
-            "path": "work_orders[work_order_id=WO-2026-0588].performed_utc",
-            "value": "2026-06-19T13:20:00Z"
-          },
-          {
             "path": "work_orders[work_order_id=WO-2026-0588].next_due_utc",
             "value": "2026-09-17T23:59:59Z"
           },
@@ -137,6 +133,7 @@
       "Q1": {
         "value": [
           "LOG-2026-1263",
+          "LOG-2026-1264",
           "LOG-2026-1384",
           "LOG-2026-1417",
           "LOG-2026-1553"
@@ -179,6 +176,7 @@
       },
       "Q3": {
         "value": [
+          "EBR-2026-0503",
           "EBR-2026-0544",
           "EBR-2026-0586"
         ],

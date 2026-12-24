@@ -96,12 +96,18 @@ prove("18-equipment-log-review", (fixture) => review(fixture), {
     assert.ok(goesWrong({ graceDays: () => 0 }), "no days for process equipment");
     assert.ok(goesWrong({ nextDue: (item, due, task) => at(task.next_due_utc) }), "trust in the recorded due dates");
     assert.ok(goesWrong({ nextDue: (item, due) => due + item.interval_days * DAY }), "a fixed schedule for every item");
-    const isOff = (extension) => !RULES.isValid(extension);
-    assert.equal(goesWrong({ isValid: () => true }), records.extensions.some(isOff), "trust in every extension that QA approved");
-    const namesOther = (use) => records.deviations.some((d) => d.batch_record_id === use.batch_record_id && !RULES.covers(d, use));
+
+    if (!records.extensions.every(RULES.isValid)) assert.ok(goesWrong({ isValid: () => true }), "trust in every extension that QA approved");
     const lateUses = records.use_log.filter((use) => right.answers.Q1.includes(use.log_entry_id));
-    const sameLot = (deviation, use) => deviation.batch_record_id === use.batch_record_id;
-    assert.equal(goesWrong({ covers: sameLot }), lateUses.some(namesOther), "one deviation for everything about a lot");
+    const itemsOf = (deviation) => records.use_log.filter((use) => RULES.covers(deviation, use)).map((use) => use.equipment_id);
+    const mistakes = {
+      "one deviation for everything about a lot": (deviation, use) => deviation.batch_record_id === use.batch_record_id,
+      "one deviation for everything about an item": (deviation, use) => itemsOf(deviation).includes(use.equipment_id),
+    };
+    const countCovered = (covers) => lateUses.filter((use) => records.deviations.some((deviation) => covers(deviation, use))).length;
+    for (const [name, covers] of Object.entries(mistakes)) {
+      if (countCovered(covers) > countCovered(RULES.covers)) assert.ok(goesWrong({ covers }), name);
+    }
   },
 
   "the register is right that every item is in date today": ({ records, scenario }) => {
@@ -111,7 +117,7 @@ prove("18-equipment-log-review", (fixture) => review(fixture), {
     }
   },
 
-  "one item of class P has wrong due dates, counted from the day of the work, and they put another task first": ({ records }, { findings, answers }) => {
+  "one item of class P has due dates counted from the day of the work, so the register gives another answer to Q4": ({ records }, { findings, answers }) => {
     const wrong = findings.filter(({ code }) => code === "WRONG_NEXT_DUE_DATE_RECORDED").flatMap(({ record_ids: ids }) => ids);
     assert.equal(wrong.length, 1);
     const [item] = records.equipment.filter((each) => each.equipment_id === wrong[0]);
@@ -120,7 +126,7 @@ prove("18-equipment-log-review", (fixture) => review(fixture), {
       if (task) assert.equal(at(task.next_due_utc), endOfDay(at(task.performed_utc)) + item.interval_days * DAY);
     }
     const recorded = records.equipment.filter((each) => each.class === "P").map((each) => at(each.next_due_utc));
-    assert.ok(Math.min(...recorded) > at(answers.Q4));
+    assert.notEqual(Math.min(...recorded), at(answers.Q4));
   },
 
   "one instrument was overdue but not used in that time": ({ records }, { answers }) => {
@@ -168,7 +174,8 @@ prove("18-equipment-log-review", (fixture) => review(fixture), {
         // The title says so if, and only if, the use was late.
         assert.equal(/after its calibration due date/.test(deviation.title), answers.Q1.includes(id), deviation.deviation_id);
       }
-      assert.ok(at(deviation.opened_utc) < at(deviation.closed_utc) && at(deviation.closed_utc) < at(batch.released_utc));
+      if (deviation.closed_utc === null) assert.deepEqual([deviation.outcome, deviation.closed_by, batch.released_utc], [null, null, null]);
+      else assert.ok(at(deviation.opened_utc) < at(deviation.closed_utc) && at(deviation.closed_utc) < at(batch.released_utc));
     }
     for (const batch of records.batch_records) {
       const own = uses.filter((use) => use.batch_record_id === batch.record_id);

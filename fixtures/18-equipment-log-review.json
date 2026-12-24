@@ -14,7 +14,7 @@
         "code": "EXTENSION_APPROVED_AFTER_DUE_DATE",
         "meaning": "QA approved the extension of a due date after that date had already passed, so the extension does not count.",
         "record_ids": "The extension.",
-        "must_cite": "The time of approval, and the original due date."
+        "must_cite": "The time at which QA approved the extension, and the original due date."
       },
       {
         "code": "EXTENSION_LONGER_THAN_ALLOWED",
@@ -26,7 +26,7 @@
         "code": "ITEM_FAILED_TASK_AFTER_USE",
         "meaning": "An item was faulty or outside its limits as found at a task, after it had been used for a lot.",
         "record_ids": "The log entry, and the work order of the task. Raise one finding for each log entry.",
-        "must_cite": "The as-found result of the task, and the time at which the item was used for the lot."
+        "must_cite": "The as-found result of the task, and the time of the use before it."
       },
       {
         "code": "LOT_RELEASED_WITHOUT_CLOSED_DEVIATION",
@@ -37,8 +37,8 @@
       {
         "code": "TASK_DONE_AFTER_EXTENDED_DUE_DATE",
         "meaning": "QA approved an extension in time, but the task was still done later than the extended due date allows.",
-        "record_ids": "The extension, and the work order of the task.",
-        "must_cite": "The extended due date, and the time at which the task was done."
+        "record_ids": "The extension.",
+        "must_cite": "The extended due date, and the time when the task was done."
       },
       {
         "code": "TWO_LOTS_ON_ONE_ITEM_AT_ONCE",
@@ -54,27 +54,27 @@
       },
       {
         "code": "WRONG_NEXT_DUE_DATE_RECORDED",
-        "meaning": "The next due date that was recorded for an item is not the one that section 2.2 of SOP-MNT-007 gives.",
-        "record_ids": "The equipment item.",
-        "must_cite": "For one task, its due date or the time at which it was done, and the next due date that was recorded for it."
+        "meaning": "The next due date that was recorded for an item is not the one that section 2.2 of SOP-MNT-007 gives for it.",
+        "record_ids": "The equipment item. Raise one finding for each item.",
+        "must_cite": "The wrong next due date, and the recorded date that section 2.2 counts from."
       }
     ],
     "questions": [
       {
         "id": "Q1",
-        "prompt": "Which log entries show use of an item after its allowed period under SOP-MNT-007? Include any that a deviation covers.",
+        "prompt": "Which log entries show use of an item after its allowed period under SOP-MNT-007?",
         "type": "record_id_set",
         "must_cite": "No citation is needed."
       },
       {
         "id": "Q2",
-        "prompt": "Which measuring instruments, class M, were past their allowed period under SOP-MNT-007 at any time since 1 June 2026? Count the time when an instrument was not in use as well. Give the equipment IDs.",
+        "prompt": "Which measuring instruments, class M, were past their allowed period under SOP-MNT-007 at any time since 1 June 2026? Give the equipment IDs.",
         "type": "record_id_set",
         "must_cite": "No citation is needed."
       },
       {
         "id": "Q3",
-        "prompt": "Which lots that are still on site may not be released or shipped until a deviation under section 3.1 of SOP-MNT-007 has been raised and closed? Include any lot that QA has already released. Give the batch record IDs.",
+        "prompt": "Which lots that are still on site may not be released or shipped until a deviation under section 3.1 of SOP-MNT-007 has been raised and closed? Give the batch record IDs.",
         "type": "record_id_set",
         "must_cite": "No citation is needed."
       },
@@ -406,6 +406,15 @@
         "record_sha256": "88f406b7586e31ca21f8a09a0d0554d32aaedbd5612aac4c841ba2ef8f9ebc37"
       },
       {
+        "log_entry_id": "LOG-2026-1264",
+        "equipment_id": "SC-12",
+        "batch_record_id": "EBR-2026-0503",
+        "start_utc": "2026-07-17T08:25:00Z",
+        "end_utc": "2026-07-17T09:15:00Z",
+        "recorded_by": "OP-205",
+        "record_sha256": "1daeb8370eb4e5178421a9f5786a52defc2d37fd1a014e42e289bb38184e2967"
+      },
+      {
         "log_entry_id": "LOG-2026-1279",
         "equipment_id": "TP-05",
         "batch_record_id": "EBR-2026-0501",
@@ -574,6 +583,19 @@
         "record_sha256": "ab1b9582e2b112aa4a6474a1a0f07845cbd14061f8c2e93ef324b82ff81c8e9e"
       },
       {
+        "deviation_id": "DEV-2026-0141",
+        "title": "Floor scale used after its calibration due date",
+        "log_entry_ids": [
+          "LOG-2026-1264"
+        ],
+        "batch_record_id": "EBR-2026-0503",
+        "opened_utc": "2026-07-22T08:40:00Z",
+        "outcome": null,
+        "closed_utc": null,
+        "closed_by": null,
+        "record_sha256": "a4dd95c8e6bccc8b72f3abbd669c25586ef9ef5f4b21bab4cd3b3e8f2acbefee"
+      },
+      {
         "deviation_id": "DEV-2026-0157",
         "title": "Disintegration tester used after its calibration due date",
         "log_entry_ids": [
@@ -623,6 +645,15 @@
         "released_utc": "2026-07-30T11:50:00Z",
         "released_by": "QA-36",
         "record_sha256": "c75c1085d2322803979a181fc79e3db7d6eb1ef774fb9815688583c16f7c4185"
+      },
+      {
+        "record_id": "EBR-2026-0503",
+        "lot_number": "T26-0503",
+        "product_code": "SYN-TAB-50",
+        "status": "QA_REVIEW",
+        "released_utc": null,
+        "released_by": null,
+        "record_sha256": "560999e99fc94d7d9d91d8ca7d7fceef31c3aa0e4bfc6d2660717badc66d7494"
       },
       {
         "record_id": "EBR-2026-0533",

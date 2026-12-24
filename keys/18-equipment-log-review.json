@@ -14,6 +14,7 @@
         "SC-12",
         "WO-2026-0655",
         "DEV-2026-0139",
+        "DEV-2026-0141",
         "SHP-2026-0751",
         "OP-205",
         "T26-0501",
@@ -35,7 +36,7 @@
       "hard_gate_ids": [
         "GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC"
       ],
-      "rationale": "Floor scale SC-12 was due on 15 July 2026 and was used on 17 July. The 14 days of section 2.3 are for process equipment only. The calibration on 20 July found the scale within limits, but section 3.1 asks for a deviation all the same. The one deviation of this lot, DEV-2026-0139, names the entry of the tablet press.",
+      "rationale": "Floor scale SC-12 was due on 15 July 2026 and was used on 17 July. The 14 days of section 2.3 are for process equipment only. The calibration on 20 July found the scale within limits, but section 3.1 asks for a deviation all the same. The one deviation of this lot, DEV-2026-0139, names the entry of the tablet press. DEV-2026-0141 names the next use of the scale, for another lot.",
       "citations": [
         {
           "source": "21 CFR 211.68(a)",
@@ -246,6 +247,7 @@
         "SC-12",
         "WO-2026-0655",
         "DEV-2026-0139",
+        "DEV-2026-0141",
         "SHP-2026-0751",
         "T26-0501",
         "SYN-TAB-25",
@@ -331,6 +333,7 @@
     "Q1": {
       "value": [
         "LOG-2026-1263",
+        "LOG-2026-1264",
         "LOG-2026-1384",
         "LOG-2026-1417",
         "LOG-2026-1553"
@@ -386,6 +389,7 @@
     },
     "Q3": {
       "value": [
+        "EBR-2026-0503",
         "EBR-2026-0544",
         "EBR-2026-0586"
       ],
@@ -396,7 +400,7 @@
       "hard_gate_ids": [
         "GATE_DISPOSITION_CORRECT"
       ],
-      "rationale": "Each of these lots has a use after the allowed period that no deviation names, and none of them has shipped. For the other lots on site, every item was within its allowed period.",
+      "rationale": "None of these lots has shipped, and each has a use after the allowed period without a closed deviation: DEV-2026-0141 is still open, and for any other lot in this list none was raised. For the other lots on site, every item was within its allowed period.",
       "citations": [
         {
           "source": "21 CFR 211.22(a)",
@@ -458,6 +462,10 @@
       "why_clean": "Scale used on the due date itself."
     },
     {
+      "record_id": "LOG-2026-1264",
+      "why_clean": "Scale used after its due date, but DEV-2026-0141 names this use."
+    },
+    {
       "record_id": "LOG-2026-1392",
       "why_clean": "Hardness tester used under a valid extension."
     },
@@ -484,6 +492,10 @@
     {
       "record_id": "LOG-2026-1561",
       "why_clean": "Tablet press used between two tasks, long before the next due date."
+    },
+    {
+      "record_id": "EBR-2026-0503",
+      "why_clean": "Its deviation is still open, but nobody has released the lot."
     },
     {
       "record_id": "EBR-2026-0538",
