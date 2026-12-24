@@ -184,7 +184,7 @@
           },
           {
             "rule": "6",
-            "text": "The first signing in a session uses the user ID and the password. Later signings in the same session may use the password alone. A session closes after 10 minutes without activity."
+            "text": "The first signing in a session uses the user ID and the password, or it does not count. Later signings in the same session may use the password alone. A session closes after 10 minutes without activity."
           },
           {
             "rule": "7",
@@ -195,7 +195,7 @@
             "text": "A change to the content of a record carries a reason. A first entry or a draft needs none."
           }
         ],
-        "record_sha256": "445783b0c6e53f38a4c39db4c66dc1c759378194b7a56a7dcb6b63f78b11acf6"
+        "record_sha256": "6ba7e96ad810d62e90e1145ae91eb6167a0f1537ff2f57819ed12c47c0bf070e"
       }
     ],
     "lots": [
