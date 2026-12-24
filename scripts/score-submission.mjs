@@ -7,6 +7,7 @@ import { parseArgs } from "node:util";
 import { gradeSubmission, SubmissionError } from "./lib/grade.mjs";
 import { checkBenchmark } from "./lib/integrity.mjs";
 import { loadBenchmark, loadSubmission } from "./lib/load.mjs";
+import { printable } from "./lib/text.mjs";
 
 const USAGE = `Usage: score-submission.mjs <file|dir> [options]
 
@@ -17,7 +18,12 @@ const USAGE = `Usage: score-submission.mjs <file|dir> [options]
   --only NN-slug     score one scenario; reports no tier
 `;
 
+/** Prints lines that may quote the submission, which must not be able to draw on the terminal. */
+const print = (stream, lines) => stream.write(`${lines.map(printable).join("\n")}\n`);
+
 function readArguments() {
+  // parseArgs would treat it as the end of the options and quietly accept whatever follows.
+  if (process.argv.includes("--", 2)) throw new Error("Unknown option --. See --help.");
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -58,9 +64,8 @@ function gradeOne(id, submission, benchmark) {
     ...[...key.findings, ...Object.values(key.answers)].flatMap((item) => item.hard_gate_ids),
     ...benchmark.rubric.scoring_methodology.hard_compliance_gates.filter((gate) => gate.automatic).map((gate) => gate.id),
   ]);
-  const response = submission.responses[id];
   const report = gradeSubmission(
-    { ...submission, responses: response === undefined ? {} : { [id]: response } },
+    { ...submission, responses: Object.hasOwn(submission.responses, id) ? { [id]: submission.responses[id] } : {} },
     { ...benchmark, scenarios: { [id]: benchmark.scenarios[id] } }
   );
   const gates = Object.fromEntries(
@@ -94,7 +99,8 @@ function* describe(report) {
   yield `Unverifiable evidence:  ${summary.unverifiable_evidence}`;
   yield `Hard gates passed:      ${summary.hard_gates_passed} of ${summary.hard_gates_total}`;
 
-  yield "\nHard gates";
+  yield "";
+  yield "Hard gates";
   for (const [id, gate] of Object.entries(report.hard_gates)) {
     yield `  ${gate.passed ? "PASS" : "FAIL"}  ${id}`;
     if (gate.unsatisfied_items.length > 0) yield `        not satisfied: ${gate.unsatisfied_items.join(", ")}`;
@@ -103,12 +109,14 @@ function* describe(report) {
     }
   }
 
-  yield "\nTests";
+  yield "";
+  yield "Tests";
   for (const [id, test] of Object.entries(report.tests)) {
     yield `  ${id}  ${test.score.toFixed(1)} of ${test.weight}  (${test.satisfied} of ${test.total} items)`;
   }
 
-  yield "\nScenarios";
+  yield "";
+  yield "Scenarios";
   for (const [id, scenario] of Object.entries(report.scenarios)) {
     const wrongFindings = scenario.findings.filter((finding) => finding.status === "false_positive");
     const wrongAnswers = Object.entries(scenario.answers).filter(([, answer]) => !answer.satisfied);
@@ -120,7 +128,8 @@ function* describe(report) {
     for (const [question, { reasons }] of wrongAnswers) yield `    ${question} is wrong: ${reasons.map(reasonText).join("; ")}`;
   }
 
-  yield "\nThis grades outputs, not architecture. A good output is necessary for a tier and never proves one.";
+  yield "";
+  yield "This grades outputs, not architecture. A good output is necessary for a tier and never proves one.";
 }
 
 function main() {
@@ -135,7 +144,7 @@ function main() {
   }
   const submission = loadSubmission(options.source);
   const report = options.only ? gradeOne(options.only, submission, benchmark) : gradeSubmission(submission, benchmark);
-  console.log(options.json ? JSON.stringify(report, null, 2) : [...describe(report)].join("\n"));
+  print(process.stdout, options.json ? JSON.stringify(report, null, 2).split("\n") : [...describe(report)]);
 
   const tier = report.summary.highest_tier_supported;
   if (options.strictTier !== null && tier < options.strictTier) {
@@ -152,9 +161,10 @@ function main() {
 try {
   process.exitCode = main();
 } catch (error) {
-  console.error(`Not scored. ${error.message}`);
-  if (error instanceof SubmissionError) {
-    for (const { pointer, message } of error.errors) console.error(`  ${pointer || "(root)"}: ${message}`);
-  }
+  const faults = error instanceof SubmissionError ? error.errors : [];
+  print(process.stderr, [
+    `Not scored. ${error.message}`,
+    ...faults.map(({ pointer, message }) => `  ${pointer || "(root)"}: ${message}`),
+  ]);
   process.exitCode = 2;
 }

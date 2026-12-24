@@ -2,6 +2,9 @@ const DECIMAL = /^(?<sign>-?)(?<whole>\d+)(?:\.(?<fraction>\d+))?(?:e(?<exponent
 const TIMESTAMP =
   /^(?<minute>\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(?::(?<second>\d{2})(?:\.(?<fraction>\d+))?)?(?:Z|(?<sign>[+-])(?<offsetHours>[01]\d|2[0-3]):(?<offsetMinutes>[0-5]\d))$/;
 
+/** A scalar, null, [] or {}: what an evidence path may end on, and the only thing a cited value can equal. */
+export const isLeaf = (value) => value === null || typeof value !== "object" || Object.keys(value).length === 0;
+
 /**
  * Rounds a number half-up (ties away from zero) to `places` decimals and returns it as an integer
  * count of the last place. Works on the decimal digits, so 1.005 to 2 places is 101, not 100.

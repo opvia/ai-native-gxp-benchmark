@@ -14,10 +14,16 @@ const TYPES = {
 };
 
 const typeName = (value) => (value === null ? "null" : Array.isArray(value) ? "array" : typeof value);
-const fail = (pointer, message) => [{ pointer, message }];
-const annotation = () => [];
+const annotation = () => {};
 
-/** One entry per JSON Schema (2020-12) keyword this interpreter implements. */
+/** Compares containers only with containers, so hostile nesting is never walked to compare it with a scalar. */
+const isContainer = (value) => value !== null && typeof value === "object";
+const same = (a, b) => a === b || (isContainer(a) && isContainer(b) && canonicalJson(a) === canonicalJson(b));
+
+/**
+ * One entry per JSON Schema (2020-12) keyword this interpreter implements. Each gets the keyword's
+ * rule, the value and its pointer, the run (`report` and the `root` schema) and the schema around it.
+ */
 const KEYWORDS = {
   $schema: annotation,
   $id: annotation,
@@ -25,69 +31,86 @@ const KEYWORDS = {
   title: annotation,
   description: annotation,
 
-  $ref: (ref, value, at, { root }) => check(resolveRef(root, ref), value, at, root),
-  allOf: (parts, value, at, { root }) => parts.flatMap((part) => check(part, value, at, root)),
-  if: (condition, value, at, { schema, root }) => {
-    const holds = check(condition, value, at, root).length === 0;
-    return check((holds ? schema.then : schema.else) ?? true, value, at, root);
+  $ref: (ref, value, at, run) => check(resolveRef(run.root, ref), value, at, run),
+  allOf: (parts, value, at, run) => {
+    for (const part of parts) check(part, value, at, run);
+  },
+  if: (condition, value, at, run, schema) => {
+    let holds = true;
+    check(condition, value, at, { ...run, report: () => (holds = false) });
+    check((holds ? schema.then : schema.else) ?? true, value, at, run);
   },
   then: annotation,
   else: annotation,
 
-  type: (types, value, at) => {
+  type: (types, value, at, { report }) => {
     const allowed = [types].flat();
-    if (allowed.some((type) => TYPES[type](value))) return [];
-    return fail(at, `must be ${allowed.join(" or ")}, got ${typeName(value)}`);
+    if (!allowed.some((type) => TYPES[type](value))) {
+      report(at, `must be ${allowed.join(" or ")}, got ${typeName(value)}`);
+    }
   },
-  const: (expected, value, at) =>
-    canonicalJson(value) === canonicalJson(expected) ? [] : fail(at, `must be ${JSON.stringify(expected)}`),
-  enum: (options, value, at) =>
-    options.some((option) => canonicalJson(option) === canonicalJson(value))
-      ? []
-      : fail(at, `must be one of ${options.map((option) => JSON.stringify(option)).join(", ")}`),
+  const: (expected, value, at, { report }) => {
+    if (!same(value, expected)) report(at, `must be ${JSON.stringify(expected)}`);
+  },
+  enum: (options, value, at, { report }) => {
+    if (!options.some((option) => same(value, option))) {
+      report(at, `must be one of ${options.map((option) => JSON.stringify(option)).join(", ")}`);
+    }
+  },
 
-  required: (names, value, at) =>
-    isObject(value)
-      ? names
-          .filter((name) => !Object.hasOwn(value, name))
-          .flatMap((name) => fail(at, `missing property ${JSON.stringify(name)}`))
-      : [],
-  properties: (properties, value, at, { root }) =>
-    isObject(value)
-      ? Object.entries(properties)
-          .filter(([name]) => Object.hasOwn(value, name))
-          .flatMap(([name, schema]) => check(schema, value[name], memberPointer(at, name), root))
-      : [],
-  additionalProperties: (extra, value, at, { schema, root }) =>
-    isObject(value)
-      ? Object.keys(value)
-          .filter((name) => !Object.hasOwn(schema.properties ?? {}, name))
-          .flatMap((name) =>
-            extra === false
-              ? fail(memberPointer(at, name), "unknown property")
-              : check(extra, value[name], memberPointer(at, name), root)
-          )
-      : [],
-  propertyNames: (names, value, at, { root }) =>
-    isObject(value) ? Object.keys(value).flatMap((name) => check(names, name, memberPointer(at, name), root)) : [],
-  minProperties: (count, value, at) =>
-    isObject(value) && Object.keys(value).length < count ? fail(at, `needs at least ${count} properties`) : [],
+  required: (names, value, at, { report }) => {
+    if (!isObject(value)) return;
+    for (const name of names) {
+      if (!Object.hasOwn(value, name)) report(at, `missing property ${JSON.stringify(name)}`);
+    }
+  },
+  properties: (properties, value, at, run) => {
+    if (!isObject(value)) return;
+    for (const [name, schema] of Object.entries(properties)) {
+      if (Object.hasOwn(value, name)) check(schema, value[name], memberPointer(at, name), run);
+    }
+  },
+  additionalProperties: (extra, value, at, run, schema) => {
+    if (!isObject(value)) return;
+    for (const name of Object.keys(value)) {
+      if (Object.hasOwn(schema.properties ?? {}, name)) continue;
+      if (extra === false) run.report(memberPointer(at, name), "unknown property");
+      else check(extra, value[name], memberPointer(at, name), run);
+    }
+  },
+  propertyNames: (names, value, at, run) => {
+    if (!isObject(value)) return;
+    for (const name of Object.keys(value)) check(names, name, memberPointer(at, name), run);
+  },
+  minProperties: (count, value, at, { report }) => {
+    if (isObject(value) && Object.keys(value).length < count) report(at, `needs at least ${count} properties`);
+  },
 
-  items: (item, value, at, { root }) =>
-    Array.isArray(value) ? value.flatMap((entry, index) => check(item, entry, memberPointer(at, index), root)) : [],
-  minItems: (count, value, at) =>
-    Array.isArray(value) && value.length < count ? fail(at, `needs at least ${count} entries`) : [],
-  uniqueItems: (unique, value, at) =>
-    unique && Array.isArray(value) && new Set(value.map((entry) => canonicalJson(entry))).size < value.length
-      ? fail(at, "has duplicate entries")
-      : [],
+  items: (item, value, at, run) => {
+    if (!Array.isArray(value)) return;
+    for (const [index, entry] of value.entries()) check(item, entry, memberPointer(at, index), run);
+  },
+  minItems: (count, value, at, { report }) => {
+    if (Array.isArray(value) && value.length < count) report(at, `needs at least ${count} entries, has ${value.length}`);
+  },
+  maxItems: (count, value, at, { report }) => {
+    if (Array.isArray(value) && value.length > count) report(at, `allows at most ${count} entries, has ${value.length}`);
+  },
+  uniqueItems: (unique, value, at, { report }) => {
+    if (unique && Array.isArray(value) && new Set(value.map((entry) => canonicalJson(entry))).size < value.length) {
+      report(at, "has duplicate entries");
+    }
+  },
 
-  minLength: (length, value, at) =>
-    typeof value === "string" && [...value].length < length ? fail(at, `needs at least ${length} characters`) : [],
-  pattern: (pattern, value, at) =>
-    typeof value === "string" && !new RegExp(pattern, "u").test(value) ? fail(at, `must match ${pattern}`) : [],
-  minimum: (limit, value, at) =>
-    typeof value === "number" && value < limit ? fail(at, `must be at least ${limit}`) : [],
+  minLength: (length, value, at, { report }) => {
+    if (typeof value === "string" && [...value].length < length) report(at, `needs at least ${length} characters`);
+  },
+  pattern: (pattern, value, at, { report }) => {
+    if (typeof value === "string" && !new RegExp(pattern, "u").test(value)) report(at, `must match ${pattern}`);
+  },
+  minimum: (limit, value, at, { report }) => {
+    if (typeof value === "number" && value < limit) report(at, `must be at least ${limit}`);
+  },
 };
 
 /** Where a keyword holds further schemas: a single one, a list, or a map of name to schema. */
@@ -131,10 +154,13 @@ function assertImplemented(schema, at, root) {
   }
 }
 
-function check(schema, value, at, root) {
-  if (schema === true) return [];
-  if (schema === false) return fail(at, "is not allowed here");
-  return Object.entries(schema).flatMap(([keyword, rule]) => KEYWORDS[keyword](rule, value, at, { schema, root }));
+function check(schema, value, at, run) {
+  if (schema === true) return;
+  if (schema === false) {
+    run.report(at, "is not allowed here");
+    return;
+  }
+  for (const [keyword, rule] of Object.entries(schema)) KEYWORDS[keyword](rule, value, at, run, schema);
 }
 
 /**
@@ -143,5 +169,7 @@ function check(schema, value, at, root) {
  */
 export function validateSchema(schema, value) {
   assertImplemented(schema, "#", schema);
-  return check(schema, value, "", schema);
+  const violations = [];
+  check(schema, value, "", { root: schema, report: (pointer, message) => violations.push({ pointer, message }) });
+  return violations;
 }

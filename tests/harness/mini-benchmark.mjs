@@ -81,6 +81,7 @@ const fixture = () => ({
           { value: "RELEASE", meaning: "Release it." },
           { value: "HOLD", meaning: "Keep it." },
           { value: "REJECT", meaning: "Destroy it." },
+          { value: "REWORK", meaning: "Process it again." },
         ],
         must_cite: "The missing signature.",
       },

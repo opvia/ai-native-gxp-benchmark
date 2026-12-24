@@ -1,3 +1,5 @@
+import { isLeaf } from "./values.mjs";
+
 const NAME = "[A-Za-z_][A-Za-z0-9_]*";
 const INDEX = "0|[1-9][0-9]*";
 const SELECTOR_VALUE = "[^\\]]+";
@@ -51,6 +53,6 @@ export function resolvePath(records, path) {
     canonical += `[${index}]`;
   }
 
-  if (isContainer(value) && Object.keys(value).length > 0) return failure("NOT_A_LEAF");
+  if (!isLeaf(value)) return failure("NOT_A_LEAF");
   return { ok: true, value, canonical };
 }
