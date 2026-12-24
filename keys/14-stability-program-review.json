@@ -33,7 +33,7 @@
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "The laboratory obtained the result on Tuesday 24 November, day 0. Wednesday 25 was day 1. Thursday 26 was Thanksgiving and does not count. Friday 27 was day 2, because only the site was closed. Monday 30 November was day 3. The report went in on 9 December. Regulatory affairs counted from the day QA confirmed the result, but confirmation does not start the clock.",
+      "rationale": "The laboratory obtained the result on Tuesday 24 November, day 0. Wednesday 25 was day 1. Thursday 26 is a listed holiday and does not count. Friday 27 was day 2, because only the site was closed. Monday 30 November was day 3. The report went in on 9 December. Regulatory affairs counted from the day QA confirmed the result, but confirmation does not start the clock.",
       "citations": [
         {
           "source": "21 CFR 314.81(b)(1)(ii)",
@@ -219,14 +219,14 @@
           "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].result_utc"
         ],
         [
-          "calendars[calendar_id=CAL-2026].us_federal_holidays[9]"
+          "calendars[calendar_id=CAL-2026].holidays[9]"
         ]
       ],
       "benchmark_test_ids": [
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "Day 0 is Tuesday 24 November. Day 1 is Wednesday 25. Thursday 26 is a Federal holiday. Day 2 is Friday 27, a working day although the site was closed. Day 3 is Monday 30 November.",
+      "rationale": "Day 0 is Tuesday 24 November. Day 1 is Wednesday 25. Thursday 26 is a listed holiday. Day 2 is Friday 27, a working day although the site was closed. Day 3 is Monday 30 November.",
       "citations": [
         {
           "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 3a",
@@ -337,7 +337,7 @@
   "negative_controls": [
     {
       "record_id": "FAR-2026-003",
-      "why_clean": "Submitted on Thursday 15 October for a result obtained on Friday 9 October. Monday 12 October was Columbus Day, so Thursday was day 3."
+      "why_clean": "Submitted on Thursday 15 October for a result obtained on Friday 9 October. Monday 12 October is a listed holiday, so Thursday was day 3."
     },
     {
       "record_id": "OOS-2026-0064",

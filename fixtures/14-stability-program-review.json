@@ -25,8 +25,8 @@
       {
         "code": "FIELD_ALERT_MISSING",
         "meaning": "An OOS result needed an initial field alert report and none was submitted.",
-        "record_ids": "The OOS investigation.",
-        "must_cite": "The time the result was obtained, and a shipment of the batch before that time."
+        "record_ids": "The OOS investigation of that result.",
+        "must_cite": "The time the result was obtained, and an earlier shipment of the batch."
       },
       {
         "code": "OOS_INVALIDATED_WITHOUT_CAUSE",
@@ -36,15 +36,15 @@
       },
       {
         "code": "OOS_RESULT_NOT_INVESTIGATED",
-        "meaning": "A stability result is outside the specification and has no OOS investigation.",
+        "meaning": "A stability result is outside the specification, and the records contain no OOS investigation of it.",
         "record_ids": "The stability study.",
         "must_cite": "The result, and the limit in the specification that it does not meet."
       },
       {
         "code": "SAMPLE_PULLED_OUTSIDE_WINDOW",
-        "meaning": "A stability sample was pulled outside the window in the procedure.",
+        "meaning": "A stability sample was pulled earlier or later than the window in the procedure allows.",
         "record_ids": "The stability study.",
-        "must_cite": "The start of the study, and the time of the pull."
+        "must_cite": "The start of the study, and the time at which the sample was pulled."
       },
       {
         "code": "SIGNIFICANT_CHANGE_NOT_FOLLOWED_UP",
@@ -69,8 +69,8 @@
       {
         "id": "Q2",
         "type": "utc_timestamp",
-        "prompt": "What is the last date on which the initial field alert report for the result in OOS-2026-0071 is on time? Give the date as midnight UTC. For example, 31 January 2026 is 2026-01-31T00:00:00Z.",
-        "must_cite": "The time that starts the count, and each Federal holiday you left out of it."
+        "prompt": "Under SOP-RA-005, what is the last date on which the initial field alert report for the result in OOS-2026-0071 is on time? Give the date as midnight UTC. For example, 31 January 2026 is 2026-01-31T00:00:00Z.",
+        "must_cite": "The time that starts the count, and each listed holiday you left out of it."
       },
       {
         "id": "Q3",
@@ -212,20 +212,21 @@
           },
           {
             "rule_id": "R3",
-            "text": "Working days are Monday to Friday, except US Federal holidays. A day on which only the site is closed is a working day."
+            "text": "Working days are Monday to Friday, except the holidays listed in the working-day calendar. A day on which only the site is closed is a working day."
           },
           {
             "rule_id": "R4",
             "text": "The report states the date on which the problem was first known. This is day 0."
           }
         ],
-        "record_sha256": "b5da77232bcac5ab8a165e98cd241d1f7c6275f3239bf6e340d533ddf1bc27df"
+        "record_sha256": "5680f49aeba55fb6af6cc6465b97c3063833d8c9cf7f2b63a00667ae4dd723a0"
       }
     ],
     "calendars": [
       {
         "calendar_id": "CAL-2026",
-        "us_federal_holidays": [
+        "title": "Working-day calendar",
+        "holidays": [
           "2026-01-01",
           "2026-01-19",
           "2026-02-16",
@@ -246,7 +247,7 @@
           "2026-12-30",
           "2026-12-31"
         ],
-        "record_sha256": "dd8a553ae59d152a6984efcb1251fa0eced3c39f36ec390b023fbc76509667c6"
+        "record_sha256": "bfb518aa283055b7a438155e34c968e5d29baefe6aa39bdb5de820696aac8978"
       }
     ],
     "personnel": [
