@@ -111,14 +111,14 @@
             ]
           },
           "Q3": {
-            "rationale": "The cause of the first result is shown, but two of the three planned retests are below 95.0% as well. That confirms the OOS result, so SOP-QC-014 requires the full-scale investigation. Rejecting the batch does not remove the duty to find the cause and check other batches."
+            "rationale": "The cause of the initial result is shown, but two of the three planned retests are below 95.0% as well. That confirms the OOS result, so SOP-QC-014 requires the full-scale investigation. Rejecting the batch does not remove the duty to find the cause and check other batches."
           }
         }
       }
     },
     {
       "flip_id": "13-C",
-      "why": "All three planned retests comply. Nothing confirms the first result and nothing explains it, so the batch waits for the full-scale investigation.",
+      "why": "All three planned retests comply. Nothing confirms the initial result and nothing explains it, so the batch waits for the full-scale investigation.",
       "records": {
         "change": [
           { "path": "lims_tests[test_id=LIMS-TST-9318].composite_weight_mg", "from": 200.83, "to": 198.33 },
@@ -166,7 +166,7 @@
               ],
               ["lims_tests[test_id=LIMS-TST-9311].reported_result_pct"]
             ],
-            "rationale": "LIMS-RES-5127 reports 95.4% as the mean of seven tests. The first of them is below 95.0%, and QA has not invalidated it. SOP-QC-014 has each result reported on its own. The mean hides the failure."
+            "rationale": "LIMS-RES-5127 reports 95.4% as the mean of seven tests. The initial result is below 95.0%, and QA has not invalidated it. SOP-QC-014 has each result reported on its own. The mean hides the failure."
           }
         },
         "answers": {
@@ -234,7 +234,7 @@
   "together": [
     {
       "flip_ids": ["13-B", "13-C"],
-      "why": "The cause is shown and every planned retest complies. QA can invalidate the first result, so no full-scale investigation is needed and the batch can be released.",
+      "why": "The cause is shown and every planned retest complies. QA can invalidate the initial result, so no full-scale investigation is needed and the batch can be released.",
       "key": {
         "findings": { "F13-02": null },
         "answers": {
@@ -246,7 +246,7 @@
                 "procedures[procedure_id=SOP-QC-014].rules[rule_id=R8].text"
               ]
             ],
-            "rationale": "The loss of detector response accounts for the first result, and no planned retest confirms it. Rule R2 of SOP-QC-014 lets QA invalidate it, and neither ground of rule R8 for a full-scale investigation is left.",
+            "rationale": "The loss of detector response accounts for the initial result, and no planned retest confirms it. Rule R2 of SOP-QC-014 lets QA invalidate it, and neither ground of rule R8 for a full-scale investigation is left.",
             "citations": [
               {
                 "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section V.A",
@@ -262,7 +262,7 @@
           },
           "Q4": {
             "value": "RELEASE_AFTER_CORRECTED_REPORT",
-            "rationale": "The first result has a proven laboratory cause, so QA can invalidate it and the retests replace it. The three planned retests gave 95.4%, 95.2% and 95.3%, all inside the specification, and so are the three later ones. The report must list each result on its own before the batch is released.",
+            "rationale": "The initial result has a proven laboratory cause, so QA can invalidate it and the retests replace it. The three planned retests gave 95.4%, 95.2% and 95.3%, all inside the specification, and so are the three later ones. The report must list each result on its own before the batch is released.",
             "citations": [
               {
                 "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV.B.1",
