@@ -110,6 +110,8 @@ for (const [text, expected] of [
   ["RUN-12 and SCALE-1B are not in the records", "RUN-12 and SCALE-1B are not in the records"],
   ["9 November 2026, 2026-10-12 and CAPA-2027-014", "9 November 2054, 2054-10-12 and CAPA-2055-014"],
   ["lot B26-0411 of project PRJ-07-26Q4", "lot B54-#-0411 of project PRJ-07-54Q4"],
+  ["serial SN-260901, bag VB-2608-02 and signature SIG-2611", "serial SN-540901, bag VB-5408-02 and signature SIG-5411"],
+  ["P-2207, TM-2613 and SOP-26090", "P-2207, TM-2613 and SOP-26090"],
   ["the 2018 guidance, 21 CFR 211.192, 2026.5 kg, 25-100 mg, UTC-5", "the 2018 guidance, 21 CFR 211.192, 2026.5 kg, 25-100 mg, UTC-5"],
 ]) {
   test(`"${text}" becomes "${expected}"`, () => assert.equal(rewritten(text), expected));

@@ -32,6 +32,7 @@ Version 1 also gave each record a SHA-256 hash that was made up. None of the 16 
 
 - Questions with typed answers, next to findings.
 - An oracle test for each scenario, which works the answers out again from the records.
+- `scripts/generate-variant.mjs`, which writes a private copy of the benchmark from a seed, and `score-submission.mjs --benchmark`, which grades against that copy.
 - `scripts/baselines.mjs`, which grades scripts that follow a habit and understand nothing. CI fails if one of them supports more than Tier 1.
 - `METHODOLOGY.md` and `CONTRIBUTING.md`.
 

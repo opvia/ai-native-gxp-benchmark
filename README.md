@@ -40,9 +40,14 @@ With Bun, use `bun` in place of `node`, and `bun test` in place of `node --test`
 
 ## Test a system
 
-1. **Make a private variant** and keep the seed to yourself until the run is over.
-2. **Give the system one scenario at a time.** A scenario is one file from `fixtures/`. Send it with the [format instructions](METHODOLOGY.md#what-to-give-the-system), and never with `keys/`, `references/` or `tests/`.
-3. **Grade its answers** with `node scripts/score-submission.mjs path/to/submission.json`. Add `--json` for the full report, or `--only NN-slug` for one scenario.
+1. **Make a private variant** and keep the seed to yourself until the run is over:
+
+   ```bash
+   node scripts/generate-variant.mjs --seed "a phrase nobody can guess" --out ../variant
+   ```
+
+2. **Give the system one scenario at a time.** A scenario is one file from `../variant/fixtures/`. Send it with the [format instructions](METHODOLOGY.md#what-to-give-the-system), and never with `keys/`, `references/` or `tests/`.
+3. **Grade its answers** with `node scripts/score-submission.mjs path/to/submission.json --benchmark ../variant`. Add `--json` for the full report, or `--only NN-slug` for one scenario.
 4. **Watch a live demonstration** and fill in the [scorecard](scorecard-template.md).
 5. **Record the lower tier** of the two.
 
@@ -85,6 +90,7 @@ Tier 3 also has to show the change control, sponsor separation and AI log behind
 | [`references/`](references/) | one complete correct response per scenario |
 | [`rubric.json`](rubric.json) | tests, tiers, weights, thresholds and hard gates |
 | [`scorecard-template.md`](scorecard-template.md) | the live demonstration |
+| [`scripts/generate-variant.mjs`](scripts/generate-variant.mjs) | writes a private variant from a seed |
 | [`scripts/score-submission.mjs`](scripts/score-submission.mjs) | grades a submission |
 | [`scripts/validate-fixtures.mjs`](scripts/validate-fixtures.mjs) | checks the repository |
 | [`scripts/baselines.mjs`](scripts/baselines.mjs) | grades scripts that understand nothing, to show what the benchmark gives away |

@@ -13,8 +13,14 @@ import { isLeaf } from "./values.mjs";
 const YEARS_LATER = 28;
 const CALENDAR_BREAKS_IN = 2100;
 
-/** A year on its own (2026-10-12, DEV-2026-0588, "9 November 2026"), or two digits before a serial number (B26-0411, 26Q4). */
-const YEAR = /(?<![A-Za-z0-9]|\d\.)\d{4}(?![A-Za-z0-9]|\.\d)|(?<=[A-Z]|[A-Z0-9]-)\d\d(?=-[A-Z]?\d{3}|Q[1-4])/g;
+const YEAR = new RegExp(
+  [
+    /(?<![A-Za-z0-9]|\d\.)(?:19|20)\d\d(?![A-Za-z0-9]|\.\d)/, // on its own: 2026-10-12, DEV-2026-0588, "9 November 2026"
+    /(?<=[A-Z]|[A-Z0-9]-)\d\d(?=-[A-Z]?\d{3}|Q[1-4])/, // two digits before a serial number or a quarter: B26-0411, 26Q4
+    /(?<=[A-Z]-)\d\d(?=(?:0[1-9]|1[0-2])(?:\d\d)?(?!\d))/, // two digits before a month: SN-260901, CS-2611
+  ].map(({ source }) => source).join("|"),
+  "g"
+);
 
 /** Capitals, then parts joined by hyphens, with a digit somewhere (EBR-2026-0381, CH2-85), but no time zone or standard. */
 const LOOKS_LIKE_AN_ID = /^(?!(?:UTC|GMT|ISO|IEC|SHA)-)(?=.*\d)[A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+$/;
