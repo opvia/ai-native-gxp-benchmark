@@ -36,7 +36,7 @@
       },
       {
         "code": "MEASURE_CANNOT_SHOW_RECURRENCE",
-        "meaning": "An effectiveness check measures something other than whether weighings were outside the tolerance.",
+        "meaning": "An effectiveness check measures something other than the failure behind the CAPA.",
         "record_ids": "The CAPA.",
         "must_cite": "The measure."
       },
