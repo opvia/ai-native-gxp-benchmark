@@ -5,8 +5,8 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { after, describe, test } from "node:test";
-import { published, ROOT, submit } from "./harness.mjs";
+import { after, describe } from "node:test";
+import { published, ROOT, submit, test } from "./harness.mjs";
 
 const SCORE = path.join(ROOT, "scripts/score-submission.mjs");
 const REFERENCES = path.join(ROOT, "references");

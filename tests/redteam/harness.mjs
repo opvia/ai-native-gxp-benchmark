@@ -1,5 +1,6 @@
 /** Loads the benchmark, adds the synthetic scenario, and compares harness reports with the independent model. */
 
+import { test as nodeTest } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gradeSubmission, SubmissionError } from "../../scripts/lib/grade.mjs";
 import { loadBenchmark } from "../../scripts/lib/load.mjs";
@@ -7,6 +8,9 @@ import { modelGrade } from "./model.mjs";
 import { SYNTHETIC_ID, syntheticScenario } from "./synthetic.mjs";
 
 export { gradeSubmission, SubmissionError, SYNTHETIC_ID };
+
+/** Bun stops a test after 5 seconds unless the test itself allows more, and some of these grade every scenario many times. */
+export const test = (name, body) => nodeTest(name, { timeout: 600_000 }, body);
 
 export const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 

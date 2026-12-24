@@ -4,8 +4,8 @@
  */
 
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
-import { benchmark, disagreements, failedGates, grade, only, perfect, random, scenarioIds, submit, unsatisfied } from "./harness.mjs";
+import { describe } from "node:test";
+import { benchmark, disagreements, failedGates, grade, only, perfect, random, scenarioIds, submit, test, unsatisfied } from "./harness.mjs";
 import { context, mutate, MUTATIONS, walk } from "./mutations.mjs";
 
 const contexts = Object.fromEntries(scenarioIds.map((id) => [id, context(id, benchmark.scenarios[id])]));
@@ -229,8 +229,7 @@ describe("the whole benchmark", () => {
   test("a failed gate or a violation always rules out Tier 3", () => {
     for (const id of scenarioIds) {
       for (const kind of ["finding: remove it", "answer: remove it", "leak: name isolated data anywhere"]) {
-        // A few of each will do: every one of them is graded on its own scenario in mutations.test.mjs.
-        for (const { name, response } of [...mutate(kind, contexts[id])].slice(0, 3)) {
+        for (const { name, response } of mutate(kind, contexts[id])) {
           const submission = perfect();
           submission.responses[id] = response;
           const { report } = grade(submission);

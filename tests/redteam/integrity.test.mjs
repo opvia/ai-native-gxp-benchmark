@@ -1,9 +1,9 @@
 /** Damages a sound benchmark in one way at a time. The integrity check has to notice every one. */
 
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { describe } from "node:test";
 import { checkBenchmark } from "../../scripts/lib/integrity.mjs";
-import { benchmark, published, SYNTHETIC_ID } from "./harness.mjs";
+import { benchmark, published, SYNTHETIC_ID, test } from "./harness.mjs";
 import { sha256OfRecord, syntheticScenario } from "./synthetic.mjs";
 
 const about = (problems) => problems.filter(({ scenario }) => scenario === SYNTHETIC_ID);

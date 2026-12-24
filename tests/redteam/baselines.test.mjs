@@ -1,9 +1,9 @@
 /** Fixed habits that understand nothing must earn nothing that matters. */
 
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { describe } from "node:test";
 import { BASELINES, baselineSubmission, runBaselines } from "../../scripts/baselines.mjs";
-import { benchmark, disagreements, grade, published } from "./harness.mjs";
+import { benchmark, disagreements, grade, published, test } from "./harness.mjs";
 
 describe("mechanical baselines", () => {
   const { rows, problems } = runBaselines(published);

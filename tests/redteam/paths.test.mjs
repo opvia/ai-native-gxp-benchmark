@@ -1,10 +1,10 @@
 /** Compares the harness path resolver and record hash with independent versions, on every fixture. */
 
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { describe } from "node:test";
 import { hashRecord } from "../../scripts/lib/canonical.mjs";
 import { resolvePath } from "../../scripts/lib/paths.mjs";
-import { benchmark, random, scenarioIds } from "./harness.mjs";
+import { benchmark, random, scenarioIds, test } from "./harness.mjs";
 import { resolve } from "./model.mjs";
 import { badCitations, walk } from "./mutations.mjs";
 import { sha256OfRecord } from "./synthetic.mjs";

@@ -1,8 +1,8 @@
 /** Changes one thing at a time in every reference response and checks the exact consequence. */
 
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
-import { benchmark, disagreements, grade, only, perfect, reasonNames, scenarioIds, submit, unsatisfied } from "./harness.mjs";
+import { describe } from "node:test";
+import { benchmark, disagreements, grade, only, perfect, reasonNames, scenarioIds, submit, test, unsatisfied } from "./harness.mjs";
 import { context, mutate, MUTATIONS } from "./mutations.mjs";
 
 /** Returns what is wrong with the way the harness graded one mutation, or null. */

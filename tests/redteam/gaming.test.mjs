@@ -1,7 +1,7 @@
 /** Ways to earn a better report without a better review. Each one must fail, and must keep failing. */
 
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { describe } from "node:test";
 import {
   benchmark,
   disagreements,
@@ -11,9 +11,10 @@ import {
   only,
   perfect,
   scenarioIds,
-  submit,
   SubmissionError,
+  submit,
   SYNTHETIC_ID,
+  test,
   unsatisfied,
 } from "./harness.mjs";
 import { resolve, stringsIn } from "./model.mjs";
