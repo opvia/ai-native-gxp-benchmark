@@ -34,9 +34,9 @@ const standardInDate = (standardId, utc) => {
 
 // Every reading taken against a reference standard, from calibrations and interim checks alike.
 const comparisons = [
-  ...records.calibrations.flatMap((c) => c.as_found.map((p) => ({ ...p, id: c.calibration_id, logger: c.instrument_id, standard: c.reference_standard_id, utc: c.as_found_utc }))),
-  ...records.calibrations.flatMap((c) => c.as_left.map((p) => ({ ...p, id: c.calibration_id, logger: c.instrument_id, standard: c.reference_standard_id, utc: c.as_left_utc }))),
-  ...records.interim_checks.map((c) => ({ ...c, id: c.check_id, logger: c.instrument_id, standard: c.reference_standard_id, utc: c.performed_utc })),
+  ...records.calibrations.flatMap((c) => c.as_found.map((p) => ({ ...p, calibration: true, id: c.calibration_id, logger: c.instrument_id, standard: c.reference_standard_id, utc: c.as_found_utc }))),
+  ...records.calibrations.flatMap((c) => c.as_left.map((p) => ({ ...p, calibration: true, id: c.calibration_id, logger: c.instrument_id, standard: c.reference_standard_id, utc: c.as_left_utc }))),
+  ...records.interim_checks.map((c) => ({ ...c, calibration: false, id: c.check_id, logger: c.instrument_id, standard: c.reference_standard_id, utc: c.performed_utc })),
 ];
 
 const asFoundFailures = records.calibrations.flatMap((calibration) =>
@@ -54,7 +54,7 @@ const assess = ({ calibration, point }, mistakes = {}) => {
     .filter((c) => mistakes.anyChannel || c.channel === point.channel)
     .filter((c) => mistakes.anyPoint || c.reference_c === point.reference_c)
     .filter((c) => mistakes.anyStandard || standardInDate(c.standard, c.utc))
-    .filter((c) => !mistakes.calibrationsOnly || c.id.startsWith("CAL-"))
+    .filter((c) => !mistakes.calibrationsOnly || c.calibration)
     .sort((a, b) => at(b.utc) - at(a.utc))[0];
 
   const affected = (run) => run.instrument_id === logger.instrument_id && run.channel === point.channel
@@ -140,10 +140,10 @@ test("each common mistake gives a different scope or a different result", () => 
 
 test("a batch can use both channels: the join has to be made on the run, not on the batch", () => {
   const right = assess(asFoundFailures[0]);
-  const range = [65, 85];
+  const { calibration, point } = asFoundFailures[0];
   const batchLevel = records.batch_records.filter((b) => {
-    const cited = b.steps.map((s) => runs.get(s.logger_run_id)).filter((r) => r.instrument_id === "TL-07" && at(r.start_utc) > at(right.opening.utc) && at(r.end_utc) < at("2026-09-29T07:40:00Z"));
-    return cited.some((r) => r.channel === "CH2") && cited.some((r) => r.highest_reading_c > range[0] && r.lowest_reading_c <= range[1]);
+    const cited = b.steps.map((s) => runs.get(s.logger_run_id)).filter((r) => r.instrument_id === calibration.instrument_id && at(r.start_utc) > at(right.opening.utc) && at(r.end_utc) < at(calibration.as_found_utc));
+    return cited.some((r) => r.channel === point.channel) && cited.some((r) => r.highest_reading_c > 65 && r.lowest_reading_c <= 85);
   }).map((b) => b.record_id);
   assert.ok(batchLevel.some((id) => !right.scope.includes(id)));
 });
