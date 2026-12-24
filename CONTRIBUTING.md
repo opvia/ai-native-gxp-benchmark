@@ -107,7 +107,7 @@ prove("NN-slug", ({ records: { batch_steps, scales } }) => {
 });
 ```
 
-Work out every answer. A fixed value, such as `Q2: "HOLD"`, proves nothing. The records arrive in another order than in the file, because that order means nothing. `prove()` also takes named checks, for facts that must hold but are no finding, such as quantities that add up. [Scenario 08](tests/oracles/08-capa-effectiveness.test.mjs) is a full example.
+Work out every answer. A fixed value, such as `Q2: "HOLD"`, proves nothing. The records arrive in another order than in the file, because that order means nothing. If the key isolates another party, return `isolated_record_ids` as well. `prove()` also takes named checks, for facts that must hold but are no finding, such as quantities that add up. [Scenario 08](tests/oracles/08-capa-effectiveness.test.mjs) is a full example.
 
 The tests also run every oracle on a variant made by `scripts/generate-variant.mjs`, where `LAB-IPC-5498` becomes something like `LAB-K47-IPC-5498` and every year is 28 years later. An oracle may name an ID or a date in full, because its text is rewritten in the same way. It may not spell out the form of an ID: write `/LAB-[\w-]+/`, not `/LAB-[A-Z]+-\d+/`. Dates of real rules belong in `citations`, the only place where they do not move.
 
@@ -147,6 +147,7 @@ A model may have been trained on this repository and remember its answers. A fli
 |---|---|
 | `records` | `change` names a field, its published value and the new one. `add` takes new records by collection, without a hash. `remove` takes record IDs |
 | `key` | only what becomes different. `null` removes a finding or a negative control. A new finding needs every field. For a finding or answer that stays, name the fields that change |
+| `key.isolated_record_ids` | what to `add` to that list and what to `remove` from it, for a flip that changes data of the other party |
 | `together` | what holds when several flips apply that change the same thing |
 | `fixed_answers` | multiple-choice questions whose answer no small change can move, each with the reason |
 

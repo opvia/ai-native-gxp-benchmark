@@ -1,5 +1,5 @@
 import { canonicalJson } from "./canonical.mjs";
-import { applyFlips, combinationsOf, patchesOf } from "./flips.mjs";
+import { applyFlips, combinationsOf, patchesOf, patchList } from "./flips.mjs";
 import { fitsFinding } from "./grade.mjs";
 import { checkBenchmark, checkOptionLengths, countLonger, optionLengths } from "./integrity.mjs";
 import { mapValues } from "./map.mjs";
@@ -114,6 +114,11 @@ function* checkKeyPatch(key, patch, parts) {
     }
   }
   for (const id of Object.keys(patch.answers ?? {})) if (!Object.hasOwn(key.answers, id)) yield `answers ${id}, which is not asked`;
+
+  const isolated = parts.reduce((list, other) => patchList(list, other.key?.isolated_record_ids), key.isolated_record_ids);
+  const { add = [], remove = [] } = patch.isolated_record_ids ?? {};
+  for (const id of add) if (isolated.includes(id)) yield `adds ${id}, which is in isolated_record_ids of the key`;
+  for (const id of remove) if (!isolated.includes(id)) yield `removes ${id}, which is not in isolated_record_ids of the key`;
   yield* checkSelectors([patch]);
 }
 
@@ -128,13 +133,13 @@ function* checkSelectors(keys) {
 function placesOf({ records, identity_keys: identityKeys }, patch) {
   const placeOfRecord = (id) =>
     Object.entries(records).flatMap(([name, entries]) => entries.flatMap((record, index) => (record[identityKeys[name]] === id ? [name, index] : [])));
-  const keyPlaces = Object.entries(patch.key ?? {}).flatMap(([part, entries]) =>
-    part === "permitted_observations"
-      ? [[part]]
-      : Object.entries(entries).flatMap(([id, change]) =>
-          change === null || typeof change === "string" ? [[part, id]] : Object.keys(change).map((field) => [part, id, field])
-        )
-  );
+  const keyPlaces = Object.entries(patch.key ?? {}).flatMap(([part, entries]) => {
+    if (part === "isolated_record_ids") return []; // what several flips say about it adds up
+    if (part === "permitted_observations") return [[part]];
+    return Object.entries(entries).flatMap(([id, change]) =>
+      change === null || typeof change === "string" ? [[part, id]] : Object.keys(change).map((field) => [part, id, field])
+    );
+  });
   return [
     ...(patch.records?.change ?? []).map(({ path }) => ["records", ...locate(records, path).place]),
     ...(patch.records?.remove ?? []).map((id) => ["records", ...placeOfRecord(id)]),

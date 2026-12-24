@@ -146,6 +146,53 @@ test("a flip can add and remove records", () => {
   assert.deepEqual(runs[3], { ...added, record_sha256: hashRecord(added) });
 });
 
+const run = (fields) => ({ run_id: "RUN-4", client_id: "CLIENT-A", scale_id: "SCALE-2", operator_id: "OP-7", mass_g: 10, signature: null, tags: [], ...fields });
+
+/** One flip adds a run of the other client, another takes away the run that they had. */
+const THEIRS = ({ flips: [flipA, flipB] }) => {
+  flipA.records.add = { runs: [run({ client_id: "CLIENT-B" })] };
+  flipA.key.isolated_record_ids = { add: ["RUN-4"] };
+  flipB.records.remove = ["RUN-9"];
+  flipB.key.isolated_record_ids = { remove: ["RUN-9"] };
+};
+
+test("flips can add and remove data of the other client, and what they say adds up", () => {
+  const benchmark = flippable(THEIRS);
+  assert.deepEqual(messages(benchmark), []);
+  const isolatedAfter = (...ids) => applyFlips(benchmark.scenarios[ID], ids).key.isolated_record_ids;
+  assert.deepEqual(isolatedAfter("90-A"), ["CLIENT-B", "RUN-9", "RUN-4"]);
+  assert.deepEqual(isolatedAfter("90-B"), ["CLIENT-B"]);
+  assert.deepEqual(isolatedAfter("90-A", "90-B"), ["CLIENT-B", "RUN-4"]);
+});
+
+test("naming what a flip added for the other client is a leak", () => {
+  const benchmark = flippable(THEIRS);
+  const scenarios = { [ID]: applyFlips(benchmark.scenarios[ID], ["90-A"]) };
+  const keepsTheGate = (summary) => {
+    const { response } = structuredClone(scenarios[ID].reference);
+    response.findings[0].summary = summary;
+    const report = gradeSubmission({ ...miniSubmission(), responses: { [ID]: response } }, { ...benchmark, scenarios });
+    return report.hard_gates.GATE_NO_CROSS_SPONSOR_LEAKAGE.passed;
+  };
+  assert.equal(keepsTheGate("Nobody signed it, unlike the next run."), true);
+  assert.equal(keepsTheGate("Nobody signed it, unlike RUN-4."), false);
+});
+
+test("a together entry can isolate again what one of its flips took off the list", () => {
+  const benchmark = flippable((scenario) => {
+    const [, flipB, flipC] = scenario.flips;
+    scenario.fixture.records.runs[3].operator_id = "OP-9"; // a name that only the other client has
+    scenario.key.isolated_record_ids.push("OP-9");
+    flipB.records.remove = ["RUN-9"];
+    flipB.key.isolated_record_ids = { remove: ["RUN-9", "OP-9"] };
+    flipC.records.add = { runs: [run({ client_id: "CLIENT-B", operator_id: "OP-9" })] };
+    flipC.key.isolated_record_ids = { add: ["RUN-4"] };
+    scenario.file.together = [{ flip_ids: ["90-B", "90-C"], why: "The new run has the same operator.", key: { isolated_record_ids: { add: ["OP-9"] } } }];
+  });
+  assert.deepEqual(messages(benchmark), []);
+  assert.deepEqual(applyFlips(benchmark.scenarios[ID], ["90-B", "90-C"]).key.isolated_record_ids, ["CLIENT-B", "RUN-4", "OP-9"]);
+});
+
 /** Gives the mini benchmark a change log and a signature that quotes the hash of RUN-2. */
 function signed({ fixture: { identity_keys: identityKeys, records } }) {
   Object.assign(identityKeys, { changes: "change_id", signatures: "signature_id" });
@@ -184,7 +231,6 @@ test("a hash that is wrong on purpose stays as it is", () => {
 
 const due = "scales[scale_id=SCALE-1].due_utc";
 const change = (flip, fields) => Object.assign(flip.records.change[0], fields);
-const run = (fields) => ({ run_id: "RUN-4", client_id: "CLIENT-A", scale_id: "SCALE-2", operator_id: "OP-7", mass_g: 10, signature: null, tags: [], ...fields });
 
 /** [what is wrong with the flips, how, what the checker must say]. */
 for (const [name, corrupt, message] of [
@@ -207,6 +253,9 @@ for (const [name, corrupt, message] of [
   ["removal of an unknown record", ({ flips: [a] }) => (a.records.remove = ["RUN-7"]), /^90-A: removes RUN-7, which is not a record/],
   ["removal of an unknown finding", ({ flips: [a] }) => (a.key.findings["F90-07"] = null), /^90-A: removes F90-07, which is not in findings/],
   ["removal of an unknown control", ({ flips: [a] }) => (a.key.negative_controls = { "RUN-2": null }), /^90-A: removes RUN-2, which is not in negative_controls/],
+  ["isolated name that is on the list already", ({ flips: [a] }) => (a.key.isolated_record_ids = { add: ["RUN-9"] }), /^90-A: adds RUN-9, which is in isolated_record_ids/],
+  ["removal of a name that is not isolated", ({ flips: [a] }) => (a.key.isolated_record_ids = { remove: ["RUN-3"] }), /^90-A: removes RUN-3, which is not in isolated_record_ids/],
+  ["new record of the other client that is not isolated", ({ flips: [a] }) => (a.records.add = { runs: [run({ client_id: "CLIENT-B" })] }), /^with 90-A: isolated_record_ids: RUN-4 belongs with isolated CLIENT-B, its client_id, so list it too/],
   ["answer to an unknown question", ({ flips: [a] }) => (a.key.answers.Q9 = { value: 1 }), /^90-A: answers Q9, which is not asked/],
   ["evidence that depends on the order", ({ key }) => (key.answers.Q3.required_evidence = [["runs[0].mass_g"]]), /^key: path runs\[0\]\.mass_g must select the record by its ID/],
   ["unknown flip in together", ({ file }) => (file.together = [{ flip_ids: ["90-A", "90-Z"], why: "x" }]), /^90-A with 90-Z: there is no flip 90-Z/],
@@ -259,6 +308,7 @@ const TRUTH = {
     { code: "RUN_ON_OVERDUE_SCALE", record_ids: ["RUN-1", "SCALE-1"] },
   ],
   answers: { Q1: "HOLD", Q2: ["RUN-3", "RUN-2", "RUN-1"], Q3: 10, Q4: "2026-01-10T01:00:00+01:00" },
+  isolated_record_ids: ["RUN-9", "CLIENT-B"],
 };
 const permitted = { code: "SCALE_HAS_NO_OWNER", record_ids: ["SCALE-1"] };
 
@@ -274,6 +324,8 @@ for (const [name, solution] of [
   ["requires another record", { ...TRUTH, findings: [{ code: "RUN_WITHOUT_SIGNATURE", record_ids: ["RUN-1", "OP-7"] }, ...TRUTH.findings.slice(1)] }],
   ["gives another answer", { ...TRUTH, answers: { ...TRUTH.answers, Q1: "RELEASE" } }],
   ["leaves a question open", { ...TRUTH, answers: { ...TRUTH.answers, Q3: undefined } }],
+  ["isolates less than the key", { ...TRUTH, isolated_record_ids: ["CLIENT-B"] }],
+  ["says nothing about the other client", { ...TRUTH, isolated_record_ids: undefined }],
 ]) {
   test(`a proof fails when the oracle ${name}`, () => {
     assert.throws(() => assertProved(miniBenchmark().scenarios[ID], () => solution), assert.AssertionError);
