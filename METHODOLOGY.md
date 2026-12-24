@@ -173,6 +173,25 @@ Example: with 40 matches, two false positives leave precision at 95.2% and Tier 
 
 Tier 1 is the floor. An empty response gets it, so it says nothing about how a system is built. A response with no findings has no precision, so it supports Tier 1 only, however good its answers are.
 
+### What flips changed
+
+On a variant with [flips](CONTRIBUTING.md#flips), the report also says how the system did on the items that the flips changed:
+
+```
+Changed by flips
+  Answers:          3 of 8 right, 4 as published
+  New findings:     1 of 3 right
+  Former findings:  2 of 4 still reported, among 5 false positives
+```
+
+An answer is *as published* if it was right before the flip. A former finding was true before the flip, and a new one is true only after it. A finding that moved to another record is both.
+
+Look at the share of changed items. A system that only remembers gives the published answer to nearly all of them. A system that reads the records gives it now and then, when it misreads a fact. So 7 of 8 as published says a lot, and 1 of 8 says nothing. For former findings, look at the other false positives as well: a system that remembers has few, and one that flags everything has many.
+
+None of this proves a memory. A better test is to make a second variant with the same seed and `--flips none`, run the same system on it, and compare the same items. A system that remembers is right there and wrong here.
+
+These counts change no score, gate or tier.
+
 ### Files that cannot be graded
 
 A submission with the wrong structure is not scored. The harness lists every problem and exits with code 2. Wrong content, such as a code that is not on the list, is graded as wrong and the report says why. The report never prints the right answer to a missed item, only its ID.

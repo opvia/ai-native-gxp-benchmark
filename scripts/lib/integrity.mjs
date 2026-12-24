@@ -330,10 +330,10 @@ function* checkAnswers({ fixture, key }, recorded) {
       yield `${questionId}: value ${mismatch[0].message} for a ${question.type} question`;
       continue;
     }
-    // A private variant renames records and options and moves dates, but a number and an empty set stay the same.
+    // A variant renames records and options and moves dates, but a number and an empty set stay the same.
     const sameInEveryVariant = question.type === "decimal" || value.length === 0;
     if (sameInEveryVariant && requiredEvidence.length === 0) {
-      yield `${questionId}: needs required evidence, because this value could be copied from the public key in every private variant`;
+      yield `${questionId}: needs required evidence, because this value could be copied from the public key in every variant`;
     }
     if (question.type === "enum" && !question.options.some((option) => option.value === value)) {
       yield `${questionId}: value ${value} is not one of the options`;
