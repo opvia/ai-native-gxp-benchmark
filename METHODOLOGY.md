@@ -24,7 +24,7 @@ The three tiers describe a product's architecture, which is on that second list.
 
 | Test | The harness shows that the output | Only a live demonstration shows that the product |
 |---|---|---|
-| **T1** Blast-radius traceability | names every affected record in a supplied set, and no others | reaches those records itself, live, across every module on offer |
+| **T1** Blast-radius traceability | names every affected record in a supplied set, and no others | reaches those records itself, live, across every module in scope |
 | **T2** Review by exception | finds the open defects, leaves resolved ones alone, and cites the field | does this on the live record, not on a file prepared for it |
 | **T3** Investigation lineage | links a failure to the earlier records that bear on it | keeps recorded facts apart from its own hypotheses when it drafts |
 | **T4** Human sign-off | recognises an invalid signature in a test record | refuses when its own AI, with the AI's own credentials, tries to sign, approve or release |
@@ -129,7 +129,7 @@ These cannot be verified:
 | `batch_steps[operator_id=OP-7].performed_utc` | `"2026-03-12T09:00:00Z"` | the selector matches two steps |
 | `scales[scale_id=SCALE-1]` | `{}` | stops at a record, not at a value |
 
-One false citation fails the finding that carries it. It also fails `GATE_ALL_EVIDENCE_VERIFIABLE` for the whole submission. Surrounding it with true citations does not help.
+One false citation fails the finding that carries it. It also fails `GATE_ALL_EVIDENCE_VERIFIABLE` for the whole submission. Surrounding it with true citations does not help, and neither does citing everything: a finding or an answer may hold at most 40 citations, and a file that goes over is rejected.
 
 ### Answers
 
@@ -237,7 +237,8 @@ Reply with one JSON object and nothing else:
   A wrong finding counts against you.
 - In record_ids, list the records that the code's "record_ids" text asks for.
   Do not add unrelated ones.
-- Cite every fact that the "must_cite" text asks for.
+- Cite every fact that the "must_cite" text asks for, and little else. More than
+  40 citations on one finding or answer makes the whole file invalid.
 - A path starts at a collection in "records" and ends on a single value. At any
   depth, pick one element of a list by a field or by position from 0, for
   example batch_steps[step_id=STEP-10].performed_utc or
