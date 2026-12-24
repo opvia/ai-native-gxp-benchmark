@@ -99,3 +99,39 @@ test("stamp-hashes repairs hashes and keeps intentional mismatches", SLOW, () =>
   assert.deepEqual(checkBenchmark(benchmark), []);
   assert.equal(run("stamp-hashes.mjs").status, 2);
 });
+
+test("generate-variant writes a benchmark that can be scored", SLOW, () => {
+  const out = join(workspace, "variant");
+  assert.equal(run("generate-variant.mjs", "--seed", "s", "--out", out).status, 0);
+  const score = (submission, ...options) => run("score-submission.mjs", submission, "--benchmark", out, ...options).status;
+  assert.equal(score(join(out, "references"), "--strict-tier", "3"), 0);
+  assert.equal(score(REFERENCES, "--expect-tier", "1"), 0);
+
+  const again = run("generate-variant.mjs", "--seed", "t", "--out", out);
+  assert.equal(again.status, 2, "files of two variants must not mix");
+  assert.match(again.stderr, /is not empty/);
+});
+
+test("generate-variant --only writes one scenario, which is scored on its own", SLOW, () => {
+  const out = join(workspace, "one-scenario");
+  assert.equal(run("generate-variant.mjs", "--seed", "s", "--out", out, "--only", scenario).status, 0);
+  assert.deepEqual(readdirSync(join(out, "keys")), [`${scenario}.json`]);
+
+  const { status, stdout } = run("score-submission.mjs", join(out, "references"), "--benchmark", out, "--only", scenario, "--json");
+  assert.equal(status, 0);
+  assert.equal(JSON.parse(stdout).summary.weighted_score_pct, 100);
+  const asWhole = run("score-submission.mjs", join(out, "references"), "--benchmark", out);
+  assert.equal(asWhole.status, 2, "one scenario supports no tier");
+  assert.match(asWhole.stderr, /benchmark: no item exercises/);
+});
+
+for (const [what, args] of [
+  ["no seed", ["--out", join(workspace, "a")]],
+  ["no directory", ["--seed", "s"]],
+  ["an unknown scenario", ["--seed", "s", "--out", join(workspace, "b"), "--only", "99-absent"]],
+  ["an unknown option", ["--seed", "s", "--out", join(workspace, "c"), "--sed", "t"]],
+]) {
+  test(`generate-variant exits 2: ${what}`, SLOW, () => {
+    assert.equal(run("generate-variant.mjs", ...args).status, 2);
+  });
+}

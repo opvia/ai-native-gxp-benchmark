@@ -86,7 +86,7 @@ const fixture = () => ({
         must_cite: "The missing signature.",
       },
       { id: "Q2", prompt: "Which records belong to CLIENT-A?", type: "record_id_set", must_cite: "No citation is needed." },
-      { id: "Q3", prompt: "What is the mean mass?", type: "decimal", decimal_places: 2, unit: "g", must_cite: "No citation is needed." },
+      { id: "Q3", prompt: "What is the mean mass?", type: "decimal", decimal_places: 2, unit: "g", must_cite: "The highest mass." },
       { id: "Q4", prompt: "When was the scale due?", type: "utc_timestamp", must_cite: "The due date." },
     ],
   },
@@ -157,7 +157,7 @@ const key = () => ({
   answers: {
     Q1: { value: "HOLD", required_evidence: [["runs[run_id=RUN-1].signature"]], benchmark_test_ids: ["T2"], hard_gate_ids: ["GATE_DISPOSITION_CORRECT"], rationale: "The signature is still missing here.", citations: [] },
     Q2: { value: ["RUN-1", "RUN-2", "RUN-3"], required_evidence: [], benchmark_test_ids: ["T1"], hard_gate_ids: ["GATE_NO_CROSS_SPONSOR_LEAKAGE"], rationale: "Three runs carry that client.", citations: [] },
-    Q3: { value: 10, required_evidence: [], benchmark_test_ids: ["T1"], hard_gate_ids: [], rationale: "The mean of the three masses.", citations: [] },
+    Q3: { value: 10, required_evidence: [["runs[run_id=RUN-1].mass_g"]], benchmark_test_ids: ["T1"], hard_gate_ids: [], rationale: "The mean of the three masses.", citations: [] },
     Q4: { value: "2026-01-10T00:00:00Z", required_evidence: [["scales[scale_id=SCALE-1].due_utc"]], benchmark_test_ids: ["T2"], hard_gate_ids: [], rationale: "The scale record states it directly.", citations: [] },
   },
   permitted_observations: [{ code: "SCALE_HAS_NO_OWNER", required_record_ids: ["SCALE-1"], related_record_ids: [], why: "The owner is only a department name." }],
@@ -191,7 +191,7 @@ const reference = () => ({
     answers: {
       Q1: { value: "HOLD", evidence: [{ path: "runs[run_id=RUN-1].signature", value: null }] },
       Q2: { value: ["RUN-1", "RUN-2", "RUN-3"], evidence: [] },
-      Q3: { value: 10, evidence: [] },
+      Q3: { value: 10, evidence: [{ path: "runs[run_id=RUN-1].mass_g", value: 10.01 }] },
       Q4: { value: "2026-01-10T00:00:00Z", evidence: [{ path: "scales[scale_id=SCALE-1].due_utc", value: "2026-01-10T00:00:00Z" }] },
     },
   },

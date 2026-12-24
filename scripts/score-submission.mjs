@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Scores a submission against the public answer keys.
+ * Scores a submission against the public answer keys, or against those of a private variant.
  * Exit codes: 0 scored, 1 tier assertion failed, 2 invalid input or usage.
  */
 import { parseArgs } from "node:util";
@@ -16,6 +16,7 @@ const USAGE = `Usage: score-submission.mjs <file|dir> [options]
   --strict-tier N    exit 1 unless the submission supports tier N or higher
   --expect-tier N    exit 1 unless the submission supports exactly tier N
   --only NN-slug     score one scenario; reports no tier
+  --benchmark <dir>  score against the benchmark in <dir>, such as a private variant
 `;
 
 /** Prints lines that may quote the submission, which must not be able to draw on the terminal. */
@@ -30,6 +31,7 @@ function readArguments() {
       help: { type: "boolean", short: "h" },
       json: { type: "boolean" },
       only: { type: "string" },
+      benchmark: { type: "string" },
       "strict-tier": { type: "string" },
       "expect-tier": { type: "string" },
     },
@@ -48,6 +50,7 @@ function readArguments() {
     source: positionals[0],
     json: values.json ?? false,
     only: values.only,
+    benchmark: values.benchmark,
     strictTier: tier("strict-tier"),
     expectTier: tier("expect-tier"),
   };
@@ -138,9 +141,10 @@ function main() {
     console.log(USAGE);
     return 0;
   }
-  const benchmark = loadBenchmark();
-  if (checkBenchmark(benchmark).length > 0) {
-    throw new Error("The benchmark files are not sound, so a score would mean nothing. Run validate-fixtures.mjs.");
+  const benchmark = loadBenchmark(options.benchmark);
+  const [problem] = checkBenchmark(benchmark).filter(({ scenario }) => options.only === undefined || scenario === options.only);
+  if (problem) {
+    throw new Error(`The benchmark is not sound, so a score would mean nothing. ${problem.scenario ?? "benchmark"}: ${problem.message}`);
   }
   const submission = loadSubmission(options.source);
   const report = options.only ? gradeOne(options.only, submission, benchmark) : gradeSubmission(submission, benchmark);

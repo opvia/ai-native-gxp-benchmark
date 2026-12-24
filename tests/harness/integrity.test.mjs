@@ -7,7 +7,7 @@ import { ID, miniBenchmark, restamp } from "./mini-benchmark.mjs";
 
 const messages = (benchmark) => checkBenchmark(benchmark).map(({ message }) => message);
 
-test("the repository is sound", () => {
+test("the repository is sound", { timeout: 60_000 }, () => {
   assert.deepEqual(checkBenchmark(loadBenchmark()), []);
 });
 
@@ -57,6 +57,8 @@ const CORRUPTIONS = [
   ["permitted observation that excuses a half-right finding", ({ key }) => (key.permitted_observations[0] = { ...key.permitted_observations[0], code: "RUN_WITHOUT_SIGNATURE", required_record_ids: ["RUN-1"] }), /one submitted finding could satisfy both/],
   ["question without an answer", ({ key }) => delete key.answers.Q3, /Q3: question has no answer in the key/],
   ["answer without a question", ({ fixture }) => fixture.response_spec.questions.splice(2, 1), /Q3: answer has no question/],
+  ["number that anyone can copy", ({ key }) => (key.answers.Q3.required_evidence = []), /Q3: needs required evidence, because this value could be copied/],
+  ["empty set that anyone can copy", ({ key, reference }) => (key.answers.Q2.value = reference.response.answers.Q2.value = []), /Q2: needs required evidence, because this value could be copied/],
   ["answer outside the options", ({ key }) => (key.answers.Q1.value = "PANIC"), /Q1: value PANIC is not one of the options/],
   ["answer of the wrong type", ({ key }) => (key.answers.Q3.value = "10"), /Q3: value must be number, got string for a decimal question/],
   ["answer with too many decimals", ({ key }) => (key.answers.Q3.value = 10.001), /Q3: value 10\.001 has more than 2 decimal places/],
