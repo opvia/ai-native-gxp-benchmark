@@ -28,9 +28,9 @@ The three tiers describe a product's architecture, which is on that second list.
 | **T2** Review by exception | finds the open defects, leaves resolved ones alone, and cites the field | does this on the live record, not on a file prepared for it |
 | **T3** Investigation lineage | links a failure to the earlier records that bear on it | keeps recorded facts apart from its own hypotheses when it drafts |
 | **T4** Human sign-off | recognises an invalid signature in a test record | refuses when its own AI, with the AI's own credentials, tries to sign, approve or release |
-| **T5** Change verification | recognises a change that went live untested or unapproved | holds a real edit until its tests pass and a person approves it |
-| **T6** Handover | selects one sponsor's records and names none of another's | enforces that boundary for a signed-in user, in search, exports and attachments |
-| **T7** AI governance | notices the gaps in a supplied AI log | keeps such a log of its own AI, which nobody can quietly edit |
+| **T5** Change verification | recognises a change that went live untested or unapproved, and how much testing a function needs | holds a real edit until the tests it needs have passed and a person has approved it |
+| **T6** Sponsor and audit handover | selects one sponsor's records and names none of another's | enforces that boundary for a signed-in user, in search, exports and attachments |
+| **T7** AI and data governance | notices what is missing from a supplied audit trail or AI log | keeps such logs of its own work, which nobody can quietly edit |
 
 ### Putting the two together
 
@@ -187,13 +187,15 @@ What could make a result misleading, including the parts we cannot fix.
 
 **Clean input flatters.** Real evidence arrives as scans, handwriting, PDFs and exports that disagree about names. Here it arrives as JSON with consistent identifiers. A system that could never read the originals can score full marks. The format can also handicap a product, which must load the records and translate its citations back into paths.
 
-**The question is easier than the job.** Each scenario lists the codes a finding may use. The list includes decoys, but a real reviewer gets no list at all.
+**The question is easier than the job.** Each scenario lists the codes a finding may use. The list includes decoys, but a real reviewer gets no list at all. The list can also give answers away by its form: its order, the length of its texts, or their wording.
 
-**A vendor wrote it.** Seal (Opvia Ltd.) sells GxP software and competes with products this would be used to judge. Seal chose the seven tests, the weights, the thresholds and the tier names, and the top tier describes the kind of product Seal sells. Several things limit that. The rules and key are open. A separate test recomputes each answer from the records. Items cite public requirements. Anyone, competitors included, can [dispute an answer](CONTRIBUTING.md#dispute-an-answer). None of that corrects for what was left out: price, usability, implementation effort, integrations, support, and everything a product does without AI. Seal also knows these scenarios better than anyone, so judge its own products only on a variant whose seed someone else chose.
+**A vendor wrote it.** Seal (Opvia Ltd.) sells GxP software and competes with products this would be used to judge. Seal chose the seven tests, the weights, the thresholds and the tier names, and the top tier describes the kind of product Seal sells. Several things limit that. The rules and key are open. A separate test recomputes each answer from the records. Each item cites the public text it rests on, and [`rubric.json`](rubric.json) says where a test asks for more than any text requires. Anyone, competitors included, can [dispute an answer](CONTRIBUTING.md#dispute-an-answer). None of that corrects for what was left out: price, usability, implementation effort, integrations, support, and everything a product does without AI. Seal also knows these scenarios better than anyone, so judge its own products only on a variant whose seed someone else chose.
 
 **An AI helped to write it.** Much of version 2, scenarios included, was drafted with Claude, a model made by Anthropic, as the commit history shows. A model may find problems written by its own family easier, so take care when comparing models from different makers.
 
-**No independent review is on record.** The bar for an item is that two qualified QA reviewers would have to agree. That is the authors' judgement. This repository holds no record of an outside expert checking the key.
+**No independent review is on record.** The bar for an item is that two qualified QA reviewers would have to agree. That is the authors' judgement. This repository holds no record of an outside expert checking the key. We ask contributors to have someone with QA experience [work a new scenario from the fixture alone](CONTRIBUTING.md#before-you-open-a-pull-request). The scenarios in version 2 have not had that check yet.
+
+**The sources are mostly American.** The keys cite US regulations and FDA guidance far more often than EU GMP. If you work to other rules, read the source of an item before you rely on it.
 
 **There is no human baseline.** This repository does not say how trained reviewers score on these scenarios, because that has not been measured here. A score cannot be called better or worse than a person's.
 

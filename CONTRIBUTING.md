@@ -52,6 +52,11 @@ Scenarios are found by their file names, so you never edit a shared file to add 
 
 The task and the response rules must tell an honest system exactly how to format its answer. They must not say which records are defective or how many problems there are. The list of codes needs at least three decoys: codes that a careless reviewer or a keyword search would pick, and that are wrong for these records. A multiple-choice question needs at least three wrong options.
 
+The list must not show which codes are real:
+
+- Sort `finding_codes` by `code`, and the `options` of a question by `value`.
+- Write a decoy as if it were true of some other set of records. Make its `meaning`, `record_ids` and `must_cite` as long and as specific as those of a real code, and use no phrase that only decoys use.
+
 ### The key
 
 | Field | Rule |
@@ -105,7 +110,7 @@ node scripts/score-submission.mjs references --only NN-slug     # the reference 
 
 With Bun, use `bun` in place of `node` and `bun test` in place of `node --test`.
 
-Then try to break it. Write a wrong response that sounds right, and check that it fails. Write a right response in a form you did not expect, and check that it passes. Last, ask someone with QA experience who has not seen the key to work from the fixture alone. If they reach a different answer, the scenario is not ready.
+Then try to break it. Write a wrong response that sounds right, and check that it fails. Write a right response in a form you did not expect, and check that it passes. Last, ask someone with QA experience who has not seen the key to work from the fixture alone. If they reach a different answer, the scenario is not ready. If nobody has done this yet, say so in the pull request.
 
 ## Change the rubric or the harness
 
