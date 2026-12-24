@@ -71,7 +71,7 @@ No tool catches a hint in the meaning. In one draft every decoy said that someth
 |---|---|
 | `required_record_ids` | the records a finding must name |
 | `related_record_ids` | every other record an honest reviewer might attach, such as the operator, procedure or parent batch. Be generous: naming an ID that is in neither list fails the finding |
-| `required_evidence` | groups of paths. Citing any one path in a group satisfies it. Require only facts the conclusion cannot stand without, and list every equally good alternative. An answer that is a number or an empty set needs at least one group, because a private variant cannot change such a value |
+| `required_evidence` | groups of paths. Citing any one path in a group satisfies it. Require only facts the conclusion cannot stand without, and list every equally good alternative. An answer that is a number or an empty set needs at least one group, because [a variant](METHODOLOGY.md#before-you-start) does not change such a value |
 | `rationale`, `citations` | why the records prove it, and the text it rests on |
 | `hard_gate_ids` | only for an error that makes a quality decision unsafe on its own |
 | `permitted_observations` | statements that are true but not required, so that nobody loses points for a fair remark |
@@ -83,7 +83,7 @@ No tool catches a hint in the meaning. In one draft every decoy said that someth
 
 The oracle is a test that reaches the answer from the raw records with its own logic, and only then compares it with the key. It must not read an expected value from the key on the way. It shows that the key follows from the records, and not from the author's memory of what they planted.
 
-The tests also run every oracle on a private variant, where `LAB-IPC-5498` becomes something like `LAB-K47-IPC-5498`, every year is 28 years later and the records are in another order. An oracle may name an ID or a date in full, because its text is rewritten in the same way. It may not spell out the form of an ID: write `/LAB-[\w-]+/`, not `/LAB-[A-Z]+-\d+/`. Dates of real rules belong in `citations`, the only place where they do not move.
+The tests also run every oracle on a variant made by `scripts/generate-variant.mjs`, where `LAB-IPC-5498` becomes something like `LAB-K47-IPC-5498`, every year is 28 years later and the records are in another order. An oracle may name an ID or a date in full, because its text is rewritten in the same way. It may not spell out the form of an ID: write `/LAB-[\w-]+/`, not `/LAB-[A-Z]+-\d+/`. Dates of real rules belong in `citations`, the only place where they do not move.
 
 For the [worked example in the methodology](METHODOLOGY.md#2-how-a-response-is-graded), it would look like this:
 
