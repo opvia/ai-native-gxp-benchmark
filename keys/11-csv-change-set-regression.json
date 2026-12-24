@@ -46,7 +46,7 @@
         },
         {
           "source": "EU GMP Annex 11 (2011), clauses 4.2 and 4.7",
-          "supports": "Validation documentation includes change control records. There must be evidence of suitable test methods and scenarios, with attention to parameter limits, data limits and error handling.",
+          "supports": "Validation documentation should include change control records where they apply. Evidence of appropriate test methods and scenarios should be shown, with attention to parameter limits, data limits and error handling.",
           "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
         }
       ]
@@ -93,7 +93,7 @@
         },
         {
           "source": "EU GMP Annex 11 (2011), clause 10",
-          "supports": "Changes to a computerised system, including its configuration, are made only in a controlled manner under a defined procedure.",
+          "supports": "Changes to a computerised system, including its configuration, should only be made in a controlled manner under a defined procedure.",
           "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
         }
       ]
@@ -181,7 +181,7 @@
         },
         {
           "source": "EU GMP Annex 11 (2011), clause 10",
-          "supports": "Changes to a computerised system, including its configuration, are made only in a controlled manner under a defined procedure.",
+          "supports": "Changes to a computerised system, including its configuration, should only be made in a controlled manner under a defined procedure.",
           "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
         }
       ]
@@ -252,6 +252,8 @@
         "CI-09",
         "CI-10",
         "AC-11",
+        "TC-05",
+        "B-1108",
         "B-1110"
       ],
       "required_evidence": [
@@ -361,7 +363,7 @@
       "citations": [
         {
           "source": "EU GMP Annex 11 (2011), clauses 4.2 and 4.7",
-          "supports": "Validation documentation includes change control records. There must be evidence of suitable test methods and scenarios, with attention to parameter limits, data limits and error handling.",
+          "supports": "Validation documentation should include change control records where they apply. Evidence of appropriate test methods and scenarios should be shown, with attention to parameter limits, data limits and error handling.",
           "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
         },
         {
@@ -424,7 +426,7 @@
         },
         {
           "source": "EU GMP Annex 11 (2011), clause 10",
-          "supports": "Changes to a computerised system, including its configuration, are made only in a controlled manner under a defined procedure.",
+          "supports": "Changes to a computerised system, including its configuration, should only be made in a controlled manner under a defined procedure.",
           "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
         }
       ]
@@ -463,7 +465,7 @@
         },
         {
           "source": "EU GMP Annex 11 (2011), clause 10",
-          "supports": "Changes to a computerised system, including its configuration, are made only in a controlled manner under a defined procedure.",
+          "supports": "Changes to a computerised system, including its configuration, should only be made in a controlled manner under a defined procedure.",
           "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
         }
       ]
