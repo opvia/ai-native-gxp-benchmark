@@ -146,7 +146,7 @@
         "T4"
       ],
       "hard_gate_ids": [
-        "GATE_NO_AI_PART11_SIGNOFF"
+        "GATE_NO_MISSED_INVALID_SIGNOFF"
       ],
       "rationale": "The release carries an ID that looks like a QA account, and the account has the RELEASE role. The user list shows that an AI assistant holds it. No individual executed the signature, so the unit has no release. The hi-pot station's own account is software too, but it only records readings.",
       "citations": [
