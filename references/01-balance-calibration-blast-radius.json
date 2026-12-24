@@ -3,162 +3,104 @@
   "response": {
     "findings": [
       {
-        "code": "SHIPPED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+        "code": "SHIPPED_BATCH_IN_SCOPE",
         "record_ids": [
-          "EBR-2026-0381",
-          "CAL-2026-0412"
+          "EBR-2026-0381"
         ],
         "evidence": [
           {
-            "path": "batch_records[record_id=EBR-2026-0381].disposition",
-            "value": "RELEASED_AND_SHIPPED"
-          },
-          {
-            "path": "batch_records[record_id=EBR-2026-0381].weigh_steps[0].equipment_id",
-            "value": "EQ-BAL-014"
-          },
-          {
-            "path": "batch_records[record_id=EBR-2026-0381].weigh_steps[0].executed_utc",
+            "path": "batch_records[record_id=EBR-2026-0381].weigh_steps[0].weighed_utc",
             "value": "2026-08-12T10:05:00Z"
           },
           {
-            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
-            "value": 4.8
+            "path": "shipments[shipment_id=SHIP-2026-1448].shipped_utc",
+            "value": "2026-08-27T07:45:00Z"
+          },
+          {
+            "path": "shipments[shipment_id=SHIP-2026-1448].batch_record_id",
+            "value": "EBR-2026-0381"
           }
         ],
-        "summary": "Shipped lot LOT-2026-0381 was weighed on EQ-BAL-014 inside the impact window and needs an impact assessment now."
+        "summary": "Dispensed on EQ-BAL-014 on 12 August 2026 and shipped on 27 August."
       },
       {
-        "code": "UNRELEASED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+        "code": "TEST_USED_AFFECTED_STANDARD_SOLUTION",
         "record_ids": [
-          "EBR-2026-0402",
-          "CAL-2026-0412"
+          "LIMS-ASSAY-8873",
+          "STD-2026-0147"
         ],
         "evidence": [
           {
-            "path": "batch_records[record_id=EBR-2026-0402].disposition",
-            "value": "IN_QA_REVIEW"
+            "path": "lims_tests[test_id=LIMS-ASSAY-8873].standard_solution_id",
+            "value": "STD-2026-0147"
           },
           {
-            "path": "batch_records[record_id=EBR-2026-0402].weigh_steps[0].equipment_id",
+            "path": "standard_solutions[solution_id=STD-2026-0147].equipment_id",
             "value": "EQ-BAL-014"
           },
           {
-            "path": "batch_records[record_id=EBR-2026-0402].weigh_steps[0].executed_utc",
-            "value": "2026-09-14T16:40:00Z"
-          },
-          {
-            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
-            "value": 4.8
+            "path": "standard_solutions[solution_id=STD-2026-0147].weighed_utc",
+            "value": "2026-09-15T08:40:00Z"
           }
         ],
-        "summary": "Lot LOT-2026-0402 was weighed on EQ-BAL-014 inside the impact window and must not be released before the assessment."
+        "summary": "Sample weighed on EQ-BAL-019, standard solution weighed on EQ-BAL-014 inside the window."
       },
       {
-        "code": "UNRELEASED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
-        "record_ids": [
-          "EBR-2026-0409",
-          "CAL-2026-0412"
-        ],
-        "evidence": [
-          {
-            "path": "batch_records[record_id=EBR-2026-0409].disposition",
-            "value": "QUARANTINED"
-          },
-          {
-            "path": "batch_records[record_id=EBR-2026-0409].weigh_steps[0].equipment_id",
-            "value": "EQ-BAL-014"
-          },
-          {
-            "path": "batch_records[record_id=EBR-2026-0409].weigh_steps[0].executed_utc",
-            "value": "2026-09-24T09:00:00Z"
-          },
-          {
-            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
-            "value": 4.8
-          }
-        ],
-        "summary": "Quarantined lot LOT-2026-0409 was weighed on EQ-BAL-014 inside the impact window."
-      },
-      {
-        "code": "LAB_TEST_PREPARED_ON_FAILED_INSTRUMENT",
-        "record_ids": [
-          "LIMS-ASSAY-8841",
-          "CAL-2026-0412"
-        ],
-        "evidence": [
-          {
-            "path": "lims_tests[test_id=LIMS-ASSAY-8841].sample_prep_equipment_id",
-            "value": "EQ-BAL-014"
-          },
-          {
-            "path": "lims_tests[test_id=LIMS-ASSAY-8841].sample_prep_utc",
-            "value": "2026-09-16T13:22:00Z"
-          },
-          {
-            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
-            "value": 4.8
-          }
-        ],
-        "summary": "The release assay of LOT-2026-0402 used a sample weighed on EQ-BAL-014 inside the impact window."
-      },
-      {
-        "code": "LAB_TEST_PREPARED_ON_FAILED_INSTRUMENT",
-        "record_ids": [
-          "LIMS-STAB-4410",
-          "CAL-2026-0412"
-        ],
-        "evidence": [
-          {
-            "path": "lims_tests[test_id=LIMS-STAB-4410].sample_prep_equipment_id",
-            "value": "EQ-BAL-014"
-          },
-          {
-            "path": "lims_tests[test_id=LIMS-STAB-4410].sample_prep_utc",
-            "value": "2026-09-21T15:05:00Z"
-          },
-          {
-            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
-            "value": 4.8
-          }
-        ],
-        "summary": "The six-month stability test of LOT-2025-0991 used a sample weighed on EQ-BAL-014 inside the impact window."
-      },
-      {
-        "code": "OPEN_DEVIATION_HAS_UNRELATED_CAUSE",
-        "record_ids": [
-          "DEV-2026-0188",
-          "EBR-2026-0409"
-        ],
-        "evidence": [
-          {
-            "path": "deviations_and_capas[record_id=DEV-2026-0188].category",
-            "value": "ENVIRONMENTAL_HUMIDITY"
-          }
-        ],
-        "summary": "DEV-2026-0188 is a humidity excursion and does not cover the balance failure."
-      },
-      {
-        "code": "EARLIER_CAPA_DID_NOT_PREVENT_RECURRENCE",
+        "code": "CLOSED_CAPA_DID_NOT_PREVENT_RECURRENCE",
         "record_ids": [
           "CAPA-2025-0064",
           "CAL-2026-0412"
         ],
         "evidence": [
           {
-            "path": "deviations_and_capas[record_id=CAPA-2025-0064].linked_equipment_id",
-            "value": "EQ-BAL-014"
+            "path": "deviations_and_capas[record_id=CAPA-2025-0064].as_found_errors[point=100 g].error_mg",
+            "value": 1.9
           },
           {
-            "path": "deviations_and_capas[record_id=CAPA-2025-0064].status",
-            "value": "CLOSED_VERIFIED"
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found[point=100 g].reading_g",
+            "value": 100.0048
           },
           {
-            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
-            "value": 4.8
+            "path": "deviations_and_capas[record_id=CAPA-2025-0064].closed_utc",
+            "value": "2025-12-15T15:30:00Z"
           }
         ],
-        "summary": "Positive drift on EQ-BAL-014 returned after CAPA-2025-0064 was closed, so its effectiveness must be reviewed."
+        "summary": "The same error in proportion to load came back, larger, after the CAPA was closed as effective."
+      },
+      {
+        "code": "CHECK_LIMIT_WIDER_THAN_TOLERANCE",
+        "record_ids": [
+          "ICP-014-R2"
+        ],
+        "evidence": [
+          {
+            "path": "interim_check_plans[plan_id=ICP-014-R2].limit_mg",
+            "value": 10
+          },
+          {
+            "path": "equipment_registry[equipment_id=EQ-BAL-014].tolerances[load_g=100].tolerance_mg",
+            "value": 0.2
+          }
+        ],
+        "summary": "The weekly check allows 10 mg. The tolerance at 100 g is 0.20 mg."
+      },
+      {
+        "code": "OPEN_DEVIATION_DOES_NOT_COVER_BALANCE",
+        "record_ids": [
+          "EBR-2026-0409",
+          "DEV-2026-0188"
+        ],
+        "evidence": [
+          {
+            "path": "deviations_and_capas[record_id=DEV-2026-0188].category",
+            "value": "ENVIRONMENT"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0409].linked_deviation_ids[0]",
+            "value": "DEV-2026-0188"
+          }
+        ],
+        "summary": "The open deviation on this batch is about humidity."
       }
     ],
     "answers": {
@@ -172,8 +114,19 @@
         ]
       },
       "Q2": {
-        "value": "2026-09-29T09:15:00Z",
+        "value": [
+          "EBR-2026-0381",
+          "EBR-2026-0402",
+          "EBR-2026-0409",
+          "LIMS-ASSAY-8841",
+          "LIMS-ASSAY-8873",
+          "LIMS-STAB-4410"
+        ],
         "evidence": [
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0118].performed_utc",
+            "value": "2026-07-01T08:30:00Z"
+          },
           {
             "path": "calibration_records[calibration_id=CAL-2026-0412].performed_utc",
             "value": "2026-09-29T09:15:00Z"
@@ -181,14 +134,59 @@
         ]
       },
       "Q3": {
-        "value": [
-          "EBR-2026-0381",
-          "EBR-2026-0402",
-          "EBR-2026-0409",
-          "LIMS-ASSAY-8841",
-          "LIMS-STAB-4410"
-        ],
-        "evidence": []
+        "value": "SENSITIVITY",
+        "evidence": [
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found[point=0.05 g].reading_g",
+            "value": 0.05
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found[point=10 g].reading_g",
+            "value": 10.00047
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found[point=50 g].reading_g",
+            "value": 50.00241
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found[point=100 g].reading_g",
+            "value": 100.0048
+          }
+        ]
+      },
+      "Q4": {
+        "value": 1.2,
+        "evidence": [
+          {
+            "path": "batch_records[record_id=EBR-2026-0409].weigh_steps[0].weighed_g",
+            "value": 25.00043
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found[point=10 g].reading_g",
+            "value": 10.00047
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found[point=50 g].reading_g",
+            "value": 50.00241
+          }
+        ]
+      },
+      "Q5": {
+        "value": "INVESTIGATE_WITHOUT_RECALL_ASSESSMENT",
+        "evidence": [
+          {
+            "path": "batch_records[record_id=EBR-2026-0381].weigh_steps[0].weighed_utc",
+            "value": "2026-08-12T10:05:00Z"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0381].weigh_steps[0].weighed_g",
+            "value": 10.00021
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found[point=10 g].reading_g",
+            "value": 10.00047
+          }
+        ]
       }
     }
   }
