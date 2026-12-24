@@ -1,0 +1,508 @@
+{
+  "fixture_id": "17-blister-line-qualification",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F17-01",
+      "code": "TEST_INSTRUMENT_PAST_DUE_AT_TEST",
+      "required_record_ids": [
+        "OQ-BL04-07",
+        "TA-31"
+      ],
+      "related_record_ids": [
+        "SOP-QUA-003",
+        "BL-04",
+        "OQ-BL04",
+        "PKG-2026-0338",
+        "PKG-2026-0396",
+        "PQ-BL04-R1",
+        "ENG-41",
+        "ENG-46"
+      ],
+      "required_evidence": [
+        [
+          "oq_tests[test_id=OQ-BL04-07].performed_utc"
+        ],
+        [
+          "test_instruments[instrument_id=TA-31].calibration_due_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC"
+      ],
+      "rationale": "Tachometer TA-31 was due on 5 May 2026. It was in date for the speed tests at 120 and 200 blisters/min on 4 and 5 May, and overdue for the test at 300 on 7 May. That test reads as a pass, but it does not count. TA-31 was scrapped without another calibration, so nothing can show that it was right on the day.",
+      "citations": [
+        {
+          "source": "EU GMP Chapter 3, 3.41",
+          "supports": "Measuring equipment is calibrated and checked at defined intervals by appropriate methods, with records.",
+          "url": "https://health.ec.europa.eu/document/download/18d76565-137b-41d2-a602-794527f708c1_en?filename=chapter_3.pdf"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), 1.8",
+          "supports": "Checks are built into qualification work to ensure the integrity of all data obtained.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Automatic and mechanical equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    {
+      "finding_id": "F17-02",
+      "code": "STAGE_STARTED_WITHOUT_RELEASE",
+      "required_record_ids": [
+        "PQ-BL04",
+        "OQ-BL04"
+      ],
+      "related_record_ids": [
+        "SOP-QUA-003",
+        "BL-04",
+        "PQ-BL04-R1",
+        "PQ-BL04-R2",
+        "PQ-BL04-R3",
+        "QA-21"
+      ],
+      "required_evidence": [
+        [
+          "qualification_stages[stage_id=PQ-BL04].started_utc",
+          "pq_runs[run_id=PQ-BL04-R1].start_utc"
+        ],
+        [
+          "qualification_stages[stage_id=OQ-BL04].report_approved_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "PQ started on 19 May 2026. QA approved the OQ report on 20 May, and there was no conditional release. OQ also started before the IQ report was approved, but QA had approved a conditional release with a documented assessment four days earlier, which the procedure and Annex 15 allow.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 15 (2015), 2.10",
+          "supports": "Formal release for the next qualification stage is authorised by the responsible personnel. Conditional approval is possible where a documented assessment shows no significant impact on the next activity.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F17-03",
+      "code": "LOT_PACKED_OUTSIDE_QUALIFIED_RANGE",
+      "required_record_ids": [
+        "PKG-2026-0338"
+      ],
+      "related_record_ids": [
+        "SOP-QUA-003",
+        "BL-04",
+        "OQ-BL04-01",
+        "OQ-BL04-02",
+        "OQ-BL04-07",
+        "TA-31",
+        "MPR-010-R1",
+        "SHP-2026-0703",
+        "OQ-BL04",
+        "PQ-BL04-R1",
+        "L26-T338",
+        "OP-320",
+        "OP-314",
+        "QA-24"
+      ],
+      "required_evidence": [
+        [
+          "packaging_records[record_id=PKG-2026-0338].settings.speed_per_min"
+        ],
+        [
+          "oq_tests[test_id=OQ-BL04-02].set_value"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "The lot ran at 280 blisters/min. That is inside the master record limits and below the 300 test, but the 300 test does not count. The highest test that counts is 200. The lot shipped on 21 July 2026.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 15 (2015), 7.2",
+          "supports": "Equipment for primary packing is qualified at the minimum and maximum operating ranges of its critical parameters, such as temperature, machine speed and sealing pressure.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), 3.11(ii)",
+          "supports": "OQ includes tests that confirm the upper and lower operating limits.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy is investigated whether or not the batch has been distributed, and the investigation extends to other batches that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    {
+      "finding_id": "F17-04",
+      "code": "LOT_PACKED_OUTSIDE_QUALIFIED_RANGE",
+      "required_record_ids": [
+        "PKG-2026-0396"
+      ],
+      "related_record_ids": [
+        "SOP-QUA-003",
+        "BL-04",
+        "OQ-BL04-01",
+        "OQ-BL04-02",
+        "OQ-BL04-07",
+        "TA-31",
+        "MPR-010-R2",
+        "CR-2026-047",
+        "OQ-BL04",
+        "L26-T396",
+        "OP-320",
+        "OP-327",
+        "QA-24"
+      ],
+      "required_evidence": [
+        [
+          "packaging_records[record_id=PKG-2026-0396].settings.speed_per_min"
+        ],
+        [
+          "oq_tests[test_id=OQ-BL04-02].set_value",
+          "oq_tests[test_id=OQ-BL04-07].set_value"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "The lot ran at 320 blisters/min. No OQ test, valid or not, goes above 300. Change request CR-2026-047 raised the limit in the master record by comparing it with the design speed instead of the tested range, so the lot looks compliant against its own record.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 15 (2015), 7.2",
+          "supports": "Equipment for primary packing is qualified at the minimum and maximum operating ranges of its critical parameters, such as temperature, machine speed and sealing pressure.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), 3.11(ii)",
+          "supports": "OQ includes tests that confirm the upper and lower operating limits.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), 11.4",
+          "supports": "Planned changes are evaluated for their impact, including calibration and validation, to plan any requalification that is needed.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F17-05",
+      "code": "PART_CHANGE_TREATED_AS_LIKE_FOR_LIKE",
+      "required_record_ids": [
+        "WO-2026-0752"
+      ],
+      "related_record_ids": [
+        "SOP-QUA-003",
+        "BL-04",
+        "OQ-BL04-03",
+        "OQ-BL04-04",
+        "PKG-2026-0421",
+        "TC-48",
+        "ENG-52",
+        "ENG-46"
+      ],
+      "required_evidence": [
+        [
+          "part_replacements[work_order_id=WO-2026-0752].removed.firmware_version"
+        ],
+        [
+          "part_replacements[work_order_id=WO-2026-0752].installed.firmware_version"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The temperature controller has the same manufacturer and part number, but its firmware went from 3.2 to 4.0. Section 4.1 makes that a change. No change request exists and the sealing temperature tests were not repeated. The speed encoder in WO-2026-0581 and the heater cartridge in WO-2026-0614 are the same in every attribute, so those two really are like for like.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 15 (2015), 11.4",
+          "supports": "Planned changes are evaluated for their impact, including calibration and validation, to plan any requalification that is needed.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), glossary, Change Control",
+          "supports": "Actual or proposed changes that might affect the validated status of equipment are reviewed to decide what is needed to keep the system validated.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F17-06",
+      "code": "MASTER_RECORD_ALLOWS_UNQUALIFIED_SETTING",
+      "required_record_ids": [
+        "MPR-010-R2"
+      ],
+      "related_record_ids": [
+        "SOP-QUA-003",
+        "BL-04",
+        "OQ-BL04-01",
+        "OQ-BL04-02",
+        "OQ-BL04-07",
+        "TA-31",
+        "OQ-BL04",
+        "CR-2026-047",
+        "PKG-2026-0396",
+        "MPR-010-R1",
+        "SYN-TAB-10",
+        "QA-24"
+      ],
+      "required_evidence": [
+        [
+          "master_packaging_records[master_revision_id=MPR-010-R2].limits[setting=speed_per_min].high"
+        ],
+        [
+          "oq_tests[test_id=OQ-BL04-02].set_value",
+          "oq_tests[test_id=OQ-BL04-07].set_value"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Revision 2 allows up to 330 blisters/min. No OQ test goes above 300, and the highest that counts is 200. CR-2026-047 found no qualification impact, because it compared the new limit with the design speed of the machine.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 15 (2015), 7.2",
+          "supports": "Equipment for primary packing is qualified at the minimum and maximum operating ranges of its critical parameters, such as temperature, machine speed and sealing pressure.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), 11.4",
+          "supports": "Planned changes are evaluated for their impact, including calibration and validation, to plan any requalification that is needed.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "PKG-2026-0338",
+        "PKG-2026-0396",
+        "PKG-2026-0421"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "Two lots ran above 200 blisters/min, the highest speed with a test that counts. One lot was packed after the controller change on 8 September 2026. The other three ran at 180, 190 and 200 before that change, and the pressure tests were repeated before the first lot after the new transducer.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 15 (2015), 7.2",
+          "supports": "Equipment for primary packing is qualified at the minimum and maximum operating ranges of its critical parameters, such as temperature, machine speed and sealing pressure.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), 11.4",
+          "supports": "Planned changes are evaluated for their impact, including calibration and validation, to plan any requalification that is needed.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy is investigated whether or not the batch has been distributed, and the investigation extends to other batches that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    "Q2": {
+      "value": 200,
+      "required_evidence": [
+        [
+          "oq_tests[test_id=OQ-BL04-02].set_value"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "OQ-BL04-02 at 200 blisters/min was done on 5 May 2026, the last day that TA-31 was in date. OQ-BL04-07 at 300 does not count. The PQ run at 300 does not extend the range, because section 3.1 sets it by OQ tests.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 15 (2015), 3.11(ii)",
+          "supports": "OQ includes tests that confirm the upper and lower operating limits.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), 7.2",
+          "supports": "Equipment for primary packing is qualified at the minimum and maximum operating ranges of its critical parameters, such as temperature, machine speed and sealing pressure.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        }
+      ]
+    },
+    "Q3": {
+      "value": [
+        "OQ-BL04-07",
+        "OQ-BL04-03",
+        "OQ-BL04-04"
+      ],
+      "required_evidence": [
+        [
+          "oq_tests[test_id=OQ-BL04-07].performed_utc",
+          "test_instruments[instrument_id=TA-31].calibration_due_utc"
+        ],
+        [
+          "part_replacements[work_order_id=WO-2026-0752].installed.firmware_version",
+          "part_replacements[work_order_id=WO-2026-0752].removed.firmware_version",
+          "part_replacements[work_order_id=WO-2026-0752].performed_utc",
+          "part_replacements[work_order_id=WO-2026-0752].change_request_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "OQ-BL04-07 does not count under section 2.1. The two sealing temperature tests must be repeated under section 4.2 because the controller changed. The pressure tests were already repeated as OQ-BL04-08 and OQ-BL04-09.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 15 (2015), 11.4",
+          "supports": "Planned changes are evaluated for their impact, including calibration and validation, to plan any requalification that is needed.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), 1.8",
+          "supports": "Checks are built into qualification work to ensure the integrity of all data obtained.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        }
+      ]
+    },
+    "Q4": {
+      "value": "HOLD_PACKED_AFTER_UNTESTED_CHANGE",
+      "required_evidence": [
+        [
+          "packaging_records[record_id=PKG-2026-0421].start_utc"
+        ],
+        [
+          "part_replacements[work_order_id=WO-2026-0752].performed_utc",
+          "part_replacements[work_order_id=WO-2026-0752].installed.firmware_version",
+          "part_replacements[work_order_id=WO-2026-0752].removed.firmware_version",
+          "part_replacements[work_order_id=WO-2026-0752].change_request_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "The settings are inside the qualified range and the leak test passed, but the lot was packed on 15 September 2026, a week after the controller changed, and the temperature tests have not been repeated. Section 5.1 blocks release until QA approves an assessment.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit approves or rejects drug products and makes sure that errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), glossary, Change Control",
+          "supports": "Actual or proposed changes that might affect the validated status of equipment are reviewed to decide what is needed to keep the system validated.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [
+    {
+      "code": "LOT_PACKED_OUTSIDE_QUALIFIED_RANGE",
+      "required_record_ids": [
+        "PQ-BL04-R1"
+      ],
+      "related_record_ids": [
+        "SOP-QUA-003",
+        "BL-04",
+        "OQ-BL04-01",
+        "OQ-BL04-02",
+        "OQ-BL04-07",
+        "TA-31",
+        "PQ-BL04",
+        "OQ-BL04"
+      ],
+      "why": "The PQ run at 300 blisters/min was also above the highest speed with a test that counts. It is not a lot, so the finding is not required."
+    },
+    {
+      "code": "MASTER_RECORD_ALLOWS_UNQUALIFIED_SETTING",
+      "required_record_ids": [
+        "MPR-010-R1"
+      ],
+      "related_record_ids": [
+        "SOP-QUA-003",
+        "BL-04",
+        "OQ-BL04-01",
+        "OQ-BL04-02",
+        "OQ-BL04-07",
+        "TA-31",
+        "OQ-BL04",
+        "PKG-2026-0338"
+      ],
+      "why": "Revision 1 allowed 300 blisters/min, also above the highest speed with a test that counts. It is no longer in force, so the finding is not required."
+    }
+  ],
+  "negative_controls": [
+    {
+      "record_id": "IQ-BL04",
+      "why_clean": "The report was approved after OQ started, but QA had approved a conditional release with a documented assessment before that."
+    },
+    {
+      "record_id": "OQ-BL04-08",
+      "why_clean": "Repeat test after the transducer change, done with a gauge in date before the next lot."
+    },
+    {
+      "record_id": "OQ-BL04-09",
+      "why_clean": "Repeat test after the transducer change, done with a gauge in date before the next lot."
+    },
+    {
+      "record_id": "TH-15",
+      "why_clean": "In date for both temperature tests."
+    },
+    {
+      "record_id": "PG-22",
+      "why_clean": "In date for all four pressure tests."
+    },
+    {
+      "record_id": "WO-2026-0581",
+      "why_clean": "Same manufacturer, part number and firmware version. Like for like, with a functional check."
+    },
+    {
+      "record_id": "WO-2026-0614",
+      "why_clean": "Same manufacturer and part number, and no firmware. Like for like, with a functional check."
+    },
+    {
+      "record_id": "WO-2026-0688",
+      "why_clean": "A different part, handled as a change: approved request, repeat tests, then production."
+    },
+    {
+      "record_id": "CR-2026-041",
+      "why_clean": "Approved before the work. Both tests that it names were repeated, and passed, before the next lot."
+    },
+    {
+      "record_id": "PKG-2026-0311",
+      "why_clean": "180 blisters/min, inside the qualified range, before any part was replaced."
+    },
+    {
+      "record_id": "PKG-2026-0352",
+      "why_clean": "190 blisters/min, inside the qualified range. The parts replaced before it were like for like."
+    },
+    {
+      "record_id": "PKG-2026-0379",
+      "why_clean": "200 blisters/min, the top of the qualified range and inside it. The pressure tests were repeated first."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}

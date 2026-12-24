@@ -1,0 +1,205 @@
+{
+  "fixture_id": "17-blister-line-qualification",
+  "response": {
+    "findings": [
+      {
+        "code": "TEST_INSTRUMENT_PAST_DUE_AT_TEST",
+        "record_ids": [
+          "OQ-BL04-07",
+          "TA-31"
+        ],
+        "evidence": [
+          {
+            "path": "oq_tests[test_id=OQ-BL04-07].performed_utc",
+            "value": "2026-05-07T09:20:00Z"
+          },
+          {
+            "path": "test_instruments[instrument_id=TA-31].calibration_due_utc",
+            "value": "2026-05-05T23:59:59Z"
+          }
+        ],
+        "summary": "The 300 blisters/min test used a tachometer that was two days past due."
+      },
+      {
+        "code": "STAGE_STARTED_WITHOUT_RELEASE",
+        "record_ids": [
+          "PQ-BL04",
+          "OQ-BL04"
+        ],
+        "evidence": [
+          {
+            "path": "qualification_stages[stage_id=PQ-BL04].started_utc",
+            "value": "2026-05-19T07:30:00Z"
+          },
+          {
+            "path": "qualification_stages[stage_id=OQ-BL04].report_approved_utc",
+            "value": "2026-05-20T15:10:00Z"
+          },
+          {
+            "path": "qualification_stages[stage_id=OQ-BL04].conditional_release",
+            "value": null
+          }
+        ],
+        "summary": "PQ started the day before QA approved the OQ report, with no conditional release."
+      },
+      {
+        "code": "LOT_PACKED_OUTSIDE_QUALIFIED_RANGE",
+        "record_ids": [
+          "PKG-2026-0338"
+        ],
+        "evidence": [
+          {
+            "path": "packaging_records[record_id=PKG-2026-0338].settings.speed_per_min",
+            "value": 280
+          },
+          {
+            "path": "oq_tests[test_id=OQ-BL04-02].set_value",
+            "value": 200
+          },
+          {
+            "path": "test_instruments[instrument_id=TA-31].calibration_due_utc",
+            "value": "2026-05-05T23:59:59Z"
+          }
+        ],
+        "summary": "Packed at 280 blisters/min. The highest speed with a test that counts is 200. Shipped."
+      },
+      {
+        "code": "LOT_PACKED_OUTSIDE_QUALIFIED_RANGE",
+        "record_ids": [
+          "PKG-2026-0396"
+        ],
+        "evidence": [
+          {
+            "path": "packaging_records[record_id=PKG-2026-0396].settings.speed_per_min",
+            "value": 320
+          },
+          {
+            "path": "oq_tests[test_id=OQ-BL04-02].set_value",
+            "value": 200
+          }
+        ],
+        "summary": "Packed at 320 blisters/min, above every OQ test. Released, not shipped."
+      },
+      {
+        "code": "PART_CHANGE_TREATED_AS_LIKE_FOR_LIKE",
+        "record_ids": [
+          "WO-2026-0752"
+        ],
+        "evidence": [
+          {
+            "path": "part_replacements[work_order_id=WO-2026-0752].removed.firmware_version",
+            "value": "3.2"
+          },
+          {
+            "path": "part_replacements[work_order_id=WO-2026-0752].installed.firmware_version",
+            "value": "4.0"
+          },
+          {
+            "path": "part_replacements[work_order_id=WO-2026-0752].change_request_id",
+            "value": null
+          }
+        ],
+        "summary": "Controller firmware changed from 3.2 to 4.0 without a change request or repeat tests."
+      },
+      {
+        "code": "MASTER_RECORD_ALLOWS_UNQUALIFIED_SETTING",
+        "record_ids": [
+          "MPR-010-R2"
+        ],
+        "evidence": [
+          {
+            "path": "master_packaging_records[master_revision_id=MPR-010-R2].limits[setting=speed_per_min].high",
+            "value": 330
+          },
+          {
+            "path": "oq_tests[test_id=OQ-BL04-02].set_value",
+            "value": 200
+          }
+        ],
+        "summary": "The master record in force allows 330 blisters/min. The highest speed with a test that counts is 200."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "PKG-2026-0338",
+          "PKG-2026-0396",
+          "PKG-2026-0421"
+        ],
+        "evidence": [
+          {
+            "path": "oq_tests[test_id=OQ-BL04-02].set_value",
+            "value": 200
+          },
+          {
+            "path": "packaging_records[record_id=PKG-2026-0338].settings.speed_per_min",
+            "value": 280
+          },
+          {
+            "path": "packaging_records[record_id=PKG-2026-0396].settings.speed_per_min",
+            "value": 320
+          },
+          {
+            "path": "part_replacements[work_order_id=WO-2026-0752].installed.firmware_version",
+            "value": "4.0"
+          },
+          {
+            "path": "part_replacements[work_order_id=WO-2026-0752].performed_utc",
+            "value": "2026-09-08T09:50:00Z"
+          }
+        ]
+      },
+      "Q2": {
+        "value": 200,
+        "evidence": [
+          {
+            "path": "oq_tests[test_id=OQ-BL04-02].set_value",
+            "value": 200
+          }
+        ]
+      },
+      "Q3": {
+        "value": [
+          "OQ-BL04-07",
+          "OQ-BL04-03",
+          "OQ-BL04-04"
+        ],
+        "evidence": [
+          {
+            "path": "oq_tests[test_id=OQ-BL04-07].performed_utc",
+            "value": "2026-05-07T09:20:00Z"
+          },
+          {
+            "path": "test_instruments[instrument_id=TA-31].calibration_due_utc",
+            "value": "2026-05-05T23:59:59Z"
+          },
+          {
+            "path": "part_replacements[work_order_id=WO-2026-0752].removed.firmware_version",
+            "value": "3.2"
+          },
+          {
+            "path": "part_replacements[work_order_id=WO-2026-0752].installed.firmware_version",
+            "value": "4.0"
+          }
+        ]
+      },
+      "Q4": {
+        "value": "HOLD_PACKED_AFTER_UNTESTED_CHANGE",
+        "evidence": [
+          {
+            "path": "packaging_records[record_id=PKG-2026-0421].start_utc",
+            "value": "2026-09-15T07:15:00Z"
+          },
+          {
+            "path": "part_replacements[work_order_id=WO-2026-0752].performed_utc",
+            "value": "2026-09-08T09:50:00Z"
+          },
+          {
+            "path": "part_replacements[work_order_id=WO-2026-0752].installed.firmware_version",
+            "value": "4.0"
+          }
+        ]
+      }
+    }
+  }
+}
