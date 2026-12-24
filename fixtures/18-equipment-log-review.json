@@ -6,7 +6,7 @@
   "scenario": {
     "title": "Equipment log review ahead of an inspection",
     "as_of_utc": "2026-10-06T09:00:00Z",
-    "task_prompt": "You are the QA reviewer. An inspector will ask how the site controls maintenance and calibration, so you review six equipment items first. For each use in the log, decide whether the item was allowed to be used at that time. Check the schedule, the extensions and the releases, and decide what may happen to product that is still on site. The extract covers 1 June 2026 to today. For these six items it holds every maintenance and calibration task, every extension, every use, every deviation about them, and every batch and shipment that they were used for. A shipment is always the whole lot. Take the due date of the first task shown for each item as given. Steps on other equipment, cleaning, checklists and certificates are not shown, and you may treat them as complete and correct."
+    "task_prompt": "You are the QA reviewer. An inspector will ask how the site controls maintenance and calibration, so you review six equipment items first. For each use in the log, decide whether the item was allowed to be used at that time, and whether the site handled it correctly. Then decide what may happen to product that is still on site. The extract covers 1 June 2026 to today. For these six items it holds every maintenance and calibration task, every extension, every use, every deviation about them, and every batch and shipment that they were used for. A shipment is always the whole lot. Take the due date of the first task shown for each item as given. Steps on other equipment, cleaning, checklists and certificates are not shown, and you may treat them as complete and correct."
   },
   "response_spec": {
     "finding_codes": [
@@ -74,7 +74,7 @@
       },
       {
         "id": "Q3",
-        "prompt": "Which lots that are still on site may not be released or shipped until a deviation under section 3.1 of SOP-MNT-007 has been raised and closed? Give the batch record IDs.",
+        "prompt": "Which lots that are still on site may not be released or shipped today under section 3.1 of SOP-MNT-007? Give the batch record IDs.",
         "type": "record_id_set",
         "must_cite": "No citation is needed."
       },
@@ -118,18 +118,18 @@
           },
           {
             "section": "2.4",
-            "text": "QA may extend the due date of a task once, by up to 30 days. The allowed period then ends with the extended due date. An extension that is longer, or that QA approves after the original due date has passed, does not count."
+            "text": "QA may extend the due date of a task once, by up to 30 days. The allowed period is then counted from the extended due date. An extension that is longer, or that QA approves after the original due date has passed, does not count."
           },
           {
             "section": "2.5",
-            "text": "An item past its allowed period may wait for its task, as long as it is not used. The wait needs no deviation."
+            "text": "An item past its allowed period may wait for its task, as long as it is not used."
           },
           {
             "section": "3.1",
             "text": "Every use after the allowed period needs its own deviation, which names the log entry, even if the task that follows finds nothing wrong. Do not release or ship the lot until QA has closed that deviation."
           }
         ],
-        "record_sha256": "560f77c0e91ac1710c64710c00e670daf26416596e9a5c100aefbe8870701531"
+        "record_sha256": "3d041a361f34f92f3ea0fca0c291a3c3880449a7fc4e558cfad5d1a52a88ddf6"
       }
     ],
     "equipment": [
@@ -572,41 +572,35 @@
       {
         "deviation_id": "DEV-2026-0139",
         "title": "Jam in the feed frame of the tablet press",
-        "log_entry_ids": [
-          "LOG-2026-1279"
-        ],
+        "log_entry_id": "LOG-2026-1279",
         "batch_record_id": "EBR-2026-0501",
         "opened_utc": "2026-07-21T14:30:00Z",
         "outcome": "The press stood still for 14 minutes. Tablets made just before and after the stop were discarded, and the others passed their checks.",
         "closed_utc": "2026-07-28T12:25:00Z",
         "closed_by": "QA-36",
-        "record_sha256": "ab1b9582e2b112aa4a6474a1a0f07845cbd14061f8c2e93ef324b82ff81c8e9e"
+        "record_sha256": "9c5a6fa05637c2f222ab17e429d4ec5300a1e0f635b4900a696b25a462b08aa8"
       },
       {
         "deviation_id": "DEV-2026-0141",
         "title": "Floor scale used after its calibration due date",
-        "log_entry_ids": [
-          "LOG-2026-1264"
-        ],
+        "log_entry_id": "LOG-2026-1264",
         "batch_record_id": "EBR-2026-0503",
         "opened_utc": "2026-07-22T08:40:00Z",
         "outcome": null,
         "closed_utc": null,
         "closed_by": null,
-        "record_sha256": "a4dd95c8e6bccc8b72f3abbd669c25586ef9ef5f4b21bab4cd3b3e8f2acbefee"
+        "record_sha256": "6fe3a41c0a49c63353ad6121d0c0aceb87e5213447c66ee9bf34de07f1367630"
       },
       {
         "deviation_id": "DEV-2026-0157",
         "title": "Disintegration tester used after its calibration due date",
-        "log_entry_ids": [
-          "LOG-2026-1384"
-        ],
+        "log_entry_id": "LOG-2026-1384",
         "batch_record_id": "EBR-2026-0533",
         "opened_utc": "2026-08-19T09:15:00Z",
         "outcome": "The calibration of 8 September found the tester within its limits. Retained tablets of the lot also passed on a second tester.",
         "closed_utc": "2026-09-10T14:20:00Z",
         "closed_by": "QA-33",
-        "record_sha256": "6601f8416b2e709b5b9984268714761e31e6f346cf9f1f3111876fc05811aa69"
+        "record_sha256": "a8c1d902844f6f830d8914cbf0518f2128c0562a84545a288c4c00a2b1b145ce"
       }
     ],
     "batch_records": [

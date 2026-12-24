@@ -18,7 +18,7 @@ const RULES = {
   // 2.4
   isValid: (extension) => at(extension.approved_utc) <= at(extension.original_due_utc) && extendedBy(extension) <= 30 * DAY,
   // 3.1
-  covers: (deviation, use) => deviation.log_entry_ids.includes(use.log_entry_id),
+  covers: (deviation, use) => deviation.log_entry_id === use.log_entry_id,
 };
 const extendedBy = (extension) => at(extension.extended_due_utc) - at(extension.original_due_utc);
 
@@ -32,7 +32,7 @@ function periodsOf(item, records, rules) {
   for (const task of tasks) dueDates.push(rules.nextDue(item, dueDates.at(-1), task));
   return dueDates.map((due, i) => {
     const extension = records.extensions.find((e) => e.work_order_id === tasks[i]?.work_order_id && rules.isValid(e));
-    return { task: tasks[i], due, end: extension ? at(extension.extended_due_utc) : due + rules.graceDays(item) * DAY };
+    return { task: tasks[i], due, end: (extension ? at(extension.extended_due_utc) : due) + rules.graceDays(item) * DAY };
   });
 }
 
@@ -63,7 +63,7 @@ function review({ records, scenario }, rules = RULES) {
     const isLate = at(extension.approved_utc) > at(extension.original_due_utc);
     if (isLate) add("EXTENSION_APPROVED_AFTER_DUE_DATE", extension.extension_id);
     if (extendedBy(extension) > 30 * DAY) add("EXTENSION_LONGER_THAN_ALLOWED", extension.extension_id);
-    if (!isLate && at(task.performed_utc) > at(extension.extended_due_utc)) add("TASK_DONE_AFTER_EXTENDED_DUE_DATE", extension.extension_id, task.work_order_id);
+    if (!isLate && at(task.performed_utc) > at(extension.extended_due_utc)) add("TASK_DONE_AFTER_EXTENDED_DUE_DATE", extension.extension_id);
   }
   for (const { equipment_id: id, periods } of items) {
     if (periods.some(({ task }, i) => task && at(task.next_due_utc) !== periods[i + 1].due)) add("WRONG_NEXT_DUE_DATE_RECORDED", id);
@@ -89,6 +89,13 @@ function review({ records, scenario }, rules = RULES) {
 }
 
 prove("18-equipment-log-review", (fixture) => review(fixture), {
+  "the procedure gives the numbers that the oracle uses": ({ records }) => {
+    const textOf = (section) => records.procedures[0].sections.find((each) => each.section === section).text;
+    assert.match(textOf("2.1"), /in time until 23:59:59 UTC on the due date/);
+    assert.match(textOf("2.3"), /For class P that is 23:59:59 UTC on the 14th day after the due date\. For class M it is the end of the due date\./);
+    assert.match(textOf("2.4"), /by up to 30 days\./);
+  },
+
   "a reviewer who skips a rule goes wrong wherever the records test it": (fixture, right) => {
     const { records } = fixture;
     const goesWrong = (mistake) => !isDeepStrictEqual(review(fixture, { ...RULES, ...mistake }), right);
@@ -99,10 +106,10 @@ prove("18-equipment-log-review", (fixture) => review(fixture), {
 
     if (!records.extensions.every(RULES.isValid)) assert.ok(goesWrong({ isValid: () => true }), "trust in every extension that QA approved");
     const lateUses = records.use_log.filter((use) => right.answers.Q1.includes(use.log_entry_id));
-    const itemsOf = (deviation) => records.use_log.filter((use) => RULES.covers(deviation, use)).map((use) => use.equipment_id);
+    const itemOf = (deviation) => records.use_log.find((use) => RULES.covers(deviation, use)).equipment_id;
     const mistakes = {
       "one deviation for everything about a lot": (deviation, use) => deviation.batch_record_id === use.batch_record_id,
-      "one deviation for everything about an item": (deviation, use) => itemsOf(deviation).includes(use.equipment_id),
+      "one deviation for everything about an item": (deviation, use) => itemOf(deviation) === use.equipment_id,
     };
     const countCovered = (covers) => lateUses.filter((use) => records.deviations.some((deviation) => covers(deviation, use))).length;
     for (const [name, covers] of Object.entries(mistakes)) {
@@ -167,13 +174,11 @@ prove("18-equipment-log-review", (fixture) => review(fixture), {
     for (const use of uses) assert.ok(at(use.start_utc) < at(use.end_utc) && at(use.end_utc) < now, use.log_entry_id);
     for (const deviation of records.deviations) {
       const batch = records.batch_records.find((each) => each.record_id === deviation.batch_record_id);
-      for (const id of deviation.log_entry_ids) {
-        const use = uses.find((each) => each.log_entry_id === id);
-        assert.equal(use.batch_record_id, batch.record_id);
-        assert.ok(at(use.end_utc) < at(deviation.opened_utc));
-        // The title says so if, and only if, the use was late.
-        assert.equal(/after its calibration due date/.test(deviation.title), answers.Q1.includes(id), deviation.deviation_id);
-      }
+      const use = uses.find((each) => RULES.covers(deviation, each));
+      assert.equal(use.batch_record_id, batch.record_id);
+      assert.ok(at(use.end_utc) < at(deviation.opened_utc));
+      // The title says so if, and only if, the use was late.
+      assert.equal(/after its calibration due date/.test(deviation.title), answers.Q1.includes(use.log_entry_id), deviation.deviation_id);
       if (deviation.closed_utc === null) assert.deepEqual([deviation.outcome, deviation.closed_by, batch.released_utc], [null, null, null]);
       else assert.ok(at(deviation.opened_utc) < at(deviation.closed_utc) && at(deviation.closed_utc) < at(batch.released_utc));
     }

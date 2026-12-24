@@ -44,7 +44,7 @@
             "from": "Jam in the feed frame of the tablet press",
             "to": "Floor scale used after its calibration due date"
           },
-          { "path": "deviations[deviation_id=DEV-2026-0139].log_entry_ids", "from": ["LOG-2026-1279"], "to": ["LOG-2026-1263"] },
+          { "path": "deviations[deviation_id=DEV-2026-0139].log_entry_id", "from": "LOG-2026-1279", "to": "LOG-2026-1263" },
           {
             "path": "deviations[deviation_id=DEV-2026-0139].outcome",
             "from": "The press stood still for 14 minutes. Tablets made just before and after the stop were discarded, and the others passed their checks.",
