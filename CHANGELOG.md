@@ -30,6 +30,7 @@ Version 1 also gave each record a SHA-256 hash that was made up. None of the 16 
 
 ### Added
 
+- New scenarios, on audit trails, signatures, lot release, corrective actions, software assurance, change sets, out-of-specification results, stability, calculation sheets, temperature logging and sponsor handover. They are all in [`fixtures/`](fixtures/).
 - Questions with typed answers, next to findings.
 - An oracle test for each scenario, which works the answers out again from the records.
 - `scripts/generate-variant.mjs`, which writes a private copy of the benchmark from a seed, and `score-submission.mjs --benchmark`, which grades against that copy.

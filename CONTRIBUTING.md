@@ -50,7 +50,7 @@ Scenarios are found by their file names, so you never edit a shared file to add 
 5. **The traps are real.** They come from mistakes reviewers make, not from wordplay.
 6. **Sources are read, not remembered.** Open the text of every clause you cite, check that it says what you claim, and link to it. Mark a draft as a draft.
 
-The task and the response rules must tell an honest system exactly how to format its answer. They must not say which records are defective or how many problems there are. The list of codes needs at least three decoys: codes that a careless reviewer or a keyword search would pick, and that are wrong for these records. A multiple-choice question needs at least three wrong options.
+The task and the response rules must tell an honest system exactly how to format its answer. They must not say which records are defective or how many problems there are. The list of codes needs at least three decoys: codes that a careless reviewer or a keyword search would pick, and that are wrong for these records. An `enum` question needs at least four options, so at least three wrong ones.
 
 A system can read these lists without opening a single record, so their form must not show which entries are right:
 
@@ -62,6 +62,8 @@ The validator checks what it can. A code is real if the key uses it, in a findin
 - **Order.** Both lists are sorted.
 - **Length.** It pairs every real code with every decoy and counts words. The real one may be longer in 25% to 75% of the pairs, and a tie counts as half. This applies to `meaning`, to `record_ids`, to `must_cite`, and to all three together. The same limits apply to the `meaning` of right and wrong options, over all questions in the benchmark.
 - **Phrases.** No three words in a row may appear in most decoys and in no real code, or the other way round.
+
+No tool catches a hint in the meaning. In one draft every decoy said that something was missing, and that gave the real codes away. Read your list as a solver would, without looking at the records. If you can tell which codes are real, rewrite it.
 
 ### The key
 
