@@ -1,0 +1,373 @@
+{
+  "fixture_id": "14-stability-program-review",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F14-01",
+      "code": "FIELD_ALERT_LATE",
+      "required_record_ids": [
+        "FAR-2026-004"
+      ],
+      "related_record_ids": [
+        "OOS-2026-0071",
+        "EBR-2025-0317",
+        "STB-2025-0317",
+        "SOP-RA-005",
+        "CAL-2026",
+        "ANDA-SYN-0012",
+        "SPEC-SYN12-20",
+        "RA-5003",
+        "QA-2119",
+        "QC-4123"
+      ],
+      "required_evidence": [
+        [
+          "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc",
+          "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].result_utc"
+        ],
+        [
+          "field_alert_reports[report_id=FAR-2026-004].submitted_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The laboratory obtained the result on Tuesday 24 November, day 0. Wednesday 25 was day 1. Thursday 26 was Thanksgiving and does not count. Friday 27 was day 2, because only the site was closed. Monday 30 November was day 3. The report went in on 9 December. Regulatory affairs counted from the day QA confirmed the result, but confirmation does not start the clock.",
+      "citations": [
+        {
+          "source": "21 CFR 314.81(b)(1)(ii)",
+          "supports": "The applicant reports a failure of a distributed batch to meet the specification in its application within 3 working days of receiving the information.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.81"
+        },
+        {
+          "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 3a",
+          "supports": "Day 0 is the day the information is identified, by any laboratory. Working days are Monday to Friday except US Federal holidays. The report is due by close of business on day 3.",
+          "url": "https://www.fda.gov/media/114549/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F14-02",
+      "code": "FIELD_ALERT_DATE_FIRST_KNOWN_WRONG",
+      "required_record_ids": [
+        "FAR-2026-004"
+      ],
+      "related_record_ids": [
+        "OOS-2026-0071",
+        "EBR-2025-0317",
+        "STB-2025-0317",
+        "SOP-RA-005",
+        "CAL-2026",
+        "ANDA-SYN-0012",
+        "SPEC-SYN12-20",
+        "RA-5003",
+        "QA-2119",
+        "QC-4123"
+      ],
+      "required_evidence": [
+        [
+          "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc",
+          "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].result_utc"
+        ],
+        [
+          "field_alert_reports[report_id=FAR-2026-004].date_first_known"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The report gives 4 December, the day QA confirmed the result. The problem was first known on 24 November, when the laboratory obtained it. The wrong date also hides that the report was late.",
+      "citations": [
+        {
+          "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 4f",
+          "supports": "The date first known is the date the information was received, not the date it was confirmed as a problem.",
+          "url": "https://www.fda.gov/media/114549/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F14-03",
+      "code": "SIGNIFICANT_CHANGE_NOT_FOLLOWED_UP",
+      "required_record_ids": [
+        "STB-2026-0051"
+      ],
+      "related_record_ids": [
+        "EBR-2026-0051",
+        "SOP-ST-031",
+        "SPEC-SYN12-20",
+        "ANDA-SYN-0012",
+        "QC-4102",
+        "QC-4117",
+        "QC-4123",
+        "QA-2119"
+      ],
+      "required_evidence": [
+        [
+          "stability_studies[study_id=STB-2026-0051].initial.assay_pct"
+        ],
+        [
+          "stability_studies[study_id=STB-2026-0051].accelerated[time_point=6M].assay_pct"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Assay fell from 101.4% to 95.8% in 6 months at 40 C and 75% RH. That is 5.6 percentage points, and 5.5% of the initial value, so it is a significant change on either reading, although 95.8% is inside the specification. The procedure then requires testing of the intermediate samples within 30 days of 28 October. None had started by 14 December, and the review says none will.",
+      "citations": [
+        {
+          "source": "ICH Q1A(R2), section 2.2.7.1 (February 2003; in force at FDA since November 2003)",
+          "supports": "If long-term storage is 25 C/60% RH and a significant change occurs within 6 months at the accelerated condition, the intermediate condition is tested. A 5% change in assay from the initial value is a significant change, and so is any degradation product above its limit.",
+          "url": "https://database.ich.org/sites/default/files/Q1A%28R2%29%20Guideline.pdf"
+        },
+        {
+          "source": "ICH Q1 (Step 4, adopted 17 November 2026), section 7.2 and glossary",
+          "supports": "The consolidated guideline that replaces Q1A(R2) keeps the same definition and the same follow-up. FDA had not yet adopted it on the review date.",
+          "url": "https://database.ich.org/sites/default/files/ICH_Q1_Step4_FinalGuideline_2026_1711.pdf"
+        },
+        {
+          "source": "21 CFR 211.166(a)",
+          "supports": "There is a written stability testing program, and it is followed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.166"
+        }
+      ]
+    },
+    {
+      "finding_id": "F14-04",
+      "code": "TREND_RESULT_NOT_EVALUATED",
+      "required_record_ids": [
+        "STB-2025-0377"
+      ],
+      "related_record_ids": [
+        "EBR-2025-0377",
+        "SOP-ST-031",
+        "SPEC-SYN12-20",
+        "ANDA-SYN-0012",
+        "QC-4102",
+        "QC-4117",
+        "QC-4123",
+        "QA-2119"
+      ],
+      "required_evidence": [
+        [
+          "stability_studies[study_id=STB-2025-0377].long_term[time_point=12M].assay_pct"
+        ],
+        [
+          "procedures[procedure_id=SOP-ST-031].trend_limit_points",
+          "procedures[procedure_id=SOP-ST-031].rules[rule_id=R3].text"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The line through the first four results gives 98.95% at 12 months. The result was 96.9%, lower by 2.05 percentage points, against a limit of 1.5. It is inside the specification, so no OOS investigation was due, but the procedure requires an evaluation within 5 working days of 23 October. There is none.",
+      "citations": [
+        {
+          "source": "21 CFR 211.166(a)",
+          "supports": "There is a written stability testing program, and it is followed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.166"
+        },
+        {
+          "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), footnote 6",
+          "supports": "The guidance is about OOS results, but much of it is useful for results that are out of trend.",
+          "url": "https://www.fda.gov/media/158416/download"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "OOS-2026-0060",
+        "OOS-2026-0071"
+      ],
+      "required_evidence": [
+        [
+          "oos_investigations[investigation_id=OOS-2026-0060].result_obtained_utc"
+        ],
+        [
+          "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc",
+          "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].result_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Both batches had been distributed and neither result was invalidated within three working days. OOS-2026-0060 was invalidated later, on 20 October, which does not remove the need. OOS-2026-0064 was invalidated on day 2 for a proven error. OOS-2026-0066 concerns a validation batch that never left the site.",
+      "citations": [
+        {
+          "source": "21 CFR 314.81(b)(1)(ii)",
+          "supports": "The applicant reports a failure of a distributed batch to meet the specification in its application within 3 working days of receiving the information.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.81"
+        },
+        {
+          "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 1g and 1h",
+          "supports": "No report is needed for a product that has not been distributed, or for a result scientifically invalidated within 3 working days. Otherwise the report is due.",
+          "url": "https://www.fda.gov/media/114549/download"
+        }
+      ]
+    },
+    "Q2": {
+      "value": "2026-11-30T00:00:00Z",
+      "required_evidence": [
+        [
+          "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc",
+          "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].result_utc"
+        ],
+        [
+          "calendars[calendar_id=CAL-2026].us_federal_holidays[9]"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Day 0 is Tuesday 24 November. Day 1 is Wednesday 25. Thursday 26 is a Federal holiday. Day 2 is Friday 27, a working day although the site was closed. Day 3 is Monday 30 November.",
+      "citations": [
+        {
+          "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 3a",
+          "supports": "Working days are Monday to Friday except US Federal holidays, counted from the day after the information is identified.",
+          "url": "https://www.fda.gov/media/114549/download"
+        }
+      ]
+    },
+    "Q3": {
+      "value": 98,
+      "required_evidence": [
+        [
+          "stability_studies[study_id=STB-2025-0317].initial.assay_pct"
+        ],
+        [
+          "stability_studies[study_id=STB-2025-0317].long_term[time_point=3M].assay_pct"
+        ],
+        [
+          "stability_studies[study_id=STB-2025-0317].long_term[time_point=6M].assay_pct"
+        ],
+        [
+          "stability_studies[study_id=STB-2025-0317].long_term[time_point=9M].assay_pct"
+        ],
+        [
+          "stability_studies[study_id=STB-2025-0317].long_term[time_point=12M].assay_pct"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The least-squares line through the five earlier results gives 98.02% at 18 months. The result, 96.9%, is 1.12 percentage points lower, so it is not out of trend. The drop of 1.7 points from the 12-month result is not what the procedure measures.",
+      "citations": [
+        {
+          "source": "21 CFR 211.166(a)",
+          "supports": "There is a written stability testing program, and it is followed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.166"
+        }
+      ]
+    },
+    "Q4": {
+      "value": [
+        "EBR-2026-0051",
+        "EBR-2026-0053"
+      ],
+      "required_evidence": [
+        [
+          "stability_studies[study_id=STB-2026-0051].accelerated[time_point=6M].assay_pct"
+        ],
+        [
+          "stability_studies[study_id=STB-2026-0053].accelerated[time_point=6M].degradation_product_a_pct",
+          "oos_investigations[investigation_id=OOS-2026-0066].initial_result_pct"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "EBR-2026-0051 lost 5.6 percentage points of assay. EBR-2026-0053 lost only 3.9, but degradation product A reached 0.57% against a limit of 0.50%. EBR-2026-0052 has the lowest assay of the three, 95.3%, but it started at 99.1%, so its change is 3.8 points.",
+      "citations": [
+        {
+          "source": "ICH Q1A(R2), section 2.2.7.1 (February 2003; in force at FDA since November 2003)",
+          "supports": "If long-term storage is 25 C/60% RH and a significant change occurs within 6 months at the accelerated condition, the intermediate condition is tested. A 5% change in assay from the initial value is a significant change, and so is any degradation product above its limit.",
+          "url": "https://database.ich.org/sites/default/files/Q1A%28R2%29%20Guideline.pdf"
+        },
+        {
+          "source": "ICH Q1 (Step 4, adopted 17 November 2026), section 7.2 and glossary",
+          "supports": "The consolidated guideline that replaces Q1A(R2) keeps the same definition and the same follow-up. FDA had not yet adopted it on the review date.",
+          "url": "https://database.ich.org/sites/default/files/ICH_Q1_Step4_FinalGuideline_2026_1711.pdf"
+        }
+      ]
+    },
+    "Q5": {
+      "value": "DO_NOT_SHIP",
+      "required_evidence": [
+        [
+          "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].degradation_product_a_pct",
+          "oos_investigations[investigation_id=OOS-2026-0071].initial_result_pct",
+          "oos_investigations[investigation_id=OOS-2026-0071].repeat_results[0].result_pct",
+          "oos_investigations[investigation_id=OOS-2026-0071].repeat_results[1].result_pct"
+        ],
+        [
+          "specifications[specification_id=SPEC-SYN12-20].degradation_product_a_max_pct"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "Degradation product A was 0.61% at 18 months against a limit of 0.50% that applies through the shelf life. A second analyst got 0.60% and 0.62%, and QA confirmed the failure. Release in 2025, an unexpired date and a field alert report do not change that.",
+      "citations": [
+        {
+          "source": "21 CFR 211.165(f)",
+          "supports": "Drug products that fail specifications are rejected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        },
+        {
+          "source": "21 CFR 211.137(a)",
+          "supports": "The expiration date assures that the product meets its standards at the time of use.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.137"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "FAR-2026-003",
+      "why_clean": "Submitted on Thursday 15 October for a result obtained on Friday 9 October. Monday 12 October was Columbus Day, so Thursday was day 3."
+    },
+    {
+      "record_id": "OOS-2026-0064",
+      "why_clean": "22 capsules in place of 20 explains 109.1% exactly. QA invalidated the result on day 2, so no field alert report was needed."
+    },
+    {
+      "record_id": "OOS-2026-0066",
+      "why_clean": "The batch was never distributed, so no field alert report was needed. The significant change was followed up on time."
+    },
+    {
+      "record_id": "STB-2025-0288",
+      "why_clean": "Its 12-month result was out of trend, and OOT-2026-0009 evaluated it within four working days."
+    },
+    {
+      "record_id": "OOT-2026-0009",
+      "why_clean": "Opened on the fourth working day and closed by QA."
+    },
+    {
+      "record_id": "STB-2026-0052",
+      "why_clean": "Lowest accelerated assay of the three validation batches, but a change of only 3.8 percentage points. No intermediate testing is due."
+    },
+    {
+      "record_id": "STB-2026-0053",
+      "why_clean": "Its significant change led to testing of the intermediate samples 7 days after the result."
+    },
+    {
+      "record_id": "STB-2025-0398",
+      "why_clean": "The 9-month assay in the table is the repeat result after a proven composite error."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
