@@ -27,7 +27,11 @@ function review(records) {
   const deviations = index(records.deviations, "deviation_id");
   const eventTime = (step, event) => at(event === "STARTED" ? step.started_utc : step.completed_utc);
 
-  // 4.1 Every master step has a record.
+  // 4.1 The master batch record was in force, and every one of its steps has a record.
+  const [batch] = records.batch_records;
+  const mbr = records.master_batch_records.find((m) => m.master_batch_record_id === batch.master_batch_record_id);
+  if (at(mbr.effective_utc) > at(records.executed_steps[0].started_utc))
+    add("4.1", "MASTER_BATCH_RECORD_NOT_IN_FORCE", batch.batch_record_id, mbr.master_batch_record_id);
   for (const id of masters.keys()) if (!stepFor.has(id)) add("4.1", "REQUIRED_STEP_NOT_RECORDED", id);
 
   for (const [i, step] of records.executed_steps.entries()) {
@@ -89,11 +93,16 @@ function review(records) {
         if (!supported) add("4.7", "DEVIATION_CLOSED_WITHOUT_EVIDENCE", deviation.deviation_id);
       }
     }
+    for (const r of results.values())
+      if (r.step_id === step.step_id && !within(r.value, r) && step.deviation_id === null)
+        depart("4.5", "LABORATORY_RESULT_OUTSIDE_LIMIT", r.result_id);
 
     // 4.6 A required approval is signed by someone in that role before the step starts.
-    const role = master.start_approval_by;
-    if (role && !step.signed_approvals.some((a) => a.role === role && at(a.signed_utc) <= started))
-      depart("4.6", "APPROVAL_GIVEN_WITHOUT_SIGNATURE");
+    if (master.start_approval_by) {
+      const approval = step.signed_approvals.find((a) => a.role === master.start_approval_by);
+      if (!approval) depart("4.6", "APPROVAL_GIVEN_WITHOUT_SIGNATURE");
+      else if (at(approval.signed_utc) > started) depart("4.6", "APPROVAL_SIGNED_AFTER_STEP_STARTED");
+    }
   }
 
   // SOP-QA-077, clauses 3.1 and 3.2.

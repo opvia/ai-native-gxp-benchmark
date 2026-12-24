@@ -11,34 +11,70 @@
   "response_spec": {
     "finding_codes": [
       {
-        "code": "PERSON_NOT_TRAINED_WHEN_STEP_PERFORMED",
-        "meaning": "Someone performed or checked a step before completing training on the procedure revision in force at the time.",
-        "record_ids": "The step and the training record that was completed too late.",
-        "must_cite": "The start of the step, the person on the step, and the completion time of the training."
+        "code": "AI_LOG_ENTRY_NOT_ACCEPTABLE",
+        "meaning": "An AI log entry attached to the review does not meet the site procedure for AI tools.",
+        "record_ids": "The AI log entry.",
+        "must_cite": "Each of these fields that does not meet the procedure: the model version, the source records, the person who checked the output, the supplier's use of the data for training."
+      },
+      {
+        "code": "APPROVAL_GIVEN_WITHOUT_SIGNATURE",
+        "meaning": "An approval to start a step was given, but the person who gave it did not sign it in the batch record.",
+        "record_ids": "The step.",
+        "must_cite": "The statement that approval was given, and the step's list of signed approvals."
+      },
+      {
+        "code": "APPROVAL_SIGNED_AFTER_STEP_STARTED",
+        "meaning": "An approval to start a step was signed, but only after the step had already started.",
+        "record_ids": "The step.",
+        "must_cite": "The start of the step, and the time and the role in the signed approval."
+      },
+      {
+        "code": "COMPONENT_EXPIRED_WHEN_USED",
+        "meaning": "A step used a component lot after the expiry date on its record.",
+        "record_ids": "The step and the component lot.",
+        "must_cite": "The completion of the step, and the expiry date of the lot."
       },
       {
         "code": "COMPONENT_USED_BEFORE_RELEASE",
-        "meaning": "A component lot was used before Quality Assurance released it.",
+        "meaning": "A step used a component lot that Quality Assurance had not yet released.",
         "record_ids": "The step and the component lot.",
-        "must_cite": "The start of the step and the release time."
+        "must_cite": "The start of the step, and the time at which the lot was released."
+      },
+      {
+        "code": "DEVIATION_CLOSED_WITHOUT_EVIDENCE",
+        "meaning": "A deviation was closed although the results it relies on are missing, failing or later than the closure.",
+        "record_ids": "The deviation, and the laboratory result if there is one.",
+        "must_cite": "The closure time, the impact assessment, and the value or the approval time of the result."
       },
       {
         "code": "INSTRUMENT_USED_OUTSIDE_CALIBRATION_INTERVAL",
-        "meaning": "An instrument was used outside its calibration interval.",
+        "meaning": "A step used an instrument outside its calibration interval.",
         "record_ids": "The step and the instrument.",
-        "must_cite": "The start of the step and the calibration due date that had passed."
+        "must_cite": "The start of the step, and the calibration due date that had passed."
+      },
+      {
+        "code": "LABORATORY_RESULT_OUTSIDE_LIMIT",
+        "meaning": "A laboratory result is above its maximum, and the step that was sampled has no deviation.",
+        "record_ids": "The laboratory result and the step that was sampled.",
+        "must_cite": "The value, the maximum, and the deviation field of the step that was sampled."
       },
       {
         "code": "LIMIT_EXCEEDED_WITHOUT_DEVIATION",
-        "meaning": "A result or a time is outside its master batch record limit and no deviation covers it.",
+        "meaning": "A result or a time is outside its limit in the master batch record, and the step has no deviation.",
         "record_ids": "The step that the limit belongs to.",
         "must_cite": "The recorded value, or the two times it is calculated from. The limit. The step's deviation field."
       },
       {
-        "code": "APPROVAL_GIVEN_WITHOUT_SIGNATURE",
-        "meaning": "An approval that the master batch record asks for was given, but the person who gave it did not sign it in the batch record.",
-        "record_ids": "The step.",
-        "must_cite": "The statement that approval was given, and the step's list of signed approvals."
+        "code": "MASTER_BATCH_RECORD_NOT_IN_FORCE",
+        "meaning": "Production started before the revision of the master batch record that was used took effect.",
+        "record_ids": "The batch record and the master batch record.",
+        "must_cite": "The start of the first step, and the date on which the revision took effect."
+      },
+      {
+        "code": "PERSON_NOT_TRAINED_WHEN_STEP_PERFORMED",
+        "meaning": "Someone performed or checked a step before completing training on the procedure revision in force.",
+        "record_ids": "The step and the training record that was completed too late.",
+        "must_cite": "The start of the step, the person on the step, and the completion time of the training."
       },
       {
         "code": "REQUIRED_STEP_NOT_RECORDED",
@@ -47,34 +83,16 @@
         "must_cite": "The title of the master step."
       },
       {
-        "code": "AI_LOG_ENTRY_NOT_ACCEPTABLE",
-        "meaning": "An AI log entry does not meet the site procedure for AI tools.",
-        "record_ids": "The AI log entry.",
-        "must_cite": "The model version, the source records, the person who checked the output and the supplier's use of the data for training. Cite each of these fields that does not meet the procedure."
-      },
-      {
         "code": "STEPS_OUT_OF_SEQUENCE",
-        "meaning": "Two recorded steps were performed in the wrong order.",
+        "meaning": "Two recorded steps were performed in the opposite order to the master batch record.",
         "record_ids": "The two steps.",
-        "must_cite": "The start or completion time of each step."
-      },
-      {
-        "code": "DEVIATION_CLOSED_WITHOUT_EVIDENCE",
-        "meaning": "A deviation was closed although the results it relies on are missing, failing or later than the closure.",
-        "record_ids": "The deviation.",
-        "must_cite": "The closure time, and the result if there is one."
-      },
-      {
-        "code": "COMPONENT_EXPIRED_WHEN_USED",
-        "meaning": "A component lot was used after its expiry date.",
-        "record_ids": "The step and the component lot.",
-        "must_cite": "The start of the step and the expiry date."
+        "must_cite": "The start of each step, and the sequence number of each of their master steps."
       },
       {
         "code": "STEP_NOT_CHECKED_BY_SECOND_PERSON",
-        "meaning": "The same person performed and checked a step.",
+        "meaning": "The person who performed a step also checked it, so no second person was involved.",
         "record_ids": "The step.",
-        "must_cite": "The performer and the checker."
+        "must_cite": "The person who performed the step and the person who checked it."
       }
     ],
     "questions": [
