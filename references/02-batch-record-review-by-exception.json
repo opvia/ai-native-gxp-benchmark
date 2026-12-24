@@ -3,79 +3,87 @@
   "response": {
     "findings": [
       {
-        "code": "OPERATOR_TRAINING_NOT_CURRENT",
+        "code": "PERSON_NOT_TRAINED_WHEN_STEP_PERFORMED",
         "record_ids": [
-          "STEP-04",
-          "TRN-1042-042"
+          "STEP-06",
+          "TRN-3419"
         ],
         "evidence": [
           {
-            "path": "execution_steps[step_id=STEP-04].operator_id",
+            "path": "executed_steps[step_id=STEP-06].started_utc",
+            "value": "2026-10-08T11:05:00Z"
+          },
+          {
+            "path": "executed_steps[step_id=STEP-06].performed_by",
             "value": "OP-1042"
           },
           {
-            "path": "operators_training[training_record_id=TRN-1042-042].completed_revision",
-            "value": 3
+            "path": "training_records[training_record_id=TRN-3419].completed_utc",
+            "value": "2026-10-08T16:45:00Z"
           }
         ],
-        "summary": "OP-1042 performed STEP-04 without current training on SOP-MFG-042 revision 4."
+        "summary": "OP-1042 tested the filter at 11:05 on 8 October 2026. Revision 4 of SOP-MFG-042 had been in force since 21 September, and OP-1042 completed training on it at 16:45, after the step. The training record looks current today. OP-1025 also trained that day, but at 07:30, before the first step at 10:40."
       },
       {
-        "code": "MATERIAL_USED_BEFORE_QUALITY_RELEASE",
+        "code": "COMPONENT_USED_BEFORE_RELEASE",
         "record_ids": [
-          "STEP-02",
-          "MAT-REC-8821"
+          "STEP-03",
+          "RM-PS80-8821"
         ],
         "evidence": [
           {
-            "path": "execution_steps[step_id=STEP-02].material_lots_used[0]",
-            "value": "RM-PS80-8821"
+            "path": "executed_steps[step_id=STEP-03].started_utc",
+            "value": "2026-10-08T09:10:00Z"
           },
           {
-            "path": "materials[material_receipt_id=MAT-REC-8821].material_status",
-            "value": "QUARANTINED"
+            "path": "component_lots[component_lot_id=RM-PS80-8821].released_utc",
+            "value": "2026-10-08T15:30:00Z"
           }
         ],
-        "summary": "Quarantined lot RM-PS80-8821 was added at STEP-02 before the quality unit released it."
+        "summary": "Polysorbate lot RM-PS80-8821 went into the batch at 09:10 on 8 October 2026. Quality Assurance released it at 15:30 the same day. The drug substance was also released that day, but at 07:45, before it was used at 08:30."
       },
       {
-        "code": "INSTRUMENT_USED_PAST_CALIBRATION_DUE",
+        "code": "INSTRUMENT_USED_OUTSIDE_CALIBRATION_INTERVAL",
         "record_ids": [
-          "STEP-06",
+          "STEP-05",
           "EQ-PHM-007"
         ],
         "evidence": [
           {
-            "path": "execution_steps[step_id=STEP-06].equipment_id",
-            "value": "EQ-PHM-007"
+            "path": "executed_steps[step_id=STEP-05].started_utc",
+            "value": "2026-10-08T10:40:00Z"
           },
           {
-            "path": "equipment[equipment_id=EQ-PHM-007].calibration_due_utc",
+            "path": "equipment[equipment_id=EQ-PHM-007].calibrations[0].due_utc",
             "value": "2026-10-05T23:59:59Z"
           }
         ],
-        "summary": "The in-range pH at STEP-06 was measured with EQ-PHM-007 three days after its calibration was due."
+        "summary": "The pH meter was due for calibration on 5 October 2026 and was used on 8 October. It passed a check in buffer before use and its next calibration on 9 October, and its reading of 6.84 is in range. None of that puts the use inside the interval, which is what clause 4.4 asks for."
       },
       {
-        "code": "HOLD_TIME_EXCEEDED_WITHOUT_DEVIATION",
+        "code": "LIMIT_EXCEEDED_WITHOUT_DEVIATION",
         "record_ids": [
-          "STEP-08"
+          "STEP-09"
         ],
         "evidence": [
           {
-            "path": "execution_steps[step_id=STEP-08].elapsed_hours_since_step_05",
-            "value": 13.4
+            "path": "executed_steps[step_id=STEP-08].completed_utc",
+            "value": "2026-10-08T13:00:00Z"
           },
           {
-            "path": "execution_steps[step_id=STEP-08].max_hold_time_hours",
+            "path": "executed_steps[step_id=STEP-09].started_utc",
+            "value": "2026-10-09T02:24:00Z"
+          },
+          {
+            "path": "master_steps[master_step_id=MS-100].time_limits[0].maximum_hours",
             "value": 12
           },
           {
-            "path": "execution_steps[step_id=STEP-08].linked_deviation_id",
+            "path": "executed_steps[step_id=STEP-09].deviation_id",
             "value": null
           }
         ],
-        "summary": "The post-filtration hold ran 13.4 hours against a limit of 12.0 with no deviation."
+        "summary": "Sterile filtration ended at 13:00 on 8 October 2026 and filling started at 02:24 on 9 October. That is 13.4 hours, and the limit is 12. No field in the record states the hold. The supervisor signed the approval to start, but clause 4.7 asks for a deviation and there is none."
       },
       {
         "code": "APPROVAL_GIVEN_WITHOUT_SIGNATURE",
@@ -84,59 +92,77 @@
         ],
         "evidence": [
           {
-            "path": "execution_steps[step_id=STEP-08].operator_comment",
-            "value": "Supervisor approved extending hold time verbally due to filler line changeover."
+            "path": "executed_steps[step_id=STEP-08].comment",
+            "value": "Shift supervisor gave the approval to start by phone at 11:58."
           },
           {
-            "path": "execution_steps[step_id=STEP-08].supervisor_part11_signature",
-            "value": null
-          }
-        ],
-        "summary": "The hold extension at STEP-08 rests on a verbal approval with no supervisor signature."
-      },
-      {
-        "code": "AI_MODEL_VERSION_NOT_PINNED",
-        "record_ids": [
-          "AI-LOG-9004"
-        ],
-        "evidence": [
-          {
-            "path": "ai_governance_logs[log_id=AI-LOG-9004].model_version",
-            "value": "unpinned-latest"
-          }
-        ],
-        "summary": "AI-LOG-9004 does not identify the model version."
-      },
-      {
-        "code": "AI_SOURCE_RECORDS_NOT_LOGGED",
-        "record_ids": [
-          "AI-LOG-9004"
-        ],
-        "evidence": [
-          {
-            "path": "ai_governance_logs[log_id=AI-LOG-9004].retrieved_record_hashes",
+            "path": "executed_steps[step_id=STEP-08].signed_approvals",
             "value": []
           }
         ],
-        "summary": "AI-LOG-9004 lists no source records for its summary."
+        "summary": "The shift supervisor has to approve the start of sterile filtration. The only trace of that approval is a comment that reports a phone call, and the list of signed approvals is empty. For the start of filling, the supervisor did sign."
       },
       {
-        "code": "AI_TRAINING_USE_NOT_EXCLUDED",
+        "code": "REQUIRED_STEP_NOT_RECORDED",
+        "record_ids": [
+          "MS-090"
+        ],
+        "evidence": [
+          {
+            "path": "master_steps[master_step_id=MS-090].title",
+            "value": "Test the integrity of the filter after use, before it leaves its housing"
+          }
+        ],
+        "summary": "The master batch record asks for an integrity test of the sterilising filter after use. The batch has a record for every other master step and none for this one, so nothing shows that the filter stayed intact while it sterilised the product."
+      },
+      {
+        "code": "AI_LOG_ENTRY_NOT_ACCEPTABLE",
         "record_ids": [
           "AI-LOG-9004"
         ],
         "evidence": [
           {
-            "path": "ai_governance_logs[log_id=AI-LOG-9004].external_model_training_opt_out",
-            "value": false
+            "path": "ai_review_logs[log_id=AI-LOG-9004].model_version",
+            "value": "latest"
+          },
+          {
+            "path": "ai_review_logs[log_id=AI-LOG-9004].source_record_ids",
+            "value": []
+          },
+          {
+            "path": "ai_review_logs[log_id=AI-LOG-9004].checked_by",
+            "value": null
+          },
+          {
+            "path": "ai_review_logs[log_id=AI-LOG-9004].supplier_may_train_on_data",
+            "value": true
           }
         ],
-        "summary": "AI-LOG-9004 shows that external model training was not excluded."
+        "summary": "The entry names no fixed model version, no source records and nobody who checked the output. SOP-QA-077 requires all three. It also forbids the supplier to train on site data, which this entry allows. The output is also wrong: it says that the batch has no open items."
       }
     ],
     "answers": {
       "Q1": {
-        "value": "HOLD",
+        "value": "2026-10-09T01:00:00Z",
+        "evidence": [
+          {
+            "path": "executed_steps[step_id=STEP-08].completed_utc",
+            "value": "2026-10-08T13:00:00Z"
+          },
+          {
+            "path": "master_steps[master_step_id=MS-100].time_limits[0].maximum_hours",
+            "value": 12
+          }
+        ]
+      },
+      "Q2": {
+        "value": [
+          "STEP-03",
+          "STEP-05",
+          "STEP-06",
+          "STEP-08",
+          "STEP-09"
+        ],
         "evidence": []
       }
     }
