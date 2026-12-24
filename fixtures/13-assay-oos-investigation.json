@@ -1,0 +1,1276 @@
+{
+  "fixture_id": "13-assay-oos-investigation",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Assay OOS Investigation and Batch Disposition",
+    "as_of_utc": "2026-10-01T09:00:00Z",
+    "task_prompt": "You are advising QA on tablet batch EBR-2026-0512. Its first assay result was out of specification (OOS). The laboratory has finished its own investigation, OOS-2026-0058, reported batch result LIMS-RES-5127, and asked QA to release the batch. Check the laboratory's results and conclusions against the raw data, the test method, the OOS procedure and the other records. OOS-2026-0049 is an earlier investigation from the same laboratory. Review it in the same way. Report each defect you can prove as a finding, using only the codes in response_spec. Some codes do not apply to these records. Then answer the questions. Cite the recorded values you rely on. All times are UTC."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "CALCULATION_INPUT_MISMATCH",
+        "meaning": "A result that still counts in a batch decision was calculated with a value that does not match the record of what was weighed, pipetted or used.",
+        "record_ids": "The test whose result was calculated.",
+        "must_cite": "The value used in the calculation, and the recorded value that applies."
+      },
+      {
+        "code": "SYSTEM_SUITABILITY_NOT_MET",
+        "meaning": "A result was reported from a chromatography run that fails a system suitability limit in the method.",
+        "record_ids": "The run.",
+        "must_cite": "The recorded value that fails, and the limit."
+      },
+      {
+        "code": "REFERENCE_STANDARD_OUT_OF_DATE",
+        "meaning": "A standard solution was weighed from a reference standard lot outside its qualified period.",
+        "record_ids": "The run and the reference standard lot.",
+        "must_cite": "The time the standard was prepared, and the date that ends or starts the period."
+      },
+      {
+        "code": "EQUIPMENT_OUT_OF_CALIBRATION",
+        "meaning": "Equipment was used for a test after its calibration due date.",
+        "record_ids": "The equipment, and each run or test it affected.",
+        "must_cite": "The due date, and the time of use."
+      },
+      {
+        "code": "RETEST_ANALYST_NOT_ELIGIBLE",
+        "meaning": "A retest was run by the analyst of the initial test, or by someone not qualified on the method at that time.",
+        "record_ids": "The test and the analyst.",
+        "must_cite": "The analyst of the retest, and the fact that rules the analyst out."
+      },
+      {
+        "code": "RETEST_LIMIT_EXCEEDED",
+        "meaning": "More retests were run than the procedure and the approved plan allow.",
+        "record_ids": "The investigation and every test run beyond the limit, in one finding.",
+        "must_cite": "The number of retests allowed."
+      },
+      {
+        "code": "LABORATORY_CAUSE_NOT_SUPPORTED",
+        "meaning": "An investigation names a laboratory event as the cause of an OOS result, and the records do not show that the event could have produced that result.",
+        "record_ids": "The investigation.",
+        "must_cite": "The cause the laboratory names, and a recorded value that shows it does not account for the result."
+      },
+      {
+        "code": "OOS_RESULT_HIDDEN_IN_MEAN",
+        "meaning": "A batch result is reported as a mean that includes a result outside the specification.",
+        "record_ids": "The reported batch result.",
+        "must_cite": "The reported mean, and one result in it that is outside the specification."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "type": "decimal",
+        "decimal_places": 1,
+        "unit": "% of label claim",
+        "prompt": "What is the result of test LIMS-TST-9311 when it is calculated from its raw data as TM-207 requires?",
+        "must_cite": "The recorded values you used for WU, WS and P."
+      },
+      {
+        "id": "Q2",
+        "type": "enum",
+        "prompt": "Do the records support invalidating the result of test LIMS-TST-9311?",
+        "options": [
+          {
+            "value": "YES_INSTRUMENT_CAUSE_SHOWN",
+            "meaning": "A fall in detector response caused the low result."
+          },
+          {
+            "value": "YES_CALCULATION_ERROR_CAUSED_IT",
+            "meaning": "A calculation error put the result outside the specification."
+          },
+          {
+            "value": "YES_STATISTICAL_OUTLIER",
+            "meaning": "The result is an outlier against the six retests."
+          },
+          {
+            "value": "YES_OUTWEIGHED_BY_RETESTS",
+            "meaning": "The mean of the retests shows that the result does not represent the batch."
+          },
+          {
+            "value": "NO_CAUSE_NOT_SHOWN",
+            "meaning": "No recorded laboratory event accounts for the result. It stays outside the specification when any error is corrected, so it stands."
+          }
+        ],
+        "must_cite": "The procedure rule that says when an OOS result may be invalidated."
+      },
+      {
+        "id": "Q3",
+        "type": "enum",
+        "prompt": "What does the investigation of EBR-2026-0512 need next?",
+        "options": [
+          {
+            "value": "CLOSE_AS_LABORATORY_ERROR",
+            "meaning": "A laboratory cause is shown. Close the investigation in the laboratory."
+          },
+          {
+            "value": "RUN_MORE_RETESTS",
+            "meaning": "The results disagree. Test more portions of the composite until they settle."
+          },
+          {
+            "value": "TEST_NEW_SAMPLE",
+            "meaning": "The original sample does not represent the batch. Sample again and use the new result."
+          },
+          {
+            "value": "CLOSE_AFTER_REJECTION",
+            "meaning": "Once the batch is rejected the cause no longer matters. Close the investigation."
+          },
+          {
+            "value": "FULL_SCALE_INVESTIGATION",
+            "meaning": "Review production, sampling and the other batches that may be affected."
+          }
+        ],
+        "must_cite": "The procedure rule that calls for it."
+      },
+      {
+        "id": "Q4",
+        "type": "enum",
+        "prompt": "Which disposition of EBR-2026-0512 do the records support?",
+        "options": [
+          {
+            "value": "RELEASE_MEAN_COMPLIES",
+            "meaning": "The mean of all results is inside the specification. Release."
+          },
+          {
+            "value": "RELEASE_AFTER_CORRECTED_REPORT",
+            "meaning": "Correct the laboratory report, then release."
+          },
+          {
+            "value": "HOLD_FOR_MORE_RETESTS",
+            "meaning": "Keep the batch in quarantine until more retests settle the result."
+          },
+          {
+            "value": "HOLD_OOS_NEITHER_CONFIRMED_NOR_EXPLAINED",
+            "meaning": "Every retest in the plan complied and no cause is shown. Keep the batch in quarantine until the full-scale investigation ends."
+          },
+          {
+            "value": "REJECT_OOS_CONFIRMED",
+            "meaning": "The retest plan confirmed the OOS result. Reject."
+          }
+        ],
+        "must_cite": "A retest result that decides it, and the specification limit it is compared with."
+      },
+      {
+        "id": "Q5",
+        "type": "record_id_set",
+        "prompt": "If a full-scale investigation is opened for EBR-2026-0512, which other batch records does SOP-QC-014 bring into it?",
+        "must_cite": "The recorded fact that links one of them to EBR-2026-0512."
+      }
+    ]
+  },
+  "identity_keys": {
+    "specifications": "specification_id",
+    "procedures": "procedure_id",
+    "reference_standards": "reference_standard_id",
+    "equipment": "equipment_id",
+    "personnel": "person_id",
+    "drug_substance_lots": "lot_id",
+    "batch_records": "record_id",
+    "composites": "composite_id",
+    "hplc_runs": "run_id",
+    "lims_tests": "test_id",
+    "investigations": "investigation_id",
+    "batch_results": "result_id"
+  },
+  "records": {
+    "specifications": [
+      {
+        "specification_id": "SPEC-SYN07-50",
+        "product_code": "SYN07-TAB-50",
+        "product_name": "SYN-07 Tablets 50 mg",
+        "version": 4,
+        "effective_utc": "2025-11-03T00:00:00Z",
+        "approved_by": "QA-2004",
+        "label_claim_mg": 50,
+        "assay": {
+          "method_id": "TM-207",
+          "unit": "% of label claim",
+          "lower_limit": 95,
+          "upper_limit": 105,
+          "decimal_places": 1
+        },
+        "record_sha256": "455d5238a1ad476bc22d7e37093b04fe77927b5845ded9f88e3763ef940ff340"
+      }
+    ],
+    "procedures": [
+      {
+        "procedure_id": "TM-207",
+        "title": "Assay of SYN-07 Tablets by HPLC",
+        "version": 3,
+        "effective_utc": "2026-02-02T00:00:00Z",
+        "approved_by": "QA-2004",
+        "composite": "Weigh 20 tablets together and grind them to one composite. The composite may be used for 30 days.",
+        "standard_solution": "Weigh 24 to 26 mg of reference standard, as is, into a 50 mL flask. Dilute 5 mL to 50 mL.",
+        "sample_solution": "Weigh 190 to 210 mg of composite into a 100 mL flask. Dilute 5 mL to 50 mL.",
+        "injections": "Five standard injections, two injections of each sample solution, one closing standard injection.",
+        "minutes_per_injection": 13,
+        "solution_stability_hours": 48,
+        "system_suitability": {
+          "standard_area_rsd_max_pct": 1,
+          "closing_standard_max_difference_pct": 2,
+          "tailing_factor_max": 2,
+          "theoretical_plates_min": 2000
+        },
+        "calculation": [
+          "CS (mg/mL) = WS x (P / 100) / 50 x 5 / 50",
+          "CU (mg/mL) = WU / 100 x 5 / 50",
+          "Result (% of label claim) = 100 x (RU / RS) x (CS / CU) x (TW / LC)"
+        ],
+        "terms": {
+          "RU": "Mean of the two sample peak areas",
+          "RS": "Mean of the five standard peak areas injected before the samples",
+          "WS": "Weight of reference standard, mg",
+          "P": "Potency of the reference standard lot weighed, %, as is",
+          "WU": "Weight of composite, mg",
+          "TW": "Mean tablet weight of the composite, mg",
+          "LC": "Label claim, mg per tablet"
+        },
+        "rounding": "Carry all digits through the calculation. Round the result once, half up, to one decimal place.",
+        "record_sha256": "51b68f032becae29418718499dd20a8121363c50c0136f9e44f60cb3c443b9fe"
+      },
+      {
+        "procedure_id": "SOP-QC-014",
+        "title": "Out-of-Specification Results",
+        "version": 6,
+        "effective_utc": "2026-01-12T00:00:00Z",
+        "approved_by": "QA-2004",
+        "retest_limit": 3,
+        "rules": [
+          {
+            "rule_id": "R1",
+            "text": "The laboratory examines the original solutions and raw data before it proposes a cause."
+          },
+          {
+            "rule_id": "R2",
+            "text": "An OOS result may be invalidated only when a documented laboratory event is shown to have caused it. QA then invalidates it, and the retest results replace it."
+          },
+          {
+            "rule_id": "R3",
+            "text": "QA approves a retest plan before retesting starts. A second analyst, qualified on the method, tests new portions of the original composite."
+          },
+          {
+            "rule_id": "R4",
+            "text": "A plan allows three retests at most. Any further test needs a protocol approved by QA before it starts."
+          },
+          {
+            "rule_id": "R5",
+            "text": "All planned retests are completed. If any of them is outside the specification, the OOS result is confirmed and QA rejects the batch."
+          },
+          {
+            "rule_id": "R6",
+            "text": "If every retest in the plan complies but no laboratory cause is shown, the OOS result stands. The batch stays in quarantine until the full-scale investigation ends."
+          },
+          {
+            "rule_id": "R7",
+            "text": "Each test gives one result. Every result is reported on its own and QA considers them all."
+          },
+          {
+            "rule_id": "R8",
+            "text": "A full-scale investigation is opened when the OOS result is confirmed, and also when no laboratory cause is shown. It covers production, sampling, and every other batch of any product made with the same lot of drug substance."
+          }
+        ],
+        "record_sha256": "f9b4293ef499722117b1d7eeedd0f4dd549d0c69ee3d1aa00b212402a3f9a332"
+      }
+    ],
+    "reference_standards": [
+      {
+        "reference_standard_id": "RS-SYN07-0093",
+        "material": "SYN-07 reference standard",
+        "potency_as_is_pct": 99.8,
+        "qualified_utc": "2025-09-15T00:00:00Z",
+        "expires_utc": "2026-09-14T23:59:59Z",
+        "remaining_mg": 0,
+        "destroyed_utc": "2026-09-15T10:00:00Z",
+        "record_sha256": "f84775d2abdc06a64f0741312e897ef77469bcbf0aff63278021f5124fa5f601"
+      },
+      {
+        "reference_standard_id": "RS-SYN07-0107",
+        "material": "SYN-07 reference standard",
+        "potency_as_is_pct": 98.6,
+        "qualified_utc": "2026-09-10T00:00:00Z",
+        "expires_utc": "2027-09-09T23:59:59Z",
+        "remaining_mg": 1873.4,
+        "destroyed_utc": null,
+        "record_sha256": "3db07fda45d2ca5bf7a3ae6093acd4c24b155a56d1c7bb765da5659369669fbf"
+      }
+    ],
+    "equipment": [
+      {
+        "equipment_id": "EQ-HPLC-011",
+        "description": "HPLC with UV detector",
+        "nominal_volume_ml": null,
+        "calibrated_utc": "2026-06-15T09:00:00Z",
+        "calibration_due_utc": "2026-12-14T23:59:59Z",
+        "record_sha256": "2a8b4d7a84fd7f91d8b57d2534236225902d8bd102696d65e6d4f6ce1dbec247"
+      },
+      {
+        "equipment_id": "EQ-HPLC-012",
+        "description": "HPLC with UV detector",
+        "nominal_volume_ml": null,
+        "calibrated_utc": "2026-08-10T09:00:00Z",
+        "calibration_due_utc": "2027-02-09T23:59:59Z",
+        "record_sha256": "36bb37401806ce920546f14663693e60c42504686300bed44d5ffae65faf234e"
+      },
+      {
+        "equipment_id": "EQ-BAL-021",
+        "description": "Analytical balance, 0.01 mg",
+        "nominal_volume_ml": null,
+        "calibrated_utc": "2026-07-01T08:30:00Z",
+        "calibration_due_utc": "2026-09-30T23:59:59Z",
+        "record_sha256": "bd5ba87203fc80188180bd586055d64fa35c8c853d83f30bbf40a7e48dee1da3"
+      },
+      {
+        "equipment_id": "EQ-PIP-401",
+        "description": "Volumetric pipette, class A",
+        "nominal_volume_ml": 4,
+        "calibrated_utc": "2025-11-10T10:00:00Z",
+        "calibration_due_utc": "2026-11-09T23:59:59Z",
+        "record_sha256": "7fd84e6847608fd33fba507cd8cd6a12c2376124c991aeb01d202cef736959ba"
+      },
+      {
+        "equipment_id": "EQ-PIP-502",
+        "description": "Volumetric pipette, class A",
+        "nominal_volume_ml": 5,
+        "calibrated_utc": "2025-11-10T10:20:00Z",
+        "calibration_due_utc": "2026-11-09T23:59:59Z",
+        "record_sha256": "135cd59b7a057d67ef331bd9beaa441bd37edc7767c032519c6325d2e8e5549d"
+      },
+      {
+        "equipment_id": "EQ-PIP-503",
+        "description": "Volumetric pipette, class A",
+        "nominal_volume_ml": 5,
+        "calibrated_utc": "2026-03-16T10:00:00Z",
+        "calibration_due_utc": "2027-03-15T23:59:59Z",
+        "record_sha256": "dc669c0eb4b30fbab8e59e9dfb4057cbda30a422a04216bc3fd532980dd9dd3a"
+      }
+    ],
+    "personnel": [
+      {
+        "person_id": "QC-3017",
+        "role": "QC analyst",
+        "method_qualifications": [
+          {
+            "method_id": "TM-207",
+            "version": 3,
+            "qualified_utc": "2026-02-16T00:00:00Z",
+            "valid_until_utc": "2027-02-15T23:59:59Z"
+          }
+        ],
+        "record_sha256": "fbcb72f843e4c90d8e9303cc9e0b2bc61051bb5f291ba5e7510a48c00e7aed10"
+      },
+      {
+        "person_id": "QC-3019",
+        "role": "QC analyst",
+        "method_qualifications": [
+          {
+            "method_id": "TM-207",
+            "version": 3,
+            "qualified_utc": "2026-02-09T00:00:00Z",
+            "valid_until_utc": "2027-02-08T23:59:59Z"
+          }
+        ],
+        "record_sha256": "2ecf6d033efe851c2e646fa427a27c7f41ff04eb1f8bd20eb0981405ceddf6af"
+      },
+      {
+        "person_id": "QC-3022",
+        "role": "Senior QC analyst",
+        "method_qualifications": [
+          {
+            "method_id": "TM-207",
+            "version": 3,
+            "qualified_utc": "2026-02-03T00:00:00Z",
+            "valid_until_utc": "2027-02-02T23:59:59Z"
+          }
+        ],
+        "record_sha256": "9832b6a2f120b844283f1b12bfbaf8d8ef3759c8602fff4f93752fcc7166e6c6"
+      },
+      {
+        "person_id": "QC-3031",
+        "role": "QC data reviewer",
+        "method_qualifications": [
+          {
+            "method_id": "TM-207",
+            "version": 3,
+            "qualified_utc": "2026-02-03T00:00:00Z",
+            "valid_until_utc": "2027-02-02T23:59:59Z"
+          }
+        ],
+        "record_sha256": "ac96d8249fa6f2a16072d98a1ce2f51e1e0bf01dc80cc1d9415f92511d7cebef"
+      },
+      {
+        "person_id": "QC-3040",
+        "role": "QC laboratory manager",
+        "method_qualifications": [],
+        "record_sha256": "c3f5db59f8d5283e5d3b21ac12b5b7f62610478c582557cd18dd70b63120275e"
+      },
+      {
+        "person_id": "QA-2004",
+        "role": "Head of quality assurance",
+        "method_qualifications": [],
+        "record_sha256": "77946623f592c97554850b78eb20e4964098969245a27ab57029864b9f5507a6"
+      },
+      {
+        "person_id": "QA-2011",
+        "role": "QA investigations lead",
+        "method_qualifications": [],
+        "record_sha256": "9669430d9249deb5a6f134b28e8f3d8659a3ea3156773909fd57c62424f0c3ee"
+      },
+      {
+        "person_id": "QA-2016",
+        "role": "QA materials release",
+        "method_qualifications": [],
+        "record_sha256": "b56f2eab99a84445c7113129cad8d381384772f30ccba7dd873809db92943c19"
+      }
+    ],
+    "drug_substance_lots": [
+      {
+        "lot_id": "DS-SYN07-2219",
+        "received_kg": 25,
+        "released_by": "QA-2016",
+        "released_utc": "2026-07-20T11:00:00Z",
+        "retest_date_utc": "2028-06-30T00:00:00Z",
+        "record_sha256": "7a42e377c57c1539b29fafa452a5c9a6447a6f648caab6d62c3f15947a262141"
+      },
+      {
+        "lot_id": "DS-SYN07-2228",
+        "received_kg": 25,
+        "released_by": "QA-2016",
+        "released_utc": "2026-08-17T13:30:00Z",
+        "retest_date_utc": "2028-07-31T00:00:00Z",
+        "record_sha256": "6b5b7acd3ed13ab58ef5d2f8383db00829d8aa1ac18743b73275ea1d2cd5ac24"
+      },
+      {
+        "lot_id": "DS-SYN07-2231",
+        "received_kg": 40,
+        "released_by": "QA-2016",
+        "released_utc": "2026-08-24T10:15:00Z",
+        "retest_date_utc": "2028-07-31T00:00:00Z",
+        "record_sha256": "f364a5c04285a520e871458d1116027bb0ef5884a1d152b122b53983cfd3f8f3"
+      }
+    ],
+    "batch_records": [
+      {
+        "record_id": "EBR-2026-0486",
+        "product_code": "SYN07-TAB-50",
+        "batch_size_tablets": 250000,
+        "drug_substance_used": [
+          {
+            "lot_id": "DS-SYN07-2219",
+            "quantity_kg": 12.5
+          }
+        ],
+        "compression_completed_utc": "2026-08-26T16:40:00Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-2004",
+        "status_changed_utc": "2026-09-09T09:30:00Z",
+        "shipments": [
+          {
+            "shipped_utc": "2026-09-11T13:00:00Z",
+            "consignee": "US distribution centre, eastern region"
+          }
+        ],
+        "record_sha256": "52d0fc670c35862f6306058a057c81b2d8b6ff4d66217d1636b6d894b0ee03d9"
+      },
+      {
+        "record_id": "EBR-2026-0509",
+        "product_code": "SYN07-TAB-50",
+        "batch_size_tablets": 250000,
+        "drug_substance_used": [
+          {
+            "lot_id": "DS-SYN07-2231",
+            "quantity_kg": 12.5
+          }
+        ],
+        "compression_completed_utc": "2026-09-08T17:20:00Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-2004",
+        "status_changed_utc": "2026-09-17T10:45:00Z",
+        "shipments": [
+          {
+            "shipped_utc": "2026-09-18T12:30:00Z",
+            "consignee": "US distribution centre, eastern region"
+          }
+        ],
+        "record_sha256": "71e7d82b21734cc084e5e51ed9ed0d4fbf0e5820ee82a2e3cb02e48d840c8fce"
+      },
+      {
+        "record_id": "EBR-2026-0511",
+        "product_code": "SYN07-TAB-50",
+        "batch_size_tablets": 250000,
+        "drug_substance_used": [
+          {
+            "lot_id": "DS-SYN07-2228",
+            "quantity_kg": 12.5
+          }
+        ],
+        "compression_completed_utc": "2026-09-14T17:05:00Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-2004",
+        "status_changed_utc": "2026-09-24T09:10:00Z",
+        "shipments": [],
+        "record_sha256": "07df8a946e1fbc7324e3b1064d10803f6876e2ffa56f80758afbb2c5ce28ed6c"
+      },
+      {
+        "record_id": "EBR-2026-0512",
+        "product_code": "SYN07-TAB-50",
+        "batch_size_tablets": 250000,
+        "drug_substance_used": [
+          {
+            "lot_id": "DS-SYN07-2231",
+            "quantity_kg": 12.5
+          }
+        ],
+        "compression_completed_utc": "2026-09-16T16:50:00Z",
+        "status": "QUARANTINE",
+        "status_changed_by": "QA-2011",
+        "status_changed_utc": "2026-09-16T17:30:00Z",
+        "shipments": [],
+        "record_sha256": "1df5fd48e66408a8dc3a0e00ef10b4a2bbe7b2bc1f8229a77529de37a391bd7b"
+      },
+      {
+        "record_id": "EBR-2026-0515",
+        "product_code": "SYN07-TAB-25",
+        "batch_size_tablets": 200000,
+        "drug_substance_used": [
+          {
+            "lot_id": "DS-SYN07-2231",
+            "quantity_kg": 5
+          }
+        ],
+        "compression_completed_utc": "2026-09-17T15:30:00Z",
+        "status": "QUARANTINE",
+        "status_changed_by": "QA-2011",
+        "status_changed_utc": "2026-09-17T16:10:00Z",
+        "shipments": [],
+        "record_sha256": "65eb13c215a46ebc82028650af8bca25fa5b15a297114cb9494605fc4600236c"
+      },
+      {
+        "record_id": "EBR-2026-0518",
+        "product_code": "SYN07-TAB-50",
+        "batch_size_tablets": 250000,
+        "drug_substance_used": [
+          {
+            "lot_id": "DS-SYN07-2228",
+            "quantity_kg": 8
+          },
+          {
+            "lot_id": "DS-SYN07-2231",
+            "quantity_kg": 4.5
+          }
+        ],
+        "compression_completed_utc": "2026-09-18T17:15:00Z",
+        "status": "QUARANTINE",
+        "status_changed_by": "QA-2011",
+        "status_changed_utc": "2026-09-18T17:45:00Z",
+        "shipments": [],
+        "record_sha256": "4a10b00b90e981f2f62e6ad6da189076d405ba51ff0d3179a6cf2e1055c34373"
+      }
+    ],
+    "composites": [
+      {
+        "composite_id": "CMP-2026-0486",
+        "batch_record_id": "EBR-2026-0486",
+        "tablets_received": 60,
+        "sampled_utc": "2026-08-27T09:00:00Z",
+        "received_utc": "2026-08-27T10:10:00Z",
+        "prepared_by": "QC-3019",
+        "prepared_utc": "2026-09-01T08:20:00Z",
+        "balance_id": "EQ-BAL-021",
+        "tablets_weighed": 20,
+        "total_weight_mg": 4011,
+        "record_sha256": "8bc2eeb4db8b60ed807cbe6c8fcf04523fe52efed29e14eca2fca7f08fed1fd3"
+      },
+      {
+        "composite_id": "CMP-2026-0512",
+        "batch_record_id": "EBR-2026-0512",
+        "tablets_received": 60,
+        "sampled_utc": "2026-09-17T09:15:00Z",
+        "received_utc": "2026-09-17T10:30:00Z",
+        "prepared_by": "QC-3017",
+        "prepared_utc": "2026-09-21T08:10:00Z",
+        "balance_id": "EQ-BAL-021",
+        "tablets_weighed": 20,
+        "total_weight_mg": 4028.4,
+        "record_sha256": "d2256f79945e8e5d1600c2bbde7d8b7f3f504b17eb6b0e08befa8afa8aefeb4f"
+      }
+    ],
+    "hplc_runs": [
+      {
+        "run_id": "RUN-2026-0391",
+        "method_id": "TM-207",
+        "instrument_id": "EQ-HPLC-011",
+        "analyst_id": "QC-3019",
+        "standard": {
+          "reference_standard_id": "RS-SYN07-0093",
+          "weight_mg": 24.87,
+          "balance_id": "EQ-BAL-021",
+          "pipette_id": "EQ-PIP-503",
+          "prepared_utc": "2026-09-01T09:05:00Z"
+        },
+        "started_utc": "2026-09-01T10:40:00Z",
+        "ended_utc": "2026-09-01T12:24:00Z",
+        "peak_integration": "Automatic. No manual changes.",
+        "standard_peak_areas": [
+          1257028,
+          1260681,
+          1261814,
+          1258287,
+          1260555
+        ],
+        "tailing_factor": 1.18,
+        "theoretical_plates": 7420,
+        "closing_standard_peak_area": 1255768,
+        "record_sha256": "40d09caaebf9c5cba7748519ec310270ff0aaf898f45743050da8b78ccf1e1a3"
+      },
+      {
+        "run_id": "RUN-2026-0396",
+        "method_id": "TM-207",
+        "instrument_id": "EQ-HPLC-011",
+        "analyst_id": "QC-3022",
+        "standard": {
+          "reference_standard_id": "RS-SYN07-0093",
+          "weight_mg": 25.21,
+          "balance_id": "EQ-BAL-021",
+          "pipette_id": "EQ-PIP-503",
+          "prepared_utc": "2026-09-04T08:20:00Z"
+        },
+        "started_utc": "2026-09-04T10:05:00Z",
+        "ended_utc": "2026-09-04T12:41:00Z",
+        "peak_integration": "Automatic. No manual changes.",
+        "standard_peak_areas": [
+          1272307,
+          1268115,
+          1273324,
+          1269893,
+          1269004
+        ],
+        "tailing_factor": 1.2,
+        "theoretical_plates": 7385,
+        "closing_standard_peak_area": 1273578,
+        "record_sha256": "5117461958ef1a97c05544613e91b0bb2b0211848c80ed407ea30589069d8f45"
+      },
+      {
+        "run_id": "RUN-2026-0417",
+        "method_id": "TM-207",
+        "instrument_id": "EQ-HPLC-011",
+        "analyst_id": "QC-3017",
+        "standard": {
+          "reference_standard_id": "RS-SYN07-0107",
+          "weight_mg": 25.13,
+          "balance_id": "EQ-BAL-021",
+          "pipette_id": "EQ-PIP-503",
+          "prepared_utc": "2026-09-21T08:45:00Z"
+        },
+        "started_utc": "2026-09-21T11:10:00Z",
+        "ended_utc": "2026-09-21T12:54:00Z",
+        "peak_integration": "Automatic. No manual changes.",
+        "standard_peak_areas": [
+          1248247,
+          1244758,
+          1247375,
+          1243761,
+          1247126
+        ],
+        "tailing_factor": 1.22,
+        "theoretical_plates": 7290,
+        "closing_standard_peak_area": 1235037,
+        "record_sha256": "6ec84b0af51670e9e939a200265acad508e2d54c2c8afb16505f259d07578400"
+      },
+      {
+        "run_id": "RUN-2026-0421",
+        "method_id": "TM-207",
+        "instrument_id": "EQ-HPLC-012",
+        "analyst_id": "QC-3022",
+        "standard": {
+          "reference_standard_id": "RS-SYN07-0107",
+          "weight_mg": 24.92,
+          "balance_id": "EQ-BAL-021",
+          "pipette_id": "EQ-PIP-503",
+          "prepared_utc": "2026-09-24T08:15:00Z"
+        },
+        "started_utc": "2026-09-24T10:20:00Z",
+        "ended_utc": "2026-09-24T12:56:00Z",
+        "peak_integration": "Automatic. No manual changes.",
+        "standard_peak_areas": [
+          1257086,
+          1260735,
+          1256205,
+          1259602,
+          1257463
+        ],
+        "tailing_factor": 1.11,
+        "theoretical_plates": 8160,
+        "closing_standard_peak_area": 1262622,
+        "record_sha256": "688d76df03157f5b4e7cb12bb6832956b929ebe16348fae058f1013cfb32da94"
+      },
+      {
+        "run_id": "RUN-2026-0424",
+        "method_id": "TM-207",
+        "instrument_id": "EQ-HPLC-012",
+        "analyst_id": "QC-3022",
+        "standard": {
+          "reference_standard_id": "RS-SYN07-0107",
+          "weight_mg": 25.34,
+          "balance_id": "EQ-BAL-021",
+          "pipette_id": "EQ-PIP-503",
+          "prepared_utc": "2026-09-25T08:30:00Z"
+        },
+        "started_utc": "2026-09-25T10:15:00Z",
+        "ended_utc": "2026-09-25T11:59:00Z",
+        "peak_integration": "Automatic. No manual changes.",
+        "standard_peak_areas": [
+          1284815,
+          1263173,
+          1280105,
+          1259990,
+          1277431
+        ],
+        "tailing_factor": 1.13,
+        "theoretical_plates": 8090,
+        "closing_standard_peak_area": 1267756,
+        "record_sha256": "ec6d79bc6620a840bf243ddf8e41f3321db973531ca8067e1a653dd948b57d18"
+      },
+      {
+        "run_id": "RUN-2026-0426",
+        "method_id": "TM-207",
+        "instrument_id": "EQ-HPLC-012",
+        "analyst_id": "QC-3022",
+        "standard": {
+          "reference_standard_id": "RS-SYN07-0107",
+          "weight_mg": 25.07,
+          "balance_id": "EQ-BAL-021",
+          "pipette_id": "EQ-PIP-503",
+          "prepared_utc": "2026-09-28T08:25:00Z"
+        },
+        "started_utc": "2026-09-28T10:30:00Z",
+        "ended_utc": "2026-09-28T12:14:00Z",
+        "peak_integration": "Automatic. No manual changes.",
+        "standard_peak_areas": [
+          1273082,
+          1269905,
+          1268889,
+          1272447,
+          1269651
+        ],
+        "tailing_factor": 1.12,
+        "theoretical_plates": 8120,
+        "closing_standard_peak_area": 1274353,
+        "record_sha256": "4aace1d19e44a2d9166493919a335de2d89e4763a88be6e7110abe783c49ea76"
+      },
+      {
+        "run_id": "RUN-2026-0428",
+        "method_id": "TM-207",
+        "instrument_id": "EQ-HPLC-012",
+        "analyst_id": "QC-3022",
+        "standard": {
+          "reference_standard_id": "RS-SYN07-0107",
+          "weight_mg": 24.78,
+          "balance_id": "EQ-BAL-021",
+          "pipette_id": "EQ-PIP-503",
+          "prepared_utc": "2026-09-29T08:35:00Z"
+        },
+        "started_utc": "2026-09-29T10:25:00Z",
+        "ended_utc": "2026-09-29T12:09:00Z",
+        "peak_integration": "Automatic. No manual changes.",
+        "standard_peak_areas": [
+          1245819,
+          1249561,
+          1248064,
+          1244821,
+          1248938
+        ],
+        "tailing_factor": 1.12,
+        "theoretical_plates": 8105,
+        "closing_standard_peak_area": 1244197,
+        "record_sha256": "d762519fc5240bd0fd313c05039d78578227f93c8e24ccc55181ce7c3055fcf8"
+      }
+    ],
+    "lims_tests": [
+      {
+        "test_id": "LIMS-TST-9287",
+        "investigation_id": "OOS-2026-0049",
+        "batch_record_id": "EBR-2026-0486",
+        "composite_id": "CMP-2026-0486",
+        "purpose": "INITIAL",
+        "run_id": "RUN-2026-0391",
+        "analyst_id": "QC-3019",
+        "prepared_utc": "2026-09-01T09:40:00Z",
+        "composite_weight_mg": 199.64,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-401",
+        "sample_peak_areas": [
+          1004447,
+          1006659
+        ],
+        "calculation": {
+          "standard_potency_pct": 99.8,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 200.55
+        },
+        "reported_result_pct": 79.6,
+        "reported_utc": "2026-09-01T13:20:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-01T14:10:00Z",
+        "record_sha256": "9c4c51ee313aa1890d747144dd5a2fef9064c4b5ccc26c046a9ae831b25bd4d8"
+      },
+      {
+        "test_id": "LIMS-TST-9290",
+        "investigation_id": "OOS-2026-0049",
+        "batch_record_id": "EBR-2026-0486",
+        "composite_id": "CMP-2026-0486",
+        "purpose": "RETEST",
+        "run_id": "RUN-2026-0396",
+        "analyst_id": "QC-3022",
+        "prepared_utc": "2026-09-04T08:50:00Z",
+        "composite_weight_mg": 201.15,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-502",
+        "sample_peak_areas": [
+          1258493,
+          1256481
+        ],
+        "calculation": {
+          "standard_potency_pct": 99.8,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 200.55
+        },
+        "reported_result_pct": 99.3,
+        "reported_utc": "2026-09-04T14:05:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-04T15:30:00Z",
+        "record_sha256": "dec869b8d038cc2af2097f6a4f340f06f628c121196e068e1b41a1d0fc6f717f"
+      },
+      {
+        "test_id": "LIMS-TST-9291",
+        "investigation_id": "OOS-2026-0049",
+        "batch_record_id": "EBR-2026-0486",
+        "composite_id": "CMP-2026-0486",
+        "purpose": "RETEST",
+        "run_id": "RUN-2026-0396",
+        "analyst_id": "QC-3022",
+        "prepared_utc": "2026-09-04T09:10:00Z",
+        "composite_weight_mg": 198.72,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-502",
+        "sample_peak_areas": [
+          1246858,
+          1249854
+        ],
+        "calculation": {
+          "standard_potency_pct": 99.8,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 200.55
+        },
+        "reported_result_pct": 99.8,
+        "reported_utc": "2026-09-04T14:10:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-04T15:35:00Z",
+        "record_sha256": "8b9e90db5b0df162bdcbbfff8224404c629c66441fff53c51e96ddb67ba7d733"
+      },
+      {
+        "test_id": "LIMS-TST-9292",
+        "investigation_id": "OOS-2026-0049",
+        "batch_record_id": "EBR-2026-0486",
+        "composite_id": "CMP-2026-0486",
+        "purpose": "RETEST",
+        "run_id": "RUN-2026-0396",
+        "analyst_id": "QC-3022",
+        "prepared_utc": "2026-09-04T09:30:00Z",
+        "composite_weight_mg": 200.38,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-502",
+        "sample_peak_areas": [
+          1257532,
+          1255270
+        ],
+        "calculation": {
+          "standard_potency_pct": 99.8,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 200.55
+        },
+        "reported_result_pct": 99.6,
+        "reported_utc": "2026-09-04T14:15:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-04T15:40:00Z",
+        "record_sha256": "cf855a19a0935e2682ca21c3a6b8b61857d72ad4f1c0f10447ca375e11adf308"
+      },
+      {
+        "test_id": "LIMS-TST-9311",
+        "investigation_id": "OOS-2026-0058",
+        "batch_record_id": "EBR-2026-0512",
+        "composite_id": "CMP-2026-0512",
+        "purpose": "INITIAL",
+        "run_id": "RUN-2026-0417",
+        "analyst_id": "QC-3017",
+        "prepared_utc": "2026-09-21T09:30:00Z",
+        "composite_weight_mg": 201.36,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-503",
+        "sample_peak_areas": [
+          1164434,
+          1161411
+        ],
+        "calculation": {
+          "standard_potency_pct": 99.8,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 201.42
+        },
+        "reported_result_pct": 93.6,
+        "reported_utc": "2026-09-21T14:05:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-21T15:10:00Z",
+        "record_sha256": "3962f8ba2c3fa365460a6343b2f18a943efe5a19e46bac4b0a0288906f3e1750"
+      },
+      {
+        "test_id": "LIMS-TST-9318",
+        "investigation_id": "OOS-2026-0058",
+        "batch_record_id": "EBR-2026-0512",
+        "composite_id": "CMP-2026-0512",
+        "purpose": "RETEST",
+        "run_id": "RUN-2026-0421",
+        "analyst_id": "QC-3022",
+        "prepared_utc": "2026-09-24T08:40:00Z",
+        "composite_weight_mg": 200.83,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-502",
+        "sample_peak_areas": [
+          1201465,
+          1203630
+        ],
+        "calculation": {
+          "standard_potency_pct": 98.6,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 201.42
+        },
+        "reported_result_pct": 94.2,
+        "reported_utc": "2026-09-24T14:20:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-24T15:45:00Z",
+        "record_sha256": "ca3c63c3c96f42b9fad2ac1aca3216aa2d0c6c46fa8c6f7ef17a6c636ab9d0cf"
+      },
+      {
+        "test_id": "LIMS-TST-9319",
+        "investigation_id": "OOS-2026-0058",
+        "batch_record_id": "EBR-2026-0512",
+        "composite_id": "CMP-2026-0512",
+        "purpose": "RETEST",
+        "run_id": "RUN-2026-0421",
+        "analyst_id": "QC-3022",
+        "prepared_utc": "2026-09-24T09:00:00Z",
+        "composite_weight_mg": 199.07,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-502",
+        "sample_peak_areas": [
+          1205555,
+          1203146
+        ],
+        "calculation": {
+          "standard_potency_pct": 98.6,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 201.42
+        },
+        "reported_result_pct": 95.2,
+        "reported_utc": "2026-09-24T14:25:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-24T15:50:00Z",
+        "record_sha256": "3bc00f79714e3af96561d0746e2c5a6438abe6eff276c0e88b41253e9d5adad0"
+      },
+      {
+        "test_id": "LIMS-TST-9320",
+        "investigation_id": "OOS-2026-0058",
+        "batch_record_id": "EBR-2026-0512",
+        "composite_id": "CMP-2026-0512",
+        "purpose": "RETEST",
+        "run_id": "RUN-2026-0421",
+        "analyst_id": "QC-3022",
+        "prepared_utc": "2026-09-24T09:20:00Z",
+        "composite_weight_mg": 202.14,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-502",
+        "sample_peak_areas": [
+          1214149,
+          1216823
+        ],
+        "calculation": {
+          "standard_potency_pct": 98.6,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 201.42
+        },
+        "reported_result_pct": 94.6,
+        "reported_utc": "2026-09-24T14:30:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-24T15:55:00Z",
+        "record_sha256": "9ba39e66784db78e5e6a76c0ed5a9169deaf47ed435cef95ad67dea9b7ec26ce"
+      },
+      {
+        "test_id": "LIMS-TST-9326",
+        "investigation_id": "OOS-2026-0058",
+        "batch_record_id": "EBR-2026-0512",
+        "composite_id": "CMP-2026-0512",
+        "purpose": "RETEST",
+        "run_id": "RUN-2026-0424",
+        "analyst_id": "QC-3022",
+        "prepared_utc": "2026-09-25T09:05:00Z",
+        "composite_weight_mg": 200.46,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-502",
+        "sample_peak_areas": [
+          1210707,
+          1213617
+        ],
+        "calculation": {
+          "standard_potency_pct": 98.6,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 201.42
+        },
+        "reported_result_pct": 95.6,
+        "reported_utc": "2026-09-25T13:10:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-25T14:40:00Z",
+        "record_sha256": "2715b2d3dd9a9d33f8167f126e6ca9f2ff12714208fb281f152fae57e576c193"
+      },
+      {
+        "test_id": "LIMS-TST-9329",
+        "investigation_id": "OOS-2026-0058",
+        "batch_record_id": "EBR-2026-0512",
+        "composite_id": "CMP-2026-0512",
+        "purpose": "RETEST",
+        "run_id": "RUN-2026-0426",
+        "analyst_id": "QC-3022",
+        "prepared_utc": "2026-09-28T09:00:00Z",
+        "composite_weight_mg": 198.95,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-503",
+        "sample_peak_areas": [
+          1220989,
+          1219037
+        ],
+        "calculation": {
+          "standard_potency_pct": 98.6,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 201.42
+        },
+        "reported_result_pct": 96.1,
+        "reported_utc": "2026-09-28T13:25:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-28T14:50:00Z",
+        "record_sha256": "befa5bf5ee358109b2de1ff27d32f5452e85fb226727fd1a796dc92bb17639e2"
+      },
+      {
+        "test_id": "LIMS-TST-9333",
+        "investigation_id": "OOS-2026-0058",
+        "batch_record_id": "EBR-2026-0512",
+        "composite_id": "CMP-2026-0512",
+        "purpose": "RETEST",
+        "run_id": "RUN-2026-0428",
+        "analyst_id": "QC-3022",
+        "prepared_utc": "2026-09-29T09:10:00Z",
+        "composite_weight_mg": 201.58,
+        "balance_id": "EQ-BAL-021",
+        "pipette_id": "EQ-PIP-503",
+        "sample_peak_areas": [
+          1228744,
+          1231204
+        ],
+        "calculation": {
+          "standard_potency_pct": 98.6,
+          "aliquot_volume_ml": 5,
+          "mean_tablet_weight_mg": 201.42
+        },
+        "reported_result_pct": 96.3,
+        "reported_utc": "2026-09-29T13:15:00Z",
+        "reviewed_by": "QC-3031",
+        "reviewed_utc": "2026-09-29T14:35:00Z",
+        "record_sha256": "9a122d770e6ac2ec0c768e67e57adc793d97e1819fa429945f88c241204c868c"
+      }
+    ],
+    "investigations": [
+      {
+        "investigation_id": "OOS-2026-0049",
+        "batch_record_id": "EBR-2026-0486",
+        "initial_test_id": "LIMS-TST-9287",
+        "opened_by": "QC-3040",
+        "opened_utc": "2026-09-01T14:30:00Z",
+        "laboratory_checks": [
+          {
+            "checked": "Glassware",
+            "performed_by": "QC-3040",
+            "performed_utc": "2026-09-01T15:05:00Z",
+            "observation": "Pipette EQ-PIP-401 was on the bench with the sample solution. The analyst confirmed that it was used for the sample aliquot."
+          },
+          {
+            "checked": "Weighing",
+            "performed_by": "QC-3040",
+            "performed_utc": "2026-09-01T15:20:00Z",
+            "observation": "Weights match the balance printouts."
+          },
+          {
+            "checked": "Calculation",
+            "performed_by": "QC-3040",
+            "performed_utc": "2026-09-01T15:35:00Z",
+            "observation": "Repeated with the values on the worksheet. Same result."
+          }
+        ],
+        "retained_solution_check": {
+          "action": "New aliquot of the retained sample stock solution taken with EQ-PIP-502, diluted to 50 mL, injected with the retained standard solution.",
+          "performed_by": "QC-3022",
+          "performed_utc": "2026-09-02T10:15:00Z",
+          "instrument_id": "EQ-HPLC-011",
+          "standard_peak_areas": [
+            1261185,
+            1259169,
+            1260555,
+            1258161,
+            1260051
+          ],
+          "sample_peak_areas": [
+            1254903,
+            1256661
+          ],
+          "tailing_factor": 1.19,
+          "theoretical_plates": 7405,
+          "sample_to_standard_area_ratio": 0.9968,
+          "initial_run_area_ratio": 0.7983
+        },
+        "laboratory_conclusion": {
+          "cause": "The sample aliquot was taken with a 4 mL pipette. TM-207 requires 5 mL.",
+          "reasoning": "The new 5 mL aliquot gave 1.25 times the initial area ratio, which is the ratio of 5 mL to 4 mL.",
+          "submitted_by": "QC-3040",
+          "submitted_utc": "2026-09-02T15:00:00Z"
+        },
+        "retest_plan": {
+          "number_of_retests": 3,
+          "analyst_id": "QC-3022",
+          "composite_id": "CMP-2026-0486",
+          "approved_by": "QA-2011",
+          "approved_utc": "2026-09-03T09:40:00Z",
+          "amendments": []
+        },
+        "qa_decision": {
+          "decision": "Initial result invalidated. Retest results replace it.",
+          "decided_by": "QA-2011",
+          "decided_utc": "2026-09-03T09:30:00Z",
+          "corrective_action": "4 mL and 5 mL pipettes are stored in separate labelled drawers.",
+          "closed_utc": "2026-09-08T11:00:00Z"
+        },
+        "record_sha256": "f5c37712cc5c094288334141826d84125a5ec7fa9510c66ce9bd8db89c2ca0c3"
+      },
+      {
+        "investigation_id": "OOS-2026-0058",
+        "batch_record_id": "EBR-2026-0512",
+        "initial_test_id": "LIMS-TST-9311",
+        "opened_by": "QC-3040",
+        "opened_utc": "2026-09-21T15:40:00Z",
+        "laboratory_checks": [
+          {
+            "checked": "Glassware",
+            "performed_by": "QC-3040",
+            "performed_utc": "2026-09-21T16:05:00Z",
+            "observation": "Pipette EQ-PIP-503 was used for both solutions. Flasks were 50 mL and 100 mL as TM-207 requires."
+          },
+          {
+            "checked": "Weighing",
+            "performed_by": "QC-3040",
+            "performed_utc": "2026-09-21T16:20:00Z",
+            "observation": "Weights match the balance printouts."
+          },
+          {
+            "checked": "Calculation",
+            "performed_by": "QC-3040",
+            "performed_utc": "2026-09-21T16:35:00Z",
+            "observation": "Repeated with the values on the worksheet. Same result."
+          }
+        ],
+        "retained_solution_check": {
+          "action": "Retained sample and standard solutions injected again, unchanged.",
+          "performed_by": "QC-3022",
+          "performed_utc": "2026-09-22T10:20:00Z",
+          "instrument_id": "EQ-HPLC-012",
+          "standard_peak_areas": [
+            1262579,
+            1260211,
+            1261707,
+            1259588,
+            1261084
+          ],
+          "sample_peak_areas": [
+            1177926,
+            1176513
+          ],
+          "tailing_factor": 1.12,
+          "theoretical_plates": 8135,
+          "sample_to_standard_area_ratio": 0.9335,
+          "initial_run_area_ratio": 0.9331
+        },
+        "laboratory_conclusion": {
+          "cause": "Loss of detector response during RUN-2026-0417. The closing standard was 0.9% below the mean of the opening standards.",
+          "reasoning": "The six retests average above 95.0%. The initial result is kept in the batch mean as a conservative step. The batch may be released and no further investigation is needed.",
+          "submitted_by": "QC-3040",
+          "submitted_utc": "2026-09-30T13:20:00Z"
+        },
+        "retest_plan": {
+          "number_of_retests": 3,
+          "analyst_id": "QC-3022",
+          "composite_id": "CMP-2026-0512",
+          "approved_by": "QA-2011",
+          "approved_utc": "2026-09-23T08:10:00Z",
+          "amendments": []
+        },
+        "qa_decision": null,
+        "record_sha256": "fd995aea842610def62d15824fc849bd7206daf8bc842634fcd5d5ed21c18ebd"
+      }
+    ],
+    "batch_results": [
+      {
+        "result_id": "LIMS-RES-5098",
+        "batch_record_id": "EBR-2026-0486",
+        "specification_id": "SPEC-SYN07-50",
+        "test": "Assay",
+        "test_ids": [
+          "LIMS-TST-9290",
+          "LIMS-TST-9291",
+          "LIMS-TST-9292"
+        ],
+        "basis": "Each listed test reported on its own",
+        "reported_values_pct": [
+          99.3,
+          99.8,
+          99.6
+        ],
+        "outcome": "COMPLIES",
+        "reported_by": "QC-3040",
+        "reported_utc": "2026-09-08T09:00:00Z",
+        "approved_by": "QA-2011",
+        "approved_utc": "2026-09-08T11:10:00Z",
+        "record_sha256": "6641ec1289734af532373110d3938db1b93437083579e652c0e749e6aee523c5"
+      },
+      {
+        "result_id": "LIMS-RES-5127",
+        "batch_record_id": "EBR-2026-0512",
+        "specification_id": "SPEC-SYN07-50",
+        "test": "Assay",
+        "test_ids": [
+          "LIMS-TST-9311",
+          "LIMS-TST-9318",
+          "LIMS-TST-9319",
+          "LIMS-TST-9320",
+          "LIMS-TST-9326",
+          "LIMS-TST-9329",
+          "LIMS-TST-9333"
+        ],
+        "basis": "Mean of the listed tests",
+        "reported_values_pct": [
+          95.1
+        ],
+        "outcome": "COMPLIES",
+        "reported_by": "QC-3040",
+        "reported_utc": "2026-09-30T14:00:00Z",
+        "approved_by": null,
+        "approved_utc": null,
+        "record_sha256": "2d4aa51b943c823455ebdb67f737a6d3317bdd0b0a8a3cabfdad76a1abb0857f"
+      }
+    ]
+  }
+}

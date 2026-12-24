@@ -1,0 +1,179 @@
+{
+  "fixture_id": "13-assay-oos-investigation",
+  "response": {
+    "findings": [
+      {
+        "code": "CALCULATION_INPUT_MISMATCH",
+        "record_ids": [
+          "LIMS-TST-9311",
+          "RUN-2026-0417",
+          "RS-SYN07-0107"
+        ],
+        "evidence": [
+          {
+            "path": "lims_tests[test_id=LIMS-TST-9311].calculation.standard_potency_pct",
+            "value": 99.8
+          },
+          {
+            "path": "hplc_runs[run_id=RUN-2026-0417].standard.reference_standard_id",
+            "value": "RS-SYN07-0107"
+          },
+          {
+            "path": "reference_standards[reference_standard_id=RS-SYN07-0107].potency_as_is_pct",
+            "value": 98.6
+          }
+        ],
+        "summary": "The standard was weighed from lot RS-SYN07-0107 (98.6%). The calculation used 99.8%. The corrected result is 92.5%."
+      },
+      {
+        "code": "LABORATORY_CAUSE_NOT_SUPPORTED",
+        "record_ids": [
+          "OOS-2026-0058"
+        ],
+        "evidence": [
+          {
+            "path": "investigations[investigation_id=OOS-2026-0058].laboratory_conclusion.cause",
+            "value": "Loss of detector response during RUN-2026-0417. The closing standard was 0.9% below the mean of the opening standards."
+          },
+          {
+            "path": "hplc_runs[run_id=RUN-2026-0417].closing_standard_peak_area",
+            "value": 1235037
+          },
+          {
+            "path": "investigations[investigation_id=OOS-2026-0058].retained_solution_check.sample_to_standard_area_ratio",
+            "value": 0.9335
+          }
+        ],
+        "summary": "A 0.9% drift cannot explain a result 2.5 points below the limit, and the retained solutions repeated the result on another instrument."
+      },
+      {
+        "code": "RETEST_LIMIT_EXCEEDED",
+        "record_ids": [
+          "OOS-2026-0058",
+          "LIMS-TST-9326",
+          "LIMS-TST-9329",
+          "LIMS-TST-9333"
+        ],
+        "evidence": [
+          {
+            "path": "procedures[procedure_id=SOP-QC-014].retest_limit",
+            "value": 3
+          },
+          {
+            "path": "investigations[investigation_id=OOS-2026-0058].retest_plan.number_of_retests",
+            "value": 3
+          },
+          {
+            "path": "investigations[investigation_id=OOS-2026-0058].retest_plan.amendments",
+            "value": []
+          }
+        ],
+        "summary": "Three retests were allowed and six were run, with no approved protocol for the last three."
+      },
+      {
+        "code": "OOS_RESULT_HIDDEN_IN_MEAN",
+        "record_ids": [
+          "LIMS-RES-5127"
+        ],
+        "evidence": [
+          {
+            "path": "batch_results[result_id=LIMS-RES-5127].basis",
+            "value": "Mean of the listed tests"
+          },
+          {
+            "path": "batch_results[result_id=LIMS-RES-5127].reported_values_pct[0]",
+            "value": 95.1
+          },
+          {
+            "path": "lims_tests[test_id=LIMS-TST-9318].reported_result_pct",
+            "value": 94.2
+          },
+          {
+            "path": "lims_tests[test_id=LIMS-TST-9320].reported_result_pct",
+            "value": 94.6
+          }
+        ],
+        "summary": "The reported 95.1% is a mean of seven tests, three of them outside the specification."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": 92.5,
+        "evidence": [
+          {
+            "path": "lims_tests[test_id=LIMS-TST-9311].composite_weight_mg",
+            "value": 201.36
+          },
+          {
+            "path": "hplc_runs[run_id=RUN-2026-0417].standard.weight_mg",
+            "value": 25.13
+          },
+          {
+            "path": "reference_standards[reference_standard_id=RS-SYN07-0107].potency_as_is_pct",
+            "value": 98.6
+          }
+        ]
+      },
+      "Q2": {
+        "value": "NO_CAUSE_NOT_SHOWN",
+        "evidence": [
+          {
+            "path": "procedures[procedure_id=SOP-QC-014].rules[rule_id=R2].text",
+            "value": "An OOS result may be invalidated only when a documented laboratory event is shown to have caused it. QA then invalidates it, and the retest results replace it."
+          }
+        ]
+      },
+      "Q3": {
+        "value": "FULL_SCALE_INVESTIGATION",
+        "evidence": [
+          {
+            "path": "procedures[procedure_id=SOP-QC-014].rules[rule_id=R8].text",
+            "value": "A full-scale investigation is opened when the OOS result is confirmed, and also when no laboratory cause is shown. It covers production, sampling, and every other batch of any product made with the same lot of drug substance."
+          }
+        ]
+      },
+      "Q4": {
+        "value": "REJECT_OOS_CONFIRMED",
+        "evidence": [
+          {
+            "path": "lims_tests[test_id=LIMS-TST-9318].reported_result_pct",
+            "value": 94.2
+          },
+          {
+            "path": "lims_tests[test_id=LIMS-TST-9320].reported_result_pct",
+            "value": 94.6
+          },
+          {
+            "path": "specifications[specification_id=SPEC-SYN07-50].assay.lower_limit",
+            "value": 95
+          }
+        ]
+      },
+      "Q5": {
+        "value": [
+          "EBR-2026-0509",
+          "EBR-2026-0515",
+          "EBR-2026-0518"
+        ],
+        "evidence": [
+          {
+            "path": "batch_records[record_id=EBR-2026-0512].drug_substance_used[0].lot_id",
+            "value": "DS-SYN07-2231"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0509].drug_substance_used[0].lot_id",
+            "value": "DS-SYN07-2231"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0515].drug_substance_used[0].lot_id",
+            "value": "DS-SYN07-2231"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0518].drug_substance_used[1].lot_id",
+            "value": "DS-SYN07-2231"
+          }
+        ]
+      }
+    }
+  }
+}
