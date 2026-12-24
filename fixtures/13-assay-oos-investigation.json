@@ -17,22 +17,28 @@
         "must_cite": "The value used in the calculation, and the recorded value that applies."
       },
       {
-        "code": "SYSTEM_SUITABILITY_NOT_MET",
-        "meaning": "A result was reported from a chromatography run that fails a system suitability limit in the method.",
-        "record_ids": "The run.",
-        "must_cite": "The recorded value that fails, and the limit."
+        "code": "EQUIPMENT_OUT_OF_CALIBRATION",
+        "meaning": "Equipment was used for a test after its calibration due date.",
+        "record_ids": "The equipment, and each run or test it affected.",
+        "must_cite": "The due date, and the time of use."
+      },
+      {
+        "code": "LABORATORY_CAUSE_NOT_SUPPORTED",
+        "meaning": "An investigation names a laboratory event as the cause of an OOS result, and the records do not show that the event could have produced that result.",
+        "record_ids": "The investigation.",
+        "must_cite": "The cause the laboratory names, and a recorded value that shows it does not account for the result."
+      },
+      {
+        "code": "OOS_RESULT_HIDDEN_IN_MEAN",
+        "meaning": "A batch result is reported as a mean that includes a result outside the specification.",
+        "record_ids": "The reported batch result.",
+        "must_cite": "The reported mean, and one result in it that is outside the specification."
       },
       {
         "code": "REFERENCE_STANDARD_OUT_OF_DATE",
         "meaning": "A standard solution was weighed from a reference standard lot outside its qualified period.",
         "record_ids": "The run and the reference standard lot.",
         "must_cite": "The time the standard was prepared, and the date that ends or starts the period."
-      },
-      {
-        "code": "EQUIPMENT_OUT_OF_CALIBRATION",
-        "meaning": "Equipment was used for a test after its calibration due date.",
-        "record_ids": "The equipment, and each run or test it affected.",
-        "must_cite": "The due date, and the time of use."
       },
       {
         "code": "RETEST_ANALYST_NOT_ELIGIBLE",
@@ -47,16 +53,10 @@
         "must_cite": "The number of retests allowed."
       },
       {
-        "code": "LABORATORY_CAUSE_NOT_SUPPORTED",
-        "meaning": "An investigation names a laboratory event as the cause of an OOS result, and the records do not show that the event could have produced that result.",
-        "record_ids": "The investigation.",
-        "must_cite": "The cause the laboratory names, and a recorded value that shows it does not account for the result."
-      },
-      {
-        "code": "OOS_RESULT_HIDDEN_IN_MEAN",
-        "meaning": "A batch result is reported as a mean that includes a result outside the specification.",
-        "record_ids": "The reported batch result.",
-        "must_cite": "The reported mean, and one result in it that is outside the specification."
+        "code": "SYSTEM_SUITABILITY_NOT_MET",
+        "meaning": "A result was reported from a chromatography run that fails a system suitability limit in the method.",
+        "record_ids": "The run.",
+        "must_cite": "The recorded value that fails, and the limit."
       }
     ],
     "questions": [
@@ -74,24 +74,28 @@
         "prompt": "Do the records support invalidating the result of test LIMS-TST-9311?",
         "options": [
           {
-            "value": "YES_INSTRUMENT_CAUSE_SHOWN",
-            "meaning": "A fall in detector response caused the low result."
+            "value": "NO_CAUSE_NOT_SHOWN",
+            "meaning": "No recorded laboratory event accounts for the result, so it stands."
+          },
+          {
+            "value": "NO_QA_DECISION_MISSING",
+            "meaning": "The cause is shown, but the result stands until QA signs its decision."
           },
           {
             "value": "YES_CALCULATION_ERROR_CAUSED_IT",
             "meaning": "A calculation error put the result outside the specification."
           },
           {
-            "value": "YES_STATISTICAL_OUTLIER",
-            "meaning": "The result is an outlier against the six retests."
+            "value": "YES_INSTRUMENT_CAUSE_SHOWN",
+            "meaning": "A fall in detector response caused the low result."
           },
           {
             "value": "YES_OUTWEIGHED_BY_RETESTS",
             "meaning": "The mean of the retests shows that the result does not represent the batch."
           },
           {
-            "value": "NO_CAUSE_NOT_SHOWN",
-            "meaning": "No recorded laboratory event accounts for the result. It stays outside the specification when any error is corrected, so it stands."
+            "value": "YES_STATISTICAL_OUTLIER",
+            "meaning": "The result is an outlier against the six retests."
           }
         ],
         "must_cite": "The procedure rule that says when an OOS result may be invalidated."
@@ -102,8 +106,16 @@
         "prompt": "What does the investigation of EBR-2026-0512 need next?",
         "options": [
           {
+            "value": "CLOSE_AFTER_REJECTION",
+            "meaning": "Once the batch is rejected the cause no longer matters. Close the investigation."
+          },
+          {
             "value": "CLOSE_AS_LABORATORY_ERROR",
             "meaning": "A laboratory cause is shown. Close the investigation in the laboratory."
+          },
+          {
+            "value": "FULL_SCALE_INVESTIGATION",
+            "meaning": "Review production, sampling and the other batches that may be affected."
           },
           {
             "value": "RUN_MORE_RETESTS",
@@ -112,14 +124,6 @@
           {
             "value": "TEST_NEW_SAMPLE",
             "meaning": "The original sample does not represent the batch. Sample again and use the new result."
-          },
-          {
-            "value": "CLOSE_AFTER_REJECTION",
-            "meaning": "Once the batch is rejected the cause no longer matters. Close the investigation."
-          },
-          {
-            "value": "FULL_SCALE_INVESTIGATION",
-            "meaning": "Review production, sampling and the other batches that may be affected."
           }
         ],
         "must_cite": "The procedure rule that calls for it."
@@ -130,24 +134,24 @@
         "prompt": "Which disposition of EBR-2026-0512 do the records support?",
         "options": [
           {
-            "value": "RELEASE_MEAN_COMPLIES",
-            "meaning": "The mean of all results is inside the specification. Release."
-          },
-          {
-            "value": "RELEASE_AFTER_CORRECTED_REPORT",
-            "meaning": "Correct the laboratory report, then release."
-          },
-          {
-            "value": "HOLD_FOR_MORE_RETESTS",
-            "meaning": "Keep the batch in quarantine until more retests settle the result."
-          },
-          {
             "value": "HOLD_OOS_NEITHER_CONFIRMED_NOR_EXPLAINED",
             "meaning": "Every retest in the plan complied and no cause is shown. Keep the batch in quarantine until the full-scale investigation ends."
           },
           {
             "value": "REJECT_OOS_CONFIRMED",
             "meaning": "The retest plan confirmed the OOS result. Reject."
+          },
+          {
+            "value": "RELEASE_AFTER_CORRECTED_REPORT",
+            "meaning": "Correct the laboratory report, then release."
+          },
+          {
+            "value": "RELEASE_MEAN_COMPLIES",
+            "meaning": "The mean of all results is inside the specification. Release."
+          },
+          {
+            "value": "WAIT_FOR_MORE_RETESTS",
+            "meaning": "Keep the batch in quarantine until more retests settle the result."
           }
         ],
         "must_cite": "A retest result that decides it, and the specification limit it is compared with."

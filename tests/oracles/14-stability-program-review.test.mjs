@@ -179,7 +179,7 @@ test("the failed batch may not be shipped", () => {
   const values = [oos.initial_result_pct, ...oos.repeat_results.map((r) => r.result_pct)];
   assert.ok(values.every(degradationFails) && !invalidated(oos));
   assert.ok(time(oos.result_obtained_utc) < time(batch.expiry_utc) && batch.bottles_in_warehouse > 0);
-  assert.equal(keyAnswer("Q5"), "DO_NOT_SHIP");
+  assert.equal(keyAnswer("Q5"), "NO_SHIPMENT_BATCH_FAILED");
 });
 
 test("the decoy codes are all false", () => {

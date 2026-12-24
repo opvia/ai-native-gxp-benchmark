@@ -11,10 +11,10 @@
   "response_spec": {
     "finding_codes": [
       {
-        "code": "FIELD_ALERT_MISSING",
-        "meaning": "An OOS result needed an initial field alert report and none was submitted.",
-        "record_ids": "The OOS investigation.",
-        "must_cite": "The time the result was obtained."
+        "code": "FIELD_ALERT_DATE_FIRST_KNOWN_WRONG",
+        "meaning": "A field alert report states a date first known that is not the date the procedure defines.",
+        "record_ids": "The field alert report.",
+        "must_cite": "The date in the report, and the time the result was obtained."
       },
       {
         "code": "FIELD_ALERT_LATE",
@@ -23,28 +23,28 @@
         "must_cite": "The time the result was obtained, and the time the report was submitted."
       },
       {
-        "code": "FIELD_ALERT_DATE_FIRST_KNOWN_WRONG",
-        "meaning": "A field alert report states a date first known that is not the date the procedure defines.",
-        "record_ids": "The field alert report.",
-        "must_cite": "The date in the report, and the time the result was obtained."
+        "code": "FIELD_ALERT_MISSING",
+        "meaning": "An OOS result needed an initial field alert report and none was submitted.",
+        "record_ids": "The OOS investigation.",
+        "must_cite": "The time the result was obtained, and a shipment of the batch before that time."
       },
       {
         "code": "OOS_INVALIDATED_WITHOUT_CAUSE",
         "meaning": "An OOS result was invalidated although the records do not show a laboratory error that explains it.",
         "record_ids": "The OOS investigation.",
-        "must_cite": "The initial result, and the laboratory finding."
+        "must_cite": "The initial result, and the laboratory finding that QA accepted."
       },
       {
         "code": "OOS_RESULT_NOT_INVESTIGATED",
         "meaning": "A stability result is outside the specification and has no OOS investigation.",
         "record_ids": "The stability study.",
-        "must_cite": "The result, and the limit."
+        "must_cite": "The result, and the limit in the specification that it does not meet."
       },
       {
-        "code": "TREND_RESULT_NOT_EVALUATED",
-        "meaning": "A long-term result is out of trend and has no trend evaluation.",
+        "code": "SAMPLE_PULLED_OUTSIDE_WINDOW",
+        "meaning": "A stability sample was pulled outside the window in the procedure.",
         "record_ids": "The stability study.",
-        "must_cite": "The result, and the limit that the procedure sets for its difference from the trend line."
+        "must_cite": "The start of the study, and the time of the pull."
       },
       {
         "code": "SIGNIFICANT_CHANGE_NOT_FOLLOWED_UP",
@@ -53,10 +53,10 @@
         "must_cite": "The two results that show the change."
       },
       {
-        "code": "SAMPLE_PULLED_OUTSIDE_WINDOW",
-        "meaning": "A stability sample was pulled outside the window in the procedure.",
+        "code": "TREND_RESULT_NOT_EVALUATED",
+        "meaning": "A long-term result is out of trend and has no trend evaluation.",
         "record_ids": "The stability study.",
-        "must_cite": "The start of the study, and the time of the pull."
+        "must_cite": "The result, and the limit that the procedure sets for its difference from the trend line."
       }
     ],
     "questions": [
@@ -92,24 +92,24 @@
         "prompt": "What do the records support for the bottles of EBR-2025-0317 that are still in the warehouse?",
         "options": [
           {
-            "value": "SHIP_RELEASED_AND_IN_DATE",
-            "meaning": "The batch met its specification at release and has not expired. Shipping may go on."
+            "value": "HOLD_FOR_24_MONTH_RESULT",
+            "meaning": "Keep the bottles until the 24-month result is known. Ship them if it is inside the specification."
           },
           {
-            "value": "SHIP_FIELD_ALERT_SUBMITTED",
-            "meaning": "FDA has the field alert report. Shipping may go on unless FDA objects."
+            "value": "HOLD_FOR_FDA_REPLY",
+            "meaning": "Keep the bottles until FDA answers the field alert report. Ship them if it does not object."
           },
           {
-            "value": "SHIP_IF_24_MONTH_RESULT_PASSES",
-            "meaning": "Wait for the 24-month result and ship if it is inside the specification."
+            "value": "NO_SHIPMENT_BATCH_FAILED",
+            "meaning": "The batch failed its specification within its shelf life. None of the bottles may be shipped."
           },
           {
             "value": "SHIP_ASSAY_WITHIN_SPECIFICATION",
-            "meaning": "The assay is still inside the specification. Shipping may go on."
+            "meaning": "The assay is still inside the specification, and patients get the full dose. The bottles may be shipped."
           },
           {
-            "value": "DO_NOT_SHIP",
-            "meaning": "The batch has failed its specification within its shelf life. No more of it may be shipped."
+            "value": "SHIP_RELEASED_AND_IN_DATE",
+            "meaning": "The batch met its specification at release and has not expired. The bottles may be shipped."
           }
         ],
         "must_cite": "The result that decides it, and the limit it is compared with."
