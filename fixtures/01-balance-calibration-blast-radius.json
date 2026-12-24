@@ -48,7 +48,7 @@
       },
       {
         "code": "OPEN_DEVIATION_DOES_NOT_COVER_BALANCE",
-        "meaning": "The open deviation linked to an affected batch is about something else, so it does not cover the balance failure.",
+        "meaning": "A batch in scope is linked to an open deviation about something else, which does not cover the balance failure.",
         "record_ids": "The batch record, and the open deviation.",
         "must_cite": "What the deviation is about, and its link to the batch."
       },
@@ -73,7 +73,7 @@
       {
         "code": "WEIGHING_NOT_FIT_FOR_USE",
         "meaning": "The balance error on a weighing in scope is more than 0.10 % of the quantity weighed, the limit for fitness for use.",
-        "record_ids": "The batch record, laboratory test or standard solution that holds the weighing.",
+        "record_ids": "The batch record, laboratory test or standard solution that holds the weighing. Raise one finding for each record.",
         "must_cite": "The quantity weighed, and the as-found readings at the test loads on either side of it."
       }
     ],

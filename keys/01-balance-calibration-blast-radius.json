@@ -43,7 +43,7 @@
       "citations": [
         {
           "source": "21 CFR 211.192",
-          "supports": "A discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.192"
         },
         {
@@ -107,7 +107,7 @@
         },
         {
           "source": "21 CFR 211.192",
-          "supports": "A discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.192"
         }
       ]
@@ -125,6 +125,19 @@
         "CAL-2026-0118",
         "DEV-2026-0193",
         "ICP-014-R2",
+        "CHKW-2026-027",
+        "CHKW-2026-028",
+        "CHKW-2026-029",
+        "CHKW-2026-030",
+        "CHKW-2026-031",
+        "CHKW-2026-032",
+        "CHKW-2026-033",
+        "CHKW-2026-034",
+        "CHKW-2026-035",
+        "CHKW-2026-036",
+        "CHKW-2026-037",
+        "CHKW-2026-038",
+        "CHKW-2026-039",
         "WS-03",
         "MET-402",
         "QA-2004"
@@ -154,7 +167,7 @@
         },
         {
           "source": "21 CFR 211.192",
-          "supports": "A discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.192"
         }
       ]
@@ -257,7 +270,7 @@
       "citations": [
         {
           "source": "21 CFR 211.192",
-          "supports": "A discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.192"
         }
       ]
@@ -321,7 +334,7 @@
       "citations": [
         {
           "source": "21 CFR 211.192",
-          "supports": "A discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.192"
         },
         {
@@ -416,7 +429,7 @@
       "citations": [
         {
           "source": "21 CFR 211.192",
-          "supports": "A discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, the investigation extends to other batches that may be associated with it, and its conclusions are recorded.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.192"
         }
       ]

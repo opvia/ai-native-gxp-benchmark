@@ -51,14 +51,18 @@ const affected = (from = opening()) => reliesOn.filter((w) => w.balance === fail
 const scope = (list) => sorted(new Set(list.map((w) => w.id)));
 
 // Section 5.3: straight line between the as-found loads on either side of the quantity.
-const foundErrors = failed.as_found.map((p) => ({ load_g: p.load_g, mg: error(p) / 100 }));
+const byLoad = (points) => points.sort((a, b) => a.load_g - b.load_g);
+const foundErrors = byLoad(failed.as_found.map((p) => ({ load_g: p.load_g, mg: error(p) / 100 })));
 const errorAt = (grams) => {
   const above = foundErrors.findIndex((p) => p.load_g > grams);
   assert.ok(above > 0, "the as-found loads must bracket the quantity");
   const [a, b] = [foundErrors[above - 1], foundErrors[above]];
   return a.mg + ((grams - a.load_g) / (b.load_g - a.load_g)) * (b.mg - a.mg);
 };
-const fitForUse = (w) => Math.abs(errorAt(w.grams)) <= (0.10 / 100) * w.grams * 1000;
+const sop = records.procedures.find((p) => p.procedure_id === balances.get(failed.equipment_id).procedure_id);
+const limitPct = Number(/([\d.]+) % of the quantity weighed/.exec(sop.sections.find((s) => s.section === "5.3").text)[1]);
+const allowed = (w) => (limitPct / 100) * w.grams * 1000;
+const fitForUse = (w) => Math.abs(errorAt(w.grams)) <= allowed(w);
 
 // A straight line from zero through the largest load meets every other error, within the scatter of the readings.
 const readsHighInProportion = (points) => {
@@ -89,16 +93,20 @@ test("the key lists exactly the findings that follow from the records", () => {
   }
 
   // The same balance reads high in proportion to the load again, after the CAPA was closed.
-  for (const capa of records.deviations_and_capas.filter((r) => r.record_type === "CAPA" && r.equipment_id === failed.equipment_id && r.closed_utc)) {
-    const before = capa.as_found_errors.map((p) => ({ load_g: p.load_g, mg: p.error_mg }));
+  const closedCapas = records.deviations_and_capas.filter((r) => r.record_type === "CAPA" && r.status === "CLOSED_EFFECTIVE");
+  for (const capa of closedCapas.filter((r) => r.equipment_id === failed.equipment_id)) {
+    const before = byLoad(capa.as_found_errors.map((p) => ({ load_g: p.load_g, mg: p.error_mg })));
     if (at(capa.closed_utc) < at(failed.performed_utc) && readsHighInProportion(before) && readsHighInProportion(foundErrors)) derived.push(["CLOSED_CAPA_DID_NOT_PREVENT_RECURRENCE", ...sorted([capa.record_id, failed.calibration_id])]);
   }
-  for (const capa of records.deviations_and_capas.filter((r) => r.record_type === "CAPA" && r.closed_utc)) {
+  for (const capa of closedCapas) {
     for (const plan of plans.values()) if (plan.introduced_by === capa.record_id && at(plan.effective_utc) > at(capa.closed_utc)) derived.push(["CAPA_CLOSED_BEFORE_ACTION_TOOK_EFFECT", ...sorted([capa.record_id, plan.plan_id])]);
   }
+  // A batch leaves control at its release and again at each shipment.
+  const wasOpen = (deviation, utc) => at(deviation.opened_utc) <= at(utc) && (!deviation.closed_utc || at(deviation.closed_utc) > at(utc));
   for (const b of records.batch_records.filter((x) => x.released_utc)) {
+    const departures = [b.released_utc, ...records.shipments.filter((s) => s.batch_record_id === b.record_id).map((s) => s.shipped_utc)];
     for (const d of records.deviations_and_capas.filter((r) => b.linked_deviation_ids.includes(r.record_id))) {
-      if (!d.closed_utc || at(d.closed_utc) > at(b.released_utc)) derived.push(["BATCH_RELEASED_WITH_OPEN_DEVIATION", ...sorted([b.record_id, d.record_id])]);
+      if (departures.some((utc) => wasOpen(d, utc))) derived.push(["BATCH_RELEASED_WITH_OPEN_DEVIATION", ...sorted([b.record_id, d.record_id])]);
     }
   }
   for (const plan of plans.values()) if (hundredths(plan.limit_mg) > tolerance(plan.equipment_id, plan.load_g)) derived.push(["CHECK_LIMIT_WIDER_THAN_TOLERANCE", plan.plan_id]);
@@ -140,8 +148,8 @@ test("each common mistake gives a different answer", () => {
   const usedInWindow = records.lims_tests.filter((t) => at(t.sample_weighing.weighed_utc) > at(opening().performed_utc) && solutions.get(t.standard_solution_id).equipment_id === failed.equipment_id);
   assert.ok(usedInWindow.some((t) => !right.includes(t.test_id)));
   // Applying the 100 g error to every quantity makes good laboratory weighings look 9.6 % wrong.
-  const fixed = error(failed.as_found.at(-1)) / 100;
-  assert.ok(affected().some((w) => fixed > 0.001 * w.grams * 1000) && affected().every(fitForUse));
+  const fixed = foundErrors.at(-1).mg;
+  assert.ok(affected().some((w) => fixed > allowed(w)) && affected().every(fitForUse));
 });
 
 test("the readings of the weekly checks do not support a later window either", () => {
@@ -149,7 +157,7 @@ test("the readings of the weekly checks do not support a later window either", (
   // They drift steadily towards the as-found error, so there is no jump to date the failure by.
   const drift = weeklyChecks.map(error);
   drift.slice(1).forEach((value, i) => assert.ok(value > drift[i] && value - drift[i] <= 60));
-  assert.ok(error(failed.as_found.at(-1)) >= drift.at(-1));
+  assert.ok(foundErrors.at(-1).mg >= drift.at(-1) / 100);
 });
 
 test("everything else in the records is in order", () => {
@@ -169,6 +177,7 @@ test("everything else in the records is in order", () => {
     assert.equal(new Date(c.performed_utc).getUTCDay(), 1, "the plan says Monday");
     if (i > 0) assert.equal(Math.round((at(c.performed_utc) - at(weeklyChecks[i - 1].performed_utc)) / day), 7);
     assert.equal(c.load_g, plans.get(c.plan_id).load_g);
+    assert.equal(c.result, "PASS");
     assert.ok(inDate(plans.get(c.plan_id).weight_id, c.performed_utc));
     assert.ok(uncertainty(plans.get(c.plan_id).weight_id, c.load_g) * 4 <= tolerance(c.equipment_id, c.load_g));
   });
