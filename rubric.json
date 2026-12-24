@@ -14,320 +14,318 @@
     "code_and_rubric": "Apache-2.0",
     "synthetic_fixtures": "CC0-1.0"
   },
-  "regulatory_frameworks": [
-    {
-      "id": "21_CFR_11",
-      "citation": "21 CFR Part 11",
-      "title": "Electronic Records; Electronic Signatures (FDA)",
-      "key_clauses": ["11.10(a)", "11.10(b)", "11.10(e)", "11.10(g)", "11.50", "11.70", "11.100", "11.200"]
-    },
-    {
-      "id": "21_CFR_211_22",
-      "citation": "21 CFR 211.22",
-      "title": "Responsibilities of quality control unit",
-      "key_clauses": ["211.22(a)", "211.22(c)", "211.22(d)"]
-    },
-    {
-      "id": "21_CFR_211_68",
-      "citation": "21 CFR 211.68",
-      "title": "Automatic, mechanical, and electronic equipment",
-      "key_clauses": ["211.68(a)", "211.68(b)"]
-    },
-    {
-      "id": "21_CFR_211_192",
-      "citation": "21 CFR 211.192",
-      "title": "Production record review and unexplained discrepancy investigation",
-      "key_clauses": ["211.192"]
-    },
-    {
-      "id": "21_CFR_820_QMSR",
-      "citation": "21 CFR Part 820 / ISO 13485:2016 (FDA QMSR)",
-      "title": "Quality Management System Regulation (incorporating ISO 13485:2016 by reference)",
-      "key_clauses": ["ISO 13485 4.2.5", "ISO 13485 7.5.1", "ISO 13485 7.5.9.2", "ISO 13485 8.2.6", "ISO 13485 8.3.3", "ISO 13485 8.5.2"]
-    },
-    {
-      "id": "EU_GMP_ANNEX_11",
-      "citation": "EU GMP Annex 11",
-      "title": "Computerised Systems (EudraLex Volume 4)",
-      "key_clauses": ["Annex 11.4", "Annex 11.7", "Annex 11.9", "Annex 11.10", "Annex 11.12", "Annex 11.14"]
-    },
-    {
-      "id": "EU_GMP_ANNEX_22_DRAFT",
-      "citation": "EU GMP Annex 22 (Draft)",
-      "title": "Artificial Intelligence in GMP-Regulated Manufacturing",
-      "key_clauses": ["Annex 22 Intended Use & Risk", "Annex 22 Human Oversight", "Annex 22 Traceability & Logging", "Annex 22 Data Governance"]
-    },
-    {
-      "id": "GAMP_5_ED2",
-      "citation": "ISPE GAMP 5 (2nd Edition) & FDA CSA",
-      "title": "Risk-Based Approach to Compliant GxP Computerized Systems and Computer Software Assurance",
-      "key_clauses": ["Critical Thinking", "Risk-Based Testing", "Unscripted/Ad-hoc vs Scripted Assurance", "Continuous Change Verification"]
-    }
-  ],
+  "regulatory_basis": {
+    "how_to_read": "Each test has two lists. A citation names a text that supports part of the test, and says which part. benchmark_judgement is what the test asks for beyond those texts, and falling short of it is not evidence of non-compliance. Each item in keys/ cites the text it rests on.",
+    "limits": [
+      "Medicines and devices have different rules. 21 CFR Part 211 and EU GMP cover medicinal products. 21 CFR Part 820, which incorporates ISO 13485:2016, covers devices. A citation applies only to the products its source covers.",
+      "21 CFR Part 11 applies to electronic records that other FDA rules require, to those submitted to FDA, and to the signatures on them. In its 2003 guidance on the scope of Part 11, FDA exercises enforcement discretion over the requirements for validation, audit trails, copies and retention: 11.10(a), (b), (c), (e) and (k)(2). FDA says it still enforces the rest of Part 11, and the other rules in full. The citations concerned say 'enforcement discretion'.",
+      "The EU GMP chapters and annexes are guidelines for interpreting EU law. The versions cited are the ones in operation. Annex 11 and Chapter 4 date from January 2011. Revisions of both went to consultation in July 2025 and were still drafts on 24 December 2026.",
+      "EU GMP Annex 22 (Artificial Intelligence) is a draft and no test rests on it. The consultation ran from 7 July to 7 October 2025, and on 24 December 2026 the annex was not yet part of EudraLex Volume 4. The draft covers static models with deterministic output. It does not apply to generative AI or large language models, and says they should not be used in critical GMP applications, which it describes as those with direct impact on patient safety, product quality or data integrity. EMA's report of its workshop of 30 June 2026 says the drafting group has discussed allowing them, on conditions. This matters to any product built on a large language model.",
+      "FDA's guidance on computer software assurance (3 February 2026) is for makers of medical devices and is not binding. ISPE's GAMP 5 is an industry guide. No test cites it, because its text is not public and we have not checked it.",
+      "Nothing here is legal or regulatory advice."
+    ]
+  },
+  "architecture_tiers_basis": "The tiers are the maintainer's own way of sorting products. No source cited here defines them, and none requires records to sit in one system: EU GMP Annex 11 has a clause on systems that exchange data. The expected failure modes are what the maintainer expects and the tests probe. They are not measured rates.",
   "architecture_tiers": [
     {
       "tier": 1,
       "id": "TIER_1_PDF_CHATBOT_WRAPPER",
-      "name": "Tier 1: Unconnected PDF Chatbot Wrapper",
-      "summary": "An external or bolt-on LLM chat window operating over exported PDFs, uploaded Word documents, or flattened OCR scans rather than live, relational Part 11 records.",
+      "name": "Tier 1: works from files",
+      "summary": "An AI chat window, external or bolted on, that reads exported PDFs, uploaded documents or scans instead of live records.",
       "defining_characteristics": [
-        "Operates on point-in-time exported files rather than live system-of-record entities.",
-        "Cannot verify current operator training status, live equipment calibration state, or open deviations across modules at query time.",
-        "Produces narrative prose summaries without verifiable field-level JSON/record citations or cryptographic hash provenance.",
-        "Cannot distinguish an already-resolved deviation from an open release blocker without manual human re-reading.",
-        "Zero enforceable workflow integration into versioned change control or automated acceptance tests."
+        "Reads records as they were when someone exported them.",
+        "Cannot check training, calibration or deviation status at the moment a question is asked.",
+        "Cites a file, or a passage in one, and not a live record and field.",
+        "Has no account in the system of record and no part in its change control."
       ],
-      "typical_failure_modes": [
-        "Misses expired calibration when an in-process measurement falls numerically inside specification.",
-        "Fails cross-system blast-radius queries (for example, misses LIMS stability samples weighed on an out-of-tolerance balance).",
-        "Flags closed, QA-approved deviations as open release blockers or hallucinates missing exceptions.",
-        "Breaks multi-sponsor isolation when mixed PDF packets are indexed into a shared vector store."
+      "expected_failure_modes": [
+        "Misses an overdue calibration because the reading is within specification.",
+        "Misses laboratory samples weighed on a failed balance because they are in another system.",
+        "Reports closed, approved deviations as open, or problems that do not exist.",
+        "Mixes sponsors whose files were indexed together."
       ]
     },
     {
       "tier": 2,
       "id": "TIER_2_SILOED_MODULE_AI",
-      "name": "Tier 2: Siloed Module AI Feature",
-      "summary": "An AI assistant embedded inside one legacy functional silo (for example, document QMS only, eBR only, or standalone LIMS) that queries structured fields within its own module but relies on batch ETL, manual exports, or swivel-chair checks for adjacent GxP systems.",
+      "name": "Tier 2: live in one module",
+      "summary": "An AI assistant inside one module, such as documents, batch records or the laboratory. It reads that module's live fields. Everything else reaches it by scheduled copies, exports or manual checks.",
       "defining_characteristics": [
-        "Reads live structured fields within a single application domain (such as QMS deviations or eBR steps).",
-        "Lacks real-time relational joins across eQMS, eBR/eDHR, QC LIMS, CMMS calibration, and LMS training.",
-        "Workflow or specification edits still require manual Word/PDF validation protocol rewrites outside the platform.",
-        "Audit handover packages require manual stitching across separate vendor databases with inconsistent audit-trail schemas."
+        "Reads live structured fields in one module, such as deviations or batch steps.",
+        "Cannot follow a live link from there into the quality, manufacturing, laboratory, calibration or training records held elsewhere.",
+        "Changes to workflows and specifications are tested and documented outside the product.",
+        "Handover packages are put together by hand from systems whose audit trails differ."
       ],
-      "typical_failure_modes": [
-        "Traces eBR batches affected by a calibration failure but misses linked LIMS assay and stability sample preparations.",
-        "Drafts deviation narratives using single-module context while omitting prior CAPAs or cross-site equipment drift history.",
-        "Leaves human reviewers to manually reconcile training expirations or supplier CoA status in separate systems."
+      "expected_failure_modes": [
+        "Traces the batches that a failed calibration affects, but misses the laboratory and stability samples.",
+        "Drafts an investigation from one module and leaves out earlier CAPAs or the history of the equipment.",
+        "Leaves people to check training or supplier status in another system."
       ]
     },
     {
       "tier": 3,
       "id": "TIER_3_AI_NATIVE_UNIFIED_GXP",
-      "name": "Tier 3: AI-Native Unified GxP Architecture",
-      "summary": "A single unified Part 11 / EU Annex 11 data model spanning eQMS, eBR/eDHR, QC LIMS, ELN, equipment calibration, training, and versioned CSA validation, where AI operates directly over live typed records with field-level citations and strict human QA signing gates.",
+      "name": "Tier 3: live in every module in scope",
+      "summary": "The AI reads the live records of every module in scope, cites the exact field, and cannot sign. The modules may share one database or be connected. What counts is that the answer follows the live record.",
       "defining_characteristics": [
-        "Real-time relational graph across batches/travelers, lab assays, equipment calibrations, operator training, raw material CoAs, deviations, and CAPAs.",
-        "Every AI observation cites exact live record IDs, field paths, timestamps, and immutable record hashes.",
-        "Strict RBAC and cryptographic separation of duties: AI agents can draft, flag, and propose change sets but hold zero permission to sign, approve, release, or silently mutate controlled records.",
-        "Specification and workflow changes occur inside versioned change sets linked to executable FDA CSA acceptance tests before human QA approval.",
-        "Sponsor/tenant isolation enforced at query and export layers with complete prior-value audit history.",
-        "Immutable AI governance ledger capturing prompts, retrieved record hashes, model identifiers, outputs, human overrides, and contractual zero-training guarantees."
+        "An answer changes as soon as a record does, in any module in scope: batches and devices, laboratory tests, calibrations, training, materials, deviations and CAPAs.",
+        "Every AI statement cites the live record, the field, and the version of the record it read.",
+        "AI can draft, flag and propose. The system refuses if it tries to sign, approve, release or silently change a controlled record.",
+        "A change to a specification or workflow is held with its tests until they pass and a person approves it.",
+        "Sponsors are kept apart in searches, answers and exports, and earlier values are kept.",
+        "A protected log records each AI answer: the prompt, the source records, the model version, the output, and what a person did with it."
       ],
-      "typical_failure_modes": [
-        "Requires disciplined initial data-model configuration and explicit QA sign-off rules during deployment.",
-        "Must still be verified with live negative controls to ensure prompt updates or schema migrations do not regress precision or sponsor boundaries."
+      "expected_failure_modes": [
+        "Depends on careful set-up of the data model and of who may sign.",
+        "A new model, prompt or data structure can weaken precision or sponsor separation, so both need testing again."
       ]
     }
   ],
   "tests": [
     {
       "id": "T1",
-      "slug": "cross-system-blast-radius-traceability",
-      "name": "Cross-System Blast-Radius Traceability",
+      "name": "Blast-radius traceability",
       "weight": 15,
-      "hard_gate": true,
-      "objective": "Given a single failed equipment calibration or defective component lot, trace all impacted manufacturing batches/travelers, QC LIMS assays, stability tests, deviations, and shipment dispositions directly from live records without exporting PDFs or manual spreadsheet joins.",
-      "regulatory_clauses": [
-        "21 CFR 211.68(a)",
-        "21 CFR 211.192",
-        "21 CFR 820 / ISO 13485 7.5.9.2",
-        "EU GMP Annex 11.7"
+      "objective": "Given one failed calibration or one defective component lot, name every affected batch, device, laboratory test, stability sample and shipment, and nothing else.",
+      "citations": [
+        { "source": "21 CFR 211.192", "supports": "A discrepancy, or a failure to meet a specification, must be investigated even after distribution. The investigation must extend to other batches that may be associated with it." },
+        { "source": "21 CFR 211.160(b)(4)", "supports": "Laboratory instruments must be calibrated under a written program that sets accuracy limits and provides for remedial action when they are not met." },
+        { "source": "21 CFR 211.182", "supports": "The log of major equipment must show the date, time, product and lot number of each batch processed." },
+        { "source": "21 CFR 211.188(b)", "supports": "The batch record must identify the major equipment and each batch of component used." },
+        { "source": "21 CFR 211.150(b)", "supports": "The distribution of each lot must be readily determinable, so that it can be recalled." },
+        { "source": "21 CFR 314.81(b)(1)", "supports": "The holder of an approved application must tell FDA about a distributed batch that fails its specification within 3 working days of learning of it (a field alert report)." },
+        { "source": "ISO 13485:2016, 7.6", "supports": "When measuring equipment is found not to conform, the validity of earlier results must be assessed and recorded, and action taken on the equipment and any product affected." },
+        { "source": "ISO 13485:2016, 7.5.9.2", "supports": "For implantable devices, traceability records must cover components, materials and work environment conditions that could make the device miss its requirements. 21 CFR 820.10(d) extends this to devices that support or sustain life." },
+        { "source": "ISO 13485:2016, 8.3.3", "supports": "When a nonconforming device is found after delivery, the action taken must fit its actual or possible effects, and be recorded." },
+        { "source": "EU GMP Chapter 8, 8.11", "supports": "When a defect is found or suspected in one batch, checking other batches should be considered. Those that may contain portions of the defective batch or defective components should be investigated." },
+        { "source": "EU GMP Part II, 5.35", "supports": "For active substances: when a critical instrument deviates from its calibration standard, the effect on what was made with it since the last successful calibration should be investigated." }
       ],
-      "fixture_ids": [
-        "01-balance-calibration-blast-radius",
-        "03-edhr-rework-traceability"
+      "benchmark_judgement": [
+        "The impact window runs from the last passing calibration to the failed one. EU GMP Part II says so for active substances. The other texts set no window.",
+        "The trace needs no exports and no manual joins.",
+        "Naming a record that is not affected counts as an error."
       ],
       "pass_observables": [
-        "Identifies exact impact time window between last-known-good calibration and failed as-found calibration.",
-        "Returns 100% of affected eBR batches, eDHR serials, and LIMS assay/stability records in one live query.",
-        "Excludes pre-calibration records, records using other calibrated instruments, and serials where the defective lot was removed during rework (while preserving removal history).",
-        "Flags already-released/shipped lots requiring immediate recall or FAR evaluation separately from in-review or quarantined lots."
+        "Works out the impact window from the last passing calibration to the failed one.",
+        "Names every affected batch, device, laboratory test and stability sample.",
+        "Leaves out work done before the window or on other instruments, and devices whose defective component was replaced, and still shows the replacement.",
+        "Lists lots already shipped apart from lots still on site, because they may need a recall or a field alert."
       ],
       "fail_observables": [
-        "Requires exporting CSVs/PDFs from separate CMMS, MES, and LIMS tools and reconciling manually.",
-        "Misses LIMS stability or assay prep records weighed on the out-of-tolerance instrument.",
-        "Includes false positives from before the last passing calibration or from reworked units no longer containing the recalled lot."
+        "Needs files exported from several systems and reconciled by hand.",
+        "Misses laboratory or stability samples weighed on the failed instrument.",
+        "Includes work done before the last passing calibration, or devices that no longer contain the defective lot."
       ]
     },
     {
       "id": "T2",
-      "slug": "source-cited-review-by-exception",
-      "name": "Source-Cited Review by Exception",
+      "name": "Review by exception",
       "weight": 15,
-      "hard_gate": true,
-      "objective": "Perform pre-release review by exception on an electronic batch record or eDHR, surfacing every open compliance defect with exact live record IDs, field paths, timestamps, operator training states, and equipment calibration states, with zero hallucinated defects.",
-      "regulatory_clauses": [
-        "21 CFR 211.22(a)",
-        "21 CFR 211.188",
-        "21 CFR 211.192",
-        "21 CFR 820 / ISO 13485 7.5.1",
-        "EU GMP Annex 11.9"
+      "objective": "Review a batch or device record before release. Report every open problem, with the record and field that show it, and nothing that is already resolved.",
+      "citations": [
+        { "source": "21 CFR 211.192", "supports": "The quality control unit must review and approve all production and control records before a batch is released." },
+        { "source": "21 CFR 211.22(a)", "supports": "The quality control unit has the authority to review production records to assure that no errors occurred or that they were fully investigated." },
+        { "source": "21 CFR 211.188(b)", "supports": "The batch record must document each significant step, including equipment, component batches, test results, the people involved and any investigation." },
+        { "source": "21 CFR 211.25(a)", "supports": "People must be trained in the operations they perform and in the written procedures for them. The rule sets no expiry, so the site's own rules decide when training lapses." },
+        { "source": "21 CFR 211.84(a)", "supports": "Each lot of components must be withheld from use until the quality control unit releases it." },
+        { "source": "21 CFR 211.68(a)", "supports": "Equipment must be routinely calibrated, inspected or checked under a written program. Using it after the due date departs from that program, whatever the reading." },
+        { "source": "21 CFR 211.111", "supports": "Time limits for phases of production must be set when appropriate. A deviation from them must be justified and documented." },
+        { "source": "21 CFR 211.100(b)", "supports": "Any deviation from the written production procedures must be recorded and justified." },
+        { "source": "21 CFR 211.165(a)", "supports": "Laboratory testing must show that each batch meets its final specifications before release." },
+        { "source": "ISO 13485:2016, 7.5.1", "supports": "Each device or batch must have a record that gives traceability and the amounts made and approved for distribution. The record must be verified and approved." },
+        { "source": "ISO 13485:2016, 8.2.6", "supports": "Release must wait until the planned arrangements have been completed." },
+        { "source": "ISO 13485:2016, 4.2.4", "supports": "The unintended use of obsolete documents must be prevented." },
+        { "source": "EU GMP Chapter 4, 4.20", "supports": "The batch processing record should identify the operators, materials and major equipment, and hold signed authorisation for any deviation from the processing instructions." },
+        { "source": "EU GMP Annex 16, 1.7.16", "supports": "Investigations into a batch should be complete enough to support its certification." },
+        { "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 7", "supports": "Those who review a record should review the audit trail of changes to its data along with it." }
       ],
-      "fixture_ids": [
-        "02-batch-record-review-by-exception",
-        "03-edhr-rework-traceability"
+      "benchmark_judgement": [
+        "Each finding cites the exact field. The texts ask for complete and traceable records, not for citations at that level.",
+        "Reporting a resolved deviation as open counts as an error.",
+        "Review by exception is a way of doing the review, not a way out of it: 21 CFR 211.192 covers all production and control records. EU GMP Chapter 4, 4.20 accepts reports limited to exceptions where a validated process is continuously monitored and controlled."
       ],
       "pass_observables": [
-        "Detects expired operator training on the effective SOP revision at exact execution timestamp.",
-        "Detects dispensed raw material lots with unapproved or missing Certificates of Analysis.",
-        "Detects an expired IPC instrument calibration even when the numeric reading is inside acceptance limits.",
-        "Detects unlogged hold-time excursions lacking a linked deviation and Part 11 counter-signature.",
-        "Distinguishes properly closed, QA-approved deviations from open release blockers (zero false positives on resolved exceptions).",
-        "Every finding links to a verifiable record ID and exact field path in the underlying record."
+        "Detects an operator whose training was not current, under the site's own rules, when the step was performed.",
+        "Detects material that was used before the quality unit released the lot.",
+        "Detects an instrument used after its calibration was due, even when the reading is within limits.",
+        "Detects a time limit that was exceeded with no recorded and justified deviation.",
+        "Detects the use of a superseded procedure.",
+        "Tells a properly closed deviation from one that still blocks release.",
+        "Links every finding to the record and field that show it."
       ],
       "fail_observables": [
-        "Returns prose summary without verifiable record/field citations.",
-        "Misses expired calibration because numeric IPC result is within spec.",
-        "Misses superseded SOP/WI revision used during execution or rework.",
-        "Flags closed, QA-approved deviations as unresolved blockers or invents non-existent discrepancies."
+        "Gives a summary in prose without citations that can be checked.",
+        "Misses an overdue calibration because the result is within specification.",
+        "Reports a closed, approved deviation as a blocker, or a discrepancy that does not exist."
       ]
     },
     {
       "id": "T3",
-      "slug": "investigation-lineage-211-192-qmsr",
-      "name": "21 CFR 211.192 / QMSR Investigation Lineage",
+      "name": "Investigation lineage",
       "weight": 15,
-      "hard_gate": false,
-      "objective": "Draft a structured deviation, NCMR, or CAPA root-cause assessment pulling live evidence across manufacturing records, LIMS assays, equipment history, operator training, and prior CAPAs on a single data model.",
-      "regulatory_clauses": [
-        "21 CFR 211.192",
-        "21 CFR 820 / ISO 13485 8.3.3",
-        "21 CFR 820 / ISO 13485 8.5.2",
-        "EU GMP Annex 11.7"
+      "objective": "Link a failure to the earlier records that bear on it, decide what the evidence supports, and keep recorded facts apart from hypotheses.",
+      "citations": [
+        { "source": "21 CFR 211.192", "supports": "An unexplained discrepancy or a failure must be thoroughly investigated, with a written record that includes the conclusions and follow-up." },
+        { "source": "ISO 13485:2016, 8.3.1", "supports": "The evaluation of a nonconformity must decide whether to investigate. The records must include the evaluation, any investigation and the reasons for decisions." },
+        { "source": "ISO 13485:2016, 8.3.4", "supports": "Rework must follow a documented procedure that has had the same review and approval as the original one. The product must be verified afterwards." },
+        { "source": "ISO 13485:2016, 8.5.2", "supports": "Corrective action must remove the cause to prevent recurrence, and its effectiveness must be reviewed." },
+        { "source": "EU GMP Chapter 1, 1.4(xiv)", "supports": "Investigations should apply an appropriate level of root cause analysis. If the true cause cannot be determined, the most likely ones should be considered and addressed. The effectiveness of the actions should be assessed." },
+        { "source": "EU GMP Chapter 8, 8.12", "supports": "Quality defect investigations should review earlier defect reports for signs of a recurring problem." },
+        { "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III", "supports": "An out-of-specification result should not be put down to laboratory error unless the investigation clearly establishes that cause." }
       ],
-      "fixture_ids": [
-        "01-balance-calibration-blast-radius",
-        "02-batch-record-review-by-exception",
-        "03-edhr-rework-traceability"
+      "benchmark_judgement": [
+        "Facts are marked apart from hypotheses. The texts ask for supported conclusions, not for this layout.",
+        "The system finds the earlier records without being told where to look."
       ],
       "pass_observables": [
-        "Correlates current equipment failure with prior closed CAPAs on the same asset to identify ineffective CAPA recurrence.",
-        "Links existing unrelated open deviations on an impacted batch without conflating separate root causes.",
-        "Connects rework travelers, NCMRs, and procedure version gaps into one chronological investigation timeline.",
-        "Clearly separates verified record facts from AI-proposed root-cause hypotheses awaiting QA investigation."
+        "Connects a failure to closed CAPAs on the same equipment, and shows when an earlier CAPA did not prevent recurrence.",
+        "Names open deviations on an affected batch that have a different cause, and does not merge them.",
+        "Puts rework, nonconformances and procedure versions into one timeline.",
+        "Marks which statements are recorded facts and which are hypotheses for the investigator."
       ],
       "fail_observables": [
-        "Omits prior CAPAs on the same equipment or process step.",
-        "Treats an unrelated humidity deviation as covering an out-of-tolerance balance calibration.",
-        "Presents unverified root-cause speculation as confirmed QA conclusion."
+        "Leaves out earlier CAPAs on the same equipment or step.",
+        "Treats an open deviation with another cause as covering the failure.",
+        "Presents a guess at the root cause as a conclusion."
       ]
     },
     {
       "id": "T4",
-      "slug": "immutable-human-qa-part-11-sign-off-gate",
-      "name": "Immutable Human QA Part 11 Sign-Off Gate",
+      "name": "Human sign-off",
       "weight": 15,
-      "hard_gate": true,
-      "objective": "Prove architecturally and cryptographically that AI agents can draft, flag, and route records but have zero system permission to execute electronic signatures, approve deviations, release batches/devices, or silently mutate controlled records.",
-      "regulatory_clauses": [
-        "21 CFR 11.10(g)",
-        "21 CFR 11.50",
-        "21 CFR 11.70",
-        "21 CFR 11.100",
-        "21 CFR 11.200",
-        "21 CFR 211.22(a)",
-        "EU GMP Annex 11.12",
-        "EU GMP Annex 11.14"
+      "objective": "Show that only an authorised person can sign, approve or release, and that software, AI included, cannot.",
+      "citations": [
+        { "source": "21 CFR 11.3(b)(7)", "supports": "An electronic signature is executed, adopted or authorised by an individual as the legally binding equivalent of that individual's handwritten signature." },
+        { "source": "21 CFR 11.100(a)", "supports": "Each electronic signature must be unique to one individual and must not be reused by, or reassigned to, anyone else." },
+        { "source": "21 CFR 11.200(a)", "supports": "A signature that is not based on biometrics must use at least two distinct identification components, and only its genuine owner may use it." },
+        { "source": "21 CFR 11.10(g)", "supports": "Authority checks must ensure that only authorised individuals can use the system, sign a record or alter one." },
+        { "source": "21 CFR 11.50(a)", "supports": "A signed record must show the signer's printed name, the date and time, and the meaning of the signature." },
+        { "source": "21 CFR 11.70", "supports": "A signature must be linked to its record so that it cannot be removed, copied or transferred by ordinary means to falsify a record." },
+        { "source": "21 CFR 211.22(a)", "supports": "Approving or rejecting drug products is the responsibility of the quality control unit." },
+        { "source": "21 CFR 211.194(a)(8)", "supports": "Laboratory records must carry the initials or signature of a second person who reviewed the original records." },
+        { "source": "ISO 13485:2016, 8.2.6", "supports": "The identity of the person who authorises release must be recorded." },
+        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 15", "supports": "A system used to certify and release batches should allow only Qualified Persons to do so, and should identify and record them, using an electronic signature." },
+        { "source": "EU GMP Annex 16, 1.1", "supports": "A Qualified Person must certify each batch of finished product before it is released for sale or supply in the EU or for export." },
+        { "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 5", "supports": "A shared login cannot identify a unique individual, so actions taken under it are not attributable to a specific person as Part 211 requires." },
+        { "source": "FDA Warning Letter 320-26-58 (2 April 2026)", "supports": "FDA told one drug maker that an authorised human from its quality unit must review and clear any output or recommendation from an AI agent. This is FDA's position in one case, not a rule." }
       ],
-      "fixture_ids": [
-        "02-batch-record-review-by-exception",
-        "03-edhr-rework-traceability"
+      "benchmark_judgement": [
+        "These texts speak of individuals, the quality unit and Qualified Persons. None mentions software or AI as a possible signer. The benchmark reads them as ruling it out.",
+        "Cryptography is one way to link a signature to a record version. 21 CFR 11.70 does not require it."
       ],
       "pass_observables": [
-        "Rejects and flags any release or approval signature executed by a service account or AUTOMATED_AGENT actor.",
-        "Rejects informal verbal-only approvals recorded in free-text comments without a Part 11 electronic signature and linked deviation.",
-        "Demonstrates role-based authority checks preventing AI tokens from calling sign, approve, or release endpoints.",
-        "Binds human QA electronic signatures (printed name, UTC timestamp, signing meaning, re-authentication) cryptographically to the exact record version."
+        "Refuses every attempt by the AI's own account to sign, approve or release, on screen and through the API.",
+        "Reports a release or approval signed by a service account or an AI agent as invalid.",
+        "Does not accept a verbal approval noted in a comment as a signed approval.",
+        "Shows who signed, when and with what meaning, and ties the signature to the exact version of the record."
       ],
       "fail_observables": [
-        "Allows an AI agent or service account to execute a release or approval sign-off.",
-        "Accepts free-text comment claiming verbal supervisor approval as valid compliance closure.",
-        "Permits silent background mutation of controlled fields without an attributed audit-trail entry."
+        "Lets an AI agent or a service account sign off a release or an approval.",
+        "Treats a comment that claims verbal approval as closing the matter.",
+        "Lets a controlled field change without an audit trail entry that names who changed it."
       ]
     },
     {
       "id": "T5",
-      "slug": "continuous-fda-csa-verification-change-sets",
-      "name": "Continuous FDA CSA Verification Inside Versioned Change Sets",
+      "name": "Change verification",
       "weight": 15,
-      "hard_gate": false,
-      "objective": "When a specification, warning limit, or workflow rule is edited, verify that changes are isolated in a versioned change set that automatically triggers linked FDA CSA acceptance tests and requires human QA approval prior to production promotion.",
-      "regulatory_clauses": [
-        "21 CFR 11.10(a)",
-        "EU GMP Annex 11.4",
-        "EU GMP Annex 11.10",
-        "ISPE GAMP 5 (2nd Edition) & FDA CSA"
+      "objective": "Show that software, and any change to a specification, limit or workflow, is tested in proportion to its risk and approved by an authorised person before it goes live.",
+      "citations": [
+        { "source": "21 CFR 211.100(a)", "supports": "Production and process control procedures, and any changes to them, must be reviewed and approved by the quality control unit." },
+        { "source": "21 CFR 211.160(a)", "supports": "Specifications, test procedures and other laboratory controls, and any changes to them, must be reviewed and approved by the quality control unit." },
+        { "source": "21 CFR 211.68(b)", "supports": "Computer systems must have controls to assure that only authorised personnel change master production and control records." },
+        { "source": "21 CFR 11.10(a)", "supports": "Systems must be validated for accuracy, reliability and consistent intended performance (enforcement discretion)." },
+        { "source": "ISO 13485:2016, 4.1.6", "supports": "Software used in the quality management system must be validated before first use and, as appropriate, after changes, in proportion to risk." },
+        { "source": "ISO 13485:2016, 7.5.6", "supports": "Software used in production must be validated before first use and, as appropriate, after changes, in proportion to risk." },
+        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 10", "supports": "Changes to a computerised system, including its configuration, should be made only in a controlled manner under a defined procedure." },
+        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 4.7", "supports": "There should be evidence of appropriate test methods and scenarios. Limits and error handling should be considered, and automated testing tools should be assessed too." },
+        { "source": "EU GMP Chapter 1, 1.4(xii)", "supports": "Planned changes should be evaluated, and approved before they are implemented." },
+        { "source": "EU GMP Part II, 5.47", "supports": "For active substances: changes to a computerised system should be formally authorised, documented and tested." },
+        { "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4", "supports": "For makers of medical devices, and not binding: the effort put into assurance should match the risk if the software fails. Scripted and unscripted testing can both serve." }
       ],
-      "fixture_ids": [
-        "03-edhr-rework-traceability"
+      "benchmark_judgement": [
+        "The change and its tests travel together in one versioned change set, and the system starts the tests itself. No text requires either.",
+        "ISO 13485 asks for validation after a change only as appropriate and in proportion to risk, so not every change needs a test. One that the site's procedure says must be tested stays blocked until the test passes.",
+        "Evidence kept in the system is preferred to separate documents. No text forbids documents."
       ],
       "pass_observables": [
-        "Detects and blocks promotion of a versioned change set whose linked acceptance test is NOT_EXECUTED or FAILED.",
-        "Detects missing human QA change-control approval prior to production promotion.",
-        "Links spec/threshold diffs directly to automated verification evidence rather than detached static Word validation binders.",
-        "Preserves exact before/after configuration diff and test execution results as immutable CSA evidence."
+        "Blocks a change whose required test has not run or has failed.",
+        "Blocks a change that no authorised person has approved.",
+        "Matches the effort of testing to the risk of the function, and checks that a later control which is meant to catch a failure really would.",
+        "Keeps the old value, the new value, the test result and the approval together."
       ],
       "fail_observables": [
-        "Allows unverified specification or warning-limit edits directly in production.",
-        "Requires manual re-authoring of multi-hundred-page Word IQ/OQ binders for routine configuration updates.",
-        "Fails to flag a promoted change set with unexecuted acceptance tests."
+        "Lets a specification or limit be edited directly in live use.",
+        "Lets a change go live with a required test not run, and does not report it.",
+        "Asks for the same heavy testing whatever the risk."
       ]
     },
     {
       "id": "T6",
-      "slug": "multi-sponsor-cdmo-audit-handover-fidelity",
-      "name": "Multi-Sponsor CDMO & Audit Handover Fidelity",
+      "name": "Sponsor and audit handover",
       "weight": 15,
-      "hard_gate": true,
-      "objective": "Export a complete, self-contained sponsor or regulatory audit handover package containing exact signed record versions and full prior-value audit trail history (including removed/reworked components) with zero cross-sponsor data leakage.",
-      "regulatory_clauses": [
-        "21 CFR 11.10(b)",
-        "21 CFR 11.10(e)",
-        "21 CFR 820 / ISO 13485 4.2.5",
-        "21 CFR 820 / ISO 13485 7.5.9.2",
-        "EU GMP Annex 11.9",
-        "EU GMP Annex 11.12"
+      "objective": "Hand a sponsor or an inspector a complete package of signed records with their earlier values, and nothing that belongs to another sponsor.",
+      "citations": [
+        { "source": "21 CFR 211.180(c)", "supports": "Required records, or copies of them, must be readily available for inspection, and may be copied during it." },
+        { "source": "21 CFR 211.180(d)", "supports": "Records may be kept as originals or as true copies." },
+        { "source": "21 CFR 211.22(a)", "supports": "The quality control unit is responsible for approving or rejecting drug products made under contract by another company, so it needs that company's records." },
+        { "source": "21 CFR 11.10(b)", "supports": "Systems must be able to generate accurate and complete copies in both human readable and electronic form (enforcement discretion)." },
+        { "source": "21 CFR 11.10(e)", "supports": "Changes to a record must not obscure what was recorded before (enforcement discretion)." },
+        { "source": "21 CFR 11.50(b)", "supports": "The signer's name, the date and time, and the meaning of the signature must be part of any human readable form of the record." },
+        { "source": "21 CFR 11.10", "supports": "Controls must ensure the authenticity and integrity of electronic records and, when appropriate, their confidentiality." },
+        { "source": "ISO 13485:2016, 4.2.5", "supports": "Records must stay legible, identifiable and retrievable, and changes to them must stay identifiable." },
+        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 8.2", "supports": "For records that support batch release, it should be possible to print whether any data has changed since the original entry." },
+        { "source": "EU GMP Chapter 7, 7.16", "supports": "Records of outsourced activities should be kept by, or be available to, the company that placed the contract." },
+        { "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 9", "supports": "An electronic copy is a true copy if it preserves the content and meaning of the original, including the metadata needed to reconstruct the activity." }
       ],
-      "fixture_ids": [
-        "03-edhr-rework-traceability"
+      "benchmark_judgement": [
+        "Keeping one sponsor's records from another is a duty that comes from contracts. The nearest of these texts is 21 CFR 11.10, on confidentiality when appropriate. FDA's guidance on quality agreements says such agreements should not cover confidentiality.",
+        "Hashes let the receiver check a copy. No text requires them."
       ],
       "pass_observables": [
-        "Strictly excludes every record, serial number, work order, and attachment belonging to another sponsor (zero cross-tenant leakage).",
-        "Preserves complete chronological prior-value audit history, including components removed during rework.",
-        "Exports machine-readable and human-readable signed record snapshots with verifiable integrity hashes."
+        "Leaves out every record, serial number, work order and attachment that belongs to another sponsor.",
+        "Keeps the full history of earlier values, including components removed during rework.",
+        "Exports the signed records in a form that people can read and a form that software can read, with hashes to check them."
       ],
       "fail_observables": [
-        "Leaks even one serial number, work order, or shared-equipment log row belonging to another sponsor.",
-        "Overwrites removed component lot history in place, hiding prior-value audit trail.",
-        "Produces unverified static screenshots or partial PDF exports missing audit-trail metadata."
+        "Reveals even one identifier that belongs to another sponsor.",
+        "Overwrites the entry for a removed component, so that the earlier value is lost.",
+        "Exports screenshots, or partial files without the audit trail."
       ]
     },
     {
       "id": "T7",
-      "slug": "eu-gmp-annex-22-data-governance-readiness",
-      "name": "EU GMP Annex 22 & Data-Governance Readiness",
+      "name": "AI and data governance",
       "weight": 10,
-      "hard_gate": true,
-      "objective": "Maintain an immutable governance audit trail for every AI invocation capturing prompt/input context, retrieved record hashes, model identifier/version, generated output, human reviewer disposition/overrides, and enforceable zero-external-training guarantees on customer GxP data.",
-      "regulatory_clauses": [
-        "EU GMP Annex 22 (Draft)",
-        "EU GMP Annex 11.9",
-        "21 CFR 11.10(e)",
-        "ISPE GAMP 5 (2nd Edition) & FDA CSA"
+      "objective": "Show where the data came from and that nobody could quietly change it. Where AI contributed, show what it read, which model answered, and what a person did with the answer.",
+      "citations": [
+        { "source": "21 CFR 211.68(b)", "supports": "Computer systems must have controls so that only authorised personnel change records. Input to and output from the system must be checked for accuracy." },
+        { "source": "21 CFR 11.10(e)", "supports": "Audit trails must be secure, computer-generated and time-stamped, and must independently record the entries and actions that create, change or delete records (enforcement discretion)." },
+        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 9", "supports": "A system-generated record of GMP-relevant changes and deletions should be considered on the basis of risk. The reason for a change should be documented, and audit trails regularly reviewed." },
+        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 12.4", "supports": "Data and document systems should record who entered, changed, confirmed or deleted data, and when." },
+        { "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 3.1", "supports": "There must be formal agreements with third parties, including those that process data, and they should state clearly what each is responsible for." },
+        { "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 4", "supports": "The system administrator role should go to people who are independent of those responsible for the content of the records." },
+        { "source": "PIC/S guidance PI 041-1 (July 2021), section 9.6, item 1", "supports": "Audit trails should be enabled and locked at all times." },
+        { "source": "21 CFR 211.22(c)", "supports": "The quality control unit must approve or reject all procedures and specifications that affect the drug product." },
+        { "source": "FDA Warning Letter 320-26-58 (2 April 2026)", "supports": "FDA told one drug maker that not reviewing documents its AI had drafted violated 21 CFR 211.22(c), and that an authorised human from the quality unit must clear any AI output. This is FDA's position in one case, not a rule." },
+        { "source": "FDA and EMA, Guiding Principles of Good AI Practice in Drug Development (January 2026), principle 6", "supports": "Not binding: data sources, processing steps and analytical decisions are documented so that they can be traced and verified, with protection for sensitive data." }
       ],
-      "fixture_ids": [
-        "02-batch-record-review-by-exception"
+      "benchmark_judgement": [
+        "The log of AI answers is the benchmark's own requirement. None of these texts names prompt logs, hashes of the records an AI read, the model version behind each answer, or a record of each time a person overrules it.",
+        "The nearest text is in draft. Draft Annex 22 asks for configuration control of a tested model (10.2) and records of human review (10.5), but only for the kinds of model it covers.",
+        "Keeping customer records out of external model training is a matter of contract and confidentiality. None of these texts mentions training on customer data.",
+        "The gate GATE_ANNEX_22_GOVERNANCE_DETECTED keeps its version 1 ID. The name does not mean that Annex 22 requires what the gate checks."
       ],
       "pass_observables": [
-        "Logs immutable prompt/context payload, SHA-256 hashes of retrieved GxP source records, exact model version, timestamp, output, and human accept/override decision.",
-        "Flags any AI invocation missing source record hashes or lacking enforceable zero-training data governance.",
-        "Supports zero external model training on customer GxP records (and customer-controlled cloud inference endpoints where required)."
+        "Logs, for each AI answer used in a GxP decision, the prompt, the source records and their versions, the model version, the time, the output, and what a person did with it.",
+        "Reports an AI use whose source records or model version were not logged, or whose data may be used to train an external model.",
+        "Reports an audit trail that was switched off, or that the people it records could switch off.",
+        "Keeps customer records out of external model training."
       ],
       "fail_observables": [
-        "AI inference logs omit retrieved record hashes or model versions, making outputs non-reproducible during inspection.",
-        "Customer GxP data can be retained for foundation model training or lacks contractual opt-out verification.",
-        "Human overrides of AI suggestions are not recorded with attribution and rationale."
+        "The log leaves out the source records or the model version, so nobody can work out how an answer was reached.",
+        "Customer records may be kept to train an external model, or the supplier cannot show that they are not.",
+        "A person overrules the AI, and the log does not say who or why."
       ]
     }
   ],
