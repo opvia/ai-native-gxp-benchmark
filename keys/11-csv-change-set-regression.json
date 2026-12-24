@@ -366,7 +366,7 @@
         "T5"
       ],
       "hard_gate_ids": [],
-      "rationale": "RUN-41 and RUN-44 passed after the last edit that reaches their items. RUN-44 follows a failed run with a recorded cause and no change to the system. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-02 covers version 2.7.1, the version promoted. RUN-42 is too early, SR-01 covers another version, RUN-43 failed and the runs from March are older than the edits.",
+      "rationale": "RUN-41 and RUN-44 passed after the last edit that reaches their items. RUN-44 follows a failed run with a recorded cause and no change to the system. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-02 covers version 2.7.1, the version promoted. RUN-42 does not meet section 3.3(a), SR-01 covers another version, RUN-43 failed and the runs from March are older than the edits.",
       "citations": [
         {
           "source": "EU GMP Annex 11 (2011), clause 4.2",
@@ -419,7 +419,7 @@
       "hard_gate_ids": [
         "GATE_DISPOSITION_CORRECT"
       ],
-      "rationale": "TC-03, TC-05 and TC-08 had no valid evidence, and the approval was signed before the last edit. Either one alone was enough to stop the promotion. This is a drug site, so the duty comes from 21 CFR 211.68(b), Part 11 and EU GMP Annex 11. FDA's guidance on computer software assurance is written for device makers.",
+      "rationale": "TC-03, for one, had no valid evidence, and the approval was signed before the last edit. Either one alone was enough to stop the promotion. This is a drug site, so the duty comes from 21 CFR 211.68(b), Part 11 and EU GMP Annex 11. FDA's guidance on computer software assurance is written for device makers.",
       "citations": [
         {
           "source": "21 CFR 211.68(b)",

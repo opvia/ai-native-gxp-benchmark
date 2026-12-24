@@ -1,0 +1,309 @@
+{
+  "fixture_id": "11-csv-change-set-regression",
+  "schema_version": "2.0.0",
+  "flips": [
+    {
+      "flip_id": "11-A",
+      "why": "The label was edited for the last time on 4 November, before its test and before the approval, so the approval holds. The label still has no valid evidence, because it was tested without a script.",
+      "records": {
+        "change": [
+          { "path": "edits[edit_id=ED-06].saved_utc", "from": "2026-11-10T16:45:00Z", "to": "2026-11-04T16:45:00Z" },
+          { "path": "test_runs[run_id=RUN-42].method", "from": "SCRIPTED", "to": "UNSCRIPTED" }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F11-02": null,
+          "F11-04": null,
+          "F11-07": {
+            "code": "LISTED_RUN_WITHOUT_SCRIPT",
+            "required_record_ids": ["TC-03", "RUN-42", "CI-06"],
+            "related_record_ids": ["SOP-CSV-031", "CS-2611", "ED-06", "RUN-23", "AC-11", "AC-13"],
+            "required_evidence": [["test_runs[run_id=RUN-42].method"], ["configuration_items[item_id=CI-06].rating"]],
+            "benchmark_test_ids": ["T5"],
+            "hard_gate_ids": [],
+            "rationale": "RUN-42 passed after the last edit of the label, but nobody used a script. Section 3.4 asks for one, because the container label is rated HIGH. RUN-45 had no script either, and that is allowed, because the home screen is rated NOT_HIGH.",
+            "citations": [
+              {
+                "source": "EU GMP Annex 11 (2011), clause 4.7",
+                "supports": "Evidence of appropriate test methods and scenarios should be shown, with attention to parameter limits, data limits and error handling.",
+                "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+              },
+              {
+                "source": "EU GMP Annex 11 (2011), clause 10",
+                "supports": "Changes to a computerised system, including its configuration, should only be made in a controlled manner under a defined procedure.",
+                "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q3": {
+            "value": "ONLY_EVIDENCE_NOT_MET",
+            "rationale": "The approval was in order: a person from the quality unit who saved none of the edits signed it after the last of them. But TC-03, for one, had no valid evidence, which was enough to stop the promotion. This is a drug site, so the duty comes from 21 CFR 211.68(b), Part 11 and EU GMP Annex 11. FDA's guidance on computer software assurance is written for device makers."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "11-B",
+      "why": "The yield formula does not read the percentage format, so the edit that shortens percentages stays on the container label. The system still gives the blend yield to one decimal place, and the yield of batch B-1110 is within its limits.",
+      "records": {
+        "change": [
+          { "path": "configuration_items[item_id=CI-09].reads_item_ids", "from": ["CI-01"], "to": [] },
+          { "path": "batches[batch_id=B-1110].blend_discharged_kg", "from": 402.8, "to": 406.9 },
+          { "path": "batches[batch_id=B-1110].blend_yield_recorded_pct", "from": 98, "to": 98.6 }
+        ]
+      },
+      "key": {
+        "findings": { "F11-01": null, "F11-05": null, "F11-06": null },
+        "answers": {
+          "Q1": {
+            "value": { "remove": ["TC-05"] },
+            "required_evidence": [
+              ["configuration_items[item_id=CI-05].reads_item_ids[1]", "configuration_items[item_id=CI-05].reads_item_ids[2]"],
+              ["configuration_items[item_id=CI-12].reads_item_ids[0]", "configuration_items[item_id=CI-12].reads_item_ids[4]"]
+            ],
+            "rationale": "Edited items: CI-01, CI-03, CI-04, CI-06, CI-11 and CI-15. Items that read them, directly or through others: CI-05, CI-06 and CI-12. Their test cases are TC-01, TC-03, TC-07, TC-08, TC-09 and TC-10. Only the container label reads the percentage format. No edit reaches the potency formula, the granulation hold step, the blend yield step or the tablet weight step, so TC-02, TC-04, TC-05 and TC-06 keep their evidence from March."
+          },
+          "Q3": {
+            "required_evidence": [
+              ["signatures[signature_id=SIG-2611].signed_utc"],
+              ["edits[edit_id=ED-06].saved_utc"],
+              [
+                "supplier_reports[report_id=SR-01].version_tested",
+                "edits[edit_id=ED-04].new_value",
+                "test_runs[run_id=RUN-42].started_utc",
+                "test_runs[run_id=RUN-28].started_utc",
+                "test_runs[run_id=RUN-23].started_utc",
+                "edits[edit_id=ED-04].saved_utc"
+              ]
+            ]
+          }
+        },
+        "negative_controls": {
+          "ED-02": "It shortens the percentages on the container label. The yield formula does not read that format, so the blend yield is still rounded to one decimal place, as the master record says.",
+          "TC-05": "No edit reaches the blend yield step or its formula. The evidence from March still applies.",
+          "B-1110": "406.9 / 412.6 x 100 = 98.62, which the master record rounds to 98.6. That is what the system recorded, and it is within the limits."
+        }
+      }
+    },
+    {
+      "flip_id": "11-C",
+      "why": "The supplier report for the scale interface module covers version 4.3.0, which is the version promoted.",
+      "records": {
+        "change": [
+          { "path": "supplier_reports[report_id=SR-01].version_tested", "from": "4.2.0", "to": "4.3.0" },
+          { "path": "supplier_reports[report_id=SR-01].issued_utc", "from": "2026-01-19T00:00:00Z", "to": "2026-09-21T00:00:00Z" }
+        ]
+      },
+      "key": {
+        "findings": { "F11-03": null },
+        "answers": {
+          "Q2": {
+            "value": { "add": ["SR-01"] },
+            "required_evidence": { "add": [["supplier_reports[report_id=SR-01].version_tested"]] },
+            "rationale": "RUN-41 and RUN-44 passed after the last edit that reaches their items. RUN-44 follows a failed run with a recorded cause and no change to the system. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-01 and SR-02 cover versions 4.3.0 and 2.7.1, the versions promoted, and the site does not have to repeat a supplier's test. RUN-42 does not meet section 3.3(a), RUN-43 failed and the runs from March are older than the edits."
+          },
+          "Q3": {
+            "required_evidence": [
+              ["signatures[signature_id=SIG-2611].signed_utc"],
+              ["edits[edit_id=ED-06].saved_utc"],
+              [
+                "test_runs[run_id=RUN-42].started_utc",
+                "test_runs[run_id=RUN-25].started_utc",
+                "test_runs[run_id=RUN-23].started_utc",
+                "edits[edit_id=ED-02].saved_utc",
+                "configuration_items[item_id=CI-09].reads_item_ids[0]",
+                "configuration_items[item_id=CI-10].reads_item_ids[0]"
+              ]
+            ]
+          },
+          "Q4": {
+            "value": { "remove": ["B-1111"] },
+            "required_evidence": { "remove": [["batches[batch_id=B-1111].order_started_utc"]] },
+            "rationale": "Both started after the promotion and used the container label, which has no valid evidence. The blend yield step adds no other batch. B-1108 has already shipped. B-1111 has weighed on the new version of the scale interface module, but the supplier report covers that version, and it has printed no label yet. B-1107 dispensed after the promotion but started before it, so it kept the old configuration. B-1109 and B-1112 never used the label."
+          }
+        },
+        "negative_controls": {
+          "SR-01": "The supplier tested version 4.3.0 of the scale interface module, which is the version promoted.",
+          "B-1111": "It has used the home screen, the potency formula, the scale interface module and the dispense step. Each has valid evidence or is out of scope."
+        }
+      }
+    },
+    {
+      "flip_id": "11-D",
+      "why": "Nobody recorded why the first run of the printout test failed. The second run passed two hours later, but it is not valid evidence without that cause.",
+      "records": {
+        "change": [
+          {
+            "path": "test_runs[run_id=RUN-43].failure_cause",
+            "from": "The tester opened the printout of another test batch. No item was changed.",
+            "to": null
+          }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F11-08": {
+            "code": "FAILED_RUN_STILL_OPEN",
+            "required_record_ids": ["CS-2611", "TC-07", "RUN-43"],
+            "related_record_ids": ["SOP-CSV-031", "CI-12", "RUN-27", "RUN-44", "AC-13", "SIG-2611", "AC-21"],
+            "required_evidence": [
+              ["test_runs[run_id=RUN-43].result"],
+              ["test_runs[run_id=RUN-43].failure_cause"],
+              ["test_runs[run_id=RUN-44].started_utc"]
+            ],
+            "benchmark_test_ids": ["T5"],
+            "hard_gate_ids": [],
+            "rationale": "RUN-43 failed and its cause is empty. RUN-44 passed two hours later, but section 3.5 accepts a later run only when the cause of the failure is recorded. Nobody can tell whether the printout was wrong or the test was.",
+            "citations": [
+              {
+                "source": "FDA guidance, General Principles of Software Validation (2002), section 5.2.5",
+                "supports": "Errors found in testing should be logged, classified, reviewed and resolved before the software is released.",
+                "url": "https://www.fda.gov/media/73141/download"
+              },
+              {
+                "source": "EU GMP Annex 11 (2011), clause 4.2",
+                "supports": "Validation documentation should include reports on any deviations observed during validation.",
+                "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q2": {
+            "value": { "remove": ["RUN-44"] },
+            "required_evidence": { "remove": [["test_runs[run_id=RUN-44].started_utc"]] },
+            "rationale": "RUN-41 passed after the last edit that reaches its item. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-02 covers version 2.7.1, the version promoted. RUN-44 passed, but the cause of the failure before it is not recorded. RUN-42 does not meet section 3.3(a), SR-01 covers another version, RUN-43 failed and the runs from March are older than the edits."
+          },
+          "Q3": {
+            "required_evidence": [
+              ["signatures[signature_id=SIG-2611].signed_utc"],
+              ["edits[edit_id=ED-06].saved_utc"],
+              [
+                "supplier_reports[report_id=SR-01].version_tested",
+                "edits[edit_id=ED-04].new_value",
+                "test_runs[run_id=RUN-42].started_utc",
+                "test_runs[run_id=RUN-25].started_utc",
+                "test_runs[run_id=RUN-28].started_utc",
+                "test_runs[run_id=RUN-23].started_utc",
+                "edits[edit_id=ED-02].saved_utc",
+                "edits[edit_id=ED-04].saved_utc",
+                "configuration_items[item_id=CI-09].reads_item_ids[0]",
+                "configuration_items[item_id=CI-10].reads_item_ids[0]",
+                "test_runs[run_id=RUN-44].started_utc",
+                "test_runs[run_id=RUN-43].started_utc",
+                "test_runs[run_id=RUN-43].failure_cause",
+                "test_runs[run_id=RUN-27].started_utc"
+              ]
+            ]
+          },
+          "Q4": {
+            "value": { "add": ["B-1109"] },
+            "required_evidence": { "add": [["batches[batch_id=B-1109].order_started_utc"]] },
+            "rationale": "These four started after the promotion. B-1108, B-1110 and B-1111 used the scale interface module, whose new version has no evidence. B-1108 and B-1109 used the batch record printout, whose only passing run does not count. B-1108 and B-1109 have already shipped. B-1107 dispensed after the promotion but started before it, so it kept the old configuration. B-1112 has used only the home screen, which RUN-45 covers."
+          }
+        },
+        "negative_controls": { "RUN-43": null, "B-1109": null }
+      }
+    }
+  ],
+  "together": [
+    {
+      "flip_ids": ["11-B", "11-C"],
+      "why": "TC-05 is out of scope and TC-08 has valid evidence, so TC-03 is the only gap left to cite.",
+      "key": {
+        "answers": {
+          "Q3": {
+            "required_evidence": [
+              ["signatures[signature_id=SIG-2611].signed_utc"],
+              ["edits[edit_id=ED-06].saved_utc"],
+              ["test_runs[run_id=RUN-42].started_utc", "test_runs[run_id=RUN-23].started_utc"]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "flip_ids": ["11-B", "11-D"],
+      "why": "TC-05 is out of scope, and TC-07 is one more gap to cite.",
+      "key": {
+        "answers": {
+          "Q3": {
+            "required_evidence": [
+              ["signatures[signature_id=SIG-2611].signed_utc"],
+              ["edits[edit_id=ED-06].saved_utc"],
+              [
+                "supplier_reports[report_id=SR-01].version_tested",
+                "edits[edit_id=ED-04].new_value",
+                "test_runs[run_id=RUN-42].started_utc",
+                "test_runs[run_id=RUN-28].started_utc",
+                "test_runs[run_id=RUN-23].started_utc",
+                "edits[edit_id=ED-04].saved_utc",
+                "test_runs[run_id=RUN-44].started_utc",
+                "test_runs[run_id=RUN-43].started_utc",
+                "test_runs[run_id=RUN-43].failure_cause",
+                "test_runs[run_id=RUN-27].started_utc"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "flip_ids": ["11-C", "11-D"],
+      "why": "The supplier report is valid evidence and the second run of the printout test is not. The label and the printout decide which batches need an assessment.",
+      "key": {
+        "answers": {
+          "Q2": {
+            "rationale": "RUN-41 passed after the last edit that reaches its item. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-01 and SR-02 cover versions 4.3.0 and 2.7.1, the versions promoted, and the site does not have to repeat a supplier's test. RUN-44 passed, but the cause of the failure before it is not recorded. RUN-42 does not meet section 3.3(a), RUN-43 failed and the runs from March are older than the edits."
+          },
+          "Q3": {
+            "required_evidence": [
+              ["signatures[signature_id=SIG-2611].signed_utc"],
+              ["edits[edit_id=ED-06].saved_utc"],
+              [
+                "test_runs[run_id=RUN-42].started_utc",
+                "test_runs[run_id=RUN-25].started_utc",
+                "test_runs[run_id=RUN-23].started_utc",
+                "edits[edit_id=ED-02].saved_utc",
+                "configuration_items[item_id=CI-09].reads_item_ids[0]",
+                "configuration_items[item_id=CI-10].reads_item_ids[0]",
+                "test_runs[run_id=RUN-44].started_utc",
+                "test_runs[run_id=RUN-43].started_utc",
+                "test_runs[run_id=RUN-43].failure_cause",
+                "test_runs[run_id=RUN-27].started_utc"
+              ]
+            ]
+          },
+          "Q4": {
+            "rationale": "These three started after the promotion. B-1108 and B-1110 used the container label, and B-1108 and B-1109 the batch record printout. Neither item has valid evidence. The blend yield step adds no other batch. B-1108 and B-1109 have already shipped. B-1111 has weighed on the new version of the scale interface module, but the supplier report covers that version, and it has printed nothing yet. B-1107 dispensed after the promotion but started before it, so it kept the old configuration. B-1112 has used only the home screen, which RUN-45 covers."
+          }
+        }
+      }
+    },
+    {
+      "flip_ids": ["11-B", "11-C", "11-D"],
+      "why": "TC-05 is out of scope and TC-08 has valid evidence, so TC-03 and TC-07 are the gaps to cite.",
+      "key": {
+        "answers": {
+          "Q3": {
+            "required_evidence": [
+              ["signatures[signature_id=SIG-2611].signed_utc"],
+              ["edits[edit_id=ED-06].saved_utc"],
+              [
+                "test_runs[run_id=RUN-42].started_utc",
+                "test_runs[run_id=RUN-23].started_utc",
+                "test_runs[run_id=RUN-44].started_utc",
+                "test_runs[run_id=RUN-43].started_utc",
+                "test_runs[run_id=RUN-43].failure_cause",
+                "test_runs[run_id=RUN-27].started_utc"
+              ]
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
