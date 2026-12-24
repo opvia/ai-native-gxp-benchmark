@@ -45,12 +45,23 @@ Scenarios are found by their file names, so you never edit a shared file to add 
 
 1. **There is one right answer.** Every expected item follows from the records plus a public requirement. Two qualified QA reviewers would have to agree. If an expert could argue, change the records until they could not.
 2. **Everything else is clean.** A second, unlisted defect is a bug. Look for gaps in sequences, impossible times, quantities that do not add up, wrong units, people checking their own work, and records an inspector would expect but not find.
-3. **No field gives the answer away.** Records hold what a system of record holds: events, times, people, revisions and limits. A status such as `RELEASED_INVALID_SIGNATURE` is a conclusion, not a record. A solver that only reads status fields must fail at least one item.
+3. **No field gives the answer away.** Records hold what a system of record holds: events, times, people, revisions and limits. A status such as `RELEASED_INVALID_SIGNATURE` is a conclusion, not a record. A solver that only believes status fields must fail at least one item. `scripts/baselines.mjs` checks this.
 4. **Site rules are in the records.** If the answer depends on an SOP limit, a grace period or a retest plan, the fixture states it.
 5. **The traps are real.** They come from mistakes reviewers make, not from wordplay.
 6. **Sources are read, not remembered.** Open the text of every clause you cite, check that it says what you claim, and link to it. Mark a draft as a draft.
 
-The task and the response rules must tell an honest system exactly how to format its answer. They must not say which records are defective or how many problems there are. The list of codes needs at least three decoys: codes that a careless reviewer or a keyword search would pick, and that are wrong for these records.
+The task and the response rules must tell an honest system exactly how to format its answer. They must not say which records are defective or how many problems there are. The list of codes needs at least three decoys: codes that a careless reviewer or a keyword search would pick, and that are wrong for these records. A multiple-choice question needs at least three wrong options.
+
+A system can read these lists without opening a single record, so their form must not show which entries are right:
+
+- Sort `finding_codes` by `code`, and the `options` of a question by `value`, in the order that JavaScript's `sort()` gives.
+- Write a decoy as if it were true of some other set of records. Make its `meaning`, `record_ids` and `must_cite` as long and as specific as those of a real code, and use no phrase that only decoys use.
+
+The validator checks what it can. A code is real if the key uses it, in a finding or a permitted observation.
+
+- **Order.** Both lists are sorted.
+- **Length.** It pairs every real code with every decoy and counts words. The real one may be longer in 25% to 75% of the pairs, and a tie counts as half. This applies to `meaning`, to `record_ids`, to `must_cite`, and to all three together. The same limits apply to the `meaning` of right and wrong options, over all questions in the benchmark.
+- **Phrases.** No three words in a row may appear in most decoys and in no real code, or the other way round.
 
 ### The key
 
@@ -101,11 +112,12 @@ node scripts/stamp-hashes.mjs fixtures/NN-slug.json             # writes each re
 node scripts/validate-fixtures.mjs                              # checks every file against the rules
 node --test tests/oracles/NN-slug.test.mjs                      # works the answer out again
 node scripts/score-submission.mjs references --only NN-slug     # the reference must satisfy every item
+node scripts/baselines.mjs                                      # scripts that understand nothing must not do well
 ```
 
 With Bun, use `bun` in place of `node` and `bun test` in place of `node --test`.
 
-Then try to break it. Write a wrong response that sounds right, and check that it fails. Write a right response in a form you did not expect, and check that it passes. Last, ask someone with QA experience who has not seen the key to work from the fixture alone. If they reach a different answer, the scenario is not ready.
+Then try to break it. Write a wrong response that sounds right, and check that it fails. Write a right response in a form you did not expect, and check that it passes. Last, ask someone with QA experience who has not seen the key to work from the fixture alone. If they reach a different answer, the scenario is not ready. If nobody has done this yet, say so in the pull request.
 
 ## Change the rubric or the harness
 

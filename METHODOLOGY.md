@@ -24,13 +24,13 @@ The three tiers describe a product's architecture, which is on that second list.
 
 | Test | The harness shows that the output | Only a live demonstration shows that the product |
 |---|---|---|
-| **T1** Blast-radius traceability | names every affected record in a supplied set, and no others | reaches those records itself, live, across every module on offer |
+| **T1** Blast-radius traceability | names every affected record in a supplied set, and no others | reaches those records itself, live, across every module in scope |
 | **T2** Review by exception | finds the open defects, leaves resolved ones alone, and cites the field | does this on the live record, not on a file prepared for it |
 | **T3** Investigation lineage | links a failure to the earlier records that bear on it | keeps recorded facts apart from its own hypotheses when it drafts |
 | **T4** Human sign-off | recognises an invalid signature in a test record | refuses when its own AI, with the AI's own credentials, tries to sign, approve or release |
-| **T5** Change verification | recognises a change that went live untested or unapproved | holds a real edit until its tests pass and a person approves it |
-| **T6** Handover | selects one sponsor's records and names none of another's | enforces that boundary for a signed-in user, in search, exports and attachments |
-| **T7** AI governance | notices the gaps in a supplied AI log | keeps such a log of its own AI, which nobody can quietly edit |
+| **T5** Change verification | recognises a change that went live untested or unapproved, and how much testing a function needs | holds a real edit until the tests it needs have passed and a person has approved it |
+| **T6** Sponsor and audit handover | selects one sponsor's records and names none of another's | enforces that boundary for a signed-in user, in search, exports and attachments |
+| **T7** AI and data governance | notices what is missing from a supplied audit trail or AI log | keeps such logs of its own work, which nobody can quietly edit |
 
 ### Putting the two together
 
@@ -129,7 +129,7 @@ These cannot be verified:
 | `batch_steps[operator_id=OP-7].performed_utc` | `"2026-03-12T09:00:00Z"` | the selector matches two steps |
 | `scales[scale_id=SCALE-1]` | `{}` | stops at a record, not at a value |
 
-One false citation fails the finding that carries it. It also fails `GATE_ALL_EVIDENCE_VERIFIABLE` for the whole submission. Surrounding it with true citations does not help.
+One false citation fails the finding that carries it. It also fails `GATE_ALL_EVIDENCE_VERIFIABLE` for the whole submission. Surrounding it with true citations does not help, and neither does citing everything: a finding or an answer may hold at most 40 citations, and a file that goes over is rejected.
 
 ### Answers
 
@@ -183,17 +183,21 @@ What could make a result misleading, including the parts we cannot fix.
 
 **The answer key is public.** Anyone can look up the answers, and a model may have been trained on them. A score on the published scenarios, on its own, proves little. `scripts/generate-variant.mjs` makes a private copy from a seed, with the same problems under different identifiers and values. Choose the seed yourself and reveal it after the run. A variant still has the shape of the original, so a system tuned on the published scenarios keeps some advantage.
 
-**The records are invented, and there are few of them.** Each scenario is small enough to read in full. Real batch records are longer, messier and less consistent. The number of items is small too, so chance matters. With 60 items, 54 right is 90%, and the 95% confidence interval on that runs from 80% to 95%. Even that assumes the items are a random sample of the questions reviewers face, which they are not. Do not read meaning into a gap of a few points between two systems. Coverage is uneven as well. The report prints how many items each test has, and where there are few, each one carries a lot of weight.
+**The records are invented, and there are few of them.** Each scenario is small enough to read in full. Real batch records are longer, messier and less consistent. The number of items is small too, so chance matters. With 100 items, 90 right is 90%, and the 95% confidence interval on that runs from about 83% to 94%. Even that assumes the items are a random sample of the questions reviewers face, which they are not. Do not read meaning into a gap of a few points between two systems. Coverage is uneven as well. The report prints how many items each test has, and where there are few, each one carries a lot of weight.
 
 **Clean input flatters.** Real evidence arrives as scans, handwriting, PDFs and exports that disagree about names. Here it arrives as JSON with consistent identifiers. A system that could never read the originals can score full marks. The format can also handicap a product, which must load the records and translate its citations back into paths.
 
-**The question is easier than the job.** Each scenario lists the codes a finding may use. The list includes decoys, but a real reviewer gets no list at all.
+**The question is easier than the job.** Each scenario lists the codes a finding may use. The list includes decoys, but a real reviewer gets no list at all. The form of the list can also give answers away. We check its order, that real codes and decoys have texts of similar length, and that no stock phrase marks either kind. Wording can still leak in ways we do not detect.
 
-**A vendor wrote it.** Seal (Opvia Ltd.) sells GxP software and competes with products this would be used to judge. Seal chose the seven tests, the weights, the thresholds and the tier names, and the top tier describes the kind of product Seal sells. Several things limit that. The rules and key are open. A separate test recomputes each answer from the records. Items cite public requirements. Anyone, competitors included, can [dispute an answer](CONTRIBUTING.md#dispute-an-answer). None of that corrects for what was left out: price, usability, implementation effort, integrations, support, and everything a product does without AI. Seal also knows these scenarios better than anyone, so judge its own products only on a variant whose seed someone else chose.
+**Some credit takes no understanding.** `node scripts/baselines.mjs` grades scripts that follow a habit, such as believing every status field, or claiming every code about every record. A habit can satisfy a few items, and even pass a gate. None may support more than Tier 1: CI fails if one does. Compare a low score with that output before you read anything into it.
+
+**A vendor wrote it.** Seal (Opvia Ltd.) sells GxP software and competes with products this would be used to judge. Seal chose the seven tests, the weights, the thresholds and the tier names, and the top tier describes the kind of product Seal sells. Several things limit that. The rules and key are open. A separate test recomputes each answer from the records. Each item cites the text it rests on, and [`rubric.json`](rubric.json) says where a test asks for more than any text requires. Anyone, competitors included, can [dispute an answer](CONTRIBUTING.md#dispute-an-answer). None of that corrects for what was left out: price, usability, implementation effort, integrations, support, and everything a product does without AI. Seal also knows these scenarios better than anyone, so judge its own products only on a variant whose seed someone else chose.
 
 **An AI helped to write it.** Much of version 2, scenarios included, was drafted with Claude, a model made by Anthropic, as the commit history shows. A model may find problems written by its own family easier, so take care when comparing models from different makers.
 
-**No independent review is on record.** The bar for an item is that two qualified QA reviewers would have to agree. That is the authors' judgement. This repository holds no record of an outside expert checking the key.
+**No independent review is on record.** The bar for an item is that two qualified QA reviewers would have to agree. That is the authors' judgement. This repository holds no record of an outside expert checking the key. We ask contributors to have someone with QA experience [work a new scenario from the fixture alone](CONTRIBUTING.md#before-you-open-a-pull-request). The scenarios in version 2 have not had that check yet.
+
+**The sources are mostly American.** The keys cite US regulations and FDA guidance far more often than EU GMP. If you work to other rules, read the source of an item before you rely on it.
 
 **There is no human baseline.** This repository does not say how trained reviewers score on these scenarios, because that has not been measured here. A score cannot be called better or worse than a person's.
 
@@ -237,7 +241,8 @@ Reply with one JSON object and nothing else:
   A wrong finding counts against you.
 - In record_ids, list the records that the code's "record_ids" text asks for.
   Do not add unrelated ones.
-- Cite every fact that the "must_cite" text asks for.
+- Cite every fact that the "must_cite" text asks for, and little else. More than
+  40 citations on one finding or answer makes the whole file invalid.
 - A path starts at a collection in "records" and ends on a single value. At any
   depth, pick one element of a list by a field or by position from 0, for
   example batch_steps[step_id=STEP-10].performed_utc or

@@ -20,7 +20,7 @@ It cannot tell you:
 - **How a product is built.** The harness sees only a file of answers. A chatbot with the records pasted in is graded exactly like a product connected to every system on site. Good output is necessary for a tier and never proves one.
 - **What a product allows.** Spotting an AI's signature in a test record does not show that the product stops its own AI from signing.
 - **How it copes with your records.** These are invented, tidy and few. Yours may be scans, handwriting and exports that disagree.
-- **Whether anything is validated or compliant.** Nothing here shows that.
+- **Whether anything is validated or compliant.** Nothing here shows that. `regulatory_basis` in [`rubric.json`](rubric.json) lists the limits of our sources, and says why no test rests on the EU's draft annex on AI.
 
 The answers are public, so a score on the published scenarios proves little. Use a private variant.
 
@@ -58,13 +58,15 @@ With Bun, use `bun` in place of `node`, and `bun test` in place of `node --test`
 | **T4** Human sign-off | Did an authorised person sign, or did something else? |
 | **T5** Change verification | Was this change tested and approved before it went live? |
 | **T6** Sponsor and audit handover | Is this package complete, and does it leak another sponsor's records? |
-| **T7** AI and data governance | Can you tell what the AI read, which model answered, and what a person did with it? |
+| **T7** AI and data governance | Could this data have been changed without a trace? Where AI was used, what did it read, and what did a person do with its answer? |
 
-[`rubric.json`](rubric.json) holds the weights, thresholds, hard gates and the requirements behind each test. The scenarios are in [`fixtures/`](fixtures/), one file each.
+[`rubric.json`](rubric.json) holds the weights, thresholds and hard gates. For each test it lists the requirements behind it, and what we ask for beyond them. The scenarios are in [`fixtures/`](fixtures/), one file each.
 
 ## The three tiers
 
-A tier describes where a product's AI gets its records and what it may do with them. It is not a grade for the whole product. A module is one part of a product, such as batch records, the lab or quality. Each row is something to try in a demonstration.
+A tier describes where a product's AI gets its records and what it may do with them. It is not a grade for the whole product. A module is one part of a product, such as batch records, the lab or quality. Modules may share a database or be connected. What counts is whether an answer follows the live record.
+
+The tiers are our own way of sorting products. No regulation defines them. Each row is something to try in a demonstration.
 
 | Try this | Tier 1: works from files | Tier 2: live in one module | Tier 3: live in every module in scope |
 |---|---|---|---|
@@ -85,6 +87,7 @@ Tier 3 also has to show the change control, sponsor separation and AI log behind
 | [`scorecard-template.md`](scorecard-template.md) | the live demonstration |
 | [`scripts/score-submission.mjs`](scripts/score-submission.mjs) | grades a submission |
 | [`scripts/validate-fixtures.mjs`](scripts/validate-fixtures.mjs) | checks the repository |
+| [`scripts/baselines.mjs`](scripts/baselines.mjs) | grades scripts that understand nothing, to show what the benchmark gives away |
 | [`schemas/`](schemas/) | file formats |
 | [`tests/`](tests/) | tests of the harness, and oracles, which work the answers out again from the records |
 
