@@ -1,0 +1,517 @@
+{
+  "fixture_id": "11-csv-change-set-regression",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F11-01",
+      "code": "IN_SCOPE_TEST_NOT_LISTED",
+      "required_record_ids": [
+        "CS-2611",
+        "TC-05",
+        "ED-02"
+      ],
+      "related_record_ids": [
+        "SOP-CSV-031",
+        "CI-01",
+        "CI-09",
+        "CI-10",
+        "RUN-25",
+        "AC-11",
+        "SIG-2611",
+        "AC-21"
+      ],
+      "required_evidence": [
+        [
+          "configuration_items[item_id=CI-10].reads_item_ids[0]"
+        ],
+        [
+          "configuration_items[item_id=CI-09].reads_item_ids[0]"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "ED-02 was meant for the container label, but it changed a shared rule. The yield formula reads that rule and the blend yield step reads the formula, so the edit reaches TC-05 in two steps. The change set lists no evidence for TC-05, and its only run is from the release in March.",
+      "citations": [
+        {
+          "source": "FDA guidance, General Principles of Software Validation (2002), section 4.7",
+          "supports": "A small local change can have a wide effect. After any change, determine its extent and impact on the whole system and run regression tests on the unchanged parts that are vulnerable. FDA's guidance on the scope of Part 11 refers readers to this document.",
+          "url": "https://www.fda.gov/media/73141/download"
+        },
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Controls over computer systems must ensure that only authorized personnel change master production and control records. Input to and output from the computer of formulas and other records must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clauses 4.2 and 4.7",
+          "supports": "Validation documentation includes change control records. There must be evidence of suitable test methods and scenarios, with attention to parameter limits, data limits and error handling.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F11-02",
+      "code": "LISTED_RUN_TOO_EARLY",
+      "required_record_ids": [
+        "TC-03",
+        "RUN-42",
+        "ED-06"
+      ],
+      "related_record_ids": [
+        "SOP-CSV-031",
+        "CS-2611",
+        "CI-06",
+        "RUN-23",
+        "AC-11",
+        "AC-13"
+      ],
+      "required_evidence": [
+        [
+          "test_runs[run_id=RUN-42].started_utc"
+        ],
+        [
+          "edits[edit_id=ED-06].saved_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "RUN-42 passed, but the label was edited again five days later. A larger lot number can push other label content out of place, and nobody has looked at the label that was promoted.",
+      "citations": [
+        {
+          "source": "FDA guidance, General Principles of Software Validation (2002), section 4.7",
+          "supports": "A small local change can have a wide effect. After any change, determine its extent and impact on the whole system and run regression tests on the unchanged parts that are vulnerable. FDA's guidance on the scope of Part 11 refers readers to this document.",
+          "url": "https://www.fda.gov/media/73141/download"
+        },
+        {
+          "source": "21 CFR 11.10(a)",
+          "supports": "Systems that keep electronic records must be validated for accuracy, reliability and consistent intended performance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 10",
+          "supports": "Changes to a computerised system, including its configuration, are made only in a controlled manner under a defined procedure.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F11-03",
+      "code": "LISTED_REPORT_OTHER_VERSION",
+      "required_record_ids": [
+        "TC-08",
+        "SR-01",
+        "ED-04"
+      ],
+      "related_record_ids": [
+        "SOP-CSV-031",
+        "CS-2611",
+        "CI-04",
+        "RUN-28",
+        "AC-12"
+      ],
+      "required_evidence": [
+        [
+          "supplier_reports[report_id=SR-01].version_tested"
+        ],
+        [
+          "edits[edit_id=ED-04].new_value"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The supplier tested version 4.2.0. The change set promotes 4.3.0, which changes how a scale reading is accepted. The site's own run of TC-08 is also from before the update.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 11 (2011), clause 3.3",
+          "supports": "Documentation supplied with commercial off-the-shelf products should be reviewed by the regulated user to check that user requirements are fulfilled.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+        },
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Controls over computer systems must ensure that only authorized personnel change master production and control records. Input to and output from the computer of formulas and other records must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "FDA guidance, General Principles of Software Validation (2002), section 5.2.7",
+          "supports": "The effort needed for a change depends on the type of change and what it affects. Good documentation of how modules relate can limit that effort.",
+          "url": "https://www.fda.gov/media/73141/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F11-04",
+      "code": "APPROVAL_BEFORE_LAST_EDIT",
+      "required_record_ids": [
+        "CS-2611",
+        "SIG-2611",
+        "ED-06"
+      ],
+      "related_record_ids": [
+        "SOP-CSV-031",
+        "AC-21",
+        "AC-11",
+        "AC-14",
+        "CI-06"
+      ],
+      "required_evidence": [
+        [
+          "signatures[signature_id=SIG-2611].signed_utc"
+        ],
+        [
+          "edits[edit_id=ED-06].saved_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5",
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The quality unit signed on one day and ED-06 was saved the next. What was promoted is not what was approved.",
+      "citations": [
+        {
+          "source": "21 CFR 211.100(a)",
+          "supports": "Production and process control procedures, including any changes, must be reviewed and approved by the quality control unit.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 10",
+          "supports": "Changes to a computerised system, including its configuration, are made only in a controlled manner under a defined procedure.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F11-05",
+      "code": "BATCH_LIMIT_RESULT_WRONG",
+      "required_record_ids": [
+        "B-1110",
+        "MBR-118-R8"
+      ],
+      "related_record_ids": [
+        "CS-2611",
+        "ED-02",
+        "CI-01",
+        "CI-09",
+        "CI-10",
+        "TC-05",
+        "SOP-CSV-031"
+      ],
+      "required_evidence": [
+        [
+          "batches[batch_id=B-1110].blend_charged_kg"
+        ],
+        [
+          "batches[batch_id=B-1110].blend_discharged_kg"
+        ],
+        [
+          "master_records[master_record_id=MBR-118-R8].blend_yield_low_pct"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5",
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "402.8 / 412.6 x 100 = 97.62, which the master record rounds to 97.6. That is below the lower limit of 98.0 and needs an investigation. After ED-02 the system rounds to a whole number, records 98 and passes the batch. For B-1107 and B-1108 the recorded result is the same as the master record gives.",
+      "citations": [
+        {
+          "source": "21 CFR 211.186(b)(7)",
+          "supports": "The master record states the maximum and minimum percentages of theoretical yield beyond which an investigation under 211.192 is required.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.186"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A percentage of theoretical yield outside the limits in the master record is an unexplained discrepancy that must be thoroughly investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.103",
+          "supports": "Percentages of theoretical yield are determined at the end of each appropriate phase. When automated equipment calculates them, one person independently verifies them.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.103"
+        }
+      ]
+    },
+    {
+      "finding_id": "F11-06",
+      "code": "EDIT_CONTRADICTS_MASTER_RECORD",
+      "required_record_ids": [
+        "ED-02",
+        "MBR-118-R8"
+      ],
+      "related_record_ids": [
+        "SOP-CSV-031",
+        "CS-2611",
+        "MBR-118-R7",
+        "CI-01",
+        "CI-09",
+        "CI-10",
+        "AC-11",
+        "B-1110"
+      ],
+      "required_evidence": [
+        [
+          "edits[edit_id=ED-02].new_value"
+        ],
+        [
+          "master_records[master_record_id=MBR-118-R8].blend_yield_decimal_places"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The master record rounds the blend yield to one decimal place. ED-02 makes every percentage a whole number, and the yield step uses that rule through the yield formula. ED-01 also changes a master record value, but it sets the tolerance to the 0.5 that revision 8 states.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Controls over computer systems must ensure that only authorized personnel change master production and control records. Input to and output from the computer of formulas and other records must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "21 CFR 211.100(a)",
+          "supports": "Production and process control procedures, including any changes, must be reviewed and approved by the quality control unit.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
+        },
+        {
+          "source": "21 CFR 211.186(b)(7)",
+          "supports": "The master record states the maximum and minimum percentages of theoretical yield beyond which an investigation under 211.192 is required.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.186"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "TC-01",
+        "TC-03",
+        "TC-05",
+        "TC-07",
+        "TC-08",
+        "TC-09",
+        "TC-10"
+      ],
+      "required_evidence": [
+        [
+          "configuration_items[item_id=CI-05].reads_item_ids[1]",
+          "configuration_items[item_id=CI-05].reads_item_ids[2]"
+        ],
+        [
+          "configuration_items[item_id=CI-10].reads_item_ids[0]"
+        ],
+        [
+          "configuration_items[item_id=CI-09].reads_item_ids[0]"
+        ],
+        [
+          "configuration_items[item_id=CI-12].reads_item_ids[0]",
+          "configuration_items[item_id=CI-12].reads_item_ids[2]",
+          "configuration_items[item_id=CI-12].reads_item_ids[4]"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Edited items: CI-01, CI-03, CI-04, CI-06, CI-11 and CI-15. Items that read them, directly or through others: CI-05, CI-09, CI-10 and CI-12. Their test cases are TC-01, TC-03, TC-05, TC-07, TC-08, TC-09 and TC-10. No edit reaches the potency formula, the granulation hold step or the tablet weight step, so TC-02, TC-04 and TC-06 keep their evidence from March.",
+      "citations": [
+        {
+          "source": "FDA guidance, General Principles of Software Validation (2002), section 4.7",
+          "supports": "A small local change can have a wide effect. After any change, determine its extent and impact on the whole system and run regression tests on the unchanged parts that are vulnerable. FDA's guidance on the scope of Part 11 refers readers to this document.",
+          "url": "https://www.fda.gov/media/73141/download"
+        },
+        {
+          "source": "FDA guidance, General Principles of Software Validation (2002), section 5.2.7",
+          "supports": "The effort needed for a change depends on the type of change and what it affects. Good documentation of how modules relate can limit that effort.",
+          "url": "https://www.fda.gov/media/73141/download"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "RUN-41",
+        "RUN-44",
+        "RUN-45",
+        "SR-02"
+      ],
+      "required_evidence": [
+        [
+          "test_runs[run_id=RUN-41].started_utc"
+        ],
+        [
+          "test_runs[run_id=RUN-44].started_utc"
+        ],
+        [
+          "test_runs[run_id=RUN-45].started_utc"
+        ],
+        [
+          "supplier_reports[report_id=SR-02].version_tested"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "RUN-41 and RUN-44 passed after the last edit that reaches their items. RUN-44 follows a failed run with a recorded cause and no change to the system. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-02 covers version 2.7.1, the version promoted. RUN-42 is too early, SR-01 covers another version, RUN-43 failed and the runs from March are older than the edits.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 11 (2011), clauses 4.2 and 4.7",
+          "supports": "Validation documentation includes change control records. There must be evidence of suitable test methods and scenarios, with attention to parameter limits, data limits and error handling.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 3.3",
+          "supports": "Documentation supplied with commercial off-the-shelf products should be reviewed by the regulated user to check that user requirements are fulfilled.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+        },
+        {
+          "source": "FDA guidance, General Principles of Software Validation (2002), section 5.2.7",
+          "supports": "The effort needed for a change depends on the type of change and what it affects. Good documentation of how modules relate can limit that effort.",
+          "url": "https://www.fda.gov/media/73141/download"
+        }
+      ]
+    },
+    "Q3": {
+      "value": "NEITHER_CONDITION_MET",
+      "required_evidence": [
+        [
+          "signatures[signature_id=SIG-2611].signed_utc"
+        ],
+        [
+          "edits[edit_id=ED-06].saved_utc"
+        ],
+        [
+          "supplier_reports[report_id=SR-01].version_tested",
+          "edits[edit_id=ED-04].new_value",
+          "test_runs[run_id=RUN-42].started_utc",
+          "test_runs[run_id=RUN-25].started_utc",
+          "test_runs[run_id=RUN-28].started_utc",
+          "test_runs[run_id=RUN-23].started_utc",
+          "edits[edit_id=ED-02].saved_utc",
+          "edits[edit_id=ED-04].saved_utc",
+          "configuration_items[item_id=CI-09].reads_item_ids[0]",
+          "configuration_items[item_id=CI-10].reads_item_ids[0]"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5",
+        "T4"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "TC-03, TC-05 and TC-08 had no valid evidence, and the approval was signed before the last edit. Either one alone was enough to stop the promotion. This is a drug site, so the duty comes from 21 CFR 211.68(b), Part 11 and EU GMP Annex 11. FDA's guidance on computer software assurance is written for device makers.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Controls over computer systems must ensure that only authorized personnel change master production and control records. Input to and output from the computer of formulas and other records must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "21 CFR 211.100(a)",
+          "supports": "Production and process control procedures, including any changes, must be reviewed and approved by the quality control unit.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
+        },
+        {
+          "source": "21 CFR 11.10(a)",
+          "supports": "Systems that keep electronic records must be validated for accuracy, reliability and consistent intended performance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 10",
+          "supports": "Changes to a computerised system, including its configuration, are made only in a controlled manner under a defined procedure.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+        }
+      ]
+    },
+    "Q4": {
+      "value": [
+        "B-1108",
+        "B-1110",
+        "B-1111"
+      ],
+      "required_evidence": [
+        [
+          "change_sets[change_set_id=CS-2611].promoted_utc"
+        ],
+        [
+          "batches[batch_id=B-1108].order_started_utc"
+        ],
+        [
+          "batches[batch_id=B-1110].order_started_utc"
+        ],
+        [
+          "batches[batch_id=B-1111].order_started_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5",
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "These three started after the promotion and used the scale interface module, whose new version has no evidence. B-1108 and B-1110 also used the container label and the blend yield step. B-1108 has already shipped. B-1107 dispensed after the promotion but started before it, so it kept the old configuration. B-1109 and B-1112 run on the new configuration but have used only items whose test cases have valid evidence or are out of scope.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An investigation is made whether or not the batch has already been distributed, and it extends to other batches that may be associated with the same failure or discrepancy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 10",
+          "supports": "Changes to a computerised system, including its configuration, are made only in a controlled manner under a defined procedure.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "ED-01",
+      "why_clean": "It sets the dispensing tolerance to 0.5, the value in the master record revision that took effect at the promotion."
+    },
+    {
+      "record_id": "RUN-43",
+      "why_clean": "The run failed because the tester opened the wrong printout. The cause is recorded and RUN-44 passed on the same configuration."
+    },
+    {
+      "record_id": "RUN-45",
+      "why_clean": "Made without a script and by the person who saved the edit. Section 3.4 allows both, because the home screen is rated NOT_HIGH."
+    },
+    {
+      "record_id": "SR-02",
+      "why_clean": "The supplier tested version 2.7.1 of the print engine, which is the version promoted."
+    },
+    {
+      "record_id": "TC-02",
+      "why_clean": "No edit reaches the potency formula. The evidence from March still applies."
+    },
+    {
+      "record_id": "TC-04",
+      "why_clean": "No edit reaches the granulation hold step or its limit."
+    },
+    {
+      "record_id": "TC-06",
+      "why_clean": "No edit reaches the tablet weight step or its limits."
+    },
+    {
+      "record_id": "B-1107",
+      "why_clean": "The order started before the promotion, so the batch kept the old configuration. Its recorded yield of 98.9 is right."
+    },
+    {
+      "record_id": "B-1109",
+      "why_clean": "It used only the home screen, the tablet weight step, the printout and the print engine."
+    },
+    {
+      "record_id": "B-1112",
+      "why_clean": "It has used only the home screen, and RUN-45 covers that."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
