@@ -364,7 +364,7 @@
       },
       {
         "id": "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS",
-        "description": "Every released or shipped lot and unit affected by a failed instrument or a recalled component is identified, with the exact impact window."
+        "description": "Every released or shipped lot and unit affected by a confirmed defect is identified, whatever the cause, with the exact impact window where there is one."
       },
       {
         "id": "GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC",

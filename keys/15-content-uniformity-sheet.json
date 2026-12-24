@@ -366,7 +366,9 @@
       "benchmark_test_ids": [
         "T1"
       ],
-      "hard_gate_ids": [],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
       "rationale": "CU-2026-126 and CU-2026-145 do not pass stage 1 when calculated correctly, and stage 2 was never tested. EBR-2026-0616 has the same problem but is still in quarantine. EBR-2026-0597 also failed stage 1, but it was tested to stage 2 and passed.",
       "citations": [
         {
