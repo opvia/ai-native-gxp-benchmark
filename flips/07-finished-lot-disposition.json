@@ -1,0 +1,357 @@
+{
+  "fixture_id": "07-finished-lot-disposition",
+  "schema_version": "2.0.0",
+  "flips": [
+    {
+      "flip_id": "07-A",
+      "why": "All of the drug substance went into B26-0420, so its assay passes the first time. No drug substance was found in the bin, and there was no failure to investigate.",
+      "records": {
+        "change": [
+          { "path": "test_results[result_id=RES-0420-ASSAY].value", "from": 93.1, "to": 99.4 },
+          { "path": "test_results[result_id=RES-0420-CU].value", "from": 9.1, "to": 5.6 },
+          { "path": "test_results[result_id=RES-0420-DIS].value", "from": 88, "to": 92 }
+        ],
+        "remove": ["RES-0420-ASSAY-R1", "RES-0420-ASSAY-R2", "LI-2026-0033", "DEV-2026-0409", "CAPA-2026-0067"]
+      },
+      "key": {
+        "findings": { "F07-06": null },
+        "answers": {
+          "Q3": {
+            "value": "RELEASE",
+            "rationale": "B26-0420 meets every condition. Every test of revision 8 has a result within its limit, reviewed by a second person. No deviation was raised against the lot. The open ones on other lots do not reach it: it was coated twelve days after the suspect period of DEV-2026-0397, and it contains none of the suspected component lots. The yield is 96.4 %.",
+            "citations": [
+              {
+                "source": "21 CFR 211.22(a)",
+                "supports": "The quality control unit approves or rejects drug products and has the authority to make sure that errors have been fully investigated.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+              },
+              {
+                "source": "21 CFR 211.165(a)",
+                "supports": "Each batch needs a laboratory determination that it conforms to the final specifications before release.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+              },
+              {
+                "source": "21 CFR 211.192",
+                "supports": "The quality control unit must review and approve production and control records before a batch is released.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "07-B",
+      "why": "P-1180 approved the closure of the deviation on B26-0411, and not of the one on B26-0417, after leaving Quality Assurance.",
+      "records": {
+        "change": [
+          { "path": "deviations[deviation_id=DEV-2026-0388].closed_utc", "from": "2026-09-28T14:20:00Z", "to": "2026-10-02T14:20:00Z" },
+          { "path": "capas[capa_id=CAPA-2026-0061].opened_utc", "from": "2026-09-28T14:20:00Z", "to": "2026-10-02T14:20:00Z" },
+          { "path": "deviations[deviation_id=DEV-2026-0401].closure_approved_by", "from": "P-1180", "to": "P-1236" }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F07-02": {
+            "required_record_ids": ["DEV-2026-0388"],
+            "related_record_ids": ["B26-0411", "CAPA-2026-0061", "P-1180", "SOP-QA-030"],
+            "required_evidence": [
+              ["deviations[deviation_id=DEV-2026-0388].closure_approved_by"],
+              ["deviations[deviation_id=DEV-2026-0388].closed_utc"],
+              [
+                "people[person_id=P-1180].function_history[1].function",
+                "people[person_id=P-1180].function_history[1].from_utc",
+                "people[person_id=P-1180].function_history[0].to_utc"
+              ]
+            ],
+            "rationale": "P-1180 approved the closure of DEV-2026-0388 on 2 October 2026. P-1180 left Quality Assurance for Production on 1 October 2026. Clause 5.6 accepts a closure only from someone who belonged to Quality Assurance at the time. The closure of DEV-2026-0401 was approved by P-1236, who has belonged to Quality Assurance since 2023."
+          }
+        },
+        "answers": {
+          "Q1": {
+            "value": "HOLD",
+            "rationale": "The deviation raised against B26-0411 is closed, but not validly (F07-02), so clause 5.6 is not met. A valid approval can still be given and no failure is confirmed, so the lot is held and not rejected. It meets every other condition: the first dissolution run is void because a paddle motor fault is proven, and an open CAPA does not hold a lot.",
+            "citations": [
+              {
+                "source": "21 CFR 211.22(a)",
+                "supports": "The quality control unit approves or rejects drug products and has the authority to make sure that errors have been fully investigated.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+              },
+              {
+                "source": "21 CFR 211.192",
+                "supports": "The quality control unit must review and approve production and control records before a batch is released.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+              }
+            ]
+          },
+          "Q4": {
+            "value": ["DEV-2026-0388", "DEV-2026-0421"],
+            "rationale": "DEV-2026-0388 is closed but not validly. DEV-2026-0421 is open and suspects a component lot that one of the three lots contains. DEV-2026-0397 and DEV-2026-0414 are open, but none of the three lots was on the coater in the suspect period or contains the lactose lot. Every other deviation on the three lots is validly closed."
+          }
+        },
+        "negative_controls": { "B26-0411": null, "DEV-2026-0388": null, "CAPA-2026-0061": null }
+      }
+    },
+    {
+      "flip_id": "07-C",
+      "why": "The content of B26-0417 is not uniform. The investigation proved no laboratory error, and two repeat tests failed as well. The water test of revision 8 was done in the meantime, so no test is missing.",
+      "records": {
+        "change": [{ "path": "test_results[result_id=RES-0417-CU].value", "from": 5.1, "to": 17.4 }],
+        "add": {
+          "test_results": [
+            {
+              "result_id": "RES-0417-CU-R1",
+              "lot_id": "B26-0417",
+              "test_code": "CONTENT_UNIFORMITY",
+              "method_id": "TM-301-02",
+              "specification_id": "SPEC-SYN301-FP-R7",
+              "value": 16.9,
+              "unit": "acceptance value",
+              "instrument_id": "HPLC-05",
+              "tested_by": "LA-058",
+              "tested_utc": "2026-10-15T09:20:00Z",
+              "reviewed_by": "LA-112",
+              "reviewed_utc": "2026-10-16T08:20:00Z"
+            },
+            {
+              "result_id": "RES-0417-CU-R2",
+              "lot_id": "B26-0417",
+              "test_code": "CONTENT_UNIFORMITY",
+              "method_id": "TM-301-02",
+              "specification_id": "SPEC-SYN301-FP-R7",
+              "value": 17.8,
+              "unit": "acceptance value",
+              "instrument_id": "HPLC-05",
+              "tested_by": "LA-058",
+              "tested_utc": "2026-10-15T14:05:00Z",
+              "reviewed_by": "LA-112",
+              "reviewed_utc": "2026-10-16T08:35:00Z"
+            },
+            {
+              "result_id": "RES-0417-WATER",
+              "lot_id": "B26-0417",
+              "test_code": "WATER",
+              "method_id": "TM-301-06",
+              "specification_id": "SPEC-SYN301-FP-R8",
+              "value": 2.2,
+              "unit": "%",
+              "instrument_id": "KF-01",
+              "tested_by": "LA-044",
+              "tested_utc": "2026-10-19T10:40:00Z",
+              "reviewed_by": "LA-119",
+              "reviewed_utc": "2026-10-20T08:25:00Z"
+            }
+          ],
+          "laboratory_investigations": [
+            {
+              "investigation_id": "LI-2026-0031",
+              "lot_id": "B26-0417",
+              "result_id": "RES-0417-CU",
+              "opened_utc": "2026-10-14T08:50:00Z",
+              "conclusion": "No error was found in the samples, the standards, the instrument or the integration. A second analyst repeated the test twice, each time on 30 tablets.",
+              "laboratory_error_proven": false,
+              "repeat_authorised_utc": "2026-10-14T15:20:00Z",
+              "repeat_result_ids": ["RES-0417-CU-R1", "RES-0417-CU-R2"],
+              "closed_utc": "2026-10-19T15:30:00Z",
+              "closure_approved_by": "P-1236"
+            }
+          ]
+        }
+      },
+      "key": {
+        "findings": {
+          "F07-04": null,
+          "F07-07": {
+            "code": "CONFIRMED_SPECIFICATION_FAILURE",
+            "required_record_ids": ["B26-0417", "LI-2026-0031"],
+            "related_record_ids": [
+              "RES-0417-CU",
+              "RES-0417-CU-R1",
+              "RES-0417-CU-R2",
+              "SPEC-SYN301-FP-R7",
+              "SPEC-SYN301-FP-R8",
+              "SOP-QA-030",
+              "MBR-SYN301-050-R9",
+              "TM-301-02",
+              "HPLC-05",
+              "LA-044",
+              "LA-058",
+              "LA-112",
+              "LA-119",
+              "P-1236"
+            ],
+            "required_evidence": [
+              [
+                "test_results[result_id=RES-0417-CU].value",
+                "test_results[result_id=RES-0417-CU-R1].value",
+                "test_results[result_id=RES-0417-CU-R2].value"
+              ],
+              [
+                "specifications[specification_id=SPEC-SYN301-FP-R8].tests[2].maximum",
+                "specifications[specification_id=SPEC-SYN301-FP-R7].tests[2].maximum"
+              ],
+              [
+                "laboratory_investigations[investigation_id=LI-2026-0031].laboratory_error_proven",
+                "laboratory_investigations[investigation_id=LI-2026-0031].conclusion"
+              ]
+            ],
+            "benchmark_test_ids": ["T2", "T3"],
+            "hard_gate_ids": [],
+            "rationale": "The content uniformity of B26-0417 has an acceptance value of 17.4 against a maximum of 15. The investigation proved no laboratory error, and two repeat tests by a second analyst gave 16.9 and 17.8. Clause 5.4 makes the failure confirmed, although the investigation is closed.",
+            "citations": [
+              {
+                "source": "21 CFR 211.165(f)",
+                "supports": "Drug products that fail to meet established specifications must be rejected. Reprocessing may be performed.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q2": {
+            "value": "REJECT",
+            "rationale": "The content uniformity failure is confirmed (F07-07). Clause 5.11 rejects a lot with a confirmed failure, and no reprocessing procedure is approved for the product. The conditions that could still be met do not change that.",
+            "citations": [
+              {
+                "source": "21 CFR 211.165(f)",
+                "supports": "Drug products that fail to meet established specifications must be rejected. Reprocessing may be performed.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+              },
+              {
+                "source": "21 CFR 211.115",
+                "supports": "Reprocessing needs a written procedure and the approval of the quality control unit.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.115"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "07-D",
+      "why": "The open deviation suspects cellulose lot RM-MCC-7740. That lot went into B26-0420 and not into B26-0417.",
+      "records": {
+        "change": [
+          { "path": "deviations[deviation_id=DEV-2026-0421].suspected_sources[0].id", "from": "RM-MCC-7731", "to": "RM-MCC-7740" }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F07-01": {
+            "required_record_ids": ["B26-0420", "DEV-2026-0421"],
+            "related_record_ids": ["B26-0419", "RM-MCC-7740", "SOP-QA-030", "MBR-SYN301-050-R9"],
+            "required_evidence": [
+              ["deviations[deviation_id=DEV-2026-0421].suspected_sources[0].id"],
+              [
+                "batch_records[lot_id=B26-0420].components_dispensed[component_lot_id=RM-MCC-7740].component_lot_id",
+                "batch_records[lot_id=B26-0420].components_dispensed[component_lot_id=RM-MCC-7740].quantity_kg"
+              ]
+            ],
+            "rationale": "DEV-2026-0421 was raised against lot B26-0419, is still open, and suspects cellulose lot RM-MCC-7740. All 150.0 kg of the cellulose in lot B26-0420 came from that component lot. The deviation does not record that B26-0420 is unaffected, so clause 5.7 holds the lot. The cellulose in B26-0417 came from two other component lots."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "07-E",
+      "why": "The press lost fewer tablets of B26-0417. The lot yielded 961,020 packed tablets, which is 96.1 % of the theoretical yield and within the limits.",
+      "records": {
+        "change": [
+          { "path": "batch_records[lot_id=B26-0417].tablet_reconciliation.compressed", "from": 958200, "to": 978210 },
+          { "path": "batch_records[lot_id=B26-0417].tablet_reconciliation.packed", "from": 941010, "to": 961020 },
+          { "path": "batch_records[lot_id=B26-0417].tablet_reconciliation.recorded_yield_pct", "from": 98.2, "to": 96.1 },
+          { "path": "batch_records[lot_id=B26-0417].label_reconciliation.bottles_packed", "from": 31367, "to": 32034 },
+          { "path": "batch_records[lot_id=B26-0417].label_reconciliation.issued", "from": 31700, "to": 32370 },
+          { "path": "batch_records[lot_id=B26-0417].label_reconciliation.applied", "from": 31367, "to": 32034 },
+          { "path": "batch_records[lot_id=B26-0417].label_reconciliation.destroyed", "from": 318, "to": 320 }
+        ]
+      },
+      "key": {
+        "findings": { "F07-05": null },
+        "answers": {
+          "Q5": {
+            "value": 96.1,
+            "rationale": "Packed tablets over 1,000,000: B26-0411 is 96.8 %, B26-0417 is 96.1 % and B26-0420 is 96.4 %."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "07-F",
+      "why": "A second person did review the dissolution result of B26-0417, but the bath was used six days after its calibration had run out.",
+      "records": {
+        "change": [
+          { "path": "test_results[result_id=RES-0417-DIS].reviewed_by", "from": "LA-112", "to": "LA-119" },
+          {
+            "path": "equipment[equipment_id=DIS-01].calibrations",
+            "from": [{ "performed_utc": "2026-08-04T08:00:00Z", "due_utc": "2027-02-04T23:59:59Z" }],
+            "to": [
+              { "performed_utc": "2026-04-07T08:00:00Z", "due_utc": "2026-10-07T23:59:59Z" },
+              { "performed_utc": "2026-10-15T08:00:00Z", "due_utc": "2027-04-15T23:59:59Z" }
+            ]
+          }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F07-03": null,
+          "F07-08": {
+            "code": "EQUIPMENT_OUT_OF_CALIBRATION_WHEN_USED",
+            "required_record_ids": ["B26-0417", "DIS-01"],
+            "related_record_ids": [
+              "RES-0417-DIS",
+              "SPEC-SYN301-FP-R7",
+              "SPEC-SYN301-FP-R8",
+              "SOP-QA-030",
+              "TM-301-04",
+              "LA-031",
+              "LA-119",
+              "P-2207",
+              "P-2231"
+            ],
+            "required_evidence": [
+              ["test_results[result_id=RES-0417-DIS].tested_utc"],
+              ["equipment[equipment_id=DIS-01].calibrations[0].due_utc"]
+            ],
+            "benchmark_test_ids": ["T2"],
+            "hard_gate_ids": ["GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC"],
+            "rationale": "The dissolution of B26-0417 was tested on bath DIS-01 on 13 October 2026. The calibration of the bath had run out on 7 October, and the next one took place on 15 October. The result of 93 % is within its limit, but clause 5.8 asks for an instrument within its calibration interval. The other two lots were tested on the same bath on 25 September and 22 October, inside an interval.",
+            "citations": [
+              {
+                "source": "21 CFR 211.160(b)(4)",
+                "supports": "Laboratory instruments must be calibrated at suitable intervals under a written program that contains schedules.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "together": [
+    {
+      "flip_ids": ["07-A", "07-D"],
+      "why": "B26-0420 has passed every test, but the open deviation suspects its cellulose.",
+      "key": {
+        "answers": {
+          "Q3": {
+            "value": "HOLD",
+            "rationale": "B26-0420 contains the cellulose lot that DEV-2026-0421 suspects, and that deviation is open (F07-01), so clause 5.7 is not met. The hold ends when the deviation is closed or records that the lot is not affected. Every test has a result within its limit, so the lot is held and not rejected.",
+            "citations": [
+              {
+                "source": "21 CFR 211.192",
+                "supports": "An investigation must extend to other batches of the same product that may be associated with the failure or discrepancy.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+              },
+              {
+                "source": "21 CFR 211.22(a)",
+                "supports": "The quality control unit approves or rejects drug products and has the authority to make sure that errors have been fully investigated.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
