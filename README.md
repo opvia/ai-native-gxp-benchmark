@@ -20,7 +20,7 @@ It cannot tell you:
 - **How a product is built.** The harness sees only a file of answers. A chatbot with the records pasted in is graded exactly like a product connected to every system on site. Good output is necessary for a tier and never proves one.
 - **What a product allows.** Spotting an AI's signature in a test record does not show that the product stops its own AI from signing.
 - **How it copes with your records.** These are invented, tidy and few. Yours may be scans, handwriting and exports that disagree.
-- **Whether anything is validated or compliant.** Nothing here shows that. `regulatory_basis` in [`rubric.json`](rubric.json) says what our sources do not cover, including the EU's draft annex on AI.
+- **Whether anything is validated or compliant.** Nothing here shows that. `regulatory_basis` in [`rubric.json`](rubric.json) lists the limits of our sources, and says why no test rests on the EU's draft annex on AI.
 
 The answers are public, so a score on the published scenarios proves little. Use a private variant.
 
