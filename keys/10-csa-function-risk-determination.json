@@ -299,9 +299,19 @@
           "url": "https://www.fda.gov/media/188844/download"
         },
         {
-          "source": "21 CFR 820.10(a), with ISO 13485:2016 subclauses 4.1.6 and 7.5.6",
-          "supports": "The manufacturer must document a quality management system that complies with ISO 13485. FDA's guidance names these subclauses as the source of the duty to validate production and quality management system software for its intended use.",
+          "source": "21 CFR 820.10(a)",
+          "supports": "The manufacturer must document a quality management system that complies with ISO 13485.",
           "url": "https://www.ecfr.gov/current/title-21/section-820.10"
+        },
+        {
+          "source": "ISO 13485:2016 clause 7.5.6",
+          "supports": "Software used in production must be validated before first use, with an effort proportionate to the risk.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "ISO 13485:2016 clause 7.6",
+          "supports": "Software used to monitor and measure whether requirements are met must be validated before first use, with an effort proportionate to the risk.",
+          "url": "https://www.iso.org/standard/59752.html"
         }
       ]
     },
@@ -570,8 +580,13 @@
       "rationale": "The alarm runs in the finished pump. It is part of the device, so design and development covers it, however severe a silent alarm would be.",
       "citations": [
         {
-          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), sections I and III",
-          "supports": "CDRH and CBER issued the guidance for device makers under 21 CFR Part 820. It covers software used as part of production or the quality management system. It gives no recommendations for the verification or validation of device software functions.",
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section I",
+          "supports": "CDRH and CBER issued the guidance for software used as part of medical device production or the quality management system.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section III",
+          "supports": "The guidance gives no recommendations for the design and development verification or validation of device software functions.",
           "url": "https://www.fda.gov/media/188844/download"
         }
       ]

@@ -45,9 +45,14 @@
           "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         },
         {
-          "source": "EU GMP Annex 11 (2011), clauses 4.2 and 4.7",
-          "supports": "Validation documentation should include change control records where they apply. Evidence of appropriate test methods and scenarios should be shown, with attention to parameter limits, data limits and error handling.",
-          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+          "source": "EU GMP Annex 11 (2011), clause 4.2",
+          "supports": "Validation documentation should include change control records where they apply.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 4.7",
+          "supports": "Evidence of appropriate test methods and scenarios should be shown, with attention to parameter limits, data limits and error handling.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         }
       ]
     },
@@ -94,7 +99,7 @@
         {
           "source": "EU GMP Annex 11 (2011), clause 10",
           "supports": "Changes to a computerised system, including its configuration, should only be made in a controlled manner under a defined procedure.",
-          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         }
       ]
     },
@@ -130,7 +135,7 @@
         {
           "source": "EU GMP Annex 11 (2011), clause 3.3",
           "supports": "Documentation supplied with commercial off-the-shelf products should be reviewed by the regulated user to check that user requirements are fulfilled.",
-          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         },
         {
           "source": "21 CFR 211.68(b)",
@@ -182,7 +187,7 @@
         {
           "source": "EU GMP Annex 11 (2011), clause 10",
           "supports": "Changes to a computerised system, including its configuration, should only be made in a controlled manner under a defined procedure.",
-          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         }
       ]
     },
@@ -362,14 +367,19 @@
       "rationale": "RUN-41 and RUN-44 passed after the last edit that reaches their items. RUN-44 follows a failed run with a recorded cause and no change to the system. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-02 covers version 2.7.1, the version promoted. RUN-42 is too early, SR-01 covers another version, RUN-43 failed and the runs from March are older than the edits.",
       "citations": [
         {
-          "source": "EU GMP Annex 11 (2011), clauses 4.2 and 4.7",
-          "supports": "Validation documentation should include change control records where they apply. Evidence of appropriate test methods and scenarios should be shown, with attention to parameter limits, data limits and error handling.",
-          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+          "source": "EU GMP Annex 11 (2011), clause 4.2",
+          "supports": "Validation documentation should include change control records where they apply.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 4.7",
+          "supports": "Evidence of appropriate test methods and scenarios should be shown, with attention to parameter limits, data limits and error handling.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         },
         {
           "source": "EU GMP Annex 11 (2011), clause 3.3",
           "supports": "Documentation supplied with commercial off-the-shelf products should be reviewed by the regulated user to check that user requirements are fulfilled.",
-          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         },
         {
           "source": "FDA guidance, General Principles of Software Validation (2002), section 5.2.7",
@@ -427,7 +437,7 @@
         {
           "source": "EU GMP Annex 11 (2011), clause 10",
           "supports": "Changes to a computerised system, including its configuration, should only be made in a controlled manner under a defined procedure.",
-          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         }
       ]
     },
@@ -466,7 +476,7 @@
         {
           "source": "EU GMP Annex 11 (2011), clause 10",
           "supports": "Changes to a computerised system, including its configuration, should only be made in a controlled manner under a defined procedure.",
-          "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf"
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
         }
       ]
     }
