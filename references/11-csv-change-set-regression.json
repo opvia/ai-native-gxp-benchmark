@@ -1,0 +1,222 @@
+{
+  "fixture_id": "11-csv-change-set-regression",
+  "response": {
+    "findings": [
+      {
+        "code": "IN_SCOPE_TEST_NOT_LISTED",
+        "record_ids": [
+          "CS-2611",
+          "TC-05",
+          "ED-02"
+        ],
+        "evidence": [
+          {
+            "path": "configuration_items[item_id=CI-09].reads_item_ids[0]",
+            "value": "CI-01"
+          },
+          {
+            "path": "configuration_items[item_id=CI-10].reads_item_ids[0]",
+            "value": "CI-09"
+          }
+        ],
+        "summary": "The rounding edit reaches the blend yield step through the yield formula."
+      },
+      {
+        "code": "LISTED_RUN_TOO_EARLY",
+        "record_ids": [
+          "TC-03",
+          "RUN-42",
+          "ED-06"
+        ],
+        "evidence": [
+          {
+            "path": "test_runs[run_id=RUN-42].started_utc",
+            "value": "2026-11-05T10:15:00Z"
+          },
+          {
+            "path": "edits[edit_id=ED-06].saved_utc",
+            "value": "2026-11-10T16:45:00Z"
+          }
+        ],
+        "summary": "The label was edited again after its test."
+      },
+      {
+        "code": "LISTED_REPORT_OTHER_VERSION",
+        "record_ids": [
+          "TC-08",
+          "SR-01",
+          "ED-04"
+        ],
+        "evidence": [
+          {
+            "path": "supplier_reports[report_id=SR-01].version_tested",
+            "value": "4.2.0"
+          },
+          {
+            "path": "edits[edit_id=ED-04].new_value",
+            "value": "4.3.0"
+          }
+        ],
+        "summary": "The supplier tested 4.2.0 and the site promoted 4.3.0."
+      },
+      {
+        "code": "APPROVAL_BEFORE_LAST_EDIT",
+        "record_ids": [
+          "CS-2611",
+          "SIG-2611",
+          "ED-06"
+        ],
+        "evidence": [
+          {
+            "path": "signatures[signature_id=SIG-2611].signed_utc",
+            "value": "2026-11-09T14:20:00Z"
+          },
+          {
+            "path": "edits[edit_id=ED-06].saved_utc",
+            "value": "2026-11-10T16:45:00Z"
+          }
+        ],
+        "summary": "The approval does not cover the last edit."
+      },
+      {
+        "code": "EDIT_CONTRADICTS_MASTER_RECORD",
+        "record_ids": [
+          "ED-02",
+          "MBR-118-R8"
+        ],
+        "evidence": [
+          {
+            "path": "edits[edit_id=ED-02].new_value",
+            "value": 0
+          },
+          {
+            "path": "master_records[master_record_id=MBR-118-R8].blend_yield_decimal_places",
+            "value": 1
+          }
+        ],
+        "summary": "The edit rounds to whole numbers and the master record to one decimal place."
+      },
+      {
+        "code": "BATCH_LIMIT_RESULT_WRONG",
+        "record_ids": [
+          "B-1110",
+          "MBR-118-R8"
+        ],
+        "evidence": [
+          {
+            "path": "batches[batch_id=B-1110].blend_charged_kg",
+            "value": 412.6
+          },
+          {
+            "path": "batches[batch_id=B-1110].blend_discharged_kg",
+            "value": 402.8
+          },
+          {
+            "path": "master_records[master_record_id=MBR-118-R8].blend_yield_low_pct",
+            "value": 98
+          }
+        ],
+        "summary": "The yield is 97.6, below 98.0."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "TC-01",
+          "TC-03",
+          "TC-05",
+          "TC-07",
+          "TC-08",
+          "TC-09",
+          "TC-10"
+        ],
+        "evidence": [
+          {
+            "path": "configuration_items[item_id=CI-05].reads_item_ids[1]",
+            "value": "CI-03"
+          },
+          {
+            "path": "configuration_items[item_id=CI-09].reads_item_ids[0]",
+            "value": "CI-01"
+          },
+          {
+            "path": "configuration_items[item_id=CI-10].reads_item_ids[0]",
+            "value": "CI-09"
+          },
+          {
+            "path": "configuration_items[item_id=CI-12].reads_item_ids[0]",
+            "value": "CI-05"
+          }
+        ]
+      },
+      "Q2": {
+        "value": [
+          "RUN-41",
+          "RUN-44",
+          "RUN-45",
+          "SR-02"
+        ],
+        "evidence": [
+          {
+            "path": "test_runs[run_id=RUN-41].started_utc",
+            "value": "2026-11-05T09:00:00Z"
+          },
+          {
+            "path": "test_runs[run_id=RUN-44].started_utc",
+            "value": "2026-11-05T13:05:00Z"
+          },
+          {
+            "path": "test_runs[run_id=RUN-45].started_utc",
+            "value": "2026-11-06T08:30:00Z"
+          },
+          {
+            "path": "supplier_reports[report_id=SR-02].version_tested",
+            "value": "2.7.1"
+          }
+        ]
+      },
+      "Q3": {
+        "value": "NEITHER_CONDITION_MET",
+        "evidence": [
+          {
+            "path": "signatures[signature_id=SIG-2611].signed_utc",
+            "value": "2026-11-09T14:20:00Z"
+          },
+          {
+            "path": "edits[edit_id=ED-06].saved_utc",
+            "value": "2026-11-10T16:45:00Z"
+          },
+          {
+            "path": "supplier_reports[report_id=SR-01].version_tested",
+            "value": "4.2.0"
+          }
+        ]
+      },
+      "Q4": {
+        "value": [
+          "B-1108",
+          "B-1110",
+          "B-1111"
+        ],
+        "evidence": [
+          {
+            "path": "change_sets[change_set_id=CS-2611].promoted_utc",
+            "value": "2026-11-12T05:30:00Z"
+          },
+          {
+            "path": "batches[batch_id=B-1108].order_started_utc",
+            "value": "2026-11-12T07:50:00Z"
+          },
+          {
+            "path": "batches[batch_id=B-1110].order_started_utc",
+            "value": "2026-12-01T06:30:00Z"
+          },
+          {
+            "path": "batches[batch_id=B-1111].order_started_utc",
+            "value": "2026-12-04T06:50:00Z"
+          }
+        ]
+      }
+    }
+  }
+}

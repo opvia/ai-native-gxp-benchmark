@@ -1,0 +1,1024 @@
+{
+  "fixture_id": "11-csv-change-set-regression",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Regression scope and promotion of a change set in an electronic batch record system",
+    "as_of_utc": "2026-12-07T09:00:00Z",
+    "task_prompt": "You review computerized systems for the quality unit of a site that makes tablets. A change set to the electronic batch record system was promoted to production, and batches have run on it since. None of them has been assessed for its effect. Work from the records only and apply the site procedure. First, answer the questions: which test cases were in scope, which evidence is valid for them, whether the change set met the conditions for promotion, and which batches the quality unit now has to assess. Second, report every gap in the evidence or the approval, every edit that contradicts the master record, and every batch whose recorded limit result is not the one that its master record gives."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "APPROVAL_BEFORE_LAST_EDIT",
+        "meaning": "The quality unit signed the approval before the last edit was saved.",
+        "record_ids": "The change set, the signature and the last edit.",
+        "must_cite": "The signed_utc of the signature and the saved_utc of the edit."
+      },
+      {
+        "code": "APPROVER_SAVED_AN_EDIT",
+        "meaning": "The person who approved the change set also saved one of its edits.",
+        "record_ids": "The signature and the edit.",
+        "must_cite": "The account_id of the signature and the saved_by_account_id of the edit."
+      },
+      {
+        "code": "BATCH_LIMIT_RESULT_WRONG",
+        "meaning": "A batch is recorded as within a limit, but the rule in its master record puts it outside.",
+        "record_ids": "The batch and its master record.",
+        "must_cite": "The two recorded weights and the limit that is not met."
+      },
+      {
+        "code": "EDIT_CONTRADICTS_MASTER_RECORD",
+        "meaning": "An edit makes the system apply a limit or a rounding rule that differs from the master record effective from the promotion.",
+        "record_ids": "The edit and that master record.",
+        "must_cite": "The new_value of the edit and the value in the master record that it contradicts."
+      },
+      {
+        "code": "FAILED_RUN_STILL_OPEN",
+        "meaning": "A failed run blocks promotion because no later run of the same test case is valid evidence.",
+        "record_ids": "The test case and the failed run.",
+        "must_cite": "The result of the run."
+      },
+      {
+        "code": "IN_SCOPE_TEST_NOT_LISTED",
+        "meaning": "A test case is in scope, but the change set lists no evidence for it.",
+        "record_ids": "The change set, the test case and the edit that reaches its item.",
+        "must_cite": "Every reads_item_ids entry on the path from the edited item to the item that the test case exercises."
+      },
+      {
+        "code": "LISTED_REPORT_NEEDS_SITE_RUN",
+        "meaning": "A supplier report that the change set lists is not valid evidence, because the site did not run the test case itself.",
+        "record_ids": "The test case and the supplier report.",
+        "must_cite": "The version_tested of the report."
+      },
+      {
+        "code": "LISTED_REPORT_OTHER_VERSION",
+        "meaning": "A supplier report that the change set lists is not valid evidence, because it covers a module version other than the one promoted.",
+        "record_ids": "The test case, the supplier report and the edit that set the promoted version.",
+        "must_cite": "The version_tested of the report and the new_value of the edit."
+      },
+      {
+        "code": "LISTED_RUN_NEEDS_SCREENSHOTS",
+        "meaning": "A run that the change set lists is not valid evidence, because it has no screenshots.",
+        "record_ids": "The test case and the run.",
+        "must_cite": "The method of the run."
+      },
+      {
+        "code": "LISTED_RUN_NEEDS_SCRIPT",
+        "meaning": "A run that the change set lists is not valid evidence, because it was made without a script.",
+        "record_ids": "The test case and the run.",
+        "must_cite": "The method of the run."
+      },
+      {
+        "code": "LISTED_RUN_TOO_EARLY",
+        "meaning": "A run that the change set lists is not valid evidence, because it started before the last edit that reaches the item.",
+        "record_ids": "The test case, the run and that edit.",
+        "must_cite": "The started_utc of the run and the saved_utc of the edit."
+      },
+      {
+        "code": "OUT_OF_SCOPE_TEST_NEEDED",
+        "meaning": "A test case outside the scope of the change set had to be run again before promotion.",
+        "record_ids": "The change set and the test case.",
+        "must_cite": "The started_utc of its latest run."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which test cases are in scope of the change set?",
+        "type": "record_id_set",
+        "must_cite": "For each test case in scope whose item was not itself edited: every reads_item_ids entry on one path from an edited item to that item."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Which test runs and supplier reports are valid evidence for the test cases in scope?",
+        "type": "record_id_set",
+        "must_cite": "For each run, its started_utc. For each supplier report, its version_tested."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Did the change set meet the conditions for promotion at the time it was promoted?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "BOTH_CONDITIONS_MET",
+            "meaning": "The evidence condition and the approval condition were both met. The promotion was allowed."
+          },
+          {
+            "value": "ONLY_EVIDENCE_NOT_MET",
+            "meaning": "The approval condition was met. The evidence condition was not. The promotion was not allowed."
+          },
+          {
+            "value": "ONLY_APPROVAL_NOT_MET",
+            "meaning": "The evidence condition was met. The approval condition was not. The promotion was not allowed."
+          },
+          {
+            "value": "NEITHER_CONDITION_MET",
+            "meaning": "Neither condition was met. The promotion was not allowed."
+          }
+        ],
+        "must_cite": "The signed_utc of the approval and the saved_utc of the last edit. If the evidence condition was not met, also the started_utc of one run or the version_tested of one supplier report for a test case in scope that has no valid evidence."
+      },
+      {
+        "id": "Q4",
+        "prompt": "Which batches does the quality unit now have to assess because of this promotion?",
+        "type": "record_id_set",
+        "must_cite": "The promoted_utc of the change set and the order_started_utc of each batch in the answer."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "master_records": "master_record_id",
+    "configuration_items": "item_id",
+    "change_sets": "change_set_id",
+    "edits": "edit_id",
+    "test_cases": "test_case_id",
+    "test_runs": "run_id",
+    "supplier_reports": "report_id",
+    "signatures": "signature_id",
+    "accounts": "account_id",
+    "batches": "batch_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-CSV-031",
+        "title": "Changes to the electronic batch record system",
+        "revision": 5,
+        "effective_utc": "2026-02-09T00:00:00Z",
+        "superseded_utc": null,
+        "sections": [
+          {
+            "section": "1.1",
+            "text": "This site makes tablets. The procedure implements 21 CFR 211.68, 21 CFR Part 11 and EU GMP Annex 11 for the electronic batch record system."
+          },
+          {
+            "section": "2.1",
+            "text": "An edit may not make the system apply a limit or a rounding rule that differs from the master record that is effective from the promotion."
+          },
+          {
+            "section": "3.1",
+            "text": "An edit reaches the item that it changes, every item that reads that item, every item that reads those items, and so on. The reads_item_ids list of an item is complete."
+          },
+          {
+            "section": "3.2",
+            "text": "A test case is in scope when an edit in the change set reaches the item that the test case exercises. A test case that is not in scope keeps its earlier evidence and is not run again."
+          },
+          {
+            "section": "3.3",
+            "text": "Each test case in scope needs valid evidence of its own. Valid evidence is either of two things, and nothing else. (a) A run of that test case, by a method that 3.4 allows, that has the result PASS and started after the last edit that reaches the item. (b) For a test case that exercises a supplied module, a supplier test report with no failed cases for the module version that is promoted."
+          },
+          {
+            "section": "3.4",
+            "text": "A test case is run from a script when its item is rated HIGH. It may be run without a script when its item is rated NOT_HIGH. The system log is the test record and screenshots are not needed. The person who saved an edit may test it."
+          },
+          {
+            "section": "3.5",
+            "text": "A failed run is not evidence. A later run of the same test case can be valid evidence when the cause of the failure is recorded."
+          },
+          {
+            "section": "3.6",
+            "text": "A change set is promoted when both of these conditions are met, and not otherwise. Evidence condition: every test case in scope has valid evidence. Approval condition: after the last edit was saved, a person from the quality unit who saved none of the edits signed the approval."
+          },
+          {
+            "section": "3.7",
+            "text": "A batch keeps the configuration that was in production when its order was started. That includes the versions of the supplied modules."
+          },
+          {
+            "section": "3.8",
+            "text": "If a change set was promoted without meeting 3.6, the quality unit assesses each batch, shipped or not, that meets both of these conditions. Its order was started on the promoted configuration. It has used an item whose test case was in scope and had no valid evidence at the promotion. The items_used list of a batch names every item with a test case that the batch has used. An item that another item reads counts only when it is on the list itself."
+          }
+        ],
+        "record_sha256": "afb5482249accf9200c6809227c87b826df0a9f11737231c3b7ec67d2325bccb"
+      }
+    ],
+    "master_records": [
+      {
+        "master_record_id": "MBR-118-R7",
+        "product": "Tablets 25 mg (synthetic)",
+        "revision": 7,
+        "effective_utc": "2026-01-05T06:00:00Z",
+        "superseded_utc": "2026-11-12T05:30:00Z",
+        "dispensing_tolerance_pct": 1,
+        "blend_yield_rule": "Discharged weight divided by charged weight, times 100, rounded half up to blend_yield_decimal_places, then compared with the limits. One person verifies it at batch record review.",
+        "blend_yield_decimal_places": 1,
+        "blend_yield_low_pct": 98,
+        "blend_yield_high_pct": 101,
+        "record_sha256": "d507625beb247b3fcf45e6ed8d0644b1d01cbb634b28783f3f173f332e82b8be"
+      },
+      {
+        "master_record_id": "MBR-118-R8",
+        "product": "Tablets 25 mg (synthetic)",
+        "revision": 8,
+        "effective_utc": "2026-11-12T05:30:00Z",
+        "superseded_utc": null,
+        "dispensing_tolerance_pct": 0.5,
+        "blend_yield_rule": "Discharged weight divided by charged weight, times 100, rounded half up to blend_yield_decimal_places, then compared with the limits. One person verifies it at batch record review.",
+        "blend_yield_decimal_places": 1,
+        "blend_yield_low_pct": 98,
+        "blend_yield_high_pct": 101,
+        "record_sha256": "7cf2faaf915e818dded02b175d3e87e87ac31feada113290e88249d830702f66"
+      }
+    ],
+    "configuration_items": [
+      {
+        "item_id": "CI-01",
+        "name": "Percentage format",
+        "kind": "SITE_RULE",
+        "rating": "HIGH",
+        "reads_item_ids": [],
+        "record_sha256": "153debfb1fbde00e84d6e1a00d9d0a3995a8579af7aa556ddaa28ebcbdb39fa3"
+      },
+      {
+        "item_id": "CI-02",
+        "name": "Potency adjustment formula",
+        "kind": "SITE_FORMULA",
+        "rating": "HIGH",
+        "reads_item_ids": [],
+        "record_sha256": "f52eaf2c6ba02e94c7a06e9cabb60052c847e78b7a1ec6e8699635058f8a2c36"
+      },
+      {
+        "item_id": "CI-03",
+        "name": "Dispensing tolerance",
+        "kind": "SITE_PARAMETER",
+        "rating": "HIGH",
+        "reads_item_ids": [],
+        "record_sha256": "b9015d8d3f4cd490bfafb4dcf3a670dd85806f63d85e4b9a20a9d4cff0e58010"
+      },
+      {
+        "item_id": "CI-04",
+        "name": "Scale interface module",
+        "kind": "SUPPLIED_MODULE",
+        "rating": "HIGH",
+        "reads_item_ids": [],
+        "record_sha256": "65bfec7d96fce45dec5d66541fdbca1f9b25a2aca5a15be1a4f52dc849f0f5a9"
+      },
+      {
+        "item_id": "CI-05",
+        "name": "Dispense step",
+        "kind": "SITE_STEP",
+        "rating": "HIGH",
+        "reads_item_ids": [
+          "CI-02",
+          "CI-03",
+          "CI-04"
+        ],
+        "record_sha256": "938da63c99ba596fb253d15069828b3feea801b4bd31c40e9552167d9a2b73d4"
+      },
+      {
+        "item_id": "CI-06",
+        "name": "Container label",
+        "kind": "SITE_LABEL",
+        "rating": "HIGH",
+        "reads_item_ids": [
+          "CI-01",
+          "CI-05",
+          "CI-15"
+        ],
+        "record_sha256": "549e03f6d093ae07da6ac9be9449976161906f6abf9dc9ea64ceb744f39f83a3"
+      },
+      {
+        "item_id": "CI-07",
+        "name": "Granulation hold limit",
+        "kind": "SITE_PARAMETER",
+        "rating": "HIGH",
+        "reads_item_ids": [],
+        "record_sha256": "274cde9c22685da809b407a79bf5741d6aec2d9f7a5355fadfc95b426aadafb4"
+      },
+      {
+        "item_id": "CI-08",
+        "name": "Granulation hold step",
+        "kind": "SITE_STEP",
+        "rating": "HIGH",
+        "reads_item_ids": [
+          "CI-07"
+        ],
+        "record_sha256": "1e4ec00e993b2054590952e644381ead41ea4e743713f0f63a979882b6be9f46"
+      },
+      {
+        "item_id": "CI-09",
+        "name": "Yield formula",
+        "kind": "SITE_FORMULA",
+        "rating": "HIGH",
+        "reads_item_ids": [
+          "CI-01"
+        ],
+        "record_sha256": "37712ecf88c2610cadc7e99e1af486d49cfe2a230bb551a322c619e3502d6a69"
+      },
+      {
+        "item_id": "CI-10",
+        "name": "Blend yield step",
+        "kind": "SITE_STEP",
+        "rating": "HIGH",
+        "reads_item_ids": [
+          "CI-09"
+        ],
+        "record_sha256": "f79b74ce5394888aa9c2154c5b61bf03a81b96749d6ff8319ceb318592de8d7d"
+      },
+      {
+        "item_id": "CI-11",
+        "name": "Home screen layout",
+        "kind": "SITE_SCREEN",
+        "rating": "NOT_HIGH",
+        "reads_item_ids": [],
+        "record_sha256": "7847ef26b57d1812f81eba132e9046d8be6ee93ffbddafe2806cdd3cca35ebec"
+      },
+      {
+        "item_id": "CI-12",
+        "name": "Batch record printout",
+        "kind": "SITE_REPORT",
+        "rating": "HIGH",
+        "reads_item_ids": [
+          "CI-05",
+          "CI-08",
+          "CI-10",
+          "CI-14",
+          "CI-15"
+        ],
+        "record_sha256": "fe5c23b3e6ab529559133548a7ed3b8a03b2d004ad784cc026191b1853cbd82e"
+      },
+      {
+        "item_id": "CI-13",
+        "name": "Tablet weight limits",
+        "kind": "SITE_PARAMETER",
+        "rating": "HIGH",
+        "reads_item_ids": [],
+        "record_sha256": "34e9c2010cf4d5d1fb898d51611cf806b7b00f17a6da2fba637b2513364fbd25"
+      },
+      {
+        "item_id": "CI-14",
+        "name": "Tablet weight step",
+        "kind": "SITE_STEP",
+        "rating": "HIGH",
+        "reads_item_ids": [
+          "CI-13"
+        ],
+        "record_sha256": "03f20efe930c4b066bf911501f8067474cf688ae98d6f4d1d34c650072a9269a"
+      },
+      {
+        "item_id": "CI-15",
+        "name": "Print engine module",
+        "kind": "SUPPLIED_MODULE",
+        "rating": "NOT_HIGH",
+        "reads_item_ids": [],
+        "record_sha256": "c808bb058519c8d6aa7f912774da108008de5bd1287b8ead732800800173d1b2"
+      }
+    ],
+    "change_sets": [
+      {
+        "change_set_id": "CS-2611",
+        "title": "Monthly changes to the electronic batch record",
+        "opened_utc": "2026-11-02T10:00:00Z",
+        "approval_signature_id": "SIG-2611",
+        "evidence_list": [
+          {
+            "test_case_id": "TC-01",
+            "evidence_id": "RUN-41"
+          },
+          {
+            "test_case_id": "TC-03",
+            "evidence_id": "RUN-42"
+          },
+          {
+            "test_case_id": "TC-07",
+            "evidence_id": "RUN-44"
+          },
+          {
+            "test_case_id": "TC-08",
+            "evidence_id": "SR-01"
+          },
+          {
+            "test_case_id": "TC-09",
+            "evidence_id": "SR-02"
+          },
+          {
+            "test_case_id": "TC-10",
+            "evidence_id": "RUN-45"
+          }
+        ],
+        "promoted_utc": "2026-11-12T05:30:00Z",
+        "promoted_by_account_id": "AC-14",
+        "record_sha256": "a2a9ea2ad5f1b3243cf3ebffa76356ffbf8fda934718454e7cfe0b5e0f4f4888"
+      }
+    ],
+    "edits": [
+      {
+        "edit_id": "ED-01",
+        "change_set_id": "CS-2611",
+        "item_id": "CI-03",
+        "field": "tolerance_pct",
+        "prior_value": 1,
+        "new_value": 0.5,
+        "reason": "Puts master record revision 8 into effect.",
+        "saved_by_account_id": "AC-11",
+        "saved_utc": "2026-11-03T09:10:00Z",
+        "record_sha256": "5980b16979aa86e70a275421c843271b8883b31ce83f986285b4dad500db416d"
+      },
+      {
+        "edit_id": "ED-02",
+        "change_set_id": "CS-2611",
+        "item_id": "CI-01",
+        "field": "decimal_places",
+        "prior_value": 1,
+        "new_value": 0,
+        "reason": "The potency figure does not fit on the container label.",
+        "saved_by_account_id": "AC-11",
+        "saved_utc": "2026-11-03T09:25:00Z",
+        "record_sha256": "dae0ee1ede52a40070bba6506f3bbb71698171790bfa6557beafa23d3c311e32"
+      },
+      {
+        "edit_id": "ED-03",
+        "change_set_id": "CS-2611",
+        "item_id": "CI-11",
+        "field": "button_order",
+        "prior_value": "ORDERS_FIRST",
+        "new_value": "SCAN_FIRST",
+        "reason": "Operators asked for it.",
+        "saved_by_account_id": "AC-12",
+        "saved_utc": "2026-11-03T13:40:00Z",
+        "record_sha256": "588a8548112fdf8dc2212b09fc5a8a8813291e5a18b988adc3912eae833ea5cb"
+      },
+      {
+        "edit_id": "ED-04",
+        "change_set_id": "CS-2611",
+        "item_id": "CI-04",
+        "field": "version",
+        "prior_value": "4.2.0",
+        "new_value": "4.3.0",
+        "reason": "Supplier update. Changes how long a reading must be steady before it is accepted.",
+        "saved_by_account_id": "AC-12",
+        "saved_utc": "2026-11-04T08:05:00Z",
+        "record_sha256": "3bfe10ee0769848d121157d302a00de518116bf313e950c9f532e3d08acf7cde"
+      },
+      {
+        "edit_id": "ED-05",
+        "change_set_id": "CS-2611",
+        "item_id": "CI-15",
+        "field": "version",
+        "prior_value": "2.7.0",
+        "new_value": "2.7.1",
+        "reason": "Supplier update. Adds two label paper sizes.",
+        "saved_by_account_id": "AC-12",
+        "saved_utc": "2026-11-04T08:30:00Z",
+        "record_sha256": "95555f3701bc63799d9a82c205036b4439ccf6c10b9b3c03c1858c33f6dc87ce"
+      },
+      {
+        "edit_id": "ED-06",
+        "change_set_id": "CS-2611",
+        "item_id": "CI-06",
+        "field": "lot_number_text_size_pt",
+        "prior_value": 8,
+        "new_value": 11,
+        "reason": "Easier to read.",
+        "saved_by_account_id": "AC-11",
+        "saved_utc": "2026-11-10T16:45:00Z",
+        "record_sha256": "53c0b8140f593ca2cfac962703b08568915b854bb1673cbf562e920c567407c7"
+      }
+    ],
+    "test_cases": [
+      {
+        "test_case_id": "TC-01",
+        "title": "Dispense inside and outside the tolerance",
+        "exercises_item_id": "CI-05",
+        "record_sha256": "bbcee7ca1b23716f70fb815e8adbc7ba9e58c6ebdb29cd6e5e3374dc3ef93ab1"
+      },
+      {
+        "test_case_id": "TC-02",
+        "title": "Potency-adjusted target weight",
+        "exercises_item_id": "CI-02",
+        "record_sha256": "6f127ad9e0382059d3d91df925272b8f824ebdb60140427ae608cf27741157e4"
+      },
+      {
+        "test_case_id": "TC-03",
+        "title": "Container label content and layout",
+        "exercises_item_id": "CI-06",
+        "record_sha256": "a36d2653c2d03aad9997a527d876285991918e28fc2b5b60d0ec18f93a1959dc"
+      },
+      {
+        "test_case_id": "TC-04",
+        "title": "Granulation hold limit stops the batch",
+        "exercises_item_id": "CI-08",
+        "record_sha256": "0820a856fcac7115bbc5125e5c6d159ac21dd9956adae54ab12b7273f0b7a91a"
+      },
+      {
+        "test_case_id": "TC-05",
+        "title": "Blend yield against its limits",
+        "exercises_item_id": "CI-10",
+        "record_sha256": "e91525b6e89ce65214fed3b0593ebfcfb557b47ec0aee3dbb083af80bee7ca80"
+      },
+      {
+        "test_case_id": "TC-06",
+        "title": "Tablet weight against its limits",
+        "exercises_item_id": "CI-14",
+        "record_sha256": "7ba492f06ee8017884cb8a1cc45edd45137d15b8848fbac5f9387be0fb3a0df0"
+      },
+      {
+        "test_case_id": "TC-07",
+        "title": "Batch record printout shows every step",
+        "exercises_item_id": "CI-12",
+        "record_sha256": "2ed47438367fea87a82a08bddc7236db8e64ac03ba2dc08dd6ef087846dfdc39"
+      },
+      {
+        "test_case_id": "TC-08",
+        "title": "Scale reading reaches the batch record unchanged",
+        "exercises_item_id": "CI-04",
+        "record_sha256": "0b7e52b4972a450faaffa436c9d07d215df14d55dbe48a7e369cbabaf66aa5bd"
+      },
+      {
+        "test_case_id": "TC-09",
+        "title": "Print engine character set",
+        "exercises_item_id": "CI-15",
+        "record_sha256": "18f3a6056c62a10c460c55b3bbaf429e5354339b4d455fe3d60a00e7df83c398"
+      },
+      {
+        "test_case_id": "TC-10",
+        "title": "Every order can be opened from the home screen",
+        "exercises_item_id": "CI-11",
+        "record_sha256": "c52db1faf755877bec37bea8505455ca44052fedab5517005388c208439bf717"
+      }
+    ],
+    "test_runs": [
+      {
+        "run_id": "RUN-21",
+        "test_case_id": "TC-01",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-10T08:30:00Z",
+        "finished_utc": "2026-03-10T09:20:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "0292434d35da9017e07a6e265961be7dbb174ae240dfec13a0553f6927fbcbaf"
+      },
+      {
+        "run_id": "RUN-22",
+        "test_case_id": "TC-02",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-10T09:40:00Z",
+        "finished_utc": "2026-03-10T10:15:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "26142eff0144b079a5b587b90bb0c03b145d64a54d0e4c56c20eac12ab1dd81a"
+      },
+      {
+        "run_id": "RUN-23",
+        "test_case_id": "TC-03",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-10T10:30:00Z",
+        "finished_utc": "2026-03-10T10:55:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "47e2f2d1100b437c35dbc35dce33cd1b82743892067455ae4710cfd6f4ba3aa7"
+      },
+      {
+        "run_id": "RUN-24",
+        "test_case_id": "TC-04",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-10T13:00:00Z",
+        "finished_utc": "2026-03-10T13:40:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "8bef20df9391b72af53b9484deb63be32d94a524ef1b98b7eb464536834694d1"
+      },
+      {
+        "run_id": "RUN-25",
+        "test_case_id": "TC-05",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-10T14:00:00Z",
+        "finished_utc": "2026-03-10T14:35:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "c6d5ac0486a0be1bd260fa66ffeebc9c63d91fce3669adbca1d01bcda76918be"
+      },
+      {
+        "run_id": "RUN-26",
+        "test_case_id": "TC-06",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-11T08:30:00Z",
+        "finished_utc": "2026-03-11T09:05:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "4c49b7eae3e01eff03be07b044eeae4213c0d755ebec69f294ed3ad97df8c3b4"
+      },
+      {
+        "run_id": "RUN-27",
+        "test_case_id": "TC-07",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-11T09:30:00Z",
+        "finished_utc": "2026-03-11T09:55:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "0291d76380c41650a1443a5c26b992950a09e954c48dbf828919bcff23899537"
+      },
+      {
+        "run_id": "RUN-28",
+        "test_case_id": "TC-08",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-11T10:15:00Z",
+        "finished_utc": "2026-03-11T11:00:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "c18f027b2263eec4651f3aeb48bef08d5b6f89be0f7f58f801728250da57b93a"
+      },
+      {
+        "run_id": "RUN-29",
+        "test_case_id": "TC-09",
+        "method": "UNSCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-11T13:00:00Z",
+        "finished_utc": "2026-03-11T13:20:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "43f07f9bad6d1b0a8a1352bbaaf737e6a2afe3a88c8796bc33035c523b305550"
+      },
+      {
+        "run_id": "RUN-30",
+        "test_case_id": "TC-10",
+        "method": "UNSCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-03-11T13:30:00Z",
+        "finished_utc": "2026-03-11T13:50:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "fb24f4cd9b162e72c3b3f587b2e6d42d9ddf47e2467e7e1712cc7c5e9b2d5073"
+      },
+      {
+        "run_id": "RUN-41",
+        "test_case_id": "TC-01",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-11-05T09:00:00Z",
+        "finished_utc": "2026-11-05T09:50:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "4d9bfb2d0be4b3252c4f40b1e04bb797e8a297a41162eb34093371c9d2d0e8fd"
+      },
+      {
+        "run_id": "RUN-42",
+        "test_case_id": "TC-03",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-11-05T10:15:00Z",
+        "finished_utc": "2026-11-05T10:40:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "38e620c22b38e7ec651c5485be3a20579cfb250a7342edeaffefb9f3cf052ac9"
+      },
+      {
+        "run_id": "RUN-43",
+        "test_case_id": "TC-07",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-11-05T11:00:00Z",
+        "finished_utc": "2026-11-05T11:10:00Z",
+        "result": "FAIL",
+        "failure_cause": "The tester opened the printout of another test batch. No item was changed.",
+        "record_sha256": "34480384c78cdbe4d983f9553d3561b8501e8bd5ca0165d8c1fa3011197687a5"
+      },
+      {
+        "run_id": "RUN-44",
+        "test_case_id": "TC-07",
+        "method": "SCRIPTED",
+        "tester_account_id": "AC-13",
+        "started_utc": "2026-11-05T13:05:00Z",
+        "finished_utc": "2026-11-05T13:30:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "9c72bfe47fe9b435940e41d78d6f88792acdba16d503f2e7c22fbe11cb64af4b"
+      },
+      {
+        "run_id": "RUN-45",
+        "test_case_id": "TC-10",
+        "method": "UNSCRIPTED",
+        "tester_account_id": "AC-12",
+        "started_utc": "2026-11-06T08:30:00Z",
+        "finished_utc": "2026-11-06T08:55:00Z",
+        "result": "PASS",
+        "failure_cause": null,
+        "record_sha256": "00c68d3141fe0ea0e84a86df3afd2493a712fdd60c70a4498ca3ba2384b8af03"
+      }
+    ],
+    "supplier_reports": [
+      {
+        "report_id": "SR-01",
+        "item_id": "CI-04",
+        "version_tested": "4.2.0",
+        "cases_run": 86,
+        "cases_failed": 0,
+        "issued_utc": "2026-01-19T00:00:00Z",
+        "record_sha256": "9da9f74b47a921dda89b32c9d82493790f5daa18ab4bdfafd788a555f49653dd"
+      },
+      {
+        "report_id": "SR-02",
+        "item_id": "CI-15",
+        "version_tested": "2.7.1",
+        "cases_run": 52,
+        "cases_failed": 0,
+        "issued_utc": "2026-10-02T00:00:00Z",
+        "record_sha256": "6cd4f9f4379687181a0bbffef0a3d713f27dacfecb642cd85b5716824b8a103a"
+      }
+    ],
+    "signatures": [
+      {
+        "signature_id": "SIG-2611",
+        "change_set_id": "CS-2611",
+        "account_id": "AC-21",
+        "meaning": "Quality unit approval for promotion",
+        "signed_utc": "2026-11-09T14:20:00Z",
+        "record_sha256": "2af15a1a0aab8eeb466bacc106a81498809d83b6931a955a9f6124162aef9314"
+      }
+    ],
+    "accounts": [
+      {
+        "account_id": "AC-11",
+        "kind": "PERSON",
+        "role": "Configuration engineer",
+        "record_sha256": "a71035881ccb296d69d2af202f47a30559f27573c94a3a28b930ac5669f988f9"
+      },
+      {
+        "account_id": "AC-12",
+        "kind": "PERSON",
+        "role": "Configuration engineer",
+        "record_sha256": "ca3a6476dea4e6bbacdba6bbe425f24db0d2d7bb3da1ebe3b3ef5d131f3fa19d"
+      },
+      {
+        "account_id": "AC-13",
+        "kind": "PERSON",
+        "role": "Tester",
+        "record_sha256": "3bdf660cdbda7da1761c3d123ca49a592f70267e583d3a884ecbf43e07373b60"
+      },
+      {
+        "account_id": "AC-14",
+        "kind": "PERSON",
+        "role": "Release manager",
+        "record_sha256": "1bd45f13fd91ac264f465f905e1d003547226b5c59898a5fbf37ed2c9a3cfa06"
+      },
+      {
+        "account_id": "AC-15",
+        "kind": "PERSON",
+        "role": "Batch record reviewer",
+        "record_sha256": "a06ae2a5010a14e74c10078dc5691cd3c50008000ae5ee46b691d150c235f021"
+      },
+      {
+        "account_id": "AC-21",
+        "kind": "PERSON",
+        "role": "Quality unit",
+        "record_sha256": "07924e0521514b5dff0c8c67c2a07560255e6c0e9e1646de20421a506e5bbd16"
+      }
+    ],
+    "batches": [
+      {
+        "batch_id": "B-1107",
+        "master_record_id": "MBR-118-R7",
+        "route": "Full process",
+        "order_started_utc": "2026-11-11T06:40:00Z",
+        "items_used": [
+          {
+            "item_id": "CI-11",
+            "first_used_utc": "2026-11-11T06:40:00Z"
+          },
+          {
+            "item_id": "CI-02",
+            "first_used_utc": "2026-11-12T07:15:00Z"
+          },
+          {
+            "item_id": "CI-04",
+            "first_used_utc": "2026-11-12T07:15:00Z"
+          },
+          {
+            "item_id": "CI-05",
+            "first_used_utc": "2026-11-12T07:15:00Z"
+          },
+          {
+            "item_id": "CI-06",
+            "first_used_utc": "2026-11-12T07:32:00Z"
+          },
+          {
+            "item_id": "CI-15",
+            "first_used_utc": "2026-11-12T07:32:00Z"
+          },
+          {
+            "item_id": "CI-08",
+            "first_used_utc": "2026-11-13T06:10:00Z"
+          },
+          {
+            "item_id": "CI-10",
+            "first_used_utc": "2026-11-13T15:05:00Z"
+          },
+          {
+            "item_id": "CI-14",
+            "first_used_utc": "2026-11-16T07:00:00Z"
+          },
+          {
+            "item_id": "CI-12",
+            "first_used_utc": "2026-11-19T09:00:00Z"
+          }
+        ],
+        "blend_charged_kg": 412.3,
+        "blend_discharged_kg": 407.9,
+        "blend_yield_recorded_pct": 98.9,
+        "blend_yield_result": "WITHIN_LIMITS",
+        "yield_verified_utc": "2026-11-19T10:20:00Z",
+        "yield_verified_by_account_id": "AC-15",
+        "shipped_utc": "2026-12-01T09:00:00Z",
+        "record_sha256": "ab9cd389b10d47a3679e7783b199cf3a1fa4c4fd2197f088ceb8abefa9515943"
+      },
+      {
+        "batch_id": "B-1108",
+        "master_record_id": "MBR-118-R8",
+        "route": "Full process",
+        "order_started_utc": "2026-11-12T07:50:00Z",
+        "items_used": [
+          {
+            "item_id": "CI-11",
+            "first_used_utc": "2026-11-12T07:50:00Z"
+          },
+          {
+            "item_id": "CI-02",
+            "first_used_utc": "2026-11-12T09:05:00Z"
+          },
+          {
+            "item_id": "CI-04",
+            "first_used_utc": "2026-11-12T09:05:00Z"
+          },
+          {
+            "item_id": "CI-05",
+            "first_used_utc": "2026-11-12T09:05:00Z"
+          },
+          {
+            "item_id": "CI-06",
+            "first_used_utc": "2026-11-12T09:21:00Z"
+          },
+          {
+            "item_id": "CI-15",
+            "first_used_utc": "2026-11-12T09:21:00Z"
+          },
+          {
+            "item_id": "CI-08",
+            "first_used_utc": "2026-11-13T09:30:00Z"
+          },
+          {
+            "item_id": "CI-10",
+            "first_used_utc": "2026-11-16T14:40:00Z"
+          },
+          {
+            "item_id": "CI-14",
+            "first_used_utc": "2026-11-17T07:00:00Z"
+          },
+          {
+            "item_id": "CI-12",
+            "first_used_utc": "2026-11-20T09:00:00Z"
+          }
+        ],
+        "blend_charged_kg": 412,
+        "blend_discharged_kg": 407.9,
+        "blend_yield_recorded_pct": 99,
+        "blend_yield_result": "WITHIN_LIMITS",
+        "yield_verified_utc": "2026-11-20T10:05:00Z",
+        "yield_verified_by_account_id": "AC-15",
+        "shipped_utc": "2026-12-03T09:00:00Z",
+        "record_sha256": "be9a8261408287535fc52c2ac3e30216b71144f9ed29066a681d395ba419b444"
+      },
+      {
+        "batch_id": "B-1109",
+        "master_record_id": "MBR-118-R8",
+        "route": "Compression only. The blend was made before the change set was opened.",
+        "order_started_utc": "2026-11-23T06:45:00Z",
+        "items_used": [
+          {
+            "item_id": "CI-11",
+            "first_used_utc": "2026-11-23T06:45:00Z"
+          },
+          {
+            "item_id": "CI-14",
+            "first_used_utc": "2026-11-23T07:30:00Z"
+          },
+          {
+            "item_id": "CI-12",
+            "first_used_utc": "2026-11-25T09:00:00Z"
+          },
+          {
+            "item_id": "CI-15",
+            "first_used_utc": "2026-11-25T09:00:00Z"
+          }
+        ],
+        "blend_charged_kg": null,
+        "blend_discharged_kg": null,
+        "blend_yield_recorded_pct": null,
+        "blend_yield_result": null,
+        "yield_verified_utc": null,
+        "yield_verified_by_account_id": null,
+        "shipped_utc": "2026-12-04T09:00:00Z",
+        "record_sha256": "8f363554d8d7e1c055dd9bf5503842edeceb1cefcd5bc8a94cdf7aa6c7673e6f"
+      },
+      {
+        "batch_id": "B-1110",
+        "master_record_id": "MBR-118-R8",
+        "route": "Full process",
+        "order_started_utc": "2026-12-01T06:30:00Z",
+        "items_used": [
+          {
+            "item_id": "CI-11",
+            "first_used_utc": "2026-12-01T06:30:00Z"
+          },
+          {
+            "item_id": "CI-02",
+            "first_used_utc": "2026-12-01T07:40:00Z"
+          },
+          {
+            "item_id": "CI-04",
+            "first_used_utc": "2026-12-01T07:40:00Z"
+          },
+          {
+            "item_id": "CI-05",
+            "first_used_utc": "2026-12-01T07:40:00Z"
+          },
+          {
+            "item_id": "CI-06",
+            "first_used_utc": "2026-12-01T07:58:00Z"
+          },
+          {
+            "item_id": "CI-15",
+            "first_used_utc": "2026-12-01T07:58:00Z"
+          },
+          {
+            "item_id": "CI-08",
+            "first_used_utc": "2026-12-02T06:20:00Z"
+          },
+          {
+            "item_id": "CI-10",
+            "first_used_utc": "2026-12-03T14:10:00Z"
+          }
+        ],
+        "blend_charged_kg": 412.6,
+        "blend_discharged_kg": 402.8,
+        "blend_yield_recorded_pct": 98,
+        "blend_yield_result": "WITHIN_LIMITS",
+        "yield_verified_utc": null,
+        "yield_verified_by_account_id": null,
+        "shipped_utc": null,
+        "record_sha256": "9fb1096e927b7127e82803e0d690669dd4f1dab51acc9f0879c68c9a66705a77"
+      },
+      {
+        "batch_id": "B-1111",
+        "master_record_id": "MBR-118-R8",
+        "route": "Full process",
+        "order_started_utc": "2026-12-04T06:50:00Z",
+        "items_used": [
+          {
+            "item_id": "CI-11",
+            "first_used_utc": "2026-12-04T06:50:00Z"
+          },
+          {
+            "item_id": "CI-02",
+            "first_used_utc": "2026-12-07T08:50:00Z"
+          },
+          {
+            "item_id": "CI-04",
+            "first_used_utc": "2026-12-07T08:50:00Z"
+          },
+          {
+            "item_id": "CI-05",
+            "first_used_utc": "2026-12-07T08:50:00Z"
+          }
+        ],
+        "blend_charged_kg": null,
+        "blend_discharged_kg": null,
+        "blend_yield_recorded_pct": null,
+        "blend_yield_result": null,
+        "yield_verified_utc": null,
+        "yield_verified_by_account_id": null,
+        "shipped_utc": null,
+        "record_sha256": "075ce15327e7c86c67731523ca59b7116293336bfc7cbfc6da91bd659ca02fa2"
+      },
+      {
+        "batch_id": "B-1112",
+        "master_record_id": "MBR-118-R8",
+        "route": "Full process",
+        "order_started_utc": "2026-12-07T06:35:00Z",
+        "items_used": [
+          {
+            "item_id": "CI-11",
+            "first_used_utc": "2026-12-07T06:35:00Z"
+          }
+        ],
+        "blend_charged_kg": null,
+        "blend_discharged_kg": null,
+        "blend_yield_recorded_pct": null,
+        "blend_yield_result": null,
+        "yield_verified_utc": null,
+        "yield_verified_by_account_id": null,
+        "shipped_utc": null,
+        "record_sha256": "5460a91999acbd650bf59c87e39819df32816c47cb3dec11eb0a7fd7fc2c8df8"
+      }
+    ]
+  }
+}
