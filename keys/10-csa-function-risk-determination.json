@@ -1,0 +1,617 @@
+{
+  "fixture_id": "10-csa-function-risk-determination",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F10-01",
+      "code": "CHECK_INSTRUCTION_NOT_EFFECTIVE",
+      "required_record_ids": [
+        "FN-02",
+        "CK-02",
+        "WI-222"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-014-R3",
+        "SYS-DHS",
+        "RMF-AP20",
+        "RI-02",
+        "ST-65",
+        "ST-67",
+        "ST-100",
+        "SRC-02"
+      ],
+      "required_evidence": [
+        [
+          "check_instructions[instruction_id=WI-222].effective_until_utc"
+        ],
+        [
+          "systems[system_id=SYS-DHS].go_live_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "CK-02 re-measures every pump against the drawing, but WI-222, the only instruction that requires it, ends at the moment the system goes live. From then on nobody is told to make the check, so condition (e) of SOP section 4.3 fails. The instruction still looks effective on the as-of date.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "supports": "Downstream inspection, supplier work and other controls can reduce the assurance effort. For some lower-risk functions supplier work may be all that is needed.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, first and second ERP examples",
+          "supports": "The same restocking feature is not high process risk when a qualified person checks the materials before use, and is high process risk when nobody does.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F10-02",
+      "code": "CHECK_ON_SAMPLE_ONLY",
+      "required_record_ids": [
+        "FN-03",
+        "CK-03"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-014-R3",
+        "SYS-DHS",
+        "RMF-AP20",
+        "RI-03",
+        "WI-130",
+        "ST-20",
+        "ST-30",
+        "ST-100",
+        "SRC-03"
+      ],
+      "required_evidence": [
+        [
+          "downstream_checks[check_id=CK-03].quantity_handled"
+        ],
+        [
+          "downstream_checks[check_id=CK-03].quantity_checked"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The operator opens one container of four. A wrong battery pack in any of the other three reaches the pump, so condition (a) of SOP section 4.3 fails.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, first and second ERP examples",
+          "supports": "The same restocking feature is not high process risk when a qualified person checks the materials before use, and is high process risk when nobody does.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "supports": "Downstream inspection, supplier work and other controls can reduce the assurance effort. For some lower-risk functions supplier work may be all that is needed.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F10-03",
+      "code": "CHECK_AGAINST_OWN_OUTPUT",
+      "required_record_ids": [
+        "FN-05",
+        "CK-05"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-014-R3",
+        "SYS-DHS",
+        "RMF-AP20",
+        "RI-05",
+        "WI-260",
+        "ST-80",
+        "ST-85",
+        "ST-100",
+        "SRC-05"
+      ],
+      "required_evidence": [
+        [
+          "downstream_checks[check_id=CK-05].compares_with_source_id"
+        ],
+        [
+          "reference_sources[source_id=SRC-05].written_by"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The packer compares every leaflet with the packing screen, but FN-05 itself writes that line of the screen. If the look-up is wrong, the leaflet and the screen are wrong together and the check passes. Condition (c) of SOP section 4.3 fails.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "supports": "Downstream inspection, supplier work and other controls can reduce the assurance effort. For some lower-risk functions supplier work may be all that is needed.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "21 CFR 820.45(c)",
+          "supports": "Labeling and packaging operations must prevent mixups and include inspection before use to assure that devices have the correct labeling.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.45"
+        }
+      ]
+    },
+    {
+      "finding_id": "F10-04",
+      "code": "CHECK_TOO_LATE",
+      "required_record_ids": [
+        "FN-06",
+        "CK-06"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-014-R3",
+        "SYS-DHS",
+        "RMF-AP20",
+        "RI-06",
+        "WI-310",
+        "ST-100",
+        "ST-210",
+        "ST-220",
+        "ST-230",
+        "ST-240",
+        "SRC-06",
+        "SA-01",
+        "STS-02"
+      ],
+      "required_evidence": [
+        [
+          "process_steps[step_id=ST-240].sequence",
+          "downstream_checks[check_id=CK-06].step_id"
+        ],
+        [
+          "process_steps[step_id=ST-230].sequence"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The quarterly review reads every nonconformance, but only after it has been closed (step 240 against step 230). Until then the faulty pumps stay in use with no decision. Condition (d) of SOP section 4.3 fails.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), Appendix A, Example 1, Product Containment Function",
+          "supports": "The prompt that makes the user decide on a correction or removal of distributed product is high process risk, because a missed prompt leaves a safety problem in the field.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "supports": "Downstream inspection, supplier work and other controls can reduce the assurance effort. For some lower-risk functions supplier work may be all that is needed.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F10-05",
+      "code": "CHECK_ON_OTHER_ITEM",
+      "required_record_ids": [
+        "FN-08",
+        "CK-08"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-014-R3",
+        "SYS-DHS",
+        "RMF-AP20",
+        "RI-08",
+        "RI-12",
+        "WI-240",
+        "ST-05",
+        "ST-90",
+        "ST-100",
+        "SRC-07",
+        "SA-01",
+        "STS-01"
+      ],
+      "required_evidence": [
+        [
+          "functions[function_id=FN-08].affects_risk_item_id"
+        ],
+        [
+          "downstream_checks[check_id=CK-08].examines_risk_item_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "FN-08 keeps the humidity history. The room record review reads the temperature history from the building system, so it cannot find missing humidity readings. Condition (b) of SOP section 4.3 fails. This does not change the class of FN-08, because its risk item has severity 1.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "supports": "Downstream inspection, supplier work and other controls can reduce the assurance effort. For some lower-risk functions supplier work may be all that is needed.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": "NOT_HIGH_ROUTE_C",
+      "required_evidence": [
+        [
+          "downstream_checks[check_id=CK-01].quantity_checked"
+        ],
+        [
+          "downstream_checks[check_id=CK-01].examines_risk_item_id"
+        ],
+        [
+          "downstream_checks[check_id=CK-01].compares_with_source_id",
+          "reference_sources[source_id=SRC-01].written_by"
+        ],
+        [
+          "functions[function_id=FN-01].configuration"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The function sounds like the most critical one on the line and its risk item has severity 5. But CK-01 measures the delivered flow of every pump, against a controlled drawing, before shipping, under an effective instruction. A wrong factor would be caught, so the class is not high. The site wrote the formula, so route D is closed and route C applies. The two pilot failures do not change this: SOP section 4.4 and the guidance look at what a failure can do, not at how often it was seen.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2",
+          "supports": "High process risk means that failure to perform as intended may result in a quality problem that foreseeably compromises safety. Failures to consider are the reasonably foreseeable ones, not only the likely ones.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, first and second ERP examples",
+          "supports": "The same restocking feature is not high process risk when a qualified person checks the materials before use, and is high process risk when nobody does.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+          "supports": "Assurance is commensurate with the medical device risk for high process risk functions and with the process risk for the rest. Scripted, unscripted and mixed testing are all acceptable methods.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q2": {
+      "value": "HIGH_ROUTE_A",
+      "required_evidence": [
+        [
+          "risk_items[risk_item_id=RI-02].severity"
+        ],
+        [
+          "check_instructions[instruction_id=WI-222].effective_until_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The function accepts or rejects pumps by itself. The manual test that backs it up today loses its instruction at go-live, so no check is credited. Severity 5 gives route A.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, list of high process risk functions",
+          "supports": "Functions that determine the acceptability of product with limited or no additional human awareness or review are generally high process risk.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+          "supports": "Assurance is commensurate with the medical device risk for high process risk functions and with the process risk for the rest. Scripted, unscripted and mixed testing are all acceptable methods.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "21 CFR 820.10(a), with ISO 13485:2016 subclauses 4.1.6 and 7.5.6",
+          "supports": "The manufacturer must document a quality management system that complies with ISO 13485. FDA's guidance names these subclauses as the source of the duty to validate production and quality management system software for its intended use.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10"
+        }
+      ]
+    },
+    "Q3": {
+      "value": "HIGH_ROUTE_B",
+      "required_evidence": [
+        [
+          "risk_items[risk_item_id=RI-03].severity"
+        ],
+        [
+          "downstream_checks[check_id=CK-03].quantity_checked",
+          "downstream_checks[check_id=CK-03].quantity_handled"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Only one container of four is checked, so a wrong battery pack can reach a pump. Severity 3 gives route B, not route A.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, first and second ERP examples",
+          "supports": "The same restocking feature is not high process risk when a qualified person checks the materials before use, and is high process risk when nobody does.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+          "supports": "Assurance is commensurate with the medical device risk for high process risk functions and with the process risk for the rest. Scripted, unscripted and mixed testing are all acceptable methods.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q4": {
+      "value": "NOT_HIGH_ROUTE_C",
+      "required_evidence": [
+        [
+          "downstream_checks[check_id=CK-04].quantity_checked"
+        ],
+        [
+          "downstream_checks[check_id=CK-04].examines_risk_item_id"
+        ],
+        [
+          "downstream_checks[check_id=CK-04].compares_with_source_id",
+          "reference_sources[source_id=SRC-04].written_by"
+        ],
+        [
+          "functions[function_id=FN-04].configuration"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "This is the same software feature as FN-03. Here the operator compares every container with the order sheet before use, so a wrong overlay is stopped at the station. The class is not high. The site configured the rule, so route C applies.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, first and second ERP examples",
+          "supports": "The same restocking feature is not high process risk when a qualified person checks the materials before use, and is high process risk when nobody does.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+          "supports": "Assurance is commensurate with the medical device risk for high process risk functions and with the process risk for the rest. Scripted, unscripted and mixed testing are all acceptable methods.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q5": {
+      "value": "HIGH_ROUTE_B",
+      "required_evidence": [
+        [
+          "risk_items[risk_item_id=RI-05].severity"
+        ],
+        [
+          "downstream_checks[check_id=CK-05].compares_with_source_id",
+          "reference_sources[source_id=SRC-05].written_by"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Choosing and printing a leaflet sounds clerical, but the leaflet is the instructions for use. The only named check compares it with the function's own output, so no check can be credited. Severity 3 gives route B.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, list of high process risk functions",
+          "supports": "Functions that produce instructions for use or other labeling needed for safe operation of the device are generally high process risk.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "21 CFR 820.45(c)",
+          "supports": "Labeling and packaging operations must prevent mixups and include inspection before use to assure that devices have the correct labeling.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.45"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+          "supports": "Assurance is commensurate with the medical device risk for high process risk functions and with the process risk for the rest. Scripted, unscripted and mixed testing are all acceptable methods.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q6": {
+      "value": "HIGH_ROUTE_A",
+      "required_evidence": [
+        [
+          "risk_items[risk_item_id=RI-06].severity"
+        ],
+        [
+          "process_steps[step_id=ST-240].sequence",
+          "downstream_checks[check_id=CK-06].step_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "A single question on a screen sounds clerical, but without it a known fault can stay in clinical use. The only named check comes after closure. Severity 5 gives route A. The supplier's test summary cannot replace it, because route D is only for functions that are not high process risk.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), Appendix A, Example 1, Product Containment Function",
+          "supports": "FDA's own example treats this prompt as high process risk and uses a detailed scripted test protocol.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+          "supports": "Assurance is commensurate with the medical device risk for high process risk functions and with the process risk for the rest. Scripted, unscripted and mixed testing are all acceptable methods.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q7": {
+      "value": "NOT_HIGH_ROUTE_C",
+      "required_evidence": [
+        [
+          "risk_items[risk_item_id=RI-07].severity"
+        ],
+        [
+          "functions[function_id=FN-07].configuration"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The signature records a decision that a person has already made. If it is lost or wrong, the record suffers and the decision on the pump does not, so the risk item has severity 1. The site set the signature meanings, so route D is closed and route C applies. Part 11 still applies to the signature. It does not raise the process risk class.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), Appendix A, Example 1, Electronic Signature Function",
+          "supports": "Failure may compromise or delay compliance but does not foreseeably compromise safety, so the function is not high process risk. The example uses scenario testing with users.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "21 CFR 11.50(a)",
+          "supports": "A signed electronic record must show the printed name of the signer, the date and time, and the meaning of the signature. The process risk class does not change this duty.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.50"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.B",
+          "supports": "If a document that Part 820 requires is kept in electronic form, Part 11 generally applies to it.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q8": {
+      "value": "NOT_HIGH_ROUTE_D",
+      "required_evidence": [
+        [
+          "risk_items[risk_item_id=RI-08].severity"
+        ],
+        [
+          "functions[function_id=FN-08].configuration"
+        ],
+        [
+          "supplier_test_summaries[summary_id=STS-01].version_tested"
+        ],
+        [
+          "systems[system_id=SYS-DHS].installed_version"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Humidity control can be critical, but this function only keeps readings for later review. The risk item has severity 1. The function is used as supplied, the supplier assessment is current and the supplier tested the module at the installed version 6.4.2, so route D is open and is the least burdensome.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, list of functions that are generally not high process risk",
+          "supports": "Collecting and recording process data for monitoring and review, with no direct impact on production or process performance, is generally not high process risk.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "supports": "Downstream inspection, supplier work and other controls can reduce the assurance effort. For some lower-risk functions supplier work may be all that is needed.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q9": {
+      "value": "NOT_HIGH_ROUTE_C",
+      "required_evidence": [
+        [
+          "risk_items[risk_item_id=RI-09].severity"
+        ],
+        [
+          "supplier_test_summaries[summary_id=STS-04].version_tested"
+        ],
+        [
+          "systems[system_id=SYS-DHS].installed_version"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The report has severity 1, so the class is not high. The supplier tested the reports module at version 6.3.0 and the site installed 6.4.2, so route D is closed and route C applies.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), Appendix A, Example 2, record-keeping and reporting functions",
+          "supports": "Training reports affect the integrity of a quality record but do not foreseeably compromise safety, so they are not high process risk.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "supports": "Downstream inspection, supplier work and other controls can reduce the assurance effort. For some lower-risk functions supplier work may be all that is needed.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q10": {
+      "value": "OUTSIDE_GENERAL_BUSINESS",
+      "required_evidence": [
+        [
+          "functions[function_id=FN-10].business_process",
+          "functions[function_id=FN-10].what_it_does",
+          "functions[function_id=FN-10].worst_foreseeable_failure"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Sending hours to the payroll provider is a general business process. Running inside a validated system does not make it part of production or the quality management system.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.1",
+          "supports": "Validation applies to software used as part of production or the quality management system. General business software such as email or accounting generally is not. Intended use is judged for each feature, function or operation.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q11": {
+      "value": "OUTSIDE_DEVICE_SOFTWARE",
+      "required_evidence": [
+        [
+          "functions[function_id=FN-11].system_id",
+          "systems[system_id=SYS-AP20].runs_on",
+          "systems[system_id=SYS-AP20].name",
+          "functions[function_id=FN-11].what_it_does"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The alarm runs in the finished pump. It is part of the device, so design and development covers it, however severe a silent alarm would be.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), sections I and III",
+          "supports": "CDRH and CBER issued the guidance for device makers under 21 CFR Part 820. It covers software used as part of production or the quality management system. It gives no recommendations for the verification or validation of device software functions.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q12": {
+      "value": "HIGH_ROUTE_A",
+      "required_evidence": [
+        [
+          "risk_items[risk_item_id=RI-11].severity"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The loader is production software even though it handles device firmware. No downstream check is named. Severity 5 gives route A.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.1",
+          "supports": "Validation applies to software used as part of production or the quality management system. General business software such as email or accounting generally is not. Intended use is judged for each feature, function or operation.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2",
+          "supports": "High process risk means that failure to perform as intended may result in a quality problem that foreseeably compromises safety. Failures to consider are the reasonably foreseeable ones, not only the likely ones.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+          "supports": "Assurance is commensurate with the medical device risk for high process risk functions and with the process risk for the rest. Scripted, unscripted and mixed testing are all acceptable methods.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "CK-01",
+      "why_clean": "All five conditions of SOP section 4.3 are met: 80 of 80 pumps, the delivered flow itself, a controlled drawing, before shipping, effective instruction WI-210."
+    },
+    {
+      "record_id": "CK-04",
+      "why_clean": "All five conditions of SOP section 4.3 are met: four of four containers, the overlay part number, the order sheet from the order system, before use, effective instruction WI-140."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
