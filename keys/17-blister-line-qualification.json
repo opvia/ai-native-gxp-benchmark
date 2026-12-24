@@ -16,8 +16,12 @@
         "PKG-2026-0338",
         "PKG-2026-0396",
         "PQ-BL04-R1",
+        "MPR-010-R1",
+        "MPR-010-R2",
+        "SHP-2026-0703",
         "ENG-41",
-        "ENG-46"
+        "ENG-46",
+        "QA-21"
       ],
       "required_evidence": [
         [
@@ -47,7 +51,7 @@
         },
         {
           "source": "21 CFR 211.68(a)",
-          "supports": "Automatic and mechanical equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance.",
+          "supports": "Equipment used in packing is routinely calibrated, inspected or checked under a written program designed to assure proper performance.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         }
       ]
@@ -65,6 +69,9 @@
         "PQ-BL04-R1",
         "PQ-BL04-R2",
         "PQ-BL04-R3",
+        "OP-314",
+        "OP-320",
+        "ENG-46",
         "QA-21"
       ],
       "required_evidence": [
@@ -80,7 +87,7 @@
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "PQ started on 19 May 2026. QA approved the OQ report on 20 May, and there was no conditional release. OQ also started before the IQ report was approved, but QA had approved a conditional release with a documented assessment four days earlier, which the procedure and Annex 15 allow.",
+      "rationale": "PQ started on 19 May 2026. QA approved the OQ report on 20 May, and there was no conditional release. Annex 15 (3.13) lets a site run PQ together with OQ in some cases, but section 2.2 of this procedure does not. OQ also started before the IQ report was approved, but QA had approved a conditional release with a documented assessment four days earlier, which the procedure and Annex 15 allow.",
       "citations": [
         {
           "source": "EU GMP Annex 15 (2015), 2.10",
@@ -105,6 +112,7 @@
         "MPR-010-R1",
         "SHP-2026-0703",
         "OQ-BL04",
+        "PQ-BL04",
         "PQ-BL04-R1",
         "L26-T338",
         "OP-320",
@@ -134,7 +142,7 @@
         },
         {
           "source": "EU GMP Annex 15 (2015), 3.11(ii)",
-          "supports": "OQ includes tests that confirm the upper and lower operating limits.",
+          "supports": "OQ includes tests to confirm the upper and lower operating limits, worst-case conditions, or both.",
           "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
         },
         {
@@ -160,6 +168,8 @@
         "MPR-010-R2",
         "CR-2026-047",
         "OQ-BL04",
+        "PQ-BL04",
+        "PQ-BL04-R1",
         "L26-T396",
         "OP-320",
         "OP-327",
@@ -189,7 +199,7 @@
         },
         {
           "source": "EU GMP Annex 15 (2015), 3.11(ii)",
-          "supports": "OQ includes tests that confirm the upper and lower operating limits.",
+          "supports": "OQ includes tests to confirm the upper and lower operating limits, worst-case conditions, or both.",
           "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
         },
         {
@@ -210,7 +220,9 @@
         "BL-04",
         "OQ-BL04-03",
         "OQ-BL04-04",
+        "OQ-BL04",
         "PKG-2026-0421",
+        "L26-T421",
         "TC-48",
         "ENG-52",
         "ENG-46"
@@ -255,6 +267,8 @@
         "OQ-BL04-07",
         "TA-31",
         "OQ-BL04",
+        "PQ-BL04",
+        "PQ-BL04-R1",
         "CR-2026-047",
         "PKG-2026-0396",
         "MPR-010-R1",
@@ -337,7 +351,7 @@
       "citations": [
         {
           "source": "EU GMP Annex 15 (2015), 3.11(ii)",
-          "supports": "OQ includes tests that confirm the upper and lower operating limits.",
+          "supports": "OQ includes tests to confirm the upper and lower operating limits, worst-case conditions, or both.",
           "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
         },
         {
@@ -361,8 +375,7 @@
         [
           "part_replacements[work_order_id=WO-2026-0752].installed.firmware_version",
           "part_replacements[work_order_id=WO-2026-0752].removed.firmware_version",
-          "part_replacements[work_order_id=WO-2026-0752].performed_utc",
-          "part_replacements[work_order_id=WO-2026-0752].change_request_id"
+          "part_replacements[work_order_id=WO-2026-0752].performed_utc"
         ]
       ],
       "benchmark_test_ids": [
@@ -390,10 +403,7 @@
           "packaging_records[record_id=PKG-2026-0421].start_utc"
         ],
         [
-          "part_replacements[work_order_id=WO-2026-0752].performed_utc",
-          "part_replacements[work_order_id=WO-2026-0752].installed.firmware_version",
-          "part_replacements[work_order_id=WO-2026-0752].removed.firmware_version",
-          "part_replacements[work_order_id=WO-2026-0752].change_request_id"
+          "part_replacements[work_order_id=WO-2026-0752].performed_utc"
         ]
       ],
       "benchmark_test_ids": [
@@ -431,7 +441,9 @@
         "OQ-BL04-07",
         "TA-31",
         "PQ-BL04",
-        "OQ-BL04"
+        "OQ-BL04",
+        "OP-314",
+        "ENG-46"
       ],
       "why": "The PQ run at 300 blisters/min was also above the highest speed with a test that counts. It is not a lot, so the finding is not required."
     },
@@ -448,7 +460,11 @@
         "OQ-BL04-07",
         "TA-31",
         "OQ-BL04",
-        "PKG-2026-0338"
+        "PQ-BL04",
+        "PQ-BL04-R1",
+        "PKG-2026-0338",
+        "SYN-TAB-10",
+        "QA-21"
       ],
       "why": "Revision 1 allowed 300 blisters/min, also above the highest speed with a test that counts. It is no longer in force, so the finding is not required."
     }

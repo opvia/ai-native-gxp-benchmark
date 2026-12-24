@@ -193,6 +193,64 @@ test("a together entry can isolate again what one of its flips took off the list
   assert.deepEqual(applyFlips(benchmark.scenarios[ID], ["90-B", "90-C"]).key.isolated_record_ids, ["CLIENT-B", "RUN-4", "OP-9"]);
 });
 
+/** Every flip changes which runs are ours. */
+const LISTS = ({ flips: [flipA, flipB, flipC] }) => {
+  flipA.records.add = { runs: [run({ run_id: "RUN-4" })] };
+  flipB.records.remove = ["RUN-3"];
+  flipC.records.add = { runs: [run({ run_id: "RUN-5" })] };
+  flipA.key.answers.Q2 = { value: { add: ["RUN-4"] } };
+  flipB.key.answers.Q2 = { value: { remove: ["RUN-3"] } };
+  flipC.key.answers.Q2 = { value: { add: ["RUN-5"] } };
+  flipB.key.negative_controls = { "RUN-3": null };
+};
+
+test("what flips add to a list of IDs and remove from it adds up", () => {
+  const benchmark = flippable(LISTS);
+  assert.deepEqual(messages(benchmark), []);
+  const after = (...ids) => applyFlips(benchmark.scenarios[ID], ids).key;
+  assert.deepEqual(after("90-A").answers.Q2.value, ["RUN-1", "RUN-2", "RUN-3", "RUN-4"]);
+  assert.deepEqual(after("90-A", "90-B", "90-C").answers.Q2.value, ["RUN-1", "RUN-2", "RUN-4", "RUN-5"]);
+});
+
+test("the records of a finding add up as well", () => {
+  const benchmark = flippable(({ flips: [flipA, flipB, flipC] }) => {
+    flipA.key.findings = { "F90-01": null };
+    flipB.key.findings["F90-02"] = { related_record_ids: { add: ["LOG-1"] } };
+    flipC.key.findings["F90-02"] = { related_record_ids: { remove: ["OP-7"] } };
+  });
+  assert.deepEqual(messages(benchmark), []);
+  const [overdue] = applyFlips(benchmark.scenarios[ID], ["90-A", "90-B", "90-C"]).key.findings;
+  assert.deepEqual([overdue.finding_id, overdue.related_record_ids], ["F90-02", ["CLIENT-A", "LOG-1"]]);
+});
+
+test("a together entry corrects a list where the sum is wrong", () => {
+  const benchmark = flippable((scenario) => {
+    LISTS(scenario);
+    scenario.file.together = [
+      { flip_ids: ["90-A", "90-C"], why: "Then the last run is not ours.", key: { answers: { Q2: { value: { remove: ["RUN-5"] } } } } },
+      { flip_ids: ["90-A", "90-B", "90-C"], why: "Then it is, after all.", key: { answers: { Q2: { value: { add: ["RUN-5"] } } } } },
+    ];
+  });
+  assert.deepEqual(messages(benchmark), []);
+  const answerAfter = (...ids) => applyFlips(benchmark.scenarios[ID], ids).key.answers.Q2.value;
+  assert.deepEqual(answerAfter("90-A", "90-C"), ["RUN-1", "RUN-2", "RUN-3", "RUN-4"]);
+  assert.deepEqual(answerAfter("90-A", "90-B", "90-C"), ["RUN-1", "RUN-2", "RUN-4", "RUN-5"]);
+});
+
+test("a together entry can take back a record that one of its flips adds, or put another in its place", () => {
+  const change = (records) => (scenario) => {
+    scenario.flips[0].records.add = { runs: [run()] };
+    scenario.file.together = [{ flip_ids: ["90-A", "90-C"], why: "Both change that run.", records }];
+  };
+  const runAfter = (records) => {
+    const benchmark = flippable(change(records));
+    assert.deepEqual(messages(benchmark), []);
+    return recordsAfter(benchmark, "90-A", "90-C").runs.find((record) => record.run_id === "RUN-4");
+  };
+  assert.equal(runAfter({ remove: ["RUN-4"] }), undefined);
+  assert.equal(runAfter({ remove: ["RUN-4"], add: { runs: [run({ mass_g: 11 })] } }).mass_g, 11);
+});
+
 /** Gives the mini benchmark a change log and a signature that quotes the hash of RUN-2. */
 function signed({ fixture: { identity_keys: identityKeys, records } }) {
   Object.assign(identityKeys, { changes: "change_id", signatures: "signature_id" });
@@ -256,6 +314,11 @@ for (const [name, corrupt, message] of [
   ["isolated name that is on the list already", ({ flips: [a] }) => (a.key.isolated_record_ids = { add: ["RUN-9"] }), /^90-A: adds RUN-9, which is in isolated_record_ids/],
   ["removal of a name that is not isolated", ({ flips: [a] }) => (a.key.isolated_record_ids = { remove: ["RUN-3"] }), /^90-A: removes RUN-3, which is not in isolated_record_ids/],
   ["new record of the other client that is not isolated", ({ flips: [a] }) => (a.records.add = { runs: [run({ client_id: "CLIENT-B" })] }), /^with 90-A: isolated_record_ids: RUN-4 belongs with isolated CLIENT-B, its client_id, so list it too/],
+  ["addition of an ID that the answer holds", ({ flips: [a] }) => (a.key.answers.Q2 = { value: { add: ["RUN-3"] } }), /^90-A: adds RUN-3, which is in value of Q2/],
+  ["removal of an ID that the answer lacks", ({ flips: [a] }) => (a.key.answers.Q2 = { value: { remove: ["RUN-9"] } }), /^90-A: removes RUN-9, which is not in value of Q2/],
+  ["addition to something that is no list", ({ flips: [a] }) => (a.key.answers.Q3 = { value: { add: ["RUN-3"] } }), /^90-A: there is no list in value of Q3/],
+  ["list that one flip adds to and another replaces", ({ flips: [a, , c] }) => { a.key.answers.Q2 = { value: { remove: ["RUN-3"] } }; c.key.answers.Q2 = { value: ["RUN-1"] }; }, /^90-A and 90-C both change key\/answers\/Q2\/value: say in "together"/],
+  ["new record that together adds a second time", ({ flips: [a], file }) => { a.records.add = { runs: [run()] }; file.together = [{ flip_ids: ["90-A", "90-C"], why: "x", records: { add: { runs: [run()] } } }]; }, /^90-A with 90-C: adds RUN-4, which exists/],
   ["answer to an unknown question", ({ flips: [a] }) => (a.key.answers.Q9 = { value: 1 }), /^90-A: answers Q9, which is not asked/],
   ["evidence that depends on the order", ({ key }) => (key.answers.Q3.required_evidence = [["runs[0].mass_g"]]), /^key: path runs\[0\]\.mass_g must select the record by its ID/],
   ["unknown flip in together", ({ file }) => (file.together = [{ flip_ids: ["90-A", "90-Z"], why: "x" }]), /^90-A with 90-Z: there is no flip 90-Z/],

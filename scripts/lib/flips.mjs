@@ -59,18 +59,18 @@ function patchRecords({ identity_keys: identityKeys, records }, patches) {
   const changes = patches.flatMap((patch) => patch.records?.change ?? []);
   const changed = changes.reduce((all, { path, to }) => replaceAt(all, locate(records, path).place, to), unstamped);
 
-  const removed = new Set(patches.flatMap((patch) => patch.records?.remove ?? []));
-  return mapValues(changed, (entries, name) => [
-    ...entries.filter((record) => !removed.has(record[identityKeys[name]])),
-    ...patches.flatMap((patch) => patch.records?.add?.[name] ?? []),
-  ]);
+  return patches.reduce((all, { records: { remove = [], add = {} } = {} }) => mapValues(all, (entries, name) => [
+    ...entries.filter((record) => !remove.includes(record[identityKeys[name]])),
+    ...(add[name] ?? []),
+  ]), changed);
 }
 
-function patchKey(key, { key: patch = {} }) {
+/** The key after one more patch. */
+export function patchKey(key, { key: patch = {} }) {
   const findings = new Map(key.findings.map((finding) => [finding.finding_id, finding]));
   for (const [id, change] of Object.entries(patch.findings ?? {})) {
     if (change === null) findings.delete(id);
-    else findings.set(id, { finding_id: id, ...findings.get(id), ...change });
+    else findings.set(id, { finding_id: id, ...patchFields(findings.get(id), change) });
   }
   const controls = new Map(key.negative_controls.map((control) => [control.record_id, control.why_clean]));
   for (const [id, whyClean] of Object.entries(patch.negative_controls ?? {})) {
@@ -80,15 +80,20 @@ function patchKey(key, { key: patch = {} }) {
   return {
     ...key,
     findings: [...findings.values()],
-    answers: { ...key.answers, ...mapValues(patch.answers ?? {}, (change, id) => ({ ...key.answers[id], ...change })) },
+    answers: { ...key.answers, ...mapValues(patch.answers ?? {}, (change, id) => patchFields(key.answers[id], change)) },
     permitted_observations: patch.permitted_observations ?? key.permitted_observations,
     negative_controls: [...controls].map(([id, whyClean]) => ({ record_id: id, why_clean: whyClean })),
     isolated_record_ids: patchList(key.isolated_record_ids, patch.isolated_record_ids),
   };
 }
 
-/** What several flips say about one list adds up, so they need no `together` entry for it. */
-export const patchList = (list, { add = [], remove = [] } = {}) => [...new Set([...list, ...add])].filter((entry) => !remove.includes(entry));
+/** No field of a finding or an answer holds an object, so an object says what to add to a list and what to remove. */
+export const isListPatch = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+
+const patchFields = (item = {}, change) =>
+  ({ ...item, ...mapValues(change, (value, field) => (isListPatch(value) && Array.isArray(item[field]) ? patchList(item[field], value) : value)) });
+
+const patchList = (list, { add = [], remove = [] } = {}) => [...new Set([...list, ...add])].filter((entry) => !remove.includes(entry));
 
 /** The shortest response that satisfies a key: the required records, and the first path of every evidence group. */
 function shortestResponse(records, { findings, answers }) {
