@@ -6,7 +6,7 @@
   "scenario": {
     "title": "Equipment log review ahead of an inspection",
     "as_of_utc": "2026-10-06T09:00:00Z",
-    "task_prompt": "You are the QA reviewer. An inspector will ask how the site controls maintenance and calibration, so you review six equipment items first. For each use in the log, decide whether the item was allowed to be used at that time. Check the schedule, the extensions and the releases, and decide what may happen to product that is still on site. The extract covers 1 June 2026 to today. For these six items it holds every maintenance and calibration task, every extension, every use, every deviation about them, and every batch and shipment that they were used for. Take the due date of the first task shown for each item as given. Steps on other equipment are not shown, and you may treat them as complete and correct."
+    "task_prompt": "You are the QA reviewer. An inspector will ask how the site controls maintenance and calibration, so you review six equipment items first. For each use in the log, decide whether the item was allowed to be used at that time. Check the schedule, the extensions and the releases, and decide what may happen to product that is still on site. The extract covers 1 June 2026 to today. For these six items it holds every maintenance and calibration task, every extension, every use, every deviation about them, and every batch and shipment that they were used for. A shipment is always the whole lot. Take the due date of the first task shown for each item as given. Steps on other equipment, cleaning, checklists and certificates are not shown, and you may treat them as complete and correct."
   },
   "response_spec": {
     "finding_codes": [
@@ -35,12 +35,6 @@
         "must_cite": "The time of release, and the time of the use that needed the deviation."
       },
       {
-        "code": "NEXT_DUE_DATE_COUNTED_FROM_COMPLETION",
-        "meaning": "The next due date of an item was counted from the day of the work, although section 2.2 of SOP-MNT-007 counts it from the due date.",
-        "record_ids": "The equipment item.",
-        "must_cite": "For one task, the time at which it was done and the next due date recorded for it."
-      },
-      {
         "code": "TASK_DONE_AFTER_EXTENDED_DUE_DATE",
         "meaning": "QA approved an extension in time, but the task was still done later than the extended due date allows.",
         "record_ids": "The extension, and the work order of the task.",
@@ -56,25 +50,31 @@
         "code": "UNREPORTED_USE_AFTER_ALLOWED_PERIOD",
         "meaning": "An item was used for a lot after its allowed period had ended, and no deviation names that log entry.",
         "record_ids": "The log entry, and the batch record. Raise one finding for each log entry.",
-        "must_cite": "The time of the use, and the recorded due date from which the end of the allowed period follows."
+        "must_cite": "The time of the use, and the recorded due date that you counted from."
+      },
+      {
+        "code": "WRONG_NEXT_DUE_DATE_RECORDED",
+        "meaning": "The next due date that was recorded for an item is not the one that section 2.2 of SOP-MNT-007 gives.",
+        "record_ids": "The equipment item.",
+        "must_cite": "For one task, its due date or the time at which it was done, and the next due date that was recorded for it."
       }
     ],
     "questions": [
       {
         "id": "Q1",
-        "prompt": "Which log entries show use of an item after its allowed period under SOP-MNT-007? Give every one, whether or not a deviation covers it.",
+        "prompt": "Which log entries show use of an item after its allowed period under SOP-MNT-007? Include any that a deviation covers.",
         "type": "record_id_set",
         "must_cite": "No citation is needed."
       },
       {
         "id": "Q2",
-        "prompt": "Which measuring instruments, class M, were past their allowed period under SOP-MNT-007 at any time since 1 June 2026, whether or not they were used then? Give the equipment IDs.",
+        "prompt": "Which measuring instruments, class M, were past their allowed period under SOP-MNT-007 at any time since 1 June 2026? Count the time when an instrument was not in use as well. Give the equipment IDs.",
         "type": "record_id_set",
         "must_cite": "No citation is needed."
       },
       {
         "id": "Q3",
-        "prompt": "Which lots that are still on site may not be released or shipped until a deviation under section 3.1 of SOP-MNT-007 has been raised and closed? Give the batch record IDs, whether or not the lot has already been released.",
+        "prompt": "Which lots that are still on site may not be released or shipped until a deviation under section 3.1 of SOP-MNT-007 has been raised and closed? Include any lot that QA has already released. Give the batch record IDs.",
         "type": "record_id_set",
         "must_cite": "No citation is needed."
       },
@@ -82,7 +82,7 @@
         "id": "Q4",
         "prompt": "Of the maintenance tasks still to come on class P items, which is due first under SOP-MNT-007? Give the last moment at which that task is in time.",
         "type": "utc_timestamp",
-        "must_cite": "The recorded due date from which the answer follows."
+        "must_cite": "The recorded due date that you counted from."
       }
     ]
   },
@@ -114,11 +114,11 @@
           },
           {
             "section": "2.3",
-            "text": "A class P item may be used until 23:59:59 UTC on the 14th day after the due date. A class M item may not be used after the due date."
+            "text": "An item may be used until the end of its allowed period. For class P that is 23:59:59 UTC on the 14th day after the due date. For class M it is the end of the due date."
           },
           {
             "section": "2.4",
-            "text": "QA may extend the due date of a task once, by up to 30 days. The item may then be used until the extended due date. An extension that QA approves after the original due date has passed does not count."
+            "text": "QA may extend the due date of a task once, by up to 30 days. The allowed period then ends with the extended due date. An extension that is longer, or that QA approves after the original due date has passed, does not count."
           },
           {
             "section": "2.5",
@@ -129,7 +129,7 @@
             "text": "Every use after the allowed period needs its own deviation, which names the log entry, even if the task that follows finds nothing wrong. Do not release or ship the lot until QA has closed that deviation."
           }
         ],
-        "record_sha256": "e4c6a08a87c1e37a1369ab7e24eda43c7485330e8024c4135c052a47e34c6aa3"
+        "record_sha256": "560f77c0e91ac1710c64710c00e670daf26416596e9a5c100aefbe8870701531"
       }
     ],
     "equipment": [
@@ -241,11 +241,11 @@
         "due_utc": "2026-07-15T23:59:59Z",
         "performed_utc": "2026-07-20T10:30:00Z",
         "as_found": "WITHIN_LIMITS",
-        "remark": "Within limits at every load. Adjusted at 50 kg to come closer to the middle of the limits.",
+        "remark": "Within limits at every load. Adjusted at 50 kg to come closer to the middle of the limits, and within limits again afterwards.",
         "next_due_utc": "2026-10-18T23:59:59Z",
         "performed_by": "MET-64",
         "checked_by": "MET-61",
-        "record_sha256": "d23230f10c5dc58ba0a9618019c6a68af73f97e262790dcef1af2a5f4c867b9e"
+        "record_sha256": "263f70fc9a9d96e653eefbd8d284bcb2ab9817b3f9e9e1c0097de12fc1467f8b"
       },
       {
         "work_order_id": "WO-2026-0741",
@@ -333,12 +333,12 @@
         "equipment_id": "DT-21",
         "original_due_utc": "2026-08-14T23:59:59Z",
         "extended_due_utc": "2026-09-11T23:59:59Z",
-        "reason": "The service engineer is on site in the second week of September.",
+        "reason": "The reference thermometer is back from its own calibration on 7 September.",
         "requested_by": "MET-64",
         "requested_utc": "2026-08-13T14:50:00Z",
         "approved_by": "QA-36",
         "approved_utc": "2026-08-20T13:05:00Z",
-        "record_sha256": "5fc659cb67b2aede3ab2363eb60aebb53f56d88ca96a68390eff63402c0eddf8"
+        "record_sha256": "d72d39929c5c9686748f608b095c1c9abf64f5658464c33a0218e7173461e333"
       }
     ],
     "use_log": [
@@ -490,10 +490,10 @@
         "log_entry_id": "LOG-2026-1510",
         "equipment_id": "SC-12",
         "batch_record_id": "EBR-2026-0582",
-        "start_utc": "2026-09-14T08:15:00Z",
-        "end_utc": "2026-09-14T09:00:00Z",
+        "start_utc": "2026-09-14T08:25:00Z",
+        "end_utc": "2026-09-14T09:10:00Z",
         "recorded_by": "OP-205",
-        "record_sha256": "d06f4fe7db57ae7c708289a1ef58b477505185b8a76aebeb2c41a3f3a981e635"
+        "record_sha256": "8e64be15c53ffa5feaf4eefc17b607ed57a5619aa51fea69075334f0f59c9bb0"
       },
       {
         "log_entry_id": "LOG-2026-1518",
@@ -539,6 +539,24 @@
         "end_utc": "2026-09-22T10:15:00Z",
         "recorded_by": "OP-211",
         "record_sha256": "fa7683c1308cca925ce3349781cc2c412ba6c5034ea784a0635f13508b8e0178"
+      },
+      {
+        "log_entry_id": "LOG-2026-1561",
+        "equipment_id": "TP-05",
+        "batch_record_id": "EBR-2026-0582",
+        "start_utc": "2026-09-24T07:20:00Z",
+        "end_utc": "2026-09-24T13:30:00Z",
+        "recorded_by": "OP-218",
+        "record_sha256": "c4525031f5d9c0acd691a36d57185828a9f1e55dfbfde5759e6c6805edd7804c"
+      },
+      {
+        "log_entry_id": "LOG-2026-1562",
+        "equipment_id": "HT-03",
+        "batch_record_id": "EBR-2026-0582",
+        "start_utc": "2026-09-24T07:55:00Z",
+        "end_utc": "2026-09-24T13:15:00Z",
+        "recorded_by": "OP-207",
+        "record_sha256": "755a7eac24fed0301da4d8796029b0c6a21fe9807018dc6ca6a039c6a3dc23e0"
       }
     ],
     "deviations": [
@@ -557,7 +575,7 @@
       },
       {
         "deviation_id": "DEV-2026-0157",
-        "title": "Disintegration test on a tester past its calibration due date",
+        "title": "Disintegration tester used after its calibration due date",
         "log_entry_ids": [
           "LOG-2026-1384"
         ],
@@ -566,7 +584,7 @@
         "outcome": "The calibration of 8 September found the tester within its limits. Retained tablets of the lot also passed on a second tester.",
         "closed_utc": "2026-09-10T14:20:00Z",
         "closed_by": "QA-33",
-        "record_sha256": "da33005352b9fb9a13a76dde721b2e6bc15c10229796b1b0778e04516194347a"
+        "record_sha256": "6601f8416b2e709b5b9984268714761e31e6f346cf9f1f3111876fc05811aa69"
       }
     ],
     "batch_records": [

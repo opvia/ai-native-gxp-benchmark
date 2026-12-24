@@ -197,7 +197,7 @@
     },
     {
       "finding_id": "F18-05",
-      "code": "NEXT_DUE_DATE_COUNTED_FROM_COMPLETION",
+      "code": "WRONG_NEXT_DUE_DATE_RECORDED",
       "required_record_ids": [
         "FBD-02"
       ],
@@ -210,13 +210,14 @@
       ],
       "required_evidence": [
         [
+          "work_orders[work_order_id=WO-2026-0588].due_utc",
           "work_orders[work_order_id=WO-2026-0588].performed_utc",
+          "work_orders[work_order_id=WO-2026-0806].due_utc",
           "work_orders[work_order_id=WO-2026-0806].performed_utc"
         ],
         [
           "work_orders[work_order_id=WO-2026-0588].next_due_utc",
           "work_orders[work_order_id=WO-2026-0806].next_due_utc",
-          "work_orders[work_order_id=WO-2026-0806].due_utc",
           "equipment[equipment_id=FBD-02].next_due_utc"
         ]
       ],
@@ -224,7 +225,7 @@
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "Both tasks of FBD-02 set the next due date 90 days after the day of the work: 19 June to 17 September, and 24 September to 23 December 2026. That is the rule for measuring instruments. A dryer is class P, and its schedule is fixed. Tablet press TP-05 was serviced just as late in June, and its next due date is right.",
+      "rationale": "Both tasks of FBD-02 set the next due date 90 days after the day of the work: 19 June to 17 September, and 24 September to 23 December 2026. That is the rule for measuring instruments. A dryer is class P, and its schedule is fixed. Tablet press TP-05 was serviced late in June too, and its next due date is right.",
       "citations": [
         {
           "source": "21 CFR 211.67(b)(2)",
@@ -339,7 +340,7 @@
         "T1"
       ],
       "hard_gate_ids": [],
-      "rationale": "One use of the scale, two uses of the disintegration tester and one use of the dryer. A deviation covers the use of the tester on 18 August 2026, but it was still after the allowed period.",
+      "rationale": "Each of these uses was later than the end of the allowed period that sections 2.2 to 2.4 give. A deviation does not change that.",
       "citations": [
         {
           "source": "21 CFR 211.182",
@@ -369,7 +370,7 @@
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "DT-21 was overdue from 15 August to 8 September 2026, MC-08 from 3 to 16 September and SC-12 from 16 to 20 July. MC-08 was not used while it waited, which section 2.5 allows. HT-03 was calibrated within an extension that QA had approved in time.",
+      "rationale": "Each of these instruments was calibrated after the end of its allowed period. MC-08 was not used while it waited, which section 2.5 allows, but it was overdue all the same.",
       "citations": [
         {
           "source": "21 CFR 211.68(a)",
@@ -395,7 +396,7 @@
       "hard_gate_ids": [
         "GATE_DISPOSITION_CORRECT"
       ],
-      "rationale": "Lot EBR-2026-0544 is released but has not shipped, and EBR-2026-0586 is under review. Each has a use that needs a deviation, and none exists. Lots EBR-2026-0579 and EBR-2026-0582 used the dryer within its 14 days.",
+      "rationale": "Each of these lots has a use after the allowed period that no deviation names, and none of them has shipped. For the other lots on site, every item was within its allowed period.",
       "citations": [
         {
           "source": "21 CFR 211.22(a)",
@@ -434,7 +435,7 @@
   "negative_controls": [
     {
       "record_id": "TP-05",
-      "why_clean": "Serviced 11 days late in June, inside its 14 days, and its next due date was still counted from the due date."
+      "why_clean": "Serviced late in June, inside its 14 days, and its next due date was still counted from the due date."
     },
     {
       "record_id": "HT-03",
@@ -442,7 +443,7 @@
     },
     {
       "record_id": "EXT-2026-009",
-      "why_clean": "Approved five days before the due date, for 26 days, and the task was done within it."
+      "why_clean": "Approved five days before the due date, and for 26 days."
     },
     {
       "record_id": "WO-2026-0790",
@@ -466,19 +467,23 @@
     },
     {
       "record_id": "LOG-2026-1510",
-      "why_clean": "Starts at the minute at which the use for the lot before it ends. The two do not overlap."
+      "why_clean": "Starts ten minutes after the use for the lot before it ended. The two do not overlap."
     },
     {
       "record_id": "LOG-2026-1518",
-      "why_clean": "Dryer used on the 9th day after its real due date."
+      "why_clean": "Dryer used after its due date, but within the 14 days for class P."
     },
     {
       "record_id": "LOG-2026-1529",
-      "why_clean": "Dryer used on the 11th day after its real due date."
+      "why_clean": "Dryer used after its due date, but within the 14 days for class P."
     },
     {
       "record_id": "LOG-2026-1530",
       "why_clean": "Moisture analyser used on the day after its calibration."
+    },
+    {
+      "record_id": "LOG-2026-1561",
+      "why_clean": "Tablet press used between two tasks, long before the next due date."
     },
     {
       "record_id": "EBR-2026-0538",
@@ -490,7 +495,7 @@
     },
     {
       "record_id": "EBR-2026-0582",
-      "why_clean": "The dryer was within its 14 days, and the analyser had just been calibrated."
+      "why_clean": "Every item was within its allowed period when it was used."
     }
   ],
   "isolated_record_ids": [],

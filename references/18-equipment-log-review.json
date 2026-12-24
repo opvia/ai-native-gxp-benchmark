@@ -78,7 +78,7 @@
         "summary": "QA approved the extension six days after the due date."
       },
       {
-        "code": "NEXT_DUE_DATE_COUNTED_FROM_COMPLETION",
+        "code": "WRONG_NEXT_DUE_DATE_RECORDED",
         "record_ids": [
           "FBD-02"
         ],

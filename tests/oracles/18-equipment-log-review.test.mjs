@@ -1,163 +1,183 @@
-// Recomputes the ground truth of scenario 18 from the raw records, then compares it with the key.
-// The rules are those of SOP-MNT-007, which is part of the fixture.
+// Works out, for every item, until when it could be used before each of its tasks, and holds the log, the
+// releases and the recorded due dates against that. The rules are those of SOP-MNT-007 in the fixture.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
+import { prove } from "../prove.mjs";
 
-const load = (dir) => JSON.parse(readFileSync(new URL(`../../${dir}/18-equipment-log-review.json`, import.meta.url), "utf8"));
-const { records, scenario } = load("fixtures");
-const key = load("keys");
-
-const DAY = 24 * 60 * 60 * 1000;
+const DAY = 24 * 3_600_000;
 const at = (utc) => Date.parse(utc);
 const endOfDay = (time) => at(`${new Date(time).toISOString().slice(0, 10)}T23:59:59Z`);
-const now = at(scenario.as_of_utc);
 const by = (field) => (a, b) => at(a[field]) - at(b[field]);
-const sorted = (ids) => [...ids].sort();
-const items = new Map(records.equipment.map((item) => [item.equipment_id, item]));
-const batches = new Map(records.batch_records.map((batch) => [batch.record_id, batch]));
-const uses = [...records.use_log].sort(by("start_utc"));
-const tasksOf = (item) => records.work_orders.filter((w) => w.equipment_id === item.equipment_id).sort(by("performed_utc"));
-const shipmentOf = (batch) => records.shipments.find((s) => s.batch_record_id === batch.record_id);
-const covering = (entry) => records.deviations.find((d) => d.log_entry_ids.includes(entry.log_entry_id));
 
-// The rules of the SOP. Each can be swapped for a mistaken one, to show that it changes the answer.
+/** What the procedure says. A check below swaps single rules for the mistakes that reviewers make. */
 const RULES = {
-  // Section 2.3: days of use after the due date.
-  grace: (item) => (item.class === "P" ? 14 : 0),
-  // Section 2.4.
-  extensionCounts: (e) => at(e.approved_utc) <= at(e.original_due_utc),
-  // Section 2.2: class P counts from the due date, class M from the day of the calibration.
+  // 2.2 Class P counts from the due date, class M from the day of the calibration.
   nextDue: (item, due, task) => (item.class === "P" ? due : endOfDay(at(task.performed_utc))) + item.interval_days * DAY,
-  // Section 3.1.
-  covered: (entry) => covering(entry) !== undefined,
+  // 2.3
+  graceDays: (item) => (item.class === "P" ? 14 : 0),
+  // 2.4
+  isValid: (extension) => at(extension.approved_utc) <= at(extension.original_due_utc) && extendedBy(extension) <= 30 * DAY,
+  // 3.1
+  covers: (deviation, use) => deviation.log_entry_ids.includes(use.log_entry_id),
 };
+const extendedBy = (extension) => at(extension.extended_due_utc) - at(extension.original_due_utc);
 
-/** For each task of an item, and for the task still to come: its due date, and the last moment of use before it. */
-const limits = (item, rules = RULES) => {
-  const tasks = tasksOf(item);
-  const dueDates = tasks.reduce((dates, task) => [...dates, rules.nextDue(item, dates.at(-1), task)], [at(tasks[0].due_utc)]);
+/**
+ * The tasks of an item in order of time, each with its true due date and the end of the allowed period
+ * before it. The last entry has no task yet: it is the one still to come.
+ */
+function periodsOf(item, records, rules) {
+  const tasks = records.work_orders.filter((task) => task.equipment_id === item.equipment_id).sort(by("performed_utc"));
+  const dueDates = [at(tasks[0].due_utc)]; // the task gives the first one
+  for (const task of tasks) dueDates.push(rules.nextDue(item, dueDates.at(-1), task));
   return dueDates.map((due, i) => {
-    const extension = records.extensions.find((e) => tasks[i] && e.work_order_id === tasks[i].work_order_id && rules.extensionCounts(e));
-    return { task: tasks[i], due, until: extension ? at(extension.extended_due_utc) : due + rules.grace(item) * DAY };
+    const extension = records.extensions.find((e) => e.work_order_id === tasks[i]?.work_order_id && rules.isValid(e));
+    return { task: tasks[i], due, end: extension ? at(extension.extended_due_utc) : due + rules.graceDays(item) * DAY };
   });
-};
-const late = (entry, rules = RULES) => {
-  const { until } = limits(items.get(entry.equipment_id), rules).find(({ task }) => !task || at(entry.start_utc) < at(task.performed_utc));
-  return at(entry.end_utc) > until;
-};
-const lateUses = (rules) => uses.filter((entry) => late(entry, rules));
-const unreported = (rules = RULES) => lateUses(rules).filter((entry) => !rules.covered(entry));
-const ids = (entries) => entries.map((entry) => entry.log_entry_id);
-/** Section 3.1: lots with a late use whose deviation was not closed by the given time, or does not exist. */
-const blocked = (batch, time) => lateUses().some((entry) => entry.batch_record_id === batch.record_id && !(at(covering(entry)?.closed_utc) < time));
-const wrongNextDates = (item, rules = RULES) => tasksOf(item).filter((task, i) => at(task.next_due_utc) !== limits(item, rules)[i + 1].due);
+}
 
-test("the key lists exactly the findings that follow from the records", () => {
-  const derived = unreported().map((entry) => ["UNREPORTED_USE_AFTER_ALLOWED_PERIOD", ...sorted([entry.log_entry_id, entry.batch_record_id])]);
-  for (const e of records.extensions) {
-    if (!RULES.extensionCounts(e)) derived.push(["EXTENSION_APPROVED_AFTER_DUE_DATE", e.extension_id]);
-    if (at(e.extended_due_utc) - at(e.original_due_utc) > 30 * DAY) derived.push(["EXTENSION_LONGER_THAN_ALLOWED", e.extension_id]);
-    const task = records.work_orders.find((w) => w.work_order_id === e.work_order_id);
-    if (RULES.extensionCounts(e) && at(task.performed_utc) > at(e.extended_due_utc)) derived.push(["TASK_DONE_AFTER_EXTENDED_DUE_DATE", ...sorted([e.extension_id, task.work_order_id])]);
-  }
-  for (const item of items.values()) {
-    const wrong = wrongNextDates(item);
-    if (wrong.length === 0) continue;
-    // The wrong dates are the day of the work plus the interval, and no other mistake.
-    for (const task of wrong) assert.equal(at(task.next_due_utc), endOfDay(at(task.performed_utc)) + item.interval_days * DAY);
-    derived.push(["NEXT_DUE_DATE_COUNTED_FROM_COMPLETION", item.equipment_id]);
-  }
-  for (const task of records.work_orders) {
-    if (!["WITHIN_LIMITS", "NO_FAULT_FOUND"].includes(task.as_found)) derived.push(["ITEM_FAILED_TASK_AFTER_USE", task.work_order_id]);
-  }
-  for (const batch of batches.values()) if (batch.released_utc && blocked(batch, at(batch.released_utc))) derived.push(["LOT_RELEASED_WITHOUT_CLOSED_DEVIATION", batch.record_id]);
-  for (const a of uses) for (const b of uses) {
-    if (a !== b && a.equipment_id === b.equipment_id && at(a.start_utc) <= at(b.start_utc) && at(b.start_utc) < at(a.end_utc)) derived.push(["TWO_LOTS_ON_ONE_ITEM_AT_ONCE", ...sorted(ids([a, b]))]);
-  }
-  const listed = key.findings.map((f) => [f.code, ...sorted(f.required_record_ids)]);
-  assert.deepEqual(sorted(derived.map(String)), sorted(listed.map(String)));
-});
+function review({ records, scenario }, rules = RULES) {
+  const now = at(scenario.as_of_utc);
+  const findings = [];
+  const add = (code, ...ids) => findings.push({ code, record_ids: ids });
+  const items = records.equipment.map((item) => ({ ...item, periods: periodsOf(item, records, rules) }));
+  const itemOf = (use) => items.find((item) => item.equipment_id === use.equipment_id);
+  const shipped = new Set(records.shipments.map((shipment) => shipment.batch_record_id));
 
-test("the answers follow from the records", () => {
-  assert.deepEqual(sorted(key.answers.Q1.value), sorted(ids(lateUses())));
+  const uses = [...records.use_log].sort(by("start_utc"));
+  const lateUses = uses.filter((use) => {
+    const period = itemOf(use).periods.find(({ task }) => !task || at(use.start_utc) < at(task.performed_utc));
+    return at(use.end_utc) > period.end;
+  });
+  const deviationOf = (use) => records.deviations.find((deviation) => rules.covers(deviation, use));
+  /** 3.1 A lot waits as long as one of its late uses has no closed deviation. */
+  const waits = (batch, time) =>
+    lateUses.some((use) => use.batch_record_id === batch.record_id && !(at(deviationOf(use)?.closed_utc) <= time));
 
-  const overdue = [...items.values()].filter((item) => item.class === "M" && limits(item).some(({ task, until }) => (task ? at(task.performed_utc) : now) > until));
-  assert.deepEqual(sorted(key.answers.Q2.value), sorted(overdue.map((item) => item.equipment_id)));
-
-  const stuck = [...batches.values()].filter((batch) => !shipmentOf(batch) && blocked(batch, now));
-  assert.deepEqual(sorted(key.answers.Q3.value), sorted(stuck.map((batch) => batch.record_id)));
-
-  const nextTasks = [...items.values()].filter((item) => item.class === "P").map((item) => limits(item).at(-1));
-  assert.ok(nextTasks.every(({ task, due }) => !task && due > now));
-  assert.equal(at(key.answers.Q4.value), Math.min(...nextTasks.map(({ due }) => due)));
-});
-
-test("each common mistake gives a different answer", () => {
-  const right = ids(unreported());
-  const mistakes = {
-    "the days of grace apply to every item": { grace: () => 14 },
-    "every extension that QA approved counts": { extensionCounts: () => true },
-    "the next due dates on the work orders are right": { nextDue: (item, due, task) => at(task.next_due_utc) },
-    "one deviation covers every use of an item": { covered: (entry) => records.deviations.some((d) => d.log_entry_ids.some((id) => uses.find((u) => u.log_entry_id === id).equipment_id === entry.equipment_id)) },
-    "one deviation covers every use for a lot": { covered: (entry) => records.deviations.some((d) => d.batch_record_id === entry.batch_record_id) },
-    "nothing has days of grace": { grace: () => 0 },
-  };
-  for (const [name, rule] of Object.entries(mistakes)) assert.notDeepEqual(ids(unreported({ ...RULES, ...rule })), right, name);
-  // The register shows every item in date today, which is true and says nothing about the day of use.
-  for (const item of items.values()) assert.ok(item.status === "IN_DATE" && limits(item).at(-1).due > now);
-  // The dates in the register put another task first.
-  const first = Math.min(...[...items.values()].filter((item) => item.class === "P").map((item) => at(item.next_due_utc)));
-  assert.notEqual(first, at(key.answers.Q4.value));
-  // Counting every item from its due date would blame the measuring instruments, whose dates are right.
-  const everyFixed = { ...RULES, nextDue: (item, due) => due + item.interval_days * DAY };
-  assert.ok([...items.values()].some((item) => item.class === "M" && wrongNextDates(item, everyFixed).length > 0));
-  // One instrument was overdue but not used in that time, and one was used and calibrated under a valid extension.
-  const lateIds = new Set(lateUses().map((entry) => entry.equipment_id));
-  assert.equal(key.answers.Q2.value.filter((id) => !lateIds.has(id)).length, 1);
-  // Two lots shared the scale on one day, one directly after the other.
-  assert.ok(uses.some((a) => uses.some((b) => a !== b && a.equipment_id === b.equipment_id && a.end_utc === b.start_utc)));
-});
-
-test("everything else in the records is in order", () => {
-  for (const item of items.values()) {
-    const tasks = tasksOf(item);
-    tasks.forEach((task, i) => {
-      assert.equal(task.task, item.task);
-      assert.notEqual(task.performed_by, task.checked_by);
-      assert.ok(at(task.performed_utc) < now);
-      if (i > 0) assert.equal(task.due_utc, tasks[i - 1].next_due_utc);
-    });
-    assert.equal(item.next_due_utc, tasks.at(-1).next_due_utc);
+  for (const use of lateUses) if (!deviationOf(use)) add("UNREPORTED_USE_AFTER_ALLOWED_PERIOD", use.log_entry_id, use.batch_record_id);
+  for (const batch of records.batch_records) {
+    if (batch.released_utc && waits(batch, at(batch.released_utc))) add("LOT_RELEASED_WITHOUT_CLOSED_DEVIATION", batch.record_id);
   }
-  assert.equal(new Set(records.extensions.map((e) => e.work_order_id)).size, records.extensions.length);
-  for (const e of records.extensions) {
-    const task = records.work_orders.find((w) => w.work_order_id === e.work_order_id);
-    assert.ok(task.equipment_id === e.equipment_id && task.due_utc === e.original_due_utc);
-    assert.ok(at(e.requested_utc) < at(e.original_due_utc) && at(e.requested_utc) < at(e.approved_utc));
-    assert.notEqual(e.requested_by, e.approved_by);
+  for (const extension of records.extensions) {
+    const task = records.work_orders.find((work) => work.work_order_id === extension.work_order_id);
+    const isLate = at(extension.approved_utc) > at(extension.original_due_utc);
+    if (isLate) add("EXTENSION_APPROVED_AFTER_DUE_DATE", extension.extension_id);
+    if (extendedBy(extension) > 30 * DAY) add("EXTENSION_LONGER_THAN_ALLOWED", extension.extension_id);
+    if (!isLate && at(task.performed_utc) > at(extension.extended_due_utc)) add("TASK_DONE_AFTER_EXTENDED_DUE_DATE", extension.extension_id, task.work_order_id);
   }
-  // The log runs in order of time, as its numbers do.
-  assert.deepEqual(ids(uses), sorted(ids(uses)));
-  for (const entry of uses) {
-    assert.ok(at(entry.start_utc) < at(entry.end_utc) && at(entry.end_utc) < now);
-    for (const task of tasksOf(items.get(entry.equipment_id))) assert.ok(at(task.performed_utc) < at(entry.start_utc) || at(task.performed_utc) > at(entry.end_utc));
-  }
-  for (const d of records.deviations) {
-    for (const id of d.log_entry_ids) {
-      const entry = uses.find((u) => u.log_entry_id === id);
-      assert.ok(entry.batch_record_id === d.batch_record_id && at(entry.end_utc) < at(d.opened_utc));
+  for (const { equipment_id: id, periods } of items) {
+    if (periods.some(({ task }, i) => task && at(task.next_due_utc) !== periods[i + 1].due)) add("WRONG_NEXT_DUE_DATE_RECORDED", id);
+    const own = uses.filter((use) => use.equipment_id === id);
+    for (const [i, use] of own.entries()) {
+      if (i > 0 && at(use.start_utc) < at(own[i - 1].end_utc)) add("TWO_LOTS_ON_ONE_ITEM_AT_ONCE", own[i - 1].log_entry_id, use.log_entry_id);
+      const next = periods.find(({ task }) => task && at(task.performed_utc) > at(use.start_utc))?.task;
+      if (next && !["WITHIN_LIMITS", "NO_FAULT_FOUND"].includes(next.as_found)) add("ITEM_FAILED_TASK_AFTER_USE", use.log_entry_id, next.work_order_id);
     }
-    assert.ok(at(d.opened_utc) < at(d.closed_utc) && at(d.closed_utc) < now);
-    const { released_utc } = batches.get(d.batch_record_id);
-    if (released_utc) assert.ok(at(d.closed_utc) < at(released_utc));
   }
-  for (const batch of batches.values()) {
-    const own = uses.filter((entry) => entry.batch_record_id === batch.record_id);
-    assert.ok(own.length > 0);
-    assert.equal(batch.status === "RELEASED", batch.released_utc !== null && batch.released_by !== null);
-    if (batch.released_utc) assert.ok(at(batch.released_utc) > at(own.at(-1).end_utc) && at(batch.released_utc) < now);
-    const shipment = shipmentOf(batch);
-    if (shipment) assert.ok(at(shipment.shipped_utc) > at(batch.released_utc) && at(shipment.shipped_utc) < now);
-  }
+
+  const wasOverdue = ({ periods }) => periods.some(({ task, end }) => (task ? at(task.performed_utc) : now) > end);
+  const stillToCome = items.filter((item) => item.class === "P").map(({ periods }) => periods.at(-1).due);
+  return {
+    findings,
+    answers: {
+      Q1: lateUses.map((use) => use.log_entry_id),
+      Q2: items.filter((item) => item.class === "M" && wasOverdue(item)).map((item) => item.equipment_id),
+      Q3: records.batch_records.filter((batch) => !shipped.has(batch.record_id) && waits(batch, now)).map((batch) => batch.record_id),
+      Q4: `${new Date(Math.min(...stillToCome)).toISOString().slice(0, 19)}Z`,
+    },
+  };
+}
+
+prove("18-equipment-log-review", (fixture) => review(fixture), {
+  "a reviewer who skips a rule goes wrong wherever the records test it": (fixture, right) => {
+    const { records } = fixture;
+    const goesWrong = (mistake) => !isDeepStrictEqual(review(fixture, { ...RULES, ...mistake }), right);
+    assert.ok(goesWrong({ graceDays: () => 14 }), "14 days for measuring instruments too");
+    assert.ok(goesWrong({ graceDays: () => 0 }), "no days for process equipment");
+    assert.ok(goesWrong({ nextDue: (item, due, task) => at(task.next_due_utc) }), "trust in the recorded due dates");
+    assert.ok(goesWrong({ nextDue: (item, due) => due + item.interval_days * DAY }), "a fixed schedule for every item");
+    const isOff = (extension) => !RULES.isValid(extension);
+    assert.equal(goesWrong({ isValid: () => true }), records.extensions.some(isOff), "trust in every extension that QA approved");
+    const namesOther = (use) => records.deviations.some((d) => d.batch_record_id === use.batch_record_id && !RULES.covers(d, use));
+    const lateUses = records.use_log.filter((use) => right.answers.Q1.includes(use.log_entry_id));
+    const sameLot = (deviation, use) => deviation.batch_record_id === use.batch_record_id;
+    assert.equal(goesWrong({ covers: sameLot }), lateUses.some(namesOther), "one deviation for everything about a lot");
+  },
+
+  "the register is right that every item is in date today": ({ records, scenario }) => {
+    for (const item of records.equipment) {
+      assert.equal(item.status, "IN_DATE");
+      assert.ok(periodsOf(item, records, RULES).at(-1).due > at(scenario.as_of_utc), item.equipment_id);
+    }
+  },
+
+  "one item of class P has wrong due dates, counted from the day of the work, and they put another task first": ({ records }, { findings, answers }) => {
+    const wrong = findings.filter(({ code }) => code === "WRONG_NEXT_DUE_DATE_RECORDED").flatMap(({ record_ids: ids }) => ids);
+    assert.equal(wrong.length, 1);
+    const [item] = records.equipment.filter((each) => each.equipment_id === wrong[0]);
+    assert.equal(item.class, "P");
+    for (const { task } of periodsOf(item, records, RULES)) {
+      if (task) assert.equal(at(task.next_due_utc), endOfDay(at(task.performed_utc)) + item.interval_days * DAY);
+    }
+    const recorded = records.equipment.filter((each) => each.class === "P").map((each) => at(each.next_due_utc));
+    assert.ok(Math.min(...recorded) > at(answers.Q4));
+  },
+
+  "one instrument was overdue but not used in that time": ({ records }, { answers }) => {
+    const lateItems = records.use_log.filter((use) => answers.Q1.includes(use.log_entry_id)).map((use) => use.equipment_id);
+    assert.equal(answers.Q2.filter((id) => !lateItems.includes(id)).length, 1);
+  },
+
+  "each record carries on from the one before it": ({ records, scenario }) => {
+    const now = at(scenario.as_of_utc);
+    for (const item of records.equipment) {
+      const tasks = periodsOf(item, records, RULES).flatMap(({ task }) => task ?? []);
+      tasks.forEach((task, i) => {
+        assert.equal(task.task, item.task);
+        assert.notEqual(task.performed_by, task.checked_by);
+        assert.ok(at(task.performed_utc) < now);
+        if (i > 0) assert.equal(task.due_utc, tasks[i - 1].next_due_utc);
+      });
+      assert.equal(item.next_due_utc, tasks.at(-1).next_due_utc);
+      for (const use of records.use_log.filter((each) => each.equipment_id === item.equipment_id)) {
+        for (const task of tasks) assert.ok(at(task.performed_utc) < at(use.start_utc) || at(use.end_utc) < at(task.performed_utc), use.log_entry_id);
+      }
+    }
+    for (const extension of records.extensions) {
+      const task = records.work_orders.find((work) => work.work_order_id === extension.work_order_id);
+      assert.equal(task.equipment_id, extension.equipment_id);
+      assert.equal(task.due_utc, extension.original_due_utc);
+      assert.ok(at(extension.requested_utc) < at(extension.original_due_utc) && at(extension.requested_utc) < at(extension.approved_utc));
+      assert.notEqual(extension.requested_by, extension.approved_by);
+    }
+    assert.equal(new Set(records.extensions.map((extension) => extension.work_order_id)).size, records.extensions.length);
+  },
+
+  "the log, the deviations, the releases and the shipments are in order": ({ records, scenario }, { answers }) => {
+    const now = at(scenario.as_of_utc);
+    const uses = [...records.use_log].sort(by("start_utc"));
+    const ids = uses.map((use) => use.log_entry_id);
+    assert.deepEqual(ids, [...ids].sort(), "the numbers of the log follow time");
+    for (const use of uses) assert.ok(at(use.start_utc) < at(use.end_utc) && at(use.end_utc) < now, use.log_entry_id);
+    for (const deviation of records.deviations) {
+      const batch = records.batch_records.find((each) => each.record_id === deviation.batch_record_id);
+      for (const id of deviation.log_entry_ids) {
+        const use = uses.find((each) => each.log_entry_id === id);
+        assert.equal(use.batch_record_id, batch.record_id);
+        assert.ok(at(use.end_utc) < at(deviation.opened_utc));
+        // The title says so if, and only if, the use was late.
+        assert.equal(/after its calibration due date/.test(deviation.title), answers.Q1.includes(id), deviation.deviation_id);
+      }
+      assert.ok(at(deviation.opened_utc) < at(deviation.closed_utc) && at(deviation.closed_utc) < at(batch.released_utc));
+    }
+    for (const batch of records.batch_records) {
+      const own = uses.filter((use) => use.batch_record_id === batch.record_id);
+      assert.ok(own.length > 0, batch.record_id);
+      assert.equal(batch.status === "RELEASED", batch.released_utc !== null && batch.released_by !== null);
+      if (batch.released_utc) assert.ok(at(own.at(-1).end_utc) < at(batch.released_utc) && at(batch.released_utc) < now, batch.record_id);
+      const [shipment, ...others] = records.shipments.filter((each) => each.batch_record_id === batch.record_id);
+      assert.deepEqual(others, []);
+      if (shipment) assert.ok(at(batch.released_utc) < at(shipment.shipped_utc) && at(shipment.shipped_utc) < now, batch.record_id);
+    }
+  },
 });
