@@ -1,27 +1,22 @@
 cff-version: 1.2.0
-title: "AI-Native GxP Architecture Benchmark (7 Verification Tests & Synthetic Fixtures)"
-message: "If you use this benchmark, rubric, scoring harness, or synthetic fixtures in vendor evaluations, research, or agent benchmarks, please cite it as below."
+title: "AI-Native GxP Architecture Benchmark"
+message: "If you use this benchmark, please cite it and give the version. Scores from different versions cannot be compared."
 type: software
 authors:
   - name: "Seal (Opvia Ltd.)"
     website: "https://seal.run"
-url: "https://seal.run/compare/best/ai-native-gxp-platform"
+abstract: "An open test of how well an AI system reasons over synthetic GxP manufacturing records, with a grading harness and a scorecard for live demonstrations. Published by a company that sells GxP software."
 repository-code: "https://github.com/opvia/ai-native-gxp-benchmark"
 license: Apache-2.0
-version: "1.0.0"
-date-released: "2026-12-15"
+version: "2.0.0"
 keywords:
-  - ai-native
   - gxp
-  - eqms
-  - ebr
-  - edhr
-  - lims
+  - gmp
   - benchmark
   - evaluation
+  - artificial-intelligence
+  - data-integrity
+  - batch-record-review
   - 21-cfr-part-11
   - eu-gmp-annex-11
-  - eu-gmp-annex-22
-  - qmsr
-  - csa
-  - agentic-ai
+  - computer-software-assurance

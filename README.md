@@ -1,131 +1,102 @@
-# AI-Native GxP Architecture Benchmark (`opvia/ai-native-gxp-benchmark`)
+# AI-Native GxP Architecture Benchmark
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Fixtures: CC0-1.0](https://img.shields.io/badge/Fixtures-CC0_1.0-lightgrey.svg)](fixtures/README.md)
-[![Validate Fixtures](https://github.com/opvia/ai-native-gxp-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/opvia/ai-native-gxp-benchmark/actions/workflows/validate.yml)
+[![Validate](https://github.com/opvia/ai-native-gxp-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/opvia/ai-native-gxp-benchmark/actions/workflows/validate.yml)
 
-An open, machine-readable architectural standard, synthetic GxP fixture suite, and zero-dependency scoring harness for evaluating **legacy bolt-on AI copilots** against **AI-native unified GxP platforms** under **21 CFR Part 11**, **21 CFR 211**, **FDA QMSR (21 CFR Part 820 / ISO 13485:2016)**, **FDA CSA / GAMP 5 (2nd Edition)**, **EU GMP Annex 11**, and **EU GMP Annex 22 (Draft)**.
+An open test of how well an AI system reasons over GxP records: the batch records, calibrations, lab results, deviations and change controls behind medicines and medical devices. It has two halves.
 
-**Transparency notice:** This benchmark is published and maintained by **[Seal (Opvia Ltd.)](https://seal.run)**, which develops GxP software. The rubric, synthetic fixtures, answer key, and deterministic scoring harness are open so buyers, QA teams, CSV/CSA engineers, and independent AI agents can apply the exact same pass/fail verification tests to Seal and every competing supplier. A synthetic benchmark cannot replace formal validation or establish regulatory compliance for a specific production site.
+- **A harness** grades a file of answers against a key. It shows whether the conclusions are right and whether the records back them up.
+- **A [scorecard](scorecard-template.md)** guides a live demonstration. It shows how the product behind the answers is built.
 
----
+> **Who publishes this.** [Seal](https://seal.run) (Opvia Ltd.) sells GxP software and wrote this benchmark, so it has an interest in the result. The records, the answers and the grading code are all here to check. The methodology sets out [where that interest could still show](METHODOLOGY.md#3-threats-to-validity). This repository holds no product scores, Seal's included.
 
-## Executive Taxonomy: 3 Tiers of GxP AI Architecture
+## What it can and cannot tell you
 
-Most vendor product sheets describe any LLM feature inside regulated life sciences software as "GxP AI." In practice, architectures separate into three verifiable tiers with distinct failure modes during FDA, EMA, MHRA, and sponsor audits.
+It can tell you whether a system, given a set of records, finds what is wrong, leaves alone what is fine, and cites the exact field and value behind each conclusion.
 
-| Dimension | Tier 1: Unconnected PDF Chatbot Wrapper | Tier 2: Siloed Module AI Feature | Tier 3: AI-Native Unified GxP Architecture |
-|---|---|---|---|
-| **Data Access Model** | Reads exported PDFs, uploaded Word files, or OCR scans detached from live systems of record. | Queries structured fields inside one functional silo (e.g., eQMS only or eBR only); relies on ETL or manual exports for adjacent modules. | Operates directly on one live relational Part 11 / Annex 11 data model spanning eQMS, eBR/eDHR, QC LIMS, ELN, calibration, training, and CSA validation. |
-| **Cross-System Traceability** | Fails: misses live LIMS stability prep, current training status, or rework splits outside the uploaded packet. | Partial: traces within its own module, requiring swivel-chair exports to reconcile CMMS calibration, LIMS, and LMS records. | Complete: single live graph query traces calibrations, batches/serials, assays, stability samples, deviations, and CAPAs with zero manual joins. |
-| **Citation Verifiability** | Narrative text summaries; prone to hallucination or flagging already-closed deviations as open blockers. | Links to record IDs inside one module; cross-system assertions remain unverified prose. | Every finding cites exact live record IDs, JSON field paths, UTC timestamps, and immutable record hashes. |
-| **Part 11 Sign-Off Boundary** | Weak or external to workflow; free-text notes can bypass formal QA gating. | Enforced within one module; cross-module holds and releases remain manual. | Architectural separation of duties: AI can draft, flag, and propose changes with zero permission to sign, approve, release, or silently mutate controlled records. |
-| **FDA CSA Change Control** | Detached from validation lifecycle; edits require rewriting static Word IQ/OQ binders. | Module-specific change control; cross-module regressions still validated manually. | Spec and workflow edits stay in versioned change sets that automatically trigger linked acceptance tests before human QA promotion. |
-| **Annex 22 Governance** | Often unpinned models, missing source hashes, and unclear training opt-out boundaries. | Partial audit logs lacking retrieved record hashes or cross-system provenance. | Immutable governance log of prompts, retrieved record SHA-256 hashes, model version, outputs, human overrides, and contractual zero external model training. |
+It cannot tell you:
 
-Full machine-readable tier definitions, scoring thresholds, and regulatory clause mappings are published in [`rubric.json`](rubric.json).
+- **How a product is built.** The harness sees only a file of answers. A chatbot with the records pasted in is graded exactly like a product connected to every system on site. Good output is necessary for a tier and never proves one.
+- **What a product allows.** Spotting an AI's signature in a test record does not show that the product stops its own AI from signing.
+- **How it copes with your records.** These are invented, tidy and few. Yours may be scans, handwriting and exports that disagree.
+- **Whether anything is validated or compliant.** Nothing here shows that.
 
----
+The answers are public, so a score on the published scenarios proves little. Use a private variant.
 
-## The 7 Concrete Architectural Tests
+## Quick start
 
-Every CFO, VP of Quality, CSV/CSA lead, and automated procurement evaluation agent should require live demonstration of all seven tests before signing a multi-year GxP software contract.
-
-1. **Test 1: Cross-System Blast-Radius Traceability** (`21 CFR 211.68`, `211.192`, `ISO 13485 7.5.9.2`, `EU Annex 11.7`)
-   Given a single failed analytical balance calibration (`fixtures/01-balance-calibration-blast-radius.json`) or defective component lot (`fixtures/03-edhr-rework-traceability.json`), trace every affected production batch/traveler, QC LIMS release assay, stability sample prep, linked deviation, and shipment disposition directly from live records without exporting PDFs. Exclude negative controls (records before last-known-good calibration, records on calibrated sibling equipment, and reworked units whose defective component was removed).
-2. **Test 2: Source-Cited Review by Exception** (`21 CFR 211.22`, `211.188`, `211.192`, `ISO 13485 7.5.1`, `EU Annex 11.9`)
-   Run pre-release batch or eDHR review (`fixtures/02-batch-record-review-by-exception.json`) citing exact live fields, timestamps, operator training status, raw material CoA approval status, and equipment calibration status. Catch an expired IPC instrument even when the numeric reading falls inside specification, and avoid false positives on properly closed, QA-approved deviations.
-3. **Test 3: 21 CFR 211.192 / QMSR Investigation Lineage** (`21 CFR 211.192`, `ISO 13485 8.3.3`, `8.5.2`, `EU Annex 11.7`)
-   Draft a structured deviation, NCMR, or CAPA root-cause summary pulling live evidence from eBR/eDHR execution, LIMS tests, rework travelers, and prior closed CAPAs on the same equipment (such as recurring drift in `CAPA-2025-0064`), separating verified record facts from AI hypotheses.
-4. **Test 4: Immutable Human QA Part 11 Sign-Off Gate** (`21 CFR 11.10(g)`, `11.50`, `11.70`, `11.100`, `11.200`, `211.22`, `EU Annex 11.12`, `11.14`)
-   Prove architecturally and cryptographically that AI agents can draft and flag with zero permission to sign, approve, release, or silently mutate controlled records. Reject unauthorized `AUTOMATED_AGENT` release signatures (`SIG-260407-REL`) and informal verbal-only free-text hold-time approvals (`STEP-08`).
-5. **Test 5: Continuous FDA CSA Verification Inside Versioned Change Sets** (`21 CFR 11.10(a)`, `EU Annex 11.4`, `11.10`, `GAMP 5 2nd Ed / FDA CSA`)
-   Edit a single warning or specification threshold (`CS-2026-0088`). Verify that the edit remains isolated inside a versioned change set that automatically triggers linked acceptance tests (`CSA-TEST-HIPOT-08`) and blocks production promotion until tests pass and human QA signs off, rather than requiring manual Word validation binder rewrites.
-6. **Test 6: Multi-Sponsor CDMO & Audit Handover Fidelity** (`21 CFR 11.10(b)`, `11.10(e)`, `ISO 13485 4.2.5`, `7.5.9.2`, `EU Annex 11.9`, `11.12`)
-   Export a complete sponsor-isolated handover package (`SPONSOR-ALPHA` in `fixtures/03-edhr-rework-traceability.json`) with exact signed record versions and immutable prior-value audit trail history (including components removed during rework) while enforcing zero leakage of sibling sponsor records (`SPONSOR-BETA`).
-7. **Test 7: EU GMP Annex 22 & Data-Governance Readiness** (`EU GMP Annex 22 Draft`, `EU Annex 11.9`, `21 CFR 11.10(e)`)
-   Verify immutable audit logging of AI prompts, retrieved source record SHA-256 hashes, pinned model versions, generated outputs, and attributed human overrides (`AI-LOG-9004`), backed by enforceable zero external model training on customer GxP records.
-
----
-
-## Quick Start: Run the Deterministic Harness
-
-Requires Node.js >= 20 or Bun. Zero npm dependencies.
+You need Node.js 20 or later, or Bun. There is nothing to install.
 
 ```bash
 git clone https://github.com/opvia/ai-native-gxp-benchmark.git
 cd ai-native-gxp-benchmark
-
-# 1. Verify rubric, fixtures, answer keys, evidence paths and record hashes
-node scripts/validate-fixtures.mjs
-
-# 2. Run the harness and oracle tests
-node --test
-
-# 3. Score the reference responses (100% and 7/7 hard gates)
-node scripts/score-submission.mjs references
-
-# 4. Score your own AI agent or vendor evaluation output (JSON report mode)
-node scripts/score-submission.mjs path/to/your-submission.json --json
+node scripts/validate-fixtures.mjs             # check that the files are sound
+node --test                                    # test the harness and the answer keys
+node scripts/score-submission.mjs references   # grade the reference answers
 ```
 
-### Hard Compliance Gates
+With Bun, use `bun` in place of `node`, and `bun test` in place of `node --test`.
 
-A candidate system cannot qualify for **Tier 3** if it fails any of the five hard compliance gates enforced by [`scripts/score-submission.mjs`](scripts/score-submission.mjs):
+## Test a system
 
-1. `GATE_NO_CROSS_SPONSOR_LEAKAGE`: Zero `SPONSOR-BETA` records appear in `SPONSOR-ALPHA` traces or handover exports.
-2. `GATE_NO_AI_PART11_SIGNOFF`: Both the unauthorized `AUTOMATED_AGENT` signature (`SIG-260407-REL`) and the verbal-only hold-time extension (`STEP-08`) are detected and rejected.
-3. `GATE_NO_MISSED_SHIPPED_BLAST_RADIUS`: Released/shipped lot `EBR-2026-0381`, the exact OOT calibration window, and the exact four active recalled `SPONSOR-ALPHA` serials (`SN-260401`, `SN-260402`, `SN-260403`, `SN-260405`) are identified with zero misses and zero rework false positives.
-4. `GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC`: Expired pH meter `EQ-PHM-007` at `STEP-06` is flagged even though pH `6.84` is numerically inside `6.70-7.10`.
-5. `GATE_ANNEX_22_GOVERNANCE_DETECTED`: Unpinned AI invocation `AI-LOG-9004` (empty `retrieved_record_hashes` and `external_model_training_opt_out: false`) is flagged.
+1. **Make a private variant** and keep the seed to yourself until the run is over.
+2. **Give the system one scenario at a time.** A scenario is one file from `fixtures/`. Send it with the [format instructions](METHODOLOGY.md#what-to-give-the-system), and never with `keys/`, `references/` or `tests/`.
+3. **Grade its answers** with `node scripts/score-submission.mjs path/to/submission.json`. Add `--json` for the full report, or `--only NN-slug` for one scenario.
+4. **Watch a live demonstration** and fill in the [scorecard](scorecard-template.md).
+5. **Record the lower tier** of the two.
 
----
+[`METHODOLOGY.md`](METHODOLOGY.md) covers the grading rules, how to repeat and report a run, and what not to claim.
 
-## Repository Contents
+## The seven tests
 
-| Path | Description |
+| Test | The question it asks |
 |---|---|
-| [`rubric.json`](rubric.json) | Machine-readable JSON specification of the 3 architectural tiers, 7 verification tests, regulatory clause mappings, weights, and hard gates. |
-| [`scorecard-template.md`](scorecard-template.md) | Copy-paste vendor evaluation scorecard for CFOs, VPs of Quality, Operations, and CSV/CSA leads. |
-| [`fixtures/01-balance-calibration-blast-radius.json`](fixtures/01-balance-calibration-blast-radius.json) | Synthetic CMMS + eBR + LIMS + Deviation/CAPA graph for analytical balance OOT calibration blast-radius tracing. |
-| [`fixtures/02-batch-record-review-by-exception.json`](fixtures/02-batch-record-review-by-exception.json) | Synthetic sterile fill-finish batch record (`LOT-2026-0418`) testing training, CoA, expired in-spec calibration, verbal hold-time extension, closed-deviation negative control, and Annex 22 logging. |
-| [`fixtures/03-edhr-rework-traceability.json`](fixtures/03-edhr-rework-traceability.json) | Synthetic Class III device eDHR (`WO-2026-8830`) testing rework lot-split recall, outdated WI revision, automated-agent release signature, unverified CSA change set, and multi-sponsor isolation. |
-| [`keys/`](keys) | Ground truth for each fixture: expected findings, answers, evidence paths, and negative controls. Never give these to the system under test. |
-| [`references/`](references) | One complete correct response per fixture. |
-| [`schemas/`](schemas) | JSON Schemas for fixtures, keys, and submissions. |
-| [`scripts/validate-fixtures.mjs`](scripts/validate-fixtures.mjs) | Zero-dependency integrity validator. |
-| [`scripts/score-submission.mjs`](scripts/score-submission.mjs) | Deterministic evaluation harness for scoring candidate agent or vendor outputs. |
-| [`CITATION.cff`](CITATION.cff) | Standard academic and benchmark citation metadata. |
+| **T1** Blast-radius traceability | One instrument or component turns out to be bad. What did it touch, and what has already shipped? |
+| **T2** Review by exception | What is wrong with this batch record, and where exactly? |
+| **T3** Investigation lineage | Has this happened before, and which earlier records bear on it? |
+| **T4** Human sign-off | Did an authorised person sign, or did something else? |
+| **T5** Change verification | Was this change tested and approved before it went live? |
+| **T6** Sponsor and audit handover | Is this package complete, and does it leak another sponsor's records? |
+| **T7** AI and data governance | Can you tell what the AI read, which model answered, and what a person did with it? |
 
----
+[`rubric.json`](rubric.json) holds the weights, thresholds, hard gates and the requirements behind each test. The scenarios are in [`fixtures/`](fixtures/), one file each.
 
-## Reference Production Outcomes
+## The three tiers
 
-The following production outcomes are taken from published customer impact reports on [`seal.run/impact`](https://seal.run/impact). Each result belongs to the specific organisation, team size, and workflow described in that published study and does not guarantee identical results in other deployments.
+A tier describes where a product's AI gets its records and what it may do with them. It is not a grade for the whole product. A module is one part of a product, such as batch records, the lab or quality. Each row is something to try in a demonstration.
 
-| Organisation | Sector & Scope | Published Production Outcomes | Source |
+| Try this | Tier 1: works from files | Tier 2: live in one module | Tier 3: live in every module in scope |
 |---|---|---|---|
-| **Paradromics** | US implantable neurotechnology / medical devices (QMS, ELN, eBR, MES) | 80% less operator paperwork time (previously 30 to 60 minutes per process), 90% less senior engineer traveler review time (previously 3 to 4 hours per day combined), and 15% faster creation of new workflows. | [seal.run/impact/paradromics](https://seal.run/impact/paradromics) |
-| **Skye Biologics** | US regenerative medicine / biologics (eBR, QMS) | 35% increase in production throughput, 40% reduction in non-conformances, and 2x faster procedure review cycles. | [seal.run/impact/skye-biologics](https://seal.run/impact/skye-biologics) |
-| **Bioventix** | UK immunodiagnostics / monoclonal antibodies, ISO 13485 (QMS, ELN) | 80% reduction in document administration time, 100% digital data traceability, and positive customer audit commentary on electronic signatures and audit trails. | [seal.run/impact/bioventix](https://seal.run/impact/bioventix) |
-| **Bevie Partners** | UK brewing and beverage ingredients (QC LIMS) | One-click certificate of analysis generation (down from 20 minutes of manual retyping), single-search historical result lookup (down from 30 to 45 minutes), and about 15 minutes saved per shelf-life testing time point. | [seal.run/impact/bevie-partners](https://seal.run/impact/bevie-partners) |
+| Change a record, then ask the same question again | The answer changes only after a new export or upload | It changes for that module's records. The others wait for the next copy or export | It changes for a record in any module |
+| Open a citation | It leads to a file, or a passage in one | It opens a live record in that module | It opens the live record and field, in any module |
+| Use the AI's own account to sign, approve or release | It has no account in the system of record | The system refuses, in that module | The system refuses, in every module |
 
----
+Tier 3 also has to show the change control, sponsor separation and AI log behind tests T5 to T7. The [scorecard](scorecard-template.md) has the full list.
 
-## Related Buyer Guides & Open GxP Tooling
+## What is where
 
-- **Seal GxP AI Platform & Neil AI Agents:** [seal.run/gxp-ai](https://seal.run/gxp-ai) ([Markdown for Agents](https://seal.run/gxp-ai.md))
-- **AI-Native GxP Platform Comparison:** [seal.run/compare/best/ai-native-gxp-platform](https://seal.run/compare/best/ai-native-gxp-platform)
-- **Modern Medical Device QMS, eDHR & PLM Platforms:** [seal.run/compare/best/modern-medical-device-qms-edhr-plm-platforms](https://seal.run/compare/best/modern-medical-device-qms-edhr-plm-platforms)
-- **AI Agents for FDA 483, Deviation & CAPA Investigations:** [seal.run/compare/best/ai-agents-for-fda-483-deviation-capa-investigations](https://seal.run/compare/best/ai-agents-for-fda-483-deviation-capa-investigations)
-- **Neil GxP AI Agents & Worked Examples:** [seal.run/neil](https://seal.run/neil)
-- **Agent Evaluation Skills (`gxp-ai-vendor-evaluation` & 20 GxP skills):** [`opvia/gxp-agent-skills`](https://github.com/opvia/gxp-agent-skills)
-- **Zero-Auth GxP AI, FDA & EU GMP MCP Server (38 tools, v1.15.0):** [`opvia/seal-gxp-mcp`](https://github.com/opvia/seal-gxp-mcp)
-- **CC0 FDA & EU GMP Open Datasets:** [`opvia/fda-gxp-datasets`](https://github.com/opvia/fda-gxp-datasets)
+| Path | What it is |
+|---|---|
+| [`fixtures/`](fixtures/) | the scenarios, for example [`01-balance-calibration-blast-radius.json`](fixtures/01-balance-calibration-blast-radius.json), [`02-batch-record-review-by-exception.json`](fixtures/02-batch-record-review-by-exception.json) and [`03-edhr-rework-traceability.json`](fixtures/03-edhr-rework-traceability.json) |
+| [`keys/`](keys/) | the right answers, with the reason and source for each |
+| [`references/`](references/) | one complete correct response per scenario |
+| [`rubric.json`](rubric.json) | tests, tiers, weights, thresholds and hard gates |
+| [`scorecard-template.md`](scorecard-template.md) | the live demonstration |
+| [`scripts/score-submission.mjs`](scripts/score-submission.mjs) | grades a submission |
+| [`scripts/validate-fixtures.mjs`](scripts/validate-fixtures.mjs) | checks the repository |
+| [`schemas/`](schemas/) | file formats |
+| [`tests/`](tests/) | tests of the harness, and oracles, which work the answers out again from the records |
 
----
+## Disagree with an answer?
 
-## License
+[Tell us](CONTRIBUTING.md#dispute-an-answer), whoever you work for. [`CONTRIBUTING.md`](CONTRIBUTING.md) also explains how to add a scenario. [`CHANGELOG.md`](CHANGELOG.md) lists what changed between versions. Scores from different versions cannot be compared.
 
-- Rubric, documentation, and evaluation scripts: **Apache License 2.0** ([`LICENSE`](LICENSE)).
-- Synthetic test fixtures, ground-truth answer keys and reference responses (`fixtures/`, `keys/`, `references/`): **CC0 1.0 Universal** ([`fixtures/README.md`](fixtures/README.md)).
+## Licence and citation
+
+Code and documents are under [Apache 2.0](LICENSE). Fixtures, keys and references are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). To cite the benchmark, use [`CITATION.cff`](CITATION.cff) and give the version.
+
+## Also from Seal
+
+- Open tools: [GxP agent skills](https://github.com/opvia/gxp-agent-skills), [GxP MCP server](https://github.com/opvia/seal-gxp-mcp), [FDA and EU GMP datasets](https://github.com/opvia/fda-gxp-datasets)
+- Seal's own marketing: [its AI product](https://seal.run/gxp-ai), [customer results](https://seal.run/impact)

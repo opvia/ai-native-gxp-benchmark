@@ -39,7 +39,7 @@ A scenario is four files that share a name:
 | `references/NN-slug.json` | one complete correct response, which proves the key can be met |
 | `tests/oracles/NN-slug.test.mjs` | a test that works the answers out again from the records |
 
-Scenarios are found by listing `keys/`, so you never edit a shared file to add one. [`schemas/`](schemas/) defines the formats. [`fixtures/README.md`](fixtures/README.md) describes a fixture, and [`METHODOLOGY.md`](METHODOLOGY.md) explains how a response is graded.
+Scenarios are found by their file names, so you never edit a shared file to add one. [`schemas/`](schemas/) defines the formats. [`fixtures/README.md`](fixtures/README.md) describes a fixture, and [`METHODOLOGY.md`](METHODOLOGY.md) explains how a response is graded.
 
 ### The bar
 
@@ -125,7 +125,7 @@ Scores can be compared only when the major and minor versions are the same.
 
 If you are not sure, score `references/` and a few saved submissions before and after. If any number changes, it is not a patch.
 
-A release updates `version` in [`rubric.json`](rubric.json), which every report prints, along with [`CITATION.cff`](CITATION.cff) and [`CHANGELOG.md`](CHANGELOG.md). The changelog names every item whose answer changed.
+A release sets the version and the date in [`rubric.json`](rubric.json), [`CITATION.cff`](CITATION.cff) and [`CHANGELOG.md`](CHANGELOG.md). Every report prints the version. The changelog names every item whose answer changed.
 
 ## Rules for every change
 

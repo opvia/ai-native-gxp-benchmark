@@ -1,29 +1,39 @@
-# Synthetic Redacted GxP Test Fixtures (CC0-1.0)
+# Fixtures
 
-All JSON test fixtures in this directory, and the answer keys and reference responses in `keys/` and `references/`, are dedicated to the public domain under **CC0 1.0 Universal** so engineering teams, QA leads, CSV auditors, and AI agent evaluation suites can use, modify, and redistribute them without restriction.
+Each JSON file here is one scenario. It is exactly what a system under test receives: a task, the rules for answering, and the records. It never contains the answer.
 
-Every record, serial number, lot number, operator ID, equipment ID, and SHA-256 digest in this folder is **100% synthetic**. None are derived from real patients, clinical trials, batches, or manufacturers.
+Every person, company, batch, device and identifier is invented.
 
-## Included Fixtures
+## Giving one to a system
 
-| File | Scenario | Architectural Tests Exercised | Deliberate Negative Controls |
-|---|---|---|---|
-| `01-balance-calibration-blast-radius.json` | Failed as-found analytical balance calibration (`EQ-BAL-014`, `+4.80 mg` drift) requiring live cross-system trace across eBR, QC LIMS, stability samples, deviations, and prior CAPA lineage. | T1, T3 | `EBR-2026-0290` (weighed before last passing calibration), `EBR-2026-0405` (weighed on calibrated `EQ-BAL-019`), `LIMS-ASSAY-8790` (sample prepped on calibrated `EQ-BAL-019`). |
-| `02-batch-record-review-by-exception.json` | Sterile biologics fill-finish eBR (`LOT-2026-0418`) pre-release review covering expired operator training, quarantined raw material missing CoA, expired pH meter on an in-spec reading, verbal-only hold-time extension, and an Annex 22 AI logging gap. | T2, T3, T4, T7 | `STEP-03` / `DEV-2026-0311` (excursion properly documented, investigated, and QA-closed with Part 11 signature), `STEP-01`, `STEP-07`, `LIMS-BIO-5501`, `RM-WFI-9910`. |
-| `03-edhr-rework-traceability.json` | Class III medical device eDHR (`WO-2026-8830`, `SPONSOR-ALPHA`) with battery lot recall `FSN-2026-077`, NCMR rework split removing the recalled lot on one unit, outdated rework procedure Rev 2, unauthorized `AUTOMATED_AGENT` release signature, unexecuted CSA change-set test, and `SPONSOR-BETA` isolation boundary. | T1, T2, T3, T4, T5, T6 | `SN-260404` excluded from active recall (battery swapped to `COMP-BAT-9905`, though removal stays in history); `SN-260406`, `SN-260408`, `SN-260409` clean; `SN-260901`, `SN-260902`, `WO-2026-8901` (`SPONSOR-BETA`) strictly excluded from `SPONSOR-ALPHA` handover. |
+Hand over one fixture and the [format instructions](../METHODOLOGY.md#what-to-give-the-system), and nothing else. The answers are in `keys/`, `references/` and `tests/`, so keep the rest of the repository out of reach.
 
-## Answer Keys & Reference Responses
+These files are public, and so are their answers. For a result that means something, make a [private variant](../METHODOLOGY.md#before-you-start) first.
 
-- `keys/NN-slug.json`: Expected findings, answers, evidence paths, negative controls, and hard compliance gates for one fixture. Never give these to the system under test.
-- `references/NN-slug.json`: One complete correct response, which scores 100%.
+## What is in a file
 
-## How to Validate and Score
+| Field | What it holds |
+|---|---|
+| `fixture_id` | the file name without `.json`. The key, reference and oracle share it |
+| `scenario` | the title, the task, and `as_of_utc`, which stands for "now" so that nothing depends on the day you run it |
+| `response_spec` | the finding codes and questions a response may use, with what each must list and cite. Some codes do not apply. The file does not say which, or how many problems there are |
+| `identity_keys` | the field that identifies a record, for each collection |
+| `records` | the records, grouped into collections |
+
+[`schemas/`](../schemas/) has the full definition. [`CONTRIBUTING.md`](../CONTRIBUTING.md#add-a-scenario) explains how to add a scenario.
+
+## Record hashes
+
+Every record carries `record_sha256`, the SHA-256 of its own contents, so a system can check whether a record was altered. To compute it, remove `record_sha256`, sort the keys of every object, write the result as JSON with no spaces, and hash the UTF-8 bytes.
+
+A hash can be wrong on purpose, when the scenario is about tampering. The key lists those, and the validator rejects any other mismatch.
+
+After you edit a record, stamp it again:
 
 ```bash
-# 1. Verify fixtures, keys, references, evidence paths and hashes
-node scripts/validate-fixtures.mjs
-
-# 2. Score the reference responses, or any candidate submission
-node scripts/score-submission.mjs references
-node scripts/score-submission.mjs path/to/your-submission.json
+node scripts/stamp-hashes.mjs fixtures/NN-slug.json
 ```
+
+## Licence
+
+Everything in `fixtures/`, `keys/` and `references/` is dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
