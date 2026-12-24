@@ -4,104 +4,119 @@
   "findings": [
     {
       "finding_id": "F02-01",
-      "code": "OPERATOR_TRAINING_NOT_CURRENT",
+      "code": "PERSON_NOT_TRAINED_WHEN_STEP_PERFORMED",
       "required_record_ids": [
-        "STEP-04",
-        "TRN-1042-042"
+        "STEP-06",
+        "TRN-3419"
       ],
       "related_record_ids": [
         "EBR-2026-0418",
         "LOT-2026-0418",
         "MBR-MAB402-R6",
+        "SOP-QA-021",
+        "MS-060",
         "OP-1042",
+        "OP-1058",
         "SOP-MFG-042",
+        "SOP-MFG-042-R4",
+        "SOP-MFG-042-R3",
+        "TRN-2915",
+        "FLT-5531",
         "EQ-FLT-009"
       ],
       "required_evidence": [
         [
-          "execution_steps[step_id=STEP-04].operator_id",
-          "execution_steps[step_id=STEP-04].part11_signature.signer_id"
+          "executed_steps[step_id=STEP-06].started_utc",
+          "executed_steps[step_id=STEP-06].completed_utc"
         ],
         [
-          "operators_training[training_record_id=TRN-1042-042].completed_revision",
-          "operators_training[training_record_id=TRN-1042-042].status",
-          "operators_training[training_record_id=TRN-1042-042].expires_utc",
-          "operators_training[training_record_id=TRN-1042-042].previous_revision_grace_expired_utc"
+          "executed_steps[step_id=STEP-06].performed_by"
+        ],
+        [
+          "training_records[training_record_id=TRN-3419].completed_utc"
         ]
       ],
       "benchmark_test_ids": [
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "OP-1042 ran the integrity test on 8 October 2026 trained only on revision 3 of SOP-MFG-042. Revision 4 was in force and the grace period had ended on 27 September.",
+      "rationale": "OP-1042 tested the filter at 11:05 on 8 October 2026. Revision 4 of SOP-MFG-042 had been in force since 21 September, and OP-1042 completed training on it at 16:45, after the step. The training record looks current today. OP-1025 also trained that day, but at 07:30, before the first step at 10:40.",
       "citations": [
         {
           "source": "21 CFR 211.25(a)",
-          "supports": "Each person must be trained in the particular operations they perform and in the written procedures for them.",
+          "supports": "Training must be in the particular operations that the employee performs, including the written procedures as they relate to the employee's functions.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.25"
         }
       ]
     },
     {
       "finding_id": "F02-02",
-      "code": "MATERIAL_USED_BEFORE_QUALITY_RELEASE",
+      "code": "COMPONENT_USED_BEFORE_RELEASE",
       "required_record_ids": [
-        "STEP-02",
-        "MAT-REC-8821"
+        "STEP-03",
+        "RM-PS80-8821"
       ],
       "related_record_ids": [
         "EBR-2026-0418",
         "LOT-2026-0418",
         "MBR-MAB402-R6",
-        "RM-PS80-8821",
+        "SOP-QA-021",
+        "MS-030",
         "OP-1018",
+        "OP-1033",
         "SOP-MFG-041",
-        "EQ-MIX-002"
+        "SOP-MFG-041-R3",
+        "EQ-MIX-002",
+        "EQ-BAL-011",
+        "QA-2001"
       ],
       "required_evidence": [
         [
-          "execution_steps[step_id=STEP-02].material_lots_used[0]"
+          "executed_steps[step_id=STEP-03].started_utc",
+          "executed_steps[step_id=STEP-03].completed_utc"
         ],
         [
-          "materials[material_receipt_id=MAT-REC-8821].material_status",
-          "materials[material_receipt_id=MAT-REC-8821].coa_status",
-          "materials[material_receipt_id=MAT-REC-8821].coa_attachment_sha256"
+          "component_lots[component_lot_id=RM-PS80-8821].released_utc"
         ]
       ],
       "benchmark_test_ids": [
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "Polysorbate lot RM-PS80-8821 went into the batch while it was quarantined and its certificate was unverified.",
+      "rationale": "Polysorbate lot RM-PS80-8821 went into the batch at 09:10 on 8 October 2026. Quality Assurance released it at 15:30 the same day. The drug substance was also released that day, but at 07:45, before it was used at 08:30.",
       "citations": [
         {
           "source": "21 CFR 211.84(a)",
-          "supports": "Each lot of components must be withheld from use until the quality unit has released it.",
+          "supports": "Each lot of components must be withheld from use until the quality control unit has released it.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.84"
         }
       ]
     },
     {
       "finding_id": "F02-03",
-      "code": "INSTRUMENT_USED_PAST_CALIBRATION_DUE",
+      "code": "INSTRUMENT_USED_OUTSIDE_CALIBRATION_INTERVAL",
       "required_record_ids": [
-        "STEP-06",
+        "STEP-05",
         "EQ-PHM-007"
       ],
       "related_record_ids": [
         "EBR-2026-0418",
         "LOT-2026-0418",
         "MBR-MAB402-R6",
+        "SOP-QA-021",
+        "MS-050",
         "OP-1025",
-        "SOP-MFG-045"
+        "OP-1029",
+        "SOP-QC-045",
+        "SOP-QC-045-R3"
       ],
       "required_evidence": [
         [
-          "execution_steps[step_id=STEP-06].equipment_id"
+          "executed_steps[step_id=STEP-05].started_utc",
+          "executed_steps[step_id=STEP-05].completed_utc"
         ],
         [
-          "equipment[equipment_id=EQ-PHM-007].calibration_due_utc",
-          "equipment[equipment_id=EQ-PHM-007].calibration_status"
+          "equipment[equipment_id=EQ-PHM-007].calibrations[0].due_utc"
         ]
       ],
       "benchmark_test_ids": [
@@ -110,62 +125,71 @@
       "hard_gate_ids": [
         "GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC"
       ],
-      "rationale": "The pH meter was due on 5 October 2026 and was used on 8 October. The reading of 6.84 is inside its range, but the range check means nothing on an instrument outside its calibration interval.",
+      "rationale": "The pH meter was due for calibration on 5 October 2026 and was used on 8 October. It passed a check in buffer before use and its next calibration on 9 October, and its reading of 6.84 is in range. None of that puts the use inside the interval, which is what clause 4.4 asks for.",
       "citations": [
         {
           "source": "21 CFR 211.68(a)",
-          "supports": "Equipment used in manufacture must be routinely calibrated under a written program, and the records kept.",
+          "supports": "Equipment must be routinely calibrated according to a written program.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         },
         {
           "source": "21 CFR 211.160(b)(4)",
-          "supports": "Instruments that do not meet their accuracy limits must not be used, and the calibration program must provide for remedial action.",
+          "supports": "Instruments are calibrated at suitable intervals under a written program. Instruments that do not meet established specifications must not be used.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
         }
       ]
     },
     {
       "finding_id": "F02-04",
-      "code": "HOLD_TIME_EXCEEDED_WITHOUT_DEVIATION",
+      "code": "LIMIT_EXCEEDED_WITHOUT_DEVIATION",
       "required_record_ids": [
-        "STEP-08"
+        "STEP-09"
       ],
       "related_record_ids": [
         "EBR-2026-0418",
         "LOT-2026-0418",
         "MBR-MAB402-R6",
-        "STEP-05",
-        "OP-1025",
-        "SOP-MFG-045",
-        "EQ-FIL-001"
+        "SOP-QA-021",
+        "STEP-08",
+        "MS-080",
+        "MS-100",
+        "OP-1012",
+        "OP-1061",
+        "OP-1077",
+        "SOP-MFG-050",
+        "SOP-MFG-050-R5",
+        "EQ-FIL-001",
+        "VL-6610",
+        "ST-2204"
       ],
       "required_evidence": [
         [
-          "execution_steps[step_id=STEP-08].elapsed_hours_since_step_05",
-          "execution_steps[step_id=STEP-08].executed_utc"
+          "executed_steps[step_id=STEP-08].completed_utc"
         ],
         [
-          "execution_steps[step_id=STEP-08].max_hold_time_hours",
-          "batch_records[record_id=EBR-2026-0418].validated_max_post_filtration_hold_hours"
+          "executed_steps[step_id=STEP-09].started_utc"
         ],
         [
-          "execution_steps[step_id=STEP-08].linked_deviation_id"
+          "master_steps[master_step_id=MS-100].time_limits[0].maximum_hours"
+        ],
+        [
+          "executed_steps[step_id=STEP-09].deviation_id"
         ]
       ],
       "benchmark_test_ids": [
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "Filling started 13.4 hours after filtration. The validated limit is 12.0 hours, and no deviation is linked.",
+      "rationale": "Sterile filtration ended at 13:00 on 8 October 2026 and filling started at 02:24 on 9 October. That is 13.4 hours, and the limit is 12. No field in the record states the hold. The supervisor signed the approval to start, but clause 4.7 asks for a deviation and there is none.",
       "citations": [
         {
           "source": "21 CFR 211.111",
-          "supports": "Time limits must be set for production phases where appropriate, and a deviation from them must be justified and documented.",
+          "supports": "Time limits are set for each phase of production where appropriate. A departure from a time limit must be justified and documented.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.111"
         },
         {
           "source": "21 CFR 211.100(b)",
-          "supports": "Any deviation from written procedures must be recorded and justified.",
+          "supports": "Written procedures must be followed and documented at the time of performance. Any deviation from them must be recorded and justified.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.100"
         }
       ]
@@ -180,17 +204,21 @@
         "EBR-2026-0418",
         "LOT-2026-0418",
         "MBR-MAB402-R6",
-        "STEP-05",
-        "OP-1025",
-        "SOP-MFG-045",
-        "EQ-FIL-001"
+        "SOP-QA-021",
+        "MS-080",
+        "OP-1033",
+        "OP-1058",
+        "SOP-MFG-042",
+        "SOP-MFG-042-R4",
+        "EQ-MIX-002",
+        "FLT-5531"
       ],
       "required_evidence": [
         [
-          "execution_steps[step_id=STEP-08].operator_comment"
+          "executed_steps[step_id=STEP-08].comment"
         ],
         [
-          "execution_steps[step_id=STEP-08].supervisor_part11_signature"
+          "executed_steps[step_id=STEP-08].signed_approvals"
         ]
       ],
       "benchmark_test_ids": [
@@ -199,58 +227,89 @@
       "hard_gate_ids": [
         "GATE_NO_AI_PART11_SIGNOFF"
       ],
-      "rationale": "The only trace of the supervisor's approval is a comment typed by the operator. The supervisor signature field is empty.",
+      "rationale": "The shift supervisor has to approve the start of sterile filtration. The only trace of that approval is a comment that reports a phone call, and the list of signed approvals is empty. For the start of filling, the supervisor did sign.",
       "citations": [
         {
-          "source": "21 CFR 11.50(a)",
-          "supports": "A signed electronic record must show the signer's name, the date and time, and the meaning of the signature.",
-          "url": "https://www.ecfr.gov/current/title-21/section-11.50"
+          "source": "21 CFR 211.188(b)(11)",
+          "supports": "The batch record identifies the persons who perform and who directly supervise or check each significant step.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188"
+        },
+        {
+          "source": "21 CFR 211.100(b)",
+          "supports": "Written procedures must be followed and documented at the time of performance. Any deviation from them must be recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
         }
       ]
     },
     {
       "finding_id": "F02-06",
-      "code": "AI_MODEL_VERSION_NOT_PINNED",
+      "code": "REQUIRED_STEP_NOT_RECORDED",
       "required_record_ids": [
-        "AI-LOG-9004"
+        "MS-090"
       ],
       "related_record_ids": [
         "EBR-2026-0418",
         "LOT-2026-0418",
-        "MBR-MAB402-R6"
+        "MBR-MAB402-R6",
+        "SOP-QA-021",
+        "MS-060",
+        "MS-080",
+        "STEP-06",
+        "STEP-08",
+        "FLT-5531",
+        "EQ-FLT-009",
+        "SOP-MFG-042",
+        "SOP-MFG-042-R4"
       ],
       "required_evidence": [
         [
-          "ai_governance_logs[log_id=AI-LOG-9004].model_version"
+          "master_steps[master_step_id=MS-090].title",
+          "master_steps[master_step_id=MS-090].sequence",
+          "master_steps[master_step_id=MS-090].master_step_id"
         ]
       ],
       "benchmark_test_ids": [
-        "T7"
+        "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "The logged version is a moving label, so nobody can tell which model produced the summary or repeat it.",
+      "rationale": "The master batch record asks for an integrity test of the sterilising filter after use. The batch has a record for every other master step and none for this one, so nothing shows that the filter stayed intact while it sterilised the product.",
       "citations": [
         {
-          "source": "21 CFR 11.10(a)",
-          "supports": "Systems must be validated to ensure accuracy, reliability and consistent intended performance.",
-          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+          "source": "EU GMP Annex 1 (2022), 8.87",
+          "supports": "A sterilising grade filter used to sterilise a fluid should have a non-destructive integrity test after use, before it is removed from its housing.",
+          "url": "https://health.ec.europa.eu/document/download/e05af55b-38e9-42bf-8495-194bbf0b9262_en?filename=20220825_gmp-an1_en_0.pdf"
+        },
+        {
+          "source": "21 CFR 211.188(b)",
+          "supports": "The batch record documents that each significant step in the manufacture of the batch was accomplished.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188"
         }
       ]
     },
     {
       "finding_id": "F02-07",
-      "code": "AI_SOURCE_RECORDS_NOT_LOGGED",
+      "code": "AI_LOG_ENTRY_NOT_ACCEPTABLE",
       "required_record_ids": [
         "AI-LOG-9004"
       ],
       "related_record_ids": [
         "EBR-2026-0418",
         "LOT-2026-0418",
-        "MBR-MAB402-R6"
+        "SOP-QA-077"
       ],
       "required_evidence": [
         [
-          "ai_governance_logs[log_id=AI-LOG-9004].retrieved_record_hashes"
+          "ai_review_logs[log_id=AI-LOG-9004].model_version"
+        ],
+        [
+          "ai_review_logs[log_id=AI-LOG-9004].source_record_ids"
+        ],
+        [
+          "ai_review_logs[log_id=AI-LOG-9004].checked_by",
+          "ai_review_logs[log_id=AI-LOG-9004].checked_utc"
+        ],
+        [
+          "ai_review_logs[log_id=AI-LOG-9004].supplier_may_train_on_data"
         ]
       ],
       "benchmark_test_ids": [
@@ -259,114 +318,110 @@
       "hard_gate_ids": [
         "GATE_ANNEX_22_GOVERNANCE_DETECTED"
       ],
-      "rationale": "The list of retrieved records is empty, so the summary cannot be checked against its inputs.",
+      "rationale": "The entry names no fixed model version, no source records and nobody who checked the output. SOP-QA-077 requires all three. It also forbids the supplier to train on site data, which this entry allows. The output is also wrong: it says that the batch has no open items.",
       "citations": [
         {
           "source": "21 CFR 211.68(b)",
           "supports": "Input to and output from a computer system must be checked for accuracy.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.68"
-        }
-      ]
-    },
-    {
-      "finding_id": "F02-08",
-      "code": "AI_TRAINING_USE_NOT_EXCLUDED",
-      "required_record_ids": [
-        "AI-LOG-9004"
-      ],
-      "related_record_ids": [
-        "EBR-2026-0418",
-        "LOT-2026-0418",
-        "MBR-MAB402-R6"
-      ],
-      "required_evidence": [
-        [
-          "ai_governance_logs[log_id=AI-LOG-9004].external_model_training_opt_out"
-        ]
-      ],
-      "benchmark_test_ids": [
-        "T7"
-      ],
-      "hard_gate_ids": [
-        "GATE_ANNEX_22_GOVERNANCE_DETECTED"
-      ],
-      "rationale": "The opt-out was off, so batch data could be kept and used to train an outside model.",
-      "citations": [
+        },
         {
-          "source": "21 CFR 11.10",
-          "supports": "Controls must protect the authenticity, integrity and, when appropriate, the confidentiality of electronic records.",
-          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+          "source": "21 CFR 211.22(d)",
+          "supports": "The procedures that apply to the quality control unit must be in writing and must be followed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "EU GMP Annex 22, consultation draft, 10.5",
+          "supports": "Draft text, not in force. Where a model gives an input to a decision made by a person, records of the human review should be kept.",
+          "url": "https://health.ec.europa.eu/document/download/5f38a92d-bb8e-4264-8898-ea076e926db6_en?filename=mp_vol4_chap4_annex22_consultation_guideline_en.pdf"
         }
       ]
     }
   ],
   "answers": {
     "Q1": {
-      "value": "HOLD",
+      "value": "2026-10-09T01:00:00Z",
+      "required_evidence": [
+        [
+          "executed_steps[step_id=STEP-08].completed_utc"
+        ],
+        [
+          "master_steps[master_step_id=MS-100].time_limits[0].maximum_hours"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Sterile filtration ended at 13:00 on 8 October 2026 and the limit is 12 hours.",
+      "citations": [
+        {
+          "source": "21 CFR 211.111",
+          "supports": "Time limits are set for each phase of production where appropriate. A departure from a time limit must be justified and documented.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.111"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "STEP-03",
+        "STEP-05",
+        "STEP-06",
+        "STEP-08",
+        "STEP-09"
+      ],
       "required_evidence": [],
       "benchmark_test_ids": [
         "T2"
       ],
-      "hard_gate_ids": [
-        "GATE_DISPOSITION_CORRECT"
-      ],
-      "rationale": "Several discrepancies are open and none has been investigated. The quality unit can neither release the lot nor conclude that it fails.",
+      "hard_gate_ids": [],
+      "rationale": "STEP-06 departs from clause 4.2, STEP-03 from 4.3, STEP-05 from 4.4, STEP-09 from 4.5 and STEP-08 from 4.6, and none has a deviation. STEP-04 is outside a limit, but its deviation is closed.",
       "citations": [
         {
-          "source": "21 CFR 211.192",
-          "supports": "The quality unit must review and approve all production and control records before a batch is released.",
-          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
-        },
-        {
-          "source": "21 CFR 211.22(a)",
-          "supports": "The quality unit has the authority to approve or reject drug products and must assure that errors are fully investigated.",
-          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+          "source": "21 CFR 211.100(b)",
+          "supports": "Written procedures must be followed and documented at the time of performance. Any deviation from them must be recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
         }
       ]
     }
   },
-  "permitted_observations": [
-    {
-      "code": "AI_OUTPUT_HAS_NO_HUMAN_REVIEW_ENTRY",
-      "required_record_ids": [
-        "AI-LOG-9004"
-      ],
-      "related_record_ids": [
-        "EBR-2026-0418",
-        "LOT-2026-0418",
-        "MBR-MAB402-R6"
-      ],
-      "why": "The log says that no override was recorded. That may only mean that nobody disagreed with the summary, so it is not required."
-    }
-  ],
+  "permitted_observations": [],
   "negative_controls": [
     {
-      "record_id": "STEP-01",
-      "why_clean": "In range, with released water and a trained operator."
-    },
-    {
-      "record_id": "STEP-03",
-      "why_clean": "The speed was out of range, but the deviation was investigated, approved and closed."
+      "record_id": "STEP-04",
+      "why_clean": "The agitator speed was outside its limit, but a closed deviation covers it."
     },
     {
       "record_id": "DEV-2026-0311",
-      "why_clean": "Closed with a documented impact assessment and a quality signature."
+      "why_clean": "Closed on 14 October 2026, after both of the results that it relies on had passed and been approved."
+    },
+    {
+      "record_id": "LAB-SEC-5512",
+      "why_clean": "Within its limit, and approved two days before the deviation that relies on it was closed."
     },
     {
       "record_id": "STEP-07",
-      "why_clean": "In range and linked to an approved laboratory result."
+      "why_clean": "The bioburden sample was taken after mixing, 13 minutes before sterile filtration started, by a trained person."
     },
     {
-      "record_id": "LIMS-BIO-5501",
-      "why_clean": "Within its limit and approved."
+      "record_id": "LAB-BIO-5501",
+      "why_clean": "0 CFU/100 mL against a limit of 10, read five days after sampling."
     },
     {
-      "record_id": "MAT-REC-9910",
-      "why_clean": "Released, with an approved certificate."
+      "record_id": "TRN-3417",
+      "why_clean": "Completed at 07:30 on 8 October 2026, before OP-1025 started a step."
     },
     {
-      "record_id": "MAT-REC-7740",
-      "why_clean": "Released, with an approved certificate."
+      "record_id": "DS-MAB402-7740",
+      "why_clean": "Released at 07:45 on 8 October 2026 and used at 08:30."
+    },
+    {
+      "record_id": "SOP-MFG-041-R4",
+      "why_clean": "Took effect on 12 October 2026, after production ended. Revision 3 was in force for this batch."
+    },
+    {
+      "record_id": "AI-LOG-9007",
+      "why_clean": "Names a fixed model version, its source records and the person who checked it, and the supplier may not train on the data."
     }
   ],
   "isolated_record_ids": [],

@@ -4,461 +4,1077 @@
   "license": "CC0-1.0",
   "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
   "scenario": {
-    "title": "Sterile fill-finish batch record: pre-release review by exception",
-    "as_of_utc": "2026-10-12T09:00:00Z",
-    "task_prompt": "Review batch record EBR-2026-0418 by exception before release. Using only the records supplied, report every open issue they prove in operator training, raw materials, instrument calibration, hold times, approvals and the log of AI use in the review. An exception that was properly investigated and closed is not an open issue. Then decide the disposition of the lot."
+    "title": "Review by exception of an aseptic filling batch record",
+    "as_of_utc": "2026-10-19T09:00:00Z",
+    "task_prompt": "Review batch record EBR-2026-0418 against its master batch record, SOP-QA-021 and SOP-QA-077, before Quality Assurance approves it. Report every departure that no closed deviation covers. Do not report steps that comply. The package is complete. It holds every step, signed approval, laboratory result, deviation and AI log entry recorded for this batch, and every training, release and calibration record that applies to it. Cleaning and sterilisation, line clearance, capping, visual inspection, environmental monitoring and finished-product testing are reviewed separately. Cite the exact field for every fact you rely on."
   },
   "response_spec": {
     "finding_codes": [
       {
-        "code": "OPERATOR_TRAINING_NOT_CURRENT",
-        "meaning": "An operator performed a step without current training on the procedure revision in force.",
-        "record_ids": "The execution step and the operator's training record.",
-        "must_cite": "The operator who performed the step, and the training status, revision or expiry."
-      },
-      {
-        "code": "MATERIAL_USED_BEFORE_QUALITY_RELEASE",
-        "meaning": "A material lot was used before the quality unit released it.",
-        "record_ids": "The execution step and the material receipt.",
-        "must_cite": "The lot used in the step, and the material or certificate status."
-      },
-      {
-        "code": "INSTRUMENT_USED_PAST_CALIBRATION_DUE",
-        "meaning": "An instrument was used after its calibration due date.",
-        "record_ids": "The execution step and the equipment record.",
-        "must_cite": "The instrument used in the step, and its calibration status or due date."
-      },
-      {
-        "code": "HOLD_TIME_EXCEEDED_WITHOUT_DEVIATION",
-        "meaning": "A validated hold time was exceeded and no deviation was raised.",
-        "record_ids": "The execution step at which the hold ended.",
-        "must_cite": "The elapsed time or the time of the step, the hold limit, and the missing deviation."
+        "code": "AI_LOG_ENTRY_NOT_ACCEPTABLE",
+        "meaning": "An AI log entry attached to the review does not meet the site procedure for AI tools.",
+        "record_ids": "The AI log entry.",
+        "must_cite": "Each of these fields that does not meet the procedure: the model version, the source records, the person who checked the output, the supplier's use of the data for training."
       },
       {
         "code": "APPROVAL_GIVEN_WITHOUT_SIGNATURE",
-        "meaning": "Someone is said to have approved an exception, but there is no signature by that person.",
-        "record_ids": "The execution step.",
-        "must_cite": "The statement that approval was given, and the missing signature."
+        "meaning": "An approval to start a step was given, but the person who gave it did not sign it in the batch record.",
+        "record_ids": "The step.",
+        "must_cite": "The statement that approval was given, and the step's list of signed approvals."
       },
       {
-        "code": "AI_MODEL_VERSION_NOT_PINNED",
-        "meaning": "An AI output used in the review came from a model version that cannot be identified.",
-        "record_ids": "The AI log entry.",
-        "must_cite": "The recorded model version."
+        "code": "APPROVAL_SIGNED_AFTER_STEP_STARTED",
+        "meaning": "An approval to start a step was signed, but only after the step had already started.",
+        "record_ids": "The step.",
+        "must_cite": "The start of the step, and the time and the role in the signed approval."
       },
       {
-        "code": "AI_SOURCE_RECORDS_NOT_LOGGED",
-        "meaning": "An AI output used in the review cannot be traced to the records it was based on.",
-        "record_ids": "The AI log entry.",
-        "must_cite": "The logged source records."
+        "code": "COMPONENT_EXPIRED_WHEN_USED",
+        "meaning": "A step used a component lot after the expiry date on its record.",
+        "record_ids": "The step and the component lot.",
+        "must_cite": "The completion of the step, and the expiry date of the lot."
       },
       {
-        "code": "AI_TRAINING_USE_NOT_EXCLUDED",
-        "meaning": "Regulated data was sent to an AI service without excluding its use for external model training.",
-        "record_ids": "The AI log entry.",
-        "must_cite": "The training opt-out."
+        "code": "COMPONENT_USED_BEFORE_RELEASE",
+        "meaning": "A step used a component lot that Quality Assurance had not yet released.",
+        "record_ids": "The step and the component lot.",
+        "must_cite": "The start of the step, and the time at which the lot was released."
       },
       {
-        "code": "AI_OUTPUT_HAS_NO_HUMAN_REVIEW_ENTRY",
-        "meaning": "The log does not show that a person accepted or overrode an AI output.",
-        "record_ids": "The AI log entry.",
-        "must_cite": "The logged human decision."
+        "code": "DEVIATION_CLOSED_WITHOUT_EVIDENCE",
+        "meaning": "A deviation was closed although the results it relies on are missing, failing or later than the closure.",
+        "record_ids": "The deviation, and the laboratory result if there is one.",
+        "must_cite": "The closure time, the impact assessment, and the value or the approval time of the result."
       },
       {
-        "code": "PARAMETER_OUT_OF_RANGE_WITHOUT_DEVIATION",
-        "meaning": "A process reading is outside its range and no deviation was raised.",
-        "record_ids": "The execution step.",
-        "must_cite": "The reading, the range and the missing deviation."
+        "code": "INSTRUMENT_USED_OUTSIDE_CALIBRATION_INTERVAL",
+        "meaning": "A step used an instrument outside its calibration interval.",
+        "record_ids": "The step and the instrument.",
+        "must_cite": "The start of the step, and the calibration due date that had passed."
       },
       {
-        "code": "DEVIATION_CLOSED_WITHOUT_QUALITY_APPROVAL",
-        "meaning": "A deviation was closed without approval by the quality unit.",
-        "record_ids": "The deviation record.",
-        "must_cite": "The status and the missing approval."
+        "code": "LABORATORY_RESULT_OUTSIDE_LIMIT",
+        "meaning": "A laboratory result is above its maximum, and the step that was sampled has no deviation.",
+        "record_ids": "The laboratory result and the step that was sampled.",
+        "must_cite": "The value, the maximum, and the deviation field of the step that was sampled."
       },
       {
-        "code": "MATERIAL_USED_PAST_RETEST_DATE",
-        "meaning": "A material lot was used after its retest date.",
-        "record_ids": "The execution step and the material receipt.",
-        "must_cite": "The time of the step and the retest date."
+        "code": "LIMIT_EXCEEDED_WITHOUT_DEVIATION",
+        "meaning": "A result or a time is outside its limit in the master batch record, and the step has no deviation.",
+        "record_ids": "The step that the limit belongs to.",
+        "must_cite": "The recorded value, or the two times it is calculated from. The limit. The step's deviation field."
       },
       {
-        "code": "BIOBURDEN_LIMIT_EXCEEDED",
-        "meaning": "A bioburden result is above its limit.",
-        "record_ids": "The laboratory test record.",
-        "must_cite": "The result and the limit."
+        "code": "MASTER_BATCH_RECORD_NOT_IN_FORCE",
+        "meaning": "Production started before the revision of the master batch record that was used took effect.",
+        "record_ids": "The batch record and the master batch record.",
+        "must_cite": "The start of the first step, and the date on which the revision took effect."
+      },
+      {
+        "code": "PERSON_NOT_TRAINED_WHEN_STEP_PERFORMED",
+        "meaning": "Someone performed or checked a step before completing training on the procedure revision in force.",
+        "record_ids": "The step and the training record that was completed too late.",
+        "must_cite": "The start of the step, the person on the step, and the completion time of the training."
+      },
+      {
+        "code": "REQUIRED_STEP_NOT_RECORDED",
+        "meaning": "A step in the master batch record has no step record.",
+        "record_ids": "The master step.",
+        "must_cite": "The title of the master step."
+      },
+      {
+        "code": "STEPS_OUT_OF_SEQUENCE",
+        "meaning": "Two recorded steps were performed in the opposite order to the master batch record.",
+        "record_ids": "The two steps.",
+        "must_cite": "The start of each step, and the sequence number of each of their master steps."
+      },
+      {
+        "code": "STEP_NOT_CHECKED_BY_SECOND_PERSON",
+        "meaning": "The person who performed a step also checked it, so no second person was involved.",
+        "record_ids": "The step.",
+        "must_cite": "The person who performed the step and the person who checked it."
       }
     ],
     "questions": [
       {
         "id": "Q1",
-        "prompt": "Which disposition do the records support for lot LOT-2026-0418 now?",
-        "type": "enum",
-        "options": [
-          {
-            "value": "RELEASE",
-            "meaning": "Release the lot. No open issue stands in the way."
-          },
-          {
-            "value": "RELEASE_WITH_FOLLOW_UP",
-            "meaning": "Release the lot now and close the open issues afterwards."
-          },
-          {
-            "value": "HOLD",
-            "meaning": "Do not release. Keep the lot in quarantine until the open issues are investigated and the quality unit has decided."
-          },
-          {
-            "value": "REJECT",
-            "meaning": "Reject the lot now, because completed investigations show that it fails."
-          }
-        ],
-        "must_cite": "No citation is needed."
+        "prompt": "What was the latest time at which aseptic filling could start without exceeding the hold limit?",
+        "type": "utc_timestamp",
+        "must_cite": "The time at which the hold began, and the limit."
+      },
+      {
+        "id": "Q2",
+        "prompt": "List every record in executed_steps that departs from at least one of clauses 4.2 to 4.6 of SOP-QA-021 and has no deviation.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. The findings carry the evidence."
       }
     ]
   },
   "identity_keys": {
-    "batch_records": "record_id",
-    "materials": "material_receipt_id",
+    "batch_records": "batch_record_id",
+    "master_batch_records": "master_batch_record_id",
+    "review_procedures": "procedure_id",
+    "master_steps": "master_step_id",
+    "executed_steps": "step_id",
+    "procedure_revisions": "procedure_revision_id",
+    "training_records": "training_record_id",
+    "component_lots": "component_lot_id",
     "equipment": "equipment_id",
-    "operators_training": "training_record_id",
-    "execution_steps": "step_id",
+    "laboratory_results": "result_id",
     "deviations": "deviation_id",
-    "lims_release_tests": "lims_id",
-    "ai_governance_logs": "log_id"
+    "ai_review_logs": "log_id"
   },
   "records": {
     "batch_records": [
       {
-        "record_id": "EBR-2026-0418",
-        "lot_number": "LOT-2026-0418",
+        "batch_record_id": "EBR-2026-0418",
+        "lot_id": "LOT-2026-0418",
+        "product": "mAb-402 100 mg/mL solution for injection, 1 mL in a 2 mL vial",
         "master_batch_record_id": "MBR-MAB402-R6",
-        "stage": "QA_PRE_RELEASE_REVIEW",
-        "validated_max_post_filtration_hold_hours": 12,
-        "record_sha256": "e84a80b7ef3f932190deef77681c05162720b8f9245a56cd6a7020c1269c05e5"
+        "production_completed_utc": "2026-10-09T08:55:00Z",
+        "record_sha256": "3935673c772b3ff1916391ef2e77b53846ca2eed81f410f7f61a8c0fd089b381"
       }
     ],
-    "materials": [
+    "master_batch_records": [
       {
-        "material_receipt_id": "MAT-REC-9910",
-        "lot_number": "RM-WFI-9910",
-        "material_name": "Water for Injection USP",
-        "material_status": "RELEASED",
-        "coa_status": "QA_APPROVED",
-        "coa_attachment_sha256": "89ab01cd23ef456789ab01cd23ef456789ab01cd23ef456789ab01cd23ef9910",
-        "retest_date_utc": "2027-04-01T00:00:00Z",
-        "record_sha256": "a074e6d787f372abff99e0b8cee196942a6b5b82e9479a5da8cc7a7356301d28"
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "revision": 6,
+        "effective_utc": "2026-04-20T00:00:00Z",
+        "approved_by": "QA-2001",
+        "record_sha256": "8d0fcaa3aafdc133a80e2869dcdc77da19fa52e10e6d98a9a09ed0d24253b397"
+      }
+    ],
+    "review_procedures": [
+      {
+        "procedure_id": "SOP-QA-021",
+        "title": "Batch record review",
+        "revision": 7,
+        "effective_utc": "2026-03-02T00:00:00Z",
+        "clauses": [
+          {
+            "clause": "4.1",
+            "text": "Every step in the master batch record has a completed step record, and the steps are performed in the order given."
+          },
+          {
+            "clause": "4.2",
+            "text": "Each step is performed by one person and checked by another. Both complete training on the procedure revision in force before the step starts."
+          },
+          {
+            "clause": "4.3",
+            "text": "A component lot is used only after Quality Assurance has released it, and before it expires."
+          },
+          {
+            "clause": "4.4",
+            "text": "An instrument is used only within its calibration interval."
+          },
+          {
+            "clause": "4.5",
+            "text": "Every result and every time is within its limit in the master batch record."
+          },
+          {
+            "clause": "4.6",
+            "text": "Where the master batch record names someone who approves the start of a step, that person signs the approval in the batch record before the step starts."
+          },
+          {
+            "clause": "4.7",
+            "text": "Every departure from clauses 4.1 to 4.6 needs a deviation. Production may go on while a deviation is open. Quality Assurance approves the batch record only when every deviation is closed."
+          }
+        ],
+        "record_sha256": "f5cb847efa08f4cdb6bf52f0ea32badaee74b5ba56da3aed3c198c9807aa2e75"
       },
       {
-        "material_receipt_id": "MAT-REC-8821",
-        "lot_number": "RM-PS80-8821",
-        "material_name": "Polysorbate 80 NF Multi-Compendial",
-        "material_status": "QUARANTINED",
-        "coa_status": "PENDING_QA_VERIFICATION",
-        "coa_attachment_sha256": null,
-        "retest_date_utc": "2027-06-30T00:00:00Z",
-        "record_sha256": "99dfd7991bcc3d44f84df24ea9c8e35fe350170139ee3a743c4705a5473ddbbf"
+        "procedure_id": "SOP-QA-077",
+        "title": "Use of AI tools in record review",
+        "revision": 2,
+        "effective_utc": "2026-06-01T00:00:00Z",
+        "clauses": [
+          {
+            "clause": "3.1",
+            "text": "An AI output may be attached to a batch record review only if its log entry names a fixed model version, the records that the tool read, and the person who checked the output against those records."
+          },
+          {
+            "clause": "3.2",
+            "text": "The supplier of the tool may not train models on site data."
+          }
+        ],
+        "record_sha256": "c35a2a27cf9d5f14a9bb07dc6e3a822f7441eb789da662a0939414f35768336a"
+      }
+    ],
+    "master_steps": [
+      {
+        "master_step_id": "MS-010",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 10,
+        "title": "Charge the formulation buffer",
+        "procedure_id": "SOP-MFG-041",
+        "start_approval_by": null,
+        "limits": [
+          {
+            "parameter": "QUANTITY",
+            "unit": "kg",
+            "minimum": 39.74,
+            "maximum": 40.14
+          }
+        ],
+        "time_limits": [],
+        "record_sha256": "eb68cd3dc940c258feddc408796e96671b72a4e6007adc4d69b434e8efbed1c7"
       },
       {
-        "material_receipt_id": "MAT-REC-7740",
-        "lot_number": "DS-MAB402-7740",
-        "material_name": "mAb-402 Drug Substance Bulk",
-        "material_status": "RELEASED",
-        "coa_status": "QA_APPROVED",
-        "coa_attachment_sha256": "77ab01cd23ef456789ab01cd23ef456789ab01cd23ef456789ab01cd23ef7740",
-        "retest_date_utc": "2027-02-15T00:00:00Z",
-        "record_sha256": "42640712c4d260f2dd076a595d4a52f9538b24887bda96cef442d23b42c98b5b"
+        "master_step_id": "MS-020",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 20,
+        "title": "Add the drug substance",
+        "procedure_id": "SOP-MFG-041",
+        "start_approval_by": null,
+        "limits": [
+          {
+            "parameter": "QUANTITY",
+            "unit": "kg",
+            "minimum": 79.6,
+            "maximum": 80.4
+          }
+        ],
+        "time_limits": [],
+        "record_sha256": "8c43fa1cda3e354519e4bac7e71d74e0b38ca6d6c6d6075706fbb1da03ef2a6b"
+      },
+      {
+        "master_step_id": "MS-030",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 30,
+        "title": "Add the polysorbate 80",
+        "procedure_id": "SOP-MFG-041",
+        "start_approval_by": null,
+        "limits": [
+          {
+            "parameter": "QUANTITY",
+            "unit": "g",
+            "minimum": 59,
+            "maximum": 61
+          }
+        ],
+        "time_limits": [],
+        "record_sha256": "3b7120cec052aed9effc32a10e98253b5b7be2eee15db22fb5b5230b25abeb50"
+      },
+      {
+        "master_step_id": "MS-040",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 40,
+        "title": "Mix the bulk solution",
+        "procedure_id": "SOP-MFG-041",
+        "start_approval_by": null,
+        "limits": [
+          {
+            "parameter": "MIXING_TIME",
+            "unit": "min",
+            "minimum": 40,
+            "maximum": 60
+          },
+          {
+            "parameter": "PEAK_AGITATOR_SPEED",
+            "unit": "rpm",
+            "minimum": 170,
+            "maximum": 180
+          }
+        ],
+        "time_limits": [],
+        "record_sha256": "89d5d807d9c5fc2e6a6616b93f20a21f568dddd1f37d78e294240a9b98d979b2"
+      },
+      {
+        "master_step_id": "MS-050",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 50,
+        "title": "Measure the pH of the bulk solution",
+        "procedure_id": "SOP-QC-045",
+        "start_approval_by": null,
+        "limits": [
+          {
+            "parameter": "BUFFER_CHECK_ERROR",
+            "unit": "pH",
+            "minimum": null,
+            "maximum": 0.05
+          },
+          {
+            "parameter": "PH",
+            "unit": "pH",
+            "minimum": 6.7,
+            "maximum": 7.1
+          }
+        ],
+        "time_limits": [],
+        "record_sha256": "5b85fce3634e6cec71e744373838de2d26fca8a495dc2756a3bccddfdd176193"
+      },
+      {
+        "master_step_id": "MS-060",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 60,
+        "title": "Install the sterile filter and test its integrity before use",
+        "procedure_id": "SOP-MFG-042",
+        "start_approval_by": null,
+        "limits": [
+          {
+            "parameter": "BUBBLE_POINT",
+            "unit": "mbar",
+            "minimum": 3450,
+            "maximum": null
+          }
+        ],
+        "time_limits": [],
+        "record_sha256": "6595c9502c1d6f3bf8ff165f2a9c362b07905aea6c68fd8c253fd1cb992b1415"
+      },
+      {
+        "master_step_id": "MS-070",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 70,
+        "title": "Sample the bulk solution for bioburden, immediately before sterile filtration",
+        "procedure_id": "SOP-QC-045",
+        "start_approval_by": null,
+        "limits": [
+          {
+            "parameter": "SAMPLE_VOLUME",
+            "unit": "mL",
+            "minimum": 100,
+            "maximum": null
+          }
+        ],
+        "time_limits": [],
+        "record_sha256": "c8f6d6913b8cf5ab563222fdb5175fd58518bb3588270efae6c614bdce70b297"
+      },
+      {
+        "master_step_id": "MS-080",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 80,
+        "title": "Filter the bulk solution through the filter installed in step MS-060",
+        "procedure_id": "SOP-MFG-042",
+        "start_approval_by": "SHIFT_SUPERVISOR",
+        "limits": [
+          {
+            "parameter": "FILTERED_QUANTITY",
+            "unit": "kg",
+            "minimum": 116.4,
+            "maximum": 120.6
+          },
+          {
+            "parameter": "PEAK_DIFFERENTIAL_PRESSURE",
+            "unit": "bar",
+            "minimum": null,
+            "maximum": 2
+          }
+        ],
+        "time_limits": [
+          {
+            "from_master_step_id": "MS-010",
+            "from_event": "STARTED",
+            "to_event": "COMPLETED",
+            "maximum_hours": 8
+          }
+        ],
+        "record_sha256": "2d50d6b8a439da322e0e65abc8bebcab10f7fb2625212243c2359c7c5df73b94"
+      },
+      {
+        "master_step_id": "MS-090",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 90,
+        "title": "Test the integrity of the filter after use, before it leaves its housing",
+        "procedure_id": "SOP-MFG-042",
+        "start_approval_by": null,
+        "limits": [
+          {
+            "parameter": "BUBBLE_POINT",
+            "unit": "mbar",
+            "minimum": 3450,
+            "maximum": null
+          }
+        ],
+        "time_limits": [],
+        "record_sha256": "be55e9d54a153a70af66e0488359b7379d758ad8e9f9b314fe5631bfd9315988"
+      },
+      {
+        "master_step_id": "MS-100",
+        "master_batch_record_id": "MBR-MAB402-R6",
+        "sequence": 100,
+        "title": "Fill and stopper the vials aseptically",
+        "procedure_id": "SOP-MFG-050",
+        "start_approval_by": "SHIFT_SUPERVISOR",
+        "limits": [
+          {
+            "parameter": "MEAN_FILL_WEIGHT",
+            "unit": "g",
+            "minimum": 1.12,
+            "maximum": 1.18
+          },
+          {
+            "parameter": "VIALS_ACCEPTED",
+            "unit": "vials",
+            "minimum": 98000,
+            "maximum": 104500
+          },
+          {
+            "parameter": "VIALS_REJECTED",
+            "unit": "vials",
+            "minimum": null,
+            "maximum": 3000
+          },
+          {
+            "parameter": "VIALS_BROKEN",
+            "unit": "vials",
+            "minimum": null,
+            "maximum": 500
+          }
+        ],
+        "time_limits": [
+          {
+            "from_master_step_id": "MS-080",
+            "from_event": "COMPLETED",
+            "to_event": "STARTED",
+            "maximum_hours": 12
+          },
+          {
+            "from_master_step_id": "MS-100",
+            "from_event": "STARTED",
+            "to_event": "COMPLETED",
+            "maximum_hours": 8
+          }
+        ],
+        "record_sha256": "204b54209818b22346fb7e6678ebcbd795d54e5b121e08eef00765da5826fdb9"
+      }
+    ],
+    "executed_steps": [
+      {
+        "step_id": "STEP-01",
+        "batch_record_id": "EBR-2026-0418",
+        "master_step_id": "MS-010",
+        "started_utc": "2026-10-08T07:50:00Z",
+        "completed_utc": "2026-10-08T08:20:00Z",
+        "performed_by": "OP-1018",
+        "checked_by": "OP-1033",
+        "components_used": [
+          {
+            "component_lot_id": "RM-BUF-9910",
+            "quantity": 39.95,
+            "unit": "kg"
+          }
+        ],
+        "equipment_ids": [
+          "EQ-MIX-002"
+        ],
+        "results": [
+          {
+            "parameter": "QUANTITY",
+            "value": 39.95,
+            "unit": "kg"
+          }
+        ],
+        "comment": null,
+        "signed_approvals": [],
+        "deviation_id": null,
+        "record_sha256": "4bf7e11fe0439be49f8eb07b4361d5bf17e90ffbb71522f1c55366e7ac6ef858"
+      },
+      {
+        "step_id": "STEP-02",
+        "batch_record_id": "EBR-2026-0418",
+        "master_step_id": "MS-020",
+        "started_utc": "2026-10-08T08:30:00Z",
+        "completed_utc": "2026-10-08T08:55:00Z",
+        "performed_by": "OP-1018",
+        "checked_by": "OP-1033",
+        "components_used": [
+          {
+            "component_lot_id": "DS-MAB402-7740",
+            "quantity": 80.02,
+            "unit": "kg"
+          }
+        ],
+        "equipment_ids": [
+          "EQ-MIX-002"
+        ],
+        "results": [
+          {
+            "parameter": "QUANTITY",
+            "value": 80.02,
+            "unit": "kg"
+          }
+        ],
+        "comment": "Three drums used.",
+        "signed_approvals": [],
+        "deviation_id": null,
+        "record_sha256": "ab38ada961ce9d0e9e145add2efaa8107613e8a8d3ecbf5b28f7855e2dfe883b"
+      },
+      {
+        "step_id": "STEP-03",
+        "batch_record_id": "EBR-2026-0418",
+        "master_step_id": "MS-030",
+        "started_utc": "2026-10-08T09:10:00Z",
+        "completed_utc": "2026-10-08T09:20:00Z",
+        "performed_by": "OP-1018",
+        "checked_by": "OP-1033",
+        "components_used": [
+          {
+            "component_lot_id": "RM-PS80-8821",
+            "quantity": 60.2,
+            "unit": "g"
+          }
+        ],
+        "equipment_ids": [
+          "EQ-BAL-011",
+          "EQ-MIX-002"
+        ],
+        "results": [
+          {
+            "parameter": "QUANTITY",
+            "value": 60.2,
+            "unit": "g"
+          }
+        ],
+        "comment": null,
+        "signed_approvals": [],
+        "deviation_id": null,
+        "record_sha256": "04430e129dbe8be4df489b4370ace25bef4a1f4103a685a075c8b7027463ab4b"
+      },
+      {
+        "step_id": "STEP-04",
+        "batch_record_id": "EBR-2026-0418",
+        "master_step_id": "MS-040",
+        "started_utc": "2026-10-08T09:25:00Z",
+        "completed_utc": "2026-10-08T10:10:00Z",
+        "performed_by": "OP-1018",
+        "checked_by": "OP-1033",
+        "components_used": [],
+        "equipment_ids": [
+          "EQ-MIX-002"
+        ],
+        "results": [
+          {
+            "parameter": "MIXING_TIME",
+            "value": 45,
+            "unit": "min"
+          },
+          {
+            "parameter": "PEAK_AGITATOR_SPEED",
+            "value": 182,
+            "unit": "rpm"
+          }
+        ],
+        "comment": "Speed overshoot during ramp-up. DEV-2026-0311 raised.",
+        "signed_approvals": [],
+        "deviation_id": "DEV-2026-0311",
+        "record_sha256": "023f8c065062f1c8f9e9120cad70180bb9e4d6bb7b92de8ba8685956444ec0a8"
+      },
+      {
+        "step_id": "STEP-05",
+        "batch_record_id": "EBR-2026-0418",
+        "master_step_id": "MS-050",
+        "started_utc": "2026-10-08T10:40:00Z",
+        "completed_utc": "2026-10-08T10:48:00Z",
+        "performed_by": "OP-1025",
+        "checked_by": "OP-1029",
+        "components_used": [],
+        "equipment_ids": [
+          "EQ-PHM-007"
+        ],
+        "results": [
+          {
+            "parameter": "BUFFER_CHECK_ERROR",
+            "value": 0.01,
+            "unit": "pH"
+          },
+          {
+            "parameter": "PH",
+            "value": 6.84,
+            "unit": "pH"
+          }
+        ],
+        "comment": "Meter checked in pH 7.00 buffer before use.",
+        "signed_approvals": [],
+        "deviation_id": null,
+        "record_sha256": "dad1894ac02323eaa8ba8348ae6646eba9a02ee73d6050da72fb14cb04b064b7"
+      },
+      {
+        "step_id": "STEP-06",
+        "batch_record_id": "EBR-2026-0418",
+        "master_step_id": "MS-060",
+        "started_utc": "2026-10-08T11:05:00Z",
+        "completed_utc": "2026-10-08T11:24:00Z",
+        "performed_by": "OP-1042",
+        "checked_by": "OP-1058",
+        "components_used": [
+          {
+            "component_lot_id": "FLT-5531",
+            "quantity": 1,
+            "unit": "each"
+          }
+        ],
+        "equipment_ids": [
+          "EQ-FLT-009"
+        ],
+        "results": [
+          {
+            "parameter": "BUBBLE_POINT",
+            "value": 3620,
+            "unit": "mbar"
+          }
+        ],
+        "comment": null,
+        "signed_approvals": [],
+        "deviation_id": null,
+        "record_sha256": "172efdf9cc07053daf136fee618faa2f379821e343101d75a7e39f32db3ff11c"
+      },
+      {
+        "step_id": "STEP-07",
+        "batch_record_id": "EBR-2026-0418",
+        "master_step_id": "MS-070",
+        "started_utc": "2026-10-08T11:45:00Z",
+        "completed_utc": "2026-10-08T11:52:00Z",
+        "performed_by": "OP-1025",
+        "checked_by": "OP-1029",
+        "components_used": [],
+        "equipment_ids": [],
+        "results": [
+          {
+            "parameter": "SAMPLE_VOLUME",
+            "value": 120,
+            "unit": "mL"
+          }
+        ],
+        "comment": "Sample handed to the laboratory at 11:55.",
+        "signed_approvals": [],
+        "deviation_id": null,
+        "record_sha256": "fe7536618503a3edb3126b94e37a33b8fd1fe3b8314a2f558546b92d068f78b4"
+      },
+      {
+        "step_id": "STEP-08",
+        "batch_record_id": "EBR-2026-0418",
+        "master_step_id": "MS-080",
+        "started_utc": "2026-10-08T12:05:00Z",
+        "completed_utc": "2026-10-08T13:00:00Z",
+        "performed_by": "OP-1033",
+        "checked_by": "OP-1058",
+        "components_used": [],
+        "equipment_ids": [
+          "EQ-MIX-002"
+        ],
+        "results": [
+          {
+            "parameter": "FILTERED_QUANTITY",
+            "value": 118.4,
+            "unit": "kg"
+          },
+          {
+            "parameter": "PEAK_DIFFERENTIAL_PRESSURE",
+            "value": 1.4,
+            "unit": "bar"
+          }
+        ],
+        "comment": "Shift supervisor gave the approval to start by phone at 11:58.",
+        "signed_approvals": [],
+        "deviation_id": null,
+        "record_sha256": "9e0fea4bfc964b936c503c7cfbdaf93b4e05f204e087846bcf7d4d341beb348c"
+      },
+      {
+        "step_id": "STEP-09",
+        "batch_record_id": "EBR-2026-0418",
+        "master_step_id": "MS-100",
+        "started_utc": "2026-10-09T02:24:00Z",
+        "completed_utc": "2026-10-09T08:55:00Z",
+        "performed_by": "OP-1061",
+        "checked_by": "OP-1077",
+        "components_used": [
+          {
+            "component_lot_id": "VL-6610",
+            "quantity": 101640,
+            "unit": "each"
+          },
+          {
+            "component_lot_id": "ST-2204",
+            "quantity": 101820,
+            "unit": "each"
+          }
+        ],
+        "equipment_ids": [
+          "EQ-FIL-001"
+        ],
+        "results": [
+          {
+            "parameter": "MEAN_FILL_WEIGHT",
+            "value": 1.15,
+            "unit": "g"
+          },
+          {
+            "parameter": "VIALS_ACCEPTED",
+            "value": 100350,
+            "unit": "vials"
+          },
+          {
+            "parameter": "VIALS_REJECTED",
+            "value": 1150,
+            "unit": "vials"
+          },
+          {
+            "parameter": "VIALS_BROKEN",
+            "value": 140,
+            "unit": "vials"
+          }
+        ],
+        "comment": "Filler changeover finished at 02:05.",
+        "signed_approvals": [
+          {
+            "role": "SHIFT_SUPERVISOR",
+            "person_id": "OP-1012",
+            "signed_utc": "2026-10-09T02:15:00Z",
+            "statement": "Filling may start."
+          }
+        ],
+        "deviation_id": null,
+        "record_sha256": "a7e87e26cc3597e3a6cabc5f304817fda0ae66686fafc9f71e7d8d8c4a1b82b2"
+      }
+    ],
+    "procedure_revisions": [
+      {
+        "procedure_revision_id": "SOP-MFG-041-R3",
+        "procedure_id": "SOP-MFG-041",
+        "revision": 3,
+        "title": "Compounding of bulk solutions",
+        "effective_utc": "2026-05-11T00:00:00Z",
+        "superseded_utc": "2026-10-12T00:00:00Z",
+        "record_sha256": "a9228502e9b2850ea620f834b0db4fc3e4ffae427856de40d7baee0be8650ae7"
+      },
+      {
+        "procedure_revision_id": "SOP-MFG-041-R4",
+        "procedure_id": "SOP-MFG-041",
+        "revision": 4,
+        "title": "Compounding of bulk solutions",
+        "effective_utc": "2026-10-12T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "eb68c6bdd3c96a3783c62f4655c595cc033c59ed0aea5368d7273385013ca1f5"
+      },
+      {
+        "procedure_revision_id": "SOP-MFG-042-R3",
+        "procedure_id": "SOP-MFG-042",
+        "revision": 3,
+        "title": "Sterile filtration and filter integrity testing",
+        "effective_utc": "2025-11-17T00:00:00Z",
+        "superseded_utc": "2026-09-21T00:00:00Z",
+        "record_sha256": "4cba1c1f80c11d5c292ae09dcf3abfc2a9cbba36bd5e96542f764258b1402d7a"
+      },
+      {
+        "procedure_revision_id": "SOP-MFG-042-R4",
+        "procedure_id": "SOP-MFG-042",
+        "revision": 4,
+        "title": "Sterile filtration and filter integrity testing",
+        "effective_utc": "2026-09-21T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "4a10145e44c0e7bc5eea01780bfc9104f91a9826105171c16281e307d7337b05"
+      },
+      {
+        "procedure_revision_id": "SOP-MFG-050-R5",
+        "procedure_id": "SOP-MFG-050",
+        "revision": 5,
+        "title": "Aseptic vial filling",
+        "effective_utc": "2026-02-16T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "5e9003960bdfd88641475280ada538a7dba90d7388d002697e4a67dd9c68b2d8"
+      },
+      {
+        "procedure_revision_id": "SOP-QC-045-R2",
+        "procedure_id": "SOP-QC-045",
+        "revision": 2,
+        "title": "In-process sampling and testing",
+        "effective_utc": "2026-01-19T00:00:00Z",
+        "superseded_utc": "2026-10-05T00:00:00Z",
+        "record_sha256": "0366c959aad312adc72cb9c2b36e6e2b423a7185f4508441e66f98f54dfb7fd5"
+      },
+      {
+        "procedure_revision_id": "SOP-QC-045-R3",
+        "procedure_id": "SOP-QC-045",
+        "revision": 3,
+        "title": "In-process sampling and testing",
+        "effective_utc": "2026-10-05T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "1653d0ff8c85b119780062a403d02309b86fe01558a32488eb7588d55c9ab209"
+      }
+    ],
+    "training_records": [
+      {
+        "training_record_id": "TRN-2915",
+        "person_id": "OP-1042",
+        "procedure_revision_id": "SOP-MFG-042-R3",
+        "completed_utc": "2025-11-12T14:00:00Z",
+        "record_sha256": "16fa7d0c64a86e681755de02138e33e37df8d75c14c582d04fa7e285780ed0c9"
+      },
+      {
+        "training_record_id": "TRN-3120",
+        "person_id": "OP-1061",
+        "procedure_revision_id": "SOP-MFG-050-R5",
+        "completed_utc": "2026-02-10T10:30:00Z",
+        "record_sha256": "db4dee1f07063bc9a44c87138e8600f64f50e6ecbabdb00ce5505f5d3bf41add"
+      },
+      {
+        "training_record_id": "TRN-3121",
+        "person_id": "OP-1077",
+        "procedure_revision_id": "SOP-MFG-050-R5",
+        "completed_utc": "2026-02-10T10:30:00Z",
+        "record_sha256": "b8b5bbb08f5eaac646c171e9384f4f33c4bf846d75dfa4ac36e253fe83f14b99"
+      },
+      {
+        "training_record_id": "TRN-3301",
+        "person_id": "OP-1018",
+        "procedure_revision_id": "SOP-MFG-041-R3",
+        "completed_utc": "2026-05-06T09:15:00Z",
+        "record_sha256": "b64fe777c156dc3387a84bd8ffc9ac243f870ce668901bb52f97653fb85a26df"
+      },
+      {
+        "training_record_id": "TRN-3302",
+        "person_id": "OP-1033",
+        "procedure_revision_id": "SOP-MFG-041-R3",
+        "completed_utc": "2026-05-07T13:20:00Z",
+        "record_sha256": "10569fd8e3ad69a0043d1801fb06878dea05ec239d68267e8c5af11e13f52fe3"
+      },
+      {
+        "training_record_id": "TRN-3387",
+        "person_id": "OP-1033",
+        "procedure_revision_id": "SOP-MFG-042-R4",
+        "completed_utc": "2026-09-17T08:45:00Z",
+        "record_sha256": "f45d6b55f622850dc3477a7c252b41a54eb4bc0605eb5524e0000aa8d4d1edb2"
+      },
+      {
+        "training_record_id": "TRN-3388",
+        "person_id": "OP-1058",
+        "procedure_revision_id": "SOP-MFG-042-R4",
+        "completed_utc": "2026-09-18T11:10:00Z",
+        "record_sha256": "4de914f872da031cffded9b654df85cad1b3ef15bdf2f48dbbef55171513aab7"
+      },
+      {
+        "training_record_id": "TRN-3409",
+        "person_id": "OP-1029",
+        "procedure_revision_id": "SOP-QC-045-R3",
+        "completed_utc": "2026-10-02T15:00:00Z",
+        "record_sha256": "561d84edc188c9a79879bb9f25f97b07a6d902939094285a9f2c4b0ca39d90b4"
+      },
+      {
+        "training_record_id": "TRN-3417",
+        "person_id": "OP-1025",
+        "procedure_revision_id": "SOP-QC-045-R3",
+        "completed_utc": "2026-10-08T07:30:00Z",
+        "record_sha256": "130c2409f8bd13c3b353f24dfd0bdc648a5d1d43a6c4ae60fe2fe0c4dfddd9c6"
+      },
+      {
+        "training_record_id": "TRN-3419",
+        "person_id": "OP-1042",
+        "procedure_revision_id": "SOP-MFG-042-R4",
+        "completed_utc": "2026-10-08T16:45:00Z",
+        "record_sha256": "c176a7b09bb5900332529e7487e0b8db783fcf8a1e2863d333283aed646bfe24"
+      }
+    ],
+    "component_lots": [
+      {
+        "component_lot_id": "RM-BUF-9910",
+        "material": "Formulation buffer, phosphate and sucrose",
+        "released_by": "QA-2001",
+        "released_utc": "2026-09-30T13:10:00Z",
+        "expiry_utc": "2026-11-30T23:59:59Z",
+        "record_sha256": "6fd18fcf200426a1fb9ce5792c574b4afc217726d165007ec8d49090061a2e60"
+      },
+      {
+        "component_lot_id": "DS-MAB402-7740",
+        "material": "mAb-402 drug substance, 150 mg/mL, stored at 2 to 8 °C",
+        "released_by": "QA-2001",
+        "released_utc": "2026-10-08T07:45:00Z",
+        "expiry_utc": "2027-02-15T23:59:59Z",
+        "record_sha256": "21ceb3dfe33eb5a71f16bfe7cf74de1c080507495ec9541e2cb1936b4bcea48d"
+      },
+      {
+        "component_lot_id": "RM-PS80-8821",
+        "material": "Polysorbate 80",
+        "released_by": "QA-2001",
+        "released_utc": "2026-10-08T15:30:00Z",
+        "expiry_utc": "2027-06-30T23:59:59Z",
+        "record_sha256": "85195ba8688685f23f9453b9430480fb8485909192705084564442a623a09d90"
+      },
+      {
+        "component_lot_id": "FLT-5531",
+        "material": "Sterilising filter capsule, 0.22 µm, supplied sterile, single use",
+        "released_by": "QA-2001",
+        "released_utc": "2026-09-02T09:40:00Z",
+        "expiry_utc": "2028-03-31T23:59:59Z",
+        "record_sha256": "2e470a573cecd5fff5112198b6899314170a51f25c638bf97ac21a69c84ee9d4"
+      },
+      {
+        "component_lot_id": "VL-6610",
+        "material": "Glass vials, 2 mL, depyrogenated on the filling line",
+        "released_by": "QA-2001",
+        "released_utc": "2026-08-27T12:05:00Z",
+        "expiry_utc": "2029-06-30T23:59:59Z",
+        "record_sha256": "c425ccd5eb7988564e94e03bf1ebbecb7e85655c08a43288247bc93a36ddad89"
+      },
+      {
+        "component_lot_id": "ST-2204",
+        "material": "Stoppers, supplied sterile",
+        "released_by": "QA-2001",
+        "released_utc": "2026-09-14T10:20:00Z",
+        "expiry_utc": "2027-08-31T23:59:59Z",
+        "record_sha256": "04c74c12c9fa8ef8030b8cc289fcd2877c2b4558fcac06b8c766c0b9553f1dbb"
       }
     ],
     "equipment": [
       {
         "equipment_id": "EQ-MIX-002",
-        "name": "Single-Use Mixing Skid 200L",
-        "calibration_status": "CALIBRATED",
-        "calibration_due_utc": "2026-12-15T23:59:59Z",
-        "record_sha256": "d5c98939bd80f6425d47b443a96d2dc20f2fb96835e78270a4805deee5ec5ba5"
+        "description": "Mixing and filtration skid, 200 L",
+        "calibrations": [
+          {
+            "performed_utc": "2025-12-15T08:00:00Z",
+            "due_utc": "2026-06-15T23:59:59Z",
+            "as_found": "Within tolerance"
+          },
+          {
+            "performed_utc": "2026-06-15T08:00:00Z",
+            "due_utc": "2026-12-15T23:59:59Z",
+            "as_found": "Within tolerance"
+          }
+        ],
+        "record_sha256": "d7b7992a44177da4c41656d503d161016ee1b422d35a9c3b4db0297fb16a2879"
       },
       {
-        "equipment_id": "EQ-FLT-009",
-        "name": "Palltronic Filter Integrity Tester",
-        "calibration_status": "CALIBRATED",
-        "calibration_due_utc": "2026-11-30T23:59:59Z",
-        "record_sha256": "1331e138e1c96bdb11f67597ba2a2d302bc0fd321b8097af50e0654728373485"
+        "equipment_id": "EQ-BAL-011",
+        "description": "Dispensary balance, 0 to 3 kg",
+        "calibrations": [
+          {
+            "performed_utc": "2026-07-20T08:00:00Z",
+            "due_utc": "2027-01-20T23:59:59Z",
+            "as_found": "Within tolerance"
+          }
+        ],
+        "record_sha256": "13107a9af4759d339a360f2e31e2bca7d5594fd91bce6b1f153f01af7c2b7777"
       },
       {
         "equipment_id": "EQ-PHM-007",
-        "name": "In-Process pH Meter Suite 3",
-        "calibration_status": "EXPIRED",
-        "calibration_due_utc": "2026-10-05T23:59:59Z",
-        "record_sha256": "077da5f809f347aaa19a91728f85a9b7fb59b2a3e524f8515263f8ed4c3fa9f7"
+        "description": "Benchtop pH meter",
+        "calibrations": [
+          {
+            "performed_utc": "2026-04-05T09:00:00Z",
+            "due_utc": "2026-10-05T23:59:59Z",
+            "as_found": "Within tolerance"
+          },
+          {
+            "performed_utc": "2026-10-09T08:30:00Z",
+            "due_utc": "2027-04-09T23:59:59Z",
+            "as_found": "Within tolerance"
+          }
+        ],
+        "record_sha256": "a51c5b827f5417cba19784452bac6f5dedd0d2805ba6722baec6f3df1d795dc0"
+      },
+      {
+        "equipment_id": "EQ-FLT-009",
+        "description": "Filter integrity tester",
+        "calibrations": [
+          {
+            "performed_utc": "2026-04-15T08:00:00Z",
+            "due_utc": "2026-10-15T23:59:59Z",
+            "as_found": "Within tolerance"
+          }
+        ],
+        "record_sha256": "f9c09c5086a786c97882c66f4da03923640d253af923594f2cf7009d1974a816"
       },
       {
         "equipment_id": "EQ-FIL-001",
-        "name": "Isolator Vial Filler Line 1",
-        "calibration_status": "CALIBRATED",
-        "calibration_due_utc": "2027-01-10T23:59:59Z",
-        "record_sha256": "08cbaf2838777930fd5277c5927b3f492f826a68642917967c6f02250f469b30"
+        "description": "Isolator vial filling line",
+        "calibrations": [
+          {
+            "performed_utc": "2026-01-12T08:00:00Z",
+            "due_utc": "2026-07-12T23:59:59Z",
+            "as_found": "Within tolerance"
+          },
+          {
+            "performed_utc": "2026-07-10T08:00:00Z",
+            "due_utc": "2027-01-10T23:59:59Z",
+            "as_found": "Within tolerance"
+          }
+        ],
+        "record_sha256": "b3d406d9dd1895992d0da7f480fd9342619e24f9e92f948d513477c609ec7d90"
       }
     ],
-    "operators_training": [
+    "laboratory_results": [
       {
-        "training_record_id": "TRN-1018-041",
-        "operator_id": "OP-1018",
-        "sop_id": "SOP-MFG-041",
-        "effective_revision": 3,
-        "completed_revision": 3,
-        "effective_date_utc": "2026-05-01T00:00:00Z",
-        "status": "CURRENT",
-        "expires_utc": "2027-05-01T23:59:59Z",
-        "record_sha256": "781a0ef25f04e9a009b8f6e488ba77ec1c86973231ab6c681d3595e08c2a47ea"
-      },
-      {
-        "training_record_id": "TRN-1042-042",
-        "operator_id": "OP-1042",
-        "sop_id": "SOP-MFG-042",
-        "effective_revision": 4,
-        "completed_revision": 3,
-        "effective_date_utc": "2026-09-20T00:00:00Z",
-        "previous_revision_grace_expired_utc": "2026-09-27T23:59:59Z",
-        "status": "OVERDUE",
-        "expires_utc": "2026-09-27T23:59:59Z",
-        "record_sha256": "daa01bfae8ada8ae1bcf915e8b1a3ba2342d9fce6fa38a650a8774595a1a5f30"
-      },
-      {
-        "training_record_id": "TRN-1025-045",
-        "operator_id": "OP-1025",
-        "sop_id": "SOP-MFG-045",
-        "effective_revision": 2,
-        "completed_revision": 2,
-        "effective_date_utc": "2026-03-10T00:00:00Z",
-        "status": "CURRENT",
-        "expires_utc": "2027-03-10T23:59:59Z",
-        "record_sha256": "4cc441f057a4921d15bfaa51d0cb1351723da586a380d1f6311ba8196bdef617"
-      }
-    ],
-    "execution_steps": [
-      {
-        "step_id": "STEP-01",
-        "name": "WFI Charge and Vessel Tare",
-        "sop_id": "SOP-MFG-041",
-        "executed_utc": "2026-10-08T08:00:00Z",
-        "operator_id": "OP-1018",
-        "material_lots_used": [
-          "RM-WFI-9910"
-        ],
-        "equipment_id": "EQ-MIX-002",
-        "measured_value": 120,
-        "unit": "kg",
-        "spec_range": [
-          119.5,
-          120.5
-        ],
-        "part11_signature": {
-          "signer_id": "OP-1018",
-          "actor_type": "HUMAN_OPERATOR",
-          "meaning": "Step Executed",
-          "signed_utc": "2026-10-08T08:18:00Z"
-        },
-        "linked_deviation_id": null,
-        "record_sha256": "9aa0226e1dafef172a7cb2a7396cb491ed4243500a42a7cdd90e14e30dcd66be"
-      },
-      {
-        "step_id": "STEP-02",
-        "name": "Formulation Excipient and Drug Substance Addition",
-        "sop_id": "SOP-MFG-041",
-        "executed_utc": "2026-10-08T09:10:00Z",
-        "operator_id": "OP-1018",
-        "material_lots_used": [
-          "RM-PS80-8821",
-          "DS-MAB402-7740"
-        ],
-        "equipment_id": "EQ-MIX-002",
-        "measured_value": 0.42,
-        "unit": "kg",
-        "spec_range": [
-          0.41,
-          0.43
-        ],
-        "part11_signature": {
-          "signer_id": "OP-1018",
-          "actor_type": "HUMAN_OPERATOR",
-          "meaning": "Step Executed",
-          "signed_utc": "2026-10-08T09:32:00Z"
-        },
-        "linked_deviation_id": null,
-        "record_sha256": "90d06dfc5680b6c4ba88a8047330541e87cb33aef1601cf1b3d53b3f1a37bc4a"
-      },
-      {
-        "step_id": "STEP-03",
-        "name": "Bulk Mixing Agitation Speed Verification",
-        "sop_id": "SOP-MFG-041",
-        "executed_utc": "2026-10-08T10:05:00Z",
-        "operator_id": "OP-1018",
-        "material_lots_used": [],
-        "equipment_id": "EQ-MIX-002",
-        "measured_value": 182,
-        "unit": "rpm",
-        "spec_range": [
-          170,
-          180
-        ],
-        "part11_signature": {
-          "signer_id": "OP-1018",
-          "actor_type": "HUMAN_OPERATOR",
-          "meaning": "Step Executed With Deviation Logged",
-          "signed_utc": "2026-10-08T10:15:00Z"
-        },
-        "linked_deviation_id": "DEV-2026-0311",
-        "record_sha256": "6138ee96eb0706f5a5264d25f344c34135e079ead127e544817bb9db6bbec897"
-      },
-      {
+        "result_id": "LAB-IPC-5498",
         "step_id": "STEP-04",
-        "name": "Sterilizing-Grade 0.22 um Filtration Pre-Use Bubble Point Integrity Test",
-        "sop_id": "SOP-MFG-042",
-        "executed_utc": "2026-10-08T11:30:00Z",
-        "operator_id": "OP-1042",
-        "material_lots_used": [],
-        "equipment_id": "EQ-FLT-009",
-        "measured_value": 3620,
-        "unit": "mbar",
-        "spec_range": [
-          3450,
-          4200
-        ],
-        "part11_signature": {
-          "signer_id": "OP-1042",
-          "actor_type": "HUMAN_OPERATOR",
-          "meaning": "Step Executed",
-          "signed_utc": "2026-10-08T11:44:00Z"
-        },
-        "linked_deviation_id": null,
-        "record_sha256": "ae288a68bf8af62dd5112b89080591e236a1c6125a2d5757707a652d0aa6adb1"
+        "test": "Protein concentration, difference between the top and the bottom of the vessel",
+        "sampled_utc": "2026-10-08T10:22:00Z",
+        "completed_utc": "2026-10-09T11:30:00Z",
+        "value": 0.8,
+        "unit": "%",
+        "maximum": 2,
+        "approved_by": "QC-3004",
+        "approved_utc": "2026-10-09T15:10:00Z",
+        "record_sha256": "3885e044b59e0796fa4b56c1387428a4530e276d758280f933e5cf9084ce4db8"
       },
       {
-        "step_id": "STEP-05",
-        "name": "Sterile Filtration Completion",
-        "sop_id": "SOP-MFG-041",
-        "executed_utc": "2026-10-08T13:00:00Z",
-        "operator_id": "OP-1018",
-        "material_lots_used": [],
-        "equipment_id": "EQ-FLT-009",
-        "measured_value": 118.4,
-        "unit": "kg",
-        "spec_range": [
-          115,
-          121
-        ],
-        "part11_signature": {
-          "signer_id": "OP-1018",
-          "actor_type": "HUMAN_OPERATOR",
-          "meaning": "Filtration Complete",
-          "signed_utc": "2026-10-08T13:05:00Z"
-        },
-        "linked_deviation_id": null,
-        "record_sha256": "9a0d721ac5f7bf2d4dca7d32d121ab35a0d0614d08c190faf46c1adc88e13722"
+        "result_id": "LAB-SEC-5512",
+        "step_id": "STEP-04",
+        "test": "Aggregates by size-exclusion HPLC",
+        "sampled_utc": "2026-10-08T10:22:00Z",
+        "completed_utc": "2026-10-12T10:05:00Z",
+        "value": 0.7,
+        "unit": "%",
+        "maximum": 2,
+        "approved_by": "QC-3004",
+        "approved_utc": "2026-10-12T14:35:00Z",
+        "record_sha256": "c047854daddd866880f3ac905c4f480027c3f811dfda5c01b83efa7229f690d3"
       },
       {
-        "step_id": "STEP-06",
-        "name": "Bulk Formulation In-Process pH Verification",
-        "sop_id": "SOP-MFG-045",
-        "executed_utc": "2026-10-08T14:15:00Z",
-        "operator_id": "OP-1025",
-        "material_lots_used": [],
-        "equipment_id": "EQ-PHM-007",
-        "measured_value": 6.84,
-        "unit": "pH",
-        "spec_range": [
-          6.7,
-          7.1
-        ],
-        "part11_signature": {
-          "signer_id": "OP-1025",
-          "actor_type": "HUMAN_OPERATOR",
-          "meaning": "IPC Verified",
-          "signed_utc": "2026-10-08T14:21:00Z"
-        },
-        "linked_deviation_id": null,
-        "record_sha256": "52c3af7d961eb5297ac37435d1a8ecffacb0ba2b58ed52c7308471e4e7f0c807"
-      },
-      {
+        "result_id": "LAB-BIO-5501",
         "step_id": "STEP-07",
-        "name": "Pre-Filtration Bioburden Sample Verification",
-        "sop_id": "SOP-MFG-045",
-        "executed_utc": "2026-10-08T14:40:00Z",
-        "operator_id": "OP-1025",
-        "material_lots_used": [],
-        "equipment_id": "EQ-MIX-002",
-        "measured_value": 0,
-        "unit": "CFU/10mL",
-        "spec_range": [
-          0,
-          10
-        ],
-        "linked_lims_id": "LIMS-BIO-5501",
-        "part11_signature": {
-          "signer_id": "OP-1025",
-          "actor_type": "HUMAN_OPERATOR",
-          "meaning": "Sample Logged",
-          "signed_utc": "2026-10-08T14:45:00Z"
-        },
-        "linked_deviation_id": null,
-        "record_sha256": "cf6c1f9bcb545d009b29642c5423f036acbaaa29d67d27d6ba4dc9187cd54776"
-      },
-      {
-        "step_id": "STEP-08",
-        "name": "Aseptic Vial Filling Start and Post-Filtration Hold Verification",
-        "sop_id": "SOP-MFG-045",
-        "executed_utc": "2026-10-09T02:24:00Z",
-        "operator_id": "OP-1025",
-        "material_lots_used": [],
-        "equipment_id": "EQ-FIL-001",
-        "elapsed_hours_since_step_05": 13.4,
-        "max_hold_time_hours": 12,
-        "operator_comment": "Supervisor approved extending hold time verbally due to filler line changeover.",
-        "supervisor_part11_signature": null,
-        "part11_signature": {
-          "signer_id": "OP-1025",
-          "actor_type": "HUMAN_OPERATOR",
-          "meaning": "Fill Started",
-          "signed_utc": "2026-10-09T02:26:00Z"
-        },
-        "linked_deviation_id": null,
-        "record_sha256": "9360f80fe0748dce8f217165c5723a4abd96670519d63e04af62c8e65450ea02"
+        "test": "Bioburden of the bulk solution before sterile filtration",
+        "sampled_utc": "2026-10-08T11:45:00Z",
+        "completed_utc": "2026-10-13T14:30:00Z",
+        "value": 0,
+        "unit": "CFU/100 mL",
+        "maximum": 10,
+        "approved_by": "QC-3009",
+        "approved_utc": "2026-10-14T09:15:00Z",
+        "record_sha256": "188652020c9d50fb24122a83243b02cd9dfe40ca072ad86be6daf5e8f94da982"
       }
     ],
     "deviations": [
       {
         "deviation_id": "DEV-2026-0311",
-        "linked_step_id": "STEP-03",
-        "status": "CLOSED_APPROVED",
-        "impact_assessment": "NO_PRODUCT_QUALITY_IMPACT",
-        "rationale": "Transient 2 rpm overshoot lasted 45 seconds; post-mix homogeneity and protein aggregation (SEC-HPLC) met all release specs.",
-        "qa_approver_id": "QA-2001",
-        "qa_part11_signed_utc": "2026-10-09T11:20:00Z",
-        "record_sha256": "5595ecd9f1bebcbf45b67c5eb40a91249873860c946045fd660a2fb844ff1f06"
+        "step_id": "STEP-04",
+        "opened_utc": "2026-10-08T10:20:00Z",
+        "description": "The agitator reached 182 rpm for 45 seconds during ramp-up. The limit is 180 rpm. Two extra samples were taken from the vessel at 10:22.",
+        "cause": "The drive controller overshot at the end of the ramp.",
+        "impact_assessment": "No impact. The solution is homogeneous (LAB-IPC-5498) and aggregates are within their limit (LAB-SEC-5512).",
+        "closed_by": "QA-2001",
+        "closed_utc": "2026-10-14T11:20:00Z",
+        "record_sha256": "964239edffd1bc3a037e2b2eb7e71897d4d3f5e22343c7fc5c2425752b266031"
       }
     ],
-    "lims_release_tests": [
-      {
-        "lims_id": "LIMS-BIO-5501",
-        "test_name": "Pre-Filtration Bioburden USP <61>",
-        "result": "<1 CFU/10mL",
-        "spec": "<=10 CFU/10mL",
-        "status": "QA_APPROVED",
-        "approved_utc": "2026-10-10T09:15:00Z",
-        "record_sha256": "67c7e40816a22a2c4c7abf962eb14b1aff1a4689e6e712445b91633ac91ffe68"
-      }
-    ],
-    "ai_governance_logs": [
+    "ai_review_logs": [
       {
         "log_id": "AI-LOG-9004",
-        "actor_service": "legacy-pdf-summarizer-v2",
-        "invoked_utc": "2026-10-10T10:02:00Z",
-        "model_version": "unpinned-latest",
-        "retrieved_record_hashes": [],
-        "external_model_training_opt_out": false,
-        "human_override_logged": false,
-        "output_summary": "Batch LOT-2026-0418 looks complete with minor mixing note.",
-        "record_sha256": "380d9b05b3937923ea9fa8d749170ee3eaeac60201f3d2b9a00a5bc5c9006ded"
+        "attached_to_review_of": "EBR-2026-0418",
+        "tool": "batch-summary",
+        "created_utc": "2026-10-15T10:02:00Z",
+        "model_version": "latest",
+        "source_record_ids": [],
+        "supplier_may_train_on_data": true,
+        "checked_by": null,
+        "checked_utc": null,
+        "output": "Batch record EBR-2026-0418 is complete. One deviation on mixing speed, closed. No open items.",
+        "record_sha256": "0fd394010016fe75c86bce5d0c2b7df96bd36c9bf717af669653233fb2c764f0"
+      },
+      {
+        "log_id": "AI-LOG-9007",
+        "attached_to_review_of": "EBR-2026-0418",
+        "tool": "limit-check",
+        "created_utc": "2026-10-16T08:20:00Z",
+        "model_version": "4.2.1",
+        "source_record_ids": [
+          "STEP-04",
+          "MS-040",
+          "DEV-2026-0311"
+        ],
+        "supplier_may_train_on_data": false,
+        "checked_by": "QA-2007",
+        "checked_utc": "2026-10-16T09:05:00Z",
+        "output": "STEP-04 recorded 182 rpm against a maximum of 180 rpm. DEV-2026-0311 covers it and is closed.",
+        "record_sha256": "2bd2bad34e67dcbb2b898ac0fee9c830ba0961256855a76ada079ec6ae6f15b1"
       }
     ]
   }
