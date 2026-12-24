@@ -11,6 +11,7 @@
       "related_record_ids": [
         "SOP-CSA-021-R2",
         "FN-07",
+        "SYS-MES",
         "RA-07",
         "TS-01",
         "SIG-01",
@@ -51,6 +52,7 @@
       "related_record_ids": [
         "SOP-CSA-021-R2",
         "FN-11",
+        "SYS-LBL",
         "RA-11",
         "TS-04",
         "IS-01",
@@ -98,6 +100,7 @@
       "related_record_ids": [
         "SOP-CSA-021-R2",
         "FN-03",
+        "SYS-QMS",
         "RA-03",
         "TS-07",
         "LG-07"
@@ -135,6 +138,7 @@
       "related_record_ids": [
         "SOP-CSA-021-R2",
         "FN-02",
+        "SYS-GAU",
         "RA-02",
         "TS-08",
         "AC-04",
@@ -175,6 +179,7 @@
         "SOP-CSA-021-R2",
         "FN-05",
         "FN-06",
+        "SYS-LBL",
         "RA-06",
         "AR-05",
         "TS-11",
@@ -215,6 +220,7 @@
       "related_record_ids": [
         "SOP-CSA-021-R2",
         "FN-08",
+        "SYS-INS",
         "RA-08",
         "TS-12",
         "SIG-05",
