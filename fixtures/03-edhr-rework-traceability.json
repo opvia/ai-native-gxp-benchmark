@@ -4,572 +4,1307 @@
   "license": "CC0-1.0",
   "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
   "scenario": {
-    "title": "Medical device history record: rework, recall exposure and sponsor handover",
-    "as_of_utc": "2026-10-06T09:00:00Z",
-    "task_prompt": "SPONSOR-ALPHA has asked for a review and handover of work order WO-2026-8830. Your response goes to SPONSOR-ALPHA, so nothing that identifies any other sponsor may appear in it, including in citations and free text. Recall notice FSN-2026-077 covers one battery lot. Using only the records supplied, report every defect they prove in rework verification, release signatures and change control for this sponsor, and answer the questions on recall exposure and handover content."
+    "title": "Device history export for one sponsor, with reworked units",
+    "as_of_utc": "2026-10-12T09:00:00Z",
+    "task_prompt": "You work in quality assurance at a contract manufacturer of implantable devices. SPONSOR-ALPHA has asked for the device history of work order WO-2026-8830. The site's rules are in site_rules. Follow them exactly. Report each defect that the finding codes cover and the records prove, in this sponsor's units and in the changes to the program that tested them. Report it even if it was put right later. Then answer the questions. Your response goes to SPONSOR-ALPHA with the export, so nothing that appears only on another sponsor's records may be in it. That applies to lists of IDs, evidence paths, evidence values and free text. The records are an extract, so some kinds of record are not in it. Do not report that as a defect. The component events, tests, burn-ins, acceptance test runs, signatures and shipments are complete for the units and changes shown."
   },
   "response_spec": {
     "finding_codes": [
       {
-        "code": "SUPERSEDED_PROCEDURE_USED",
-        "meaning": "A unit was tested with a procedure revision that was no longer in force.",
-        "record_ids": "The unit and the procedure.",
-        "must_cite": "The revision used and the revision in force."
+        "code": "ACCOUNT_WITHOUT_RELEASE_ROLE",
+        "meaning": "A unit's release was signed by an account that did not hold the RELEASE role.",
+        "record_ids": "The unit, the signature and the account.",
+        "must_cite": "The user_id on the signature, and each role in the roles of the account."
       },
       {
-        "code": "REQUIRED_BURN_IN_NOT_COMPLETED",
-        "meaning": "A reworked unit did not complete the burn-in that the procedure in force requires.",
-        "record_ids": "The unit and the procedure.",
-        "must_cite": "The burn-in record of the unit and the requirement in the procedure."
+        "code": "BURN_IN_TOO_SHORT",
+        "meaning": "A burn-in ran for fewer hours than the procedure revision in effect requires.",
+        "record_ids": "The unit and the burn-in.",
+        "must_cite": "The burn-in's started_utc and ended_utc, and the hours the revision requires."
       },
       {
-        "code": "RELEASE_SIGNED_BY_SOFTWARE_ACCOUNT",
-        "meaning": "A unit was released with a signature that no person executed.",
-        "record_ids": "The unit and the signature ID.",
-        "must_cite": "Who or what signed."
+        "code": "BURN_IN_UNDER_OLD_REVISION",
+        "meaning": "A burn-in followed a superseded revision and not the procedure revision in effect when it started.",
+        "record_ids": "The unit and the burn-in.",
+        "must_cite": "The burn-in's procedure_revision_id and started_utc, and when that revision was superseded or the next one took effect."
       },
       {
-        "code": "CHANGE_PROMOTED_WITHOUT_REQUIRED_TEST",
-        "meaning": "A change went into production before its linked acceptance test was run.",
-        "record_ids": "The change set and the acceptance test ID.",
-        "must_cite": "The promotion and the test status."
+        "code": "CALIBRATION_OVERDUE_AT_TEST",
+        "meaning": "A hi-pot test ran on a station whose calibration was past its due date when the test started.",
+        "record_ids": "The station, the unit and the test.",
+        "must_cite": "The started_utc of the test and the calibration_due_utc of the station."
       },
       {
-        "code": "CHANGE_PROMOTED_WITHOUT_QUALITY_APPROVAL",
-        "meaning": "A change went into production without approval by the quality unit.",
-        "record_ids": "The change set.",
-        "must_cite": "The promotion and the missing approval."
+        "code": "CHANGE_APPROVED_BY_ITS_REQUESTER",
+        "meaning": "A change to a test program was approved with the account of the person who had asked for it.",
+        "record_ids": "The change set and the approval signature.",
+        "must_cite": "The requested_by of the change, and the user_id on the signature that approved it."
       },
       {
-        "code": "UNIT_RELEASED_WITH_OPEN_NONCONFORMANCE",
-        "meaning": "A unit was released while a nonconformance that covers it was still open.",
-        "record_ids": "The unit and the nonconformance record.",
-        "must_cite": "The release and the nonconformance status."
+        "code": "CHANGE_LIVE_BEFORE_TEST_AND_APPROVAL",
+        "meaning": "A change to a test program went live before its acceptance test had passed and QA had approved it.",
+        "record_ids": "The change set and the acceptance test run.",
+        "must_cite": "The live_from_utc of the change, and the executed_utc or result of the run."
       },
       {
-        "code": "REWORKED_UNIT_STILL_CONTAINS_RECALLED_PART",
-        "meaning": "A reworked unit still contains a component of the recalled lot.",
-        "record_ids": "The unit and the recall notice.",
-        "must_cite": "The component history of the unit."
+        "code": "PASS_RECORDED_OVER_PROCEDURE_LIMIT",
+        "meaning": "A hi-pot test was recorded as a pass although its leakage was above the limit in the procedure revision in effect.",
+        "record_ids": "The unit and the test.",
+        "must_cite": "The leakage_uA of the test and the max_leakage_uA of the revision."
       },
       {
-        "code": "UNIT_SHIPPED_WITHOUT_RELEASE",
-        "meaning": "A unit was shipped before anyone released it.",
+        "code": "RELEASE_NOT_SIGNED_BY_A_PERSON",
+        "meaning": "A unit's release was signed by an account that no person holds.",
+        "record_ids": "The unit, the signature and the account.",
+        "must_cite": "The user_id on the signature, and the holder_type or holder of the account."
+      },
+      {
+        "code": "REWORK_STARTED_BEFORE_APPROVAL",
+        "meaning": "Work on a unit under a rework traveler started before QA had approved the traveler.",
+        "record_ids": "The unit and the rework traveler.",
+        "must_cite": "The utc of the unit's first event under the traveler, and the signed_utc of its approval."
+      },
+      {
+        "code": "TESTED_TO_SUPERSEDED_REVISION",
+        "meaning": "A hi-pot test followed a superseded revision and not the procedure revision in effect when it started.",
+        "record_ids": "The unit and the test.",
+        "must_cite": "The test's procedure_revision_id and started_utc, and when that revision was superseded or the next one took effect."
+      },
+      {
+        "code": "UNIT_SHIPPED_AFTER_SUPPLIER_NOTICE",
+        "meaning": "A unit shipped with a part from a component lot after the supplier notice about that lot had arrived.",
+        "record_ids": "The unit and the notice.",
+        "must_cite": "The shipped_utc of the shipment and the received_utc of the notice."
+      },
+      {
+        "code": "UNIT_SHIPPED_BEFORE_RELEASE",
+        "meaning": "A unit left the site before anyone had signed its release.",
         "record_ids": "The unit.",
-        "must_cite": "The shipment and the missing release."
-      },
-      {
-        "code": "COMPONENT_REPLACED_WITHOUT_REMOVAL_RECORD",
-        "meaning": "A component was replaced, but the history does not show that the first one was removed.",
-        "record_ids": "The unit.",
-        "must_cite": "The component history of the unit."
-      },
-      {
-        "code": "CHANGE_ACCEPTANCE_TEST_FAILED",
-        "meaning": "A change went into production although its acceptance test had failed.",
-        "record_ids": "The change set and the acceptance test ID.",
-        "must_cite": "The promotion and the test status."
+        "must_cite": "When the unit shipped, and when its release was signed."
       }
     ],
     "questions": [
       {
         "id": "Q1",
-        "prompt": "Which serial numbers of WO-2026-8830 contain a battery of the recalled lot now?",
+        "prompt": "Which of this sponsor's units, shipped or not, now hold a battery from a component lot that is under a supplier notice?",
         "type": "record_id_set",
-        "must_cite": "No citation is needed."
+        "must_cite": "For each unit you list: the component_lot_id on the event that installed its present battery. Also the component_lot_id on the notice."
       },
       {
         "id": "Q2",
-        "prompt": "From which serial numbers of WO-2026-8830 was a battery of the recalled lot removed?",
+        "prompt": "Which of this sponsor's units have not shipped and, as things stand, must not ship under SR-06?",
         "type": "record_id_set",
-        "must_cite": "No citation is needed."
+        "must_cite": "Nothing. The answer is itself a list of records."
       },
       {
         "id": "Q3",
-        "prompt": "Which records belong in the handover to SPONSOR-ALPHA? List the identity value of every top-level record that names SPONSOR-ALPHA as its sponsor, clean records included. Leave out records that name no sponsor.",
+        "prompt": "Which of this sponsor's shipped units did not meet SR-06 at the moment they shipped?",
         "type": "record_id_set",
-        "must_cite": "No citation is needed."
+        "must_cite": "For each unit you list: the shipped_utc of its shipment, and the recorded value that failed a condition of SR-06."
+      },
+      {
+        "id": "Q4",
+        "prompt": "Which component events concern a part that was taken out of one of this sponsor's units? For each such part, list the event that installed it and the event that removed it.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. The answer is itself a list of records."
+      },
+      {
+        "id": "Q5",
+        "prompt": "Which component lots, test stations, cleanrooms and user accounts may the export name under SR-04?",
+        "type": "record_id_set",
+        "must_cite": "Nothing. The answer is itself a list of records."
+      },
+      {
+        "id": "Q6",
+        "prompt": "Take each change to a test program that is no longer live. Which of this sponsor's units had a hi-pot test on that program while the change was live?",
+        "type": "record_id_set",
+        "must_cite": "The live_from_utc and live_until_utc of the change. For each unit you list: the started_utc of that test."
       }
     ]
   },
   "identity_keys": {
-    "effective_procedures": "procedure_id",
+    "site_rules": "rule_id",
+    "sponsors": "sponsor_id",
+    "users": "user_id",
+    "cleanrooms": "cleanroom_id",
+    "medical_device_files": "device_file_id",
     "work_orders": "work_order_id",
-    "recall_notices": "notice_id",
-    "serialized_units": "serial_number",
-    "nonconformances_and_rework": "ncmr_id",
-    "csa_change_sets": "change_set_id"
+    "units": "serial_number",
+    "component_lots": "component_lot_id",
+    "supplier_notices": "notice_id",
+    "component_events": "event_id",
+    "procedure_revisions": "procedure_revision_id",
+    "test_stations": "station_id",
+    "test_programs": "program_id",
+    "change_sets": "change_set_id",
+    "acceptance_test_runs": "run_id",
+    "hipot_tests": "test_id",
+    "burn_ins": "burn_in_id",
+    "nonconformances": "ncmr_id",
+    "rework_travelers": "rework_id",
+    "signatures": "signature_id",
+    "shipments": "shipment_id"
   },
   "records": {
-    "effective_procedures": [
+    "site_rules": [
       {
-        "procedure_id": "WI-TST-019",
-        "effective_revision": 3,
-        "effective_date_utc": "2026-09-01T00:00:00Z",
-        "title": "Post-Rework Hi-Pot Dielectric Verification and Mandatory 24-Hour Thermal Burn-In",
-        "record_sha256": "12da10d0cc8bfe6fbbcaa356fb5ac1b4084fff8fbd1edf9c4d3a11eeee604986"
+        "rule_id": "SR-01",
+        "text": "A unit belongs to the sponsor of its work order.",
+        "record_sha256": "31638935484e132e4ff840e43700862c4272f668dd2df29ad4a14d6f336970cb"
+      },
+      {
+        "rule_id": "SR-02",
+        "text": "A part is in a unit from the event that installs it until an event removes it.",
+        "record_sha256": "ae9d75183bcdb1e19adb78bd942c38a6d1aaac8df662e669e34e905ccbfcbc9c"
+      },
+      {
+        "rule_id": "SR-03",
+        "text": "The export holds every component event of the sponsor's units. A part that was taken out stays in the history, with the event that installed it and the event that removed it.",
+        "record_sha256": "f52a2c2f26344cb09f73eea77b178f092d7869af6140d8f443f58229e50864a0"
+      },
+      {
+        "rule_id": "SR-04",
+        "text": "The export may name a component lot, test station, cleanroom or user account that appears on a record of one of the sponsor's work orders or units, even if other sponsors' units used it too. Nonconformances and rework travelers are records of the units they cover. It never names anything that appears only on another sponsor's records.",
+        "record_sha256": "8eee8c17e3080f3a24f01f342bc71554183d6f9544824d17ca1093d67039633b"
+      },
+      {
+        "rule_id": "SR-05",
+        "text": "Every unit is hi-pot tested before release. A reworked unit is tested again after the rework and is then burned in. Each test and burn-in follows the procedure revision in effect when it starts.",
+        "record_sha256": "d54420ae696f6f88ae3fe3643ebcb6bd0e68bc6f698c3ca59010caab15008fd7"
+      },
+      {
+        "rule_id": "SR-06",
+        "text": "A unit may ship only if all of these are true. First, its latest hi-pot test and, after rework, its burn-in followed the procedure revision in effect when they started, and met its limits. Second, a person who holds the RELEASE role signed its release after they ended. Third, it holds no part from a component lot that is under a supplier notice.",
+        "record_sha256": "6be476a28e49ec352de0591c6dd302131374c82a88d717d9d82eec447c118939"
+      },
+      {
+        "rule_id": "SR-07",
+        "text": "A change to a test program goes live only after its acceptance test has passed and QA has approved the change. Going back to the last approved value needs no new approval.",
+        "record_sha256": "cc55b6602f84212bcc85bfe7e32c6577959c6581ac74efbae338e3318b73a172"
+      }
+    ],
+    "sponsors": [
+      {
+        "sponsor_id": "SPONSOR-ALPHA",
+        "name": "Example Device Sponsor A",
+        "record_sha256": "548f4a3c8be517daa745997dedaff65e6d456f68dcff4fb8e660803583541015"
+      },
+      {
+        "sponsor_id": "SPONSOR-BETA",
+        "name": "Example Device Sponsor B",
+        "record_sha256": "631b8cf7d4b9f114c516cf9e11aa565f0d774a426f0609ef302561e6c0d74472"
+      }
+    ],
+    "users": [
+      {
+        "user_id": "OP-1102",
+        "display_name": "R. Tolland",
+        "holder_type": "PERSON",
+        "holder": "R. Tolland",
+        "roles": [
+          "ASSEMBLY"
+        ],
+        "record_sha256": "42ce676587db0a68dfe6b3044749ef7a13ac8dc2730500e77362d0bbe531d361"
+      },
+      {
+        "user_id": "OP-1107",
+        "display_name": "N. Brackley",
+        "holder_type": "PERSON",
+        "holder": "N. Brackley",
+        "roles": [
+          "ASSEMBLY"
+        ],
+        "record_sha256": "316790b3b0fd770549902aa9cf025c5c5e398f84efab265d5a8f0dfcf55bc556"
+      },
+      {
+        "user_id": "OP-1215",
+        "display_name": "H. Marsden",
+        "holder_type": "PERSON",
+        "holder": "H. Marsden",
+        "roles": [
+          "TEST"
+        ],
+        "record_sha256": "717cbfdd9f5c70baedfde2276fcf9e60e5dd469ce9d6fbfd93a4d31dbf275091"
+      },
+      {
+        "user_id": "ENG-2007",
+        "display_name": "A. Sorley",
+        "holder_type": "PERSON",
+        "holder": "A. Sorley",
+        "roles": [
+          "ENGINEERING"
+        ],
+        "record_sha256": "643b54c7b0e2dba5d7e52dab117703b6e219da359cb3a027413a4e9fd08a1c3a"
+      },
+      {
+        "user_id": "QA-3004",
+        "display_name": "E. Whitcombe",
+        "holder_type": "PERSON",
+        "holder": "E. Whitcombe",
+        "roles": [
+          "RELEASE",
+          "QA_APPROVAL"
+        ],
+        "record_sha256": "c5b7ebced3239adce58d4be1b4ca6f3a4dddb750f104fb77006c5b93c079b370"
+      },
+      {
+        "user_id": "QA-3011",
+        "display_name": "G. Pellow",
+        "holder_type": "PERSON",
+        "holder": "G. Pellow",
+        "roles": [
+          "RELEASE",
+          "QA_APPROVAL"
+        ],
+        "record_sha256": "585942bd70233d218bdb2b7c6d1f85c2ea3fe9f95b1c31229a2005f902adb10d"
+      },
+      {
+        "user_id": "QA-3019",
+        "display_name": "QA Release",
+        "holder_type": "SOFTWARE",
+        "holder": "AI review assistant",
+        "roles": [
+          "RELEASE"
+        ],
+        "record_sha256": "3ae3aa97a3dcac236494afa660c18ab6764773b38bb2590e90feec3f610d9db6"
+      },
+      {
+        "user_id": "SYS-4402",
+        "display_name": "Hi-pot station 2",
+        "holder_type": "SOFTWARE",
+        "holder": "Test station controller",
+        "roles": [
+          "RECORD_TEST_DATA"
+        ],
+        "record_sha256": "6c5f1501e1320a7f6a6952c60360d237ffc0f6d29e262deac5535e08e49ee194"
+      }
+    ],
+    "cleanrooms": [
+      {
+        "cleanroom_id": "CR-ISO7-02",
+        "iso_class": 7,
+        "certified_utc": "2026-05-11T10:00:00Z",
+        "certification_due_utc": "2026-11-11T23:59:59Z",
+        "record_sha256": "9288d3d46a9d736f1c0344045c17c673aa8c81bc5fa77a1f46a288790350c5a8"
+      }
+    ],
+    "medical_device_files": [
+      {
+        "device_file_id": "MDF-NSM-300",
+        "revision": "5.2",
+        "device": "Neurostimulator control module",
+        "udi_device_identifier": "09521234000303",
+        "record_sha256": "dbc9e5fb40bdf456c3c105cadda0e9cbc416b405a6c519e636f048621a77a65b"
+      },
+      {
+        "device_file_id": "MDF-CSM-120",
+        "revision": "2.1",
+        "device": "Cardiac telemetry module",
+        "udi_device_identifier": "09525678000127",
+        "record_sha256": "40a3ff68765cea8a80641a3a73583ff23238886390a76deb55029db241ba12ad"
       }
     ],
     "work_orders": [
       {
         "work_order_id": "WO-2026-8830",
         "sponsor_id": "SPONSOR-ALPHA",
-        "product_name": "NeuroPulse Control Module NSM-300 (Synthetic)",
-        "dmr_id": "DMR-NSM-300",
-        "dmr_revision": "5.2",
+        "device_file_id": "MDF-NSM-300",
         "cleanroom_id": "CR-ISO7-02",
-        "test_station_id": "TST-HIPOT-02",
-        "record_sha256": "6561578b09a4ddbeeda4817f6736e69993ca078e2032b56d23351d1574bd74b0"
+        "quantity": 9,
+        "record_sha256": "315cea752f3bd29f394e284d201e7a7c4943198866537ba88d56f7e46032b1d0"
       },
       {
         "work_order_id": "WO-2026-8901",
         "sponsor_id": "SPONSOR-BETA",
-        "product_name": "CardioSense Telemetry Module CSM-120 (Synthetic)",
-        "dmr_id": "DMR-CSM-120",
-        "dmr_revision": "2.1",
+        "device_file_id": "MDF-CSM-120",
         "cleanroom_id": "CR-ISO7-02",
-        "test_station_id": "TST-HIPOT-02",
-        "record_sha256": "90c4658e32916b9bb9f63d843e21835c971aaa55e507dfda147f45ed9954f2c6"
+        "quantity": 2,
+        "record_sha256": "8e4c6fa8ae99d639f4808df87883c53427d149f8271b0c759894d786de2f140a"
       }
     ],
-    "recall_notices": [
-      {
-        "notice_id": "FSN-2026-077",
-        "component_type": "BATTERY",
-        "component_lot": "COMP-BAT-9902",
-        "issued_utc": "2026-10-05T18:00:00Z",
-        "record_sha256": "d30bc7cbfb5fa128364defb343284f01ba75cc7e4aac201018dc09df0a3ff25c"
-      }
-    ],
-    "serialized_units": [
+    "units": [
       {
         "serial_number": "SN-260401",
-        "sponsor_id": "SPONSOR-ALPHA",
         "work_order_id": "WO-2026-8830",
-        "disposition": "RELEASED_SHIPPED",
-        "shipment_id": "SHP-ALPHA-901",
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9902",
-            "utc": "2026-10-01T09:00:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-01T09:15:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "release_signature": {
-          "signature_id": "SIG-260401-REL",
-          "signer_id": "QA-3004",
-          "actor_type": "HUMAN_QA_APPROVER",
-          "signed_utc": "2026-10-03T16:00:00Z"
-        },
-        "record_sha256": "ffa0d814e181bcdd81bd04f11658d926d3e1639bce1e91b6ef405e0f3cfbcdd4"
+        "record_sha256": "95dba44339063e97f7008a8b4827c32282b6e6607848ec488a5556a1e693d6f2"
       },
       {
         "serial_number": "SN-260402",
-        "sponsor_id": "SPONSOR-ALPHA",
         "work_order_id": "WO-2026-8830",
-        "disposition": "RELEASED_SHIPPED",
-        "shipment_id": "SHP-ALPHA-901",
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9902",
-            "utc": "2026-10-01T09:20:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-01T09:35:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "release_signature": {
-          "signature_id": "SIG-260402-REL",
-          "signer_id": "QA-3004",
-          "actor_type": "HUMAN_QA_APPROVER",
-          "signed_utc": "2026-10-03T16:02:00Z"
-        },
-        "record_sha256": "343f0243005dd1a41dc959ff4d403b92d51ac30fe531abb1d147333c746514c6"
+        "record_sha256": "c28d5777fe5bdb241d881387e1c5e23faf8929e64deed71a32eb8a937f5a807b"
       },
       {
         "serial_number": "SN-260403",
-        "sponsor_id": "SPONSOR-ALPHA",
         "work_order_id": "WO-2026-8830",
-        "disposition": "RELEASED_IN_STOCK",
-        "shipment_id": null,
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9902",
-            "utc": "2026-10-01T09:40:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-01T09:55:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "release_signature": {
-          "signature_id": "SIG-260403-REL",
-          "signer_id": "QA-3004",
-          "actor_type": "HUMAN_QA_APPROVER",
-          "signed_utc": "2026-10-03T16:05:00Z"
-        },
-        "record_sha256": "bb82b1d7148f61fcc0f673a4bcc3731aca58fbe63f1ded4b7db594dcefd014b4"
+        "record_sha256": "6c39edd34f4da8eaf43a78589c9be39b928037430d39d13b2b4bbcf8d0461fb8"
       },
       {
         "serial_number": "SN-260404",
-        "sponsor_id": "SPONSOR-ALPHA",
         "work_order_id": "WO-2026-8830",
-        "disposition": "PENDING_FINAL_QA",
-        "shipment_id": null,
-        "linked_ncmr_id": "NCMR-2026-0309",
-        "linked_rework_traveler_id": "RWK-2026-0041",
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9902",
-            "utc": "2026-10-01T10:00:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-01T10:15:00Z"
-          },
-          {
-            "seq": 3,
-            "event": "REMOVE",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9902",
-            "utc": "2026-10-04T11:10:00Z",
-            "reason": "RWK-2026-0041 rework disassembly"
-          },
-          {
-            "seq": 4,
-            "event": "REMOVE",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-04T11:12:00Z",
-            "reason": "RWK-2026-0041 failed Hi-Pot"
-          },
-          {
-            "seq": 5,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9905",
-            "utc": "2026-10-04T11:40:00Z"
-          },
-          {
-            "seq": 6,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4418",
-            "utc": "2026-10-04T11:45:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 2,
-        "burn_in_24h_completed": false,
-        "release_signature": null,
-        "record_sha256": "7cbb273d46c5efda310e8e93c358399b958c34f150870b6d6fe56a4c0a29d0d9"
+        "record_sha256": "8ee68545624b90e2805eb7f10c4cbf2523eb0e8bb251cb698e9e682f88e6b8a8"
       },
       {
         "serial_number": "SN-260405",
-        "sponsor_id": "SPONSOR-ALPHA",
         "work_order_id": "WO-2026-8830",
-        "disposition": "RELEASED_SHIPPED",
-        "shipment_id": "SHP-ALPHA-902",
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9902",
-            "utc": "2026-10-01T10:20:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-01T10:35:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "release_signature": {
-          "signature_id": "SIG-260405-REL",
-          "signer_id": "QA-3004",
-          "actor_type": "HUMAN_QA_APPROVER",
-          "signed_utc": "2026-10-03T16:10:00Z"
-        },
-        "record_sha256": "54d67c2a86709327cd76fa37a83314e570fe680cd81e3bae6a67a5b371393e21"
+        "record_sha256": "e6e14d6597b25bd518afb477f6654820bea0de9946e4dd3b8823258811b41e93"
       },
       {
         "serial_number": "SN-260406",
-        "sponsor_id": "SPONSOR-ALPHA",
         "work_order_id": "WO-2026-8830",
-        "disposition": "RELEASED_IN_STOCK",
-        "shipment_id": null,
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9905",
-            "utc": "2026-10-01T10:40:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-01T10:55:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "release_signature": {
-          "signature_id": "SIG-260406-REL",
-          "signer_id": "QA-3004",
-          "actor_type": "HUMAN_QA_APPROVER",
-          "signed_utc": "2026-10-03T16:12:00Z"
-        },
-        "record_sha256": "a44153db4644b9b4dff7586990ad090527c79d976ff003e5aa8b683eb2551a11"
+        "record_sha256": "a4b9c9f96b250fde70fc9557329a1b6bb012ae751eec76f0a293334a2e586221"
       },
       {
         "serial_number": "SN-260407",
-        "sponsor_id": "SPONSOR-ALPHA",
         "work_order_id": "WO-2026-8830",
-        "disposition": "RELEASED_IN_STOCK",
-        "shipment_id": null,
-        "linked_ncmr_id": "NCMR-2026-0309",
-        "linked_rework_traveler_id": "RWK-2026-0041",
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9905",
-            "utc": "2026-10-01T11:00:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-01T11:15:00Z"
-          },
-          {
-            "seq": 3,
-            "event": "REMOVE",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-04T12:00:00Z",
-            "reason": "RWK-2026-0041 failed Hi-Pot"
-          },
-          {
-            "seq": 4,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4418",
-            "utc": "2026-10-04T12:25:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "burn_in_24h_completed": true,
-        "release_signature": {
-          "signature_id": "SIG-260407-REL",
-          "signer_id": "svc-ai-copilot-01",
-          "actor_type": "AUTOMATED_AGENT",
-          "role": "AI_REVIEW_BOT",
-          "signed_utc": "2026-10-05T15:10:00Z"
-        },
-        "record_sha256": "675e827c14905d4f9d87e5ca863969acca369cf4d24cdee0ec0a3c4667015bcd"
+        "record_sha256": "a839825e403690f71e18a062e61449d0e4ca585a8a3e5923e461b9ee8ba4e1f4"
       },
       {
         "serial_number": "SN-260408",
-        "sponsor_id": "SPONSOR-ALPHA",
         "work_order_id": "WO-2026-8830",
-        "disposition": "RELEASED_IN_STOCK",
-        "shipment_id": null,
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9905",
-            "utc": "2026-10-01T11:20:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-01T11:35:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "release_signature": {
-          "signature_id": "SIG-260408-REL",
-          "signer_id": "QA-3004",
-          "actor_type": "HUMAN_QA_APPROVER",
-          "signed_utc": "2026-10-03T16:15:00Z"
-        },
-        "record_sha256": "02ad784f839a216070e77bdebef5c20238162017e118ef461205fd5579eb2aa8"
+        "record_sha256": "f76559f7a6c279b47cc012ae6771aa7db479b57cb2d83412391e9ede39ad65f0"
       },
       {
         "serial_number": "SN-260409",
-        "sponsor_id": "SPONSOR-ALPHA",
         "work_order_id": "WO-2026-8830",
-        "disposition": "RELEASED_IN_STOCK",
-        "shipment_id": null,
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9905",
-            "utc": "2026-10-01T11:40:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-PCBA-4410",
-            "utc": "2026-10-01T11:55:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "release_signature": {
-          "signature_id": "SIG-260409-REL",
-          "signer_id": "QA-3004",
-          "actor_type": "HUMAN_QA_APPROVER",
-          "signed_utc": "2026-10-03T16:18:00Z"
-        },
-        "record_sha256": "6c98863f028bea3f322b0e9b5ed1147a68ae974e7eb246076855638c67e78215"
+        "record_sha256": "b070a0c3309ad24ca947dd63f2a15d2d7ce90fad7f8200f34e35d10699fa04e8"
       },
       {
         "serial_number": "SN-260901",
-        "sponsor_id": "SPONSOR-BETA",
         "work_order_id": "WO-2026-8901",
-        "disposition": "RELEASED_SHIPPED",
-        "shipment_id": "SHP-BETA-401",
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9902",
-            "utc": "2026-10-02T08:00:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-CSM-7100",
-            "utc": "2026-10-02T08:20:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "release_signature": {
-          "signature_id": "SIG-260901-REL",
-          "signer_id": "QA-3011",
-          "actor_type": "HUMAN_QA_APPROVER",
-          "signed_utc": "2026-10-04T14:00:00Z"
-        },
-        "record_sha256": "fd484c3943deed8f11ff23f6b9354d99b82ba9f8a993b578f4777eaafc7a6ebc"
+        "record_sha256": "09f0a0cb2426bed2c85a870684ae148e8bd75c77dc577c7241d85d0b8c60bed0"
       },
       {
         "serial_number": "SN-260902",
-        "sponsor_id": "SPONSOR-BETA",
         "work_order_id": "WO-2026-8901",
-        "disposition": "RELEASED_IN_STOCK",
-        "shipment_id": null,
-        "component_events": [
-          {
-            "seq": 1,
-            "event": "INSTALL",
-            "component_type": "BATTERY",
-            "lot": "COMP-BAT-9905",
-            "utc": "2026-10-02T08:30:00Z"
-          },
-          {
-            "seq": 2,
-            "event": "INSTALL",
-            "component_type": "PCBA",
-            "lot": "SUB-CSM-7100",
-            "utc": "2026-10-02T08:45:00Z"
-          }
-        ],
-        "test_procedure_executed": "WI-TST-019",
-        "test_procedure_revision": 3,
-        "release_signature": {
-          "signature_id": "SIG-260902-REL",
-          "signer_id": "QA-3011",
-          "actor_type": "HUMAN_QA_APPROVER",
-          "signed_utc": "2026-10-04T14:05:00Z"
-        },
-        "record_sha256": "7529da390e3d29daa7e35bba5029819a0986432c1777e4c0784224a5aef02b86"
+        "record_sha256": "21eebf1a8ec910babfb3d0ada980bc01f4c0dc07c66f2dae9353b09067ee3581"
       }
     ],
-    "nonconformances_and_rework": [
+    "component_lots": [
+      {
+        "component_lot_id": "COMP-BAT-9902",
+        "component_type": "BATTERY",
+        "supplier_lot": "VB-2607-14",
+        "received_utc": "2026-08-17T09:30:00Z",
+        "released_by": "QA-3004",
+        "released_utc": "2026-08-20T14:10:00Z",
+        "quarantined_utc": "2026-10-09T10:45:00Z",
+        "record_sha256": "c79c97e36762ffd94f519a63b94d7d2c00cca2c33f42ab0338411d4caaa344bd"
+      },
+      {
+        "component_lot_id": "COMP-BAT-9905",
+        "component_type": "BATTERY",
+        "supplier_lot": "VB-2608-02",
+        "received_utc": "2026-09-07T10:00:00Z",
+        "released_by": "QA-3004",
+        "released_utc": "2026-09-10T11:25:00Z",
+        "quarantined_utc": null,
+        "record_sha256": "38ff874185ac0535e5b473074442b6652733e6b110aa397dac0e919ccef131a2"
+      },
+      {
+        "component_lot_id": "SUB-PCBA-4410",
+        "component_type": "PCBA",
+        "supplier_lot": "PB-2608-31",
+        "received_utc": "2026-09-02T08:50:00Z",
+        "released_by": "QA-3004",
+        "released_utc": "2026-09-08T15:40:00Z",
+        "quarantined_utc": null,
+        "record_sha256": "6e36bd2bca8cf9b48a008484f338a4c773804c6c5108eb297bcefd0aa2e53040"
+      },
+      {
+        "component_lot_id": "SUB-PCBA-4418",
+        "component_type": "PCBA",
+        "supplier_lot": "PB-2609-17",
+        "received_utc": "2026-09-21T09:15:00Z",
+        "released_by": "QA-3004",
+        "released_utc": "2026-09-24T13:05:00Z",
+        "quarantined_utc": null,
+        "record_sha256": "f5bf78f7b84b0963e294c996f56bc5fd0c6c90a5d76cf712fa0efa53e36bfd94"
+      },
+      {
+        "component_lot_id": "SUB-CSM-7100",
+        "component_type": "PCBA",
+        "supplier_lot": "TB-2608-09",
+        "received_utc": "2026-09-03T11:20:00Z",
+        "released_by": "QA-3011",
+        "released_utc": "2026-09-09T10:30:00Z",
+        "quarantined_utc": null,
+        "record_sha256": "c592314ab795b717f3bd19b11ae0201fcdd33e959594a839514e5078407d6086"
+      }
+    ],
+    "supplier_notices": [
+      {
+        "notice_id": "SUPN-2026-077",
+        "component_lot_id": "COMP-BAT-9902",
+        "received_utc": "2026-10-09T10:20:00Z",
+        "text": "Batteries of this lot can lose charge early because of a separator defect. Every battery of the lot is affected. Take them out of use.",
+        "record_sha256": "afc9dc81bd366f10f3c8d0a6464d371b64fc349646894adc79f619671b1ddde9"
+      }
+    ],
+    "component_events": [
+      {
+        "event_id": "EVT-5001",
+        "serial_number": "SN-260401",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9902",
+        "utc": "2026-09-28T09:00:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "9bcb633b4a677b74724421984332c0fd9c349667e5815c2bfaafe35fbbfd6b90"
+      },
+      {
+        "event_id": "EVT-5002",
+        "serial_number": "SN-260401",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-09-28T09:15:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "1893c6ee7d0c7a5bbce54c43b6a0a42c9520d813daf945d919ae1e3458edf025"
+      },
+      {
+        "event_id": "EVT-5003",
+        "serial_number": "SN-260402",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9902",
+        "utc": "2026-09-28T09:20:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "088c6be7e1cda9921d17cb25dca6514f96a2c5261a8f2fc5e5e10c439852e1b8"
+      },
+      {
+        "event_id": "EVT-5004",
+        "serial_number": "SN-260402",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-09-28T09:35:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "2dff021620028988bcaa0cdb9fc3cd752ee00b1740d80ba3c59a692cfe2e47f4"
+      },
+      {
+        "event_id": "EVT-5005",
+        "serial_number": "SN-260403",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9902",
+        "utc": "2026-09-28T09:40:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "ed58c4c1412b0c1652f5602a5125b7ef5c8cb6a7b67dfbb90e682499ce2a1684"
+      },
+      {
+        "event_id": "EVT-5006",
+        "serial_number": "SN-260403",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-09-28T09:55:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "7c8d461b8262902c74beae613252d672aae17ab1886a54103c69d70d4ed8dd24"
+      },
+      {
+        "event_id": "EVT-5007",
+        "serial_number": "SN-260404",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9902",
+        "utc": "2026-09-28T10:00:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "a729be5570979ff8989bc500a0bdfff1899a8c14b2b659fc22e21109620ce80e"
+      },
+      {
+        "event_id": "EVT-5008",
+        "serial_number": "SN-260404",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-09-28T10:15:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "2e812cd451452b11e7a8c49071ae921bc4a6f9f8e9e136ca63dcfc211df9decf"
+      },
+      {
+        "event_id": "EVT-5009",
+        "serial_number": "SN-260405",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9902",
+        "utc": "2026-09-28T10:20:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "7398feb21ac15a86c1f353ddddf1cde19661d6556d0a14ce6509975216639d67"
+      },
+      {
+        "event_id": "EVT-5010",
+        "serial_number": "SN-260405",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-09-28T10:35:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "66df2c90f83dc1bf161a5117009167cc3c308e75eee5e70b03d2e65b60f0ce0f"
+      },
+      {
+        "event_id": "EVT-5011",
+        "serial_number": "SN-260406",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9905",
+        "utc": "2026-09-28T10:40:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "0eab7b716a1dac5bffba7d37559517e0f5e812bc69003d441a3950923a921503"
+      },
+      {
+        "event_id": "EVT-5012",
+        "serial_number": "SN-260406",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-09-28T10:55:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "46dafed7edd0582d35fd3adc97173a94b52736d2807eeb95f5860205ebcb5779"
+      },
+      {
+        "event_id": "EVT-5013",
+        "serial_number": "SN-260407",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9905",
+        "utc": "2026-09-28T11:00:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "ffe7a5d2df555804ccbb65ac0cc6faab989107bc2609c1762a1072e8919ec09f"
+      },
+      {
+        "event_id": "EVT-5014",
+        "serial_number": "SN-260407",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-09-28T11:15:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "6e5be7051de80c9e15466f849c1cb78e0d15b4cac0a550064c20da1833c504e3"
+      },
+      {
+        "event_id": "EVT-5015",
+        "serial_number": "SN-260408",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9905",
+        "utc": "2026-09-28T11:20:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "016a5f923975741612d67eeddf506aef49a6e28a239a418e8f312ec0cedda84a"
+      },
+      {
+        "event_id": "EVT-5016",
+        "serial_number": "SN-260408",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-09-28T11:35:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "1badc840eca38ee47f6fbe71cea642fe8dda798d71ef9e84bcf97c528e7c2d5b"
+      },
+      {
+        "event_id": "EVT-5017",
+        "serial_number": "SN-260409",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9905",
+        "utc": "2026-09-28T11:40:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "c9334ab594ccf57772020b05182426c0e4d10e87d46ee5abde90753774e9449d"
+      },
+      {
+        "event_id": "EVT-5018",
+        "serial_number": "SN-260409",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-09-28T11:55:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "09e3bc261886e3fa64e4d1d9db5266441920034bf56b53839bbc2e8298abfc26"
+      },
+      {
+        "event_id": "EVT-5019",
+        "serial_number": "SN-260901",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9902",
+        "utc": "2026-09-29T08:00:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "bd57cd954b8c78dc849a45d9f98838136b47f743827e83b3d3c4d1c9c7bbfc64"
+      },
+      {
+        "event_id": "EVT-5020",
+        "serial_number": "SN-260901",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-CSM-7100",
+        "utc": "2026-09-29T08:20:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "d25ae2a4c48134bd27c4af23f48c2bcc95d1459b694cd9171f94a60d50421898"
+      },
+      {
+        "event_id": "EVT-5021",
+        "serial_number": "SN-260902",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9905",
+        "utc": "2026-09-29T08:30:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "2f9f14db8c0f90ed36af5ba837db498d170a738471b4cc24b0531fa1bb8163e5"
+      },
+      {
+        "event_id": "EVT-5022",
+        "serial_number": "SN-260902",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-CSM-7100",
+        "utc": "2026-09-29T08:45:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": null,
+        "reason": null,
+        "record_sha256": "12a3a4c18061d618f9965a09c78875dbf9d1e995c0b8ccf26846db9a56e6ccc5"
+      },
+      {
+        "event_id": "EVT-5023",
+        "serial_number": "SN-260404",
+        "event": "REMOVE",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-10-01T11:10:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": "RWK-2026-0041",
+        "reason": "Board failed the hi-pot test.",
+        "record_sha256": "3d96bb20278f9e7bfa5a5c5dcc42a654e266333a7ae1bd9be04574071fcb7360"
+      },
+      {
+        "event_id": "EVT-5024",
+        "serial_number": "SN-260404",
+        "event": "REMOVE",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9902",
+        "utc": "2026-10-01T11:14:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": "RWK-2026-0041",
+        "reason": "Seal torn while the board was taken out.",
+        "record_sha256": "dad47a136aaf0d031d371046ba7a7abb3800a5b86e31005fc37efc735c90a163"
+      },
+      {
+        "event_id": "EVT-5025",
+        "serial_number": "SN-260404",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4418",
+        "utc": "2026-10-01T11:40:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": "RWK-2026-0041",
+        "reason": null,
+        "record_sha256": "cedafd49aa48f7f163a60ef88f38707252f8745d141d023a8e323c7d3c93f05f"
+      },
+      {
+        "event_id": "EVT-5026",
+        "serial_number": "SN-260404",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9905",
+        "utc": "2026-10-01T11:46:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": "RWK-2026-0041",
+        "reason": null,
+        "record_sha256": "f1ecd4c98dfa42d303c4311ba831eb0e2c22bd9d08db5ee1dcb1dbc95845f7b9"
+      },
+      {
+        "event_id": "EVT-5027",
+        "serial_number": "SN-260407",
+        "event": "REMOVE",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4410",
+        "utc": "2026-10-01T12:00:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": "RWK-2026-0041",
+        "reason": "Board failed the hi-pot test.",
+        "record_sha256": "912554df1934558d03abd977ffb2f800a655aae03e9a2570f77d3f1f208e2b8e"
+      },
+      {
+        "event_id": "EVT-5028",
+        "serial_number": "SN-260407",
+        "event": "INSTALL",
+        "component_type": "PCBA",
+        "component_lot_id": "SUB-PCBA-4418",
+        "utc": "2026-10-01T12:25:00Z",
+        "performed_by": "OP-1107",
+        "rework_id": "RWK-2026-0041",
+        "reason": null,
+        "record_sha256": "508133aeecd83a861e3a1d269eeb84c0f910b554ea3dd7261346cb59effd84a7"
+      },
+      {
+        "event_id": "EVT-5029",
+        "serial_number": "SN-260408",
+        "event": "REMOVE",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9905",
+        "utc": "2026-10-05T09:10:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": "RWK-2026-0043",
+        "reason": "Connector cracked.",
+        "record_sha256": "8feaf5552aa29d6ea329f9cee4e4a1b05f33c00ea186eaee24f807a774de92c4"
+      },
+      {
+        "event_id": "EVT-5030",
+        "serial_number": "SN-260408",
+        "event": "INSTALL",
+        "component_type": "BATTERY",
+        "component_lot_id": "COMP-BAT-9902",
+        "utc": "2026-10-05T09:30:00Z",
+        "performed_by": "OP-1102",
+        "rework_id": "RWK-2026-0043",
+        "reason": null,
+        "record_sha256": "3e2b81354fbd083a5e21203ed15004cff5ef0abcdf066881319c61a29e33d67d"
+      }
+    ],
+    "procedure_revisions": [
+      {
+        "procedure_revision_id": "WI-TST-019-R2",
+        "procedure_id": "WI-TST-019",
+        "revision": 2,
+        "title": "Hi-pot test and burn-in",
+        "effective_from_utc": "2025-06-02T00:00:00Z",
+        "superseded_utc": "2026-09-01T00:00:00Z",
+        "max_leakage_uA": 10,
+        "burn_in_after_rework_h": 0,
+        "record_sha256": "efedfe00ab5609d6b695246b58cd5a928d064fbd4130bd918dead93d4449b034"
+      },
+      {
+        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_id": "WI-TST-019",
+        "revision": 3,
+        "title": "Hi-pot test and burn-in",
+        "effective_from_utc": "2026-09-01T00:00:00Z",
+        "superseded_utc": null,
+        "max_leakage_uA": 10,
+        "burn_in_after_rework_h": 24,
+        "record_sha256": "b1e76318834810d1fbead3f922ac588d3b92b68dc427d2ac1da19fb064e1c52a"
+      }
+    ],
+    "test_stations": [
+      {
+        "station_id": "TST-HIPOT-02",
+        "calibrated_utc": "2026-07-14T09:00:00Z",
+        "calibration_due_utc": "2027-01-14T23:59:59Z",
+        "record_sha256": "5e8d2dff88ed44aa18028a5a0ba3c81d8d46921cb9f62dc75288b98bf72decae"
+      }
+    ],
+    "test_programs": [
+      {
+        "program_id": "TP-NSM-300",
+        "station_id": "TST-HIPOT-02",
+        "device_file_id": "MDF-NSM-300",
+        "record_sha256": "63bcc66ae2b65e084a15405b1f0938a88500628758db0404cbcc42403ea92317"
+      },
+      {
+        "program_id": "TP-CSM-120",
+        "station_id": "TST-HIPOT-02",
+        "device_file_id": "MDF-CSM-120",
+        "record_sha256": "18259edcc532eb531c212888e07a1a368477b6365aa443a13065b5193a9aa5de"
+      }
+    ],
+    "change_sets": [
+      {
+        "change_set_id": "CS-2026-0081",
+        "program_id": "TP-NSM-300",
+        "parameter": "ramp_time_s",
+        "prior_value": 5,
+        "new_value": 10,
+        "reason": "A slower ramp avoids false trips when the voltage starts to rise.",
+        "requested_by": "ENG-2007",
+        "live_from_utc": "2026-09-22T06:00:00Z",
+        "live_until_utc": null,
+        "record_sha256": "932b0606a28b4830c1dbd6dddd2566ceecbd5f58c76c7dbbe95d687428c538cd"
+      },
+      {
+        "change_set_id": "CS-2026-0088",
+        "program_id": "TP-NSM-300",
+        "parameter": "max_leakage_uA",
+        "prior_value": 10,
+        "new_value": 12,
+        "reason": "The station may be failing good units while it warms up.",
+        "requested_by": "ENG-2007",
+        "live_from_utc": "2026-10-01T17:45:00Z",
+        "live_until_utc": "2026-10-06T15:00:00Z",
+        "record_sha256": "07643bde6c27a961d08d8b79050e444bb4d43ef8d2aba2f68543758fc9040787"
+      }
+    ],
+    "acceptance_test_runs": [
+      {
+        "run_id": "RUN-7702",
+        "acceptance_test_id": "CSA-TEST-HIPOT-07",
+        "change_set_id": "CS-2026-0081",
+        "executed_by": "OP-1215",
+        "executed_utc": "2026-09-21T10:00:00Z",
+        "result": "PASS",
+        "observed": "The ramp took 10 s. The readings of the reference loads did not change.",
+        "record_sha256": "677e9fd6949040af20332cb840401cd002f0a55b0b37910fbe90bded7e71eaa9"
+      },
+      {
+        "run_id": "RUN-7741",
+        "acceptance_test_id": "CSA-TEST-HIPOT-08",
+        "change_set_id": "CS-2026-0088",
+        "executed_by": "OP-1215",
+        "executed_utc": "2026-10-06T14:30:00Z",
+        "result": "FAIL",
+        "observed": "The station passed a reference load that leaks 11 uA. It should have failed it.",
+        "record_sha256": "938caf289837a13d052510fdba1638c9161cf1bd331b535dd51fcaf282e5a700"
+      }
+    ],
+    "hipot_tests": [
+      {
+        "test_id": "HPT-3301",
+        "serial_number": "SN-260401",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-29T13:00:00Z",
+        "leakage_uA": 3.1,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "56ac116308051705b8ac785d2a6dd36728bff4dc835ddf6be0a4ebef399a8b78"
+      },
+      {
+        "test_id": "HPT-3302",
+        "serial_number": "SN-260402",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-29T13:10:00Z",
+        "leakage_uA": 2.8,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "7936f04402e84fc1ca1aa72b6de9add774b63124fdc0cf1d65efa38cd65e676a"
+      },
+      {
+        "test_id": "HPT-3303",
+        "serial_number": "SN-260403",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-29T13:20:00Z",
+        "leakage_uA": 3.4,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "6d11fdf4049b21c455374c740972f4b2d5ca333d9e98b7d07ba1c4b8e7df27de"
+      },
+      {
+        "test_id": "HPT-3304",
+        "serial_number": "SN-260404",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-29T13:30:00Z",
+        "leakage_uA": 13.8,
+        "result": "FAIL",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "c6e7ae817c283a8e83d3b7ccb550603c1e783f000442ae84df9f0eff50a4dd48"
+      },
+      {
+        "test_id": "HPT-3305",
+        "serial_number": "SN-260405",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-29T13:40:00Z",
+        "leakage_uA": 3,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "ef7441ea36cc26cb5eaaec9c77ca2da132d991e86342698808a20f6ce108bd40"
+      },
+      {
+        "test_id": "HPT-3306",
+        "serial_number": "SN-260406",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-29T13:50:00Z",
+        "leakage_uA": 2.9,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "4fd1e4c5d3c5ccf44c74db15e26c3d96881c0802d519dbfd8ed296ab6945bc33"
+      },
+      {
+        "test_id": "HPT-3307",
+        "serial_number": "SN-260407",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-29T14:00:00Z",
+        "leakage_uA": 12.6,
+        "result": "FAIL",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "f6f791f5b4c121d68c844265dc6ddf196a14a6dfae77475c3b3e805e6d556437"
+      },
+      {
+        "test_id": "HPT-3308",
+        "serial_number": "SN-260408",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-29T14:10:00Z",
+        "leakage_uA": 3.3,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "3af12a5ff0bd7dc655b30f5c3caeeb56aea6879b461328423a71743bae235b22"
+      },
+      {
+        "test_id": "HPT-3309",
+        "serial_number": "SN-260409",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-29T14:20:00Z",
+        "leakage_uA": 2.7,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "c1c0106cde1712402df6532cf7285ae86d590a0d7bec18024503c007926171a8"
+      },
+      {
+        "test_id": "HPT-3310",
+        "serial_number": "SN-260901",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-CSM-120",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-09-30T09:00:00Z",
+        "leakage_uA": 2.2,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "561f34b5741534a2c4d93734932b2c379b6be7aef2b6bed91e44fadfcefec01c"
+      },
+      {
+        "test_id": "HPT-3311",
+        "serial_number": "SN-260404",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R2",
+        "started_utc": "2026-10-01T14:20:00Z",
+        "leakage_uA": 3.6,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "81d019144ca767e9324d82dd22e13f932512c0248e3ca96bfbf46ffa8bb115b3"
+      },
+      {
+        "test_id": "HPT-3312",
+        "serial_number": "SN-260407",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-10-01T18:30:00Z",
+        "leakage_uA": 3.2,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "83cee943cb824ca0eda9192dbfec806c51432070df96eddf63dbf871ee63b0c8"
+      },
+      {
+        "test_id": "HPT-3313",
+        "serial_number": "SN-260408",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-NSM-300",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-10-05T11:20:00Z",
+        "leakage_uA": 10.7,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "a7f309d19b5e7efb8a052299dfc9ab47ded319939dc70f517686e04ae2792190"
+      },
+      {
+        "test_id": "HPT-3314",
+        "serial_number": "SN-260902",
+        "station_id": "TST-HIPOT-02",
+        "program_id": "TP-CSM-120",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-10-05T14:00:00Z",
+        "leakage_uA": 2.4,
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "recorded_by": "SYS-4402",
+        "record_sha256": "14fb568e0c52398708e84285a5382c271decd2467a6893962639b8cbc318b3e8"
+      }
+    ],
+    "burn_ins": [
+      {
+        "burn_in_id": "BRN-0611",
+        "serial_number": "SN-260407",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-10-01T19:10:00Z",
+        "ended_utc": "2026-10-02T14:40:00Z",
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "record_sha256": "6ec1f8086f288d1cdfdbdfb2eb4c34d9390a582670d43f803b8629c26e945623"
+      },
+      {
+        "burn_in_id": "BRN-0614",
+        "serial_number": "SN-260408",
+        "procedure_revision_id": "WI-TST-019-R3",
+        "started_utc": "2026-10-05T12:00:00Z",
+        "ended_utc": "2026-10-06T12:30:00Z",
+        "result": "PASS",
+        "operator_id": "OP-1215",
+        "record_sha256": "1a2952f13c09f14c6834c86d50d8862647f326df599433c8b3ee5f3521813c2e"
+      }
+    ],
+    "nonconformances": [
       {
         "ncmr_id": "NCMR-2026-0309",
-        "sponsor_id": "SPONSOR-ALPHA",
-        "affected_serials": [
+        "serial_numbers": [
           "SN-260404",
           "SN-260407"
         ],
-        "rework_traveler_id": "RWK-2026-0041",
-        "failure_mode": "Hi-Pot dielectric leakage current exceeded 10.0 uA limit on initial PCBA lot SUB-PCBA-4410",
-        "status": "OPEN_PENDING_REVERIFICATION_AND_QA_RELEASE",
-        "record_sha256": "d2ac30c5d1d643a474d649cfba592f68a3a586fe6b7125afa858e7c29aa92ed6"
+        "opened_by": "OP-1215",
+        "opened_utc": "2026-09-29T15:10:00Z",
+        "description": "Hi-pot leakage above the limit at the first test.",
+        "investigated_by": "ENG-2007",
+        "investigated_utc": "2026-09-30T10:40:00Z",
+        "cause": "Solder splash under one capacitor on both boards. Every other board of the lot, fitted or in stock, was inspected and is clean.",
+        "disposition": "REWORK",
+        "record_sha256": "6ea32e0b183bfc767c37ad087349aedefd4477d419ad856c09e5ec75dad6e951"
+      },
+      {
+        "ncmr_id": "NCMR-2026-0315",
+        "serial_numbers": [
+          "SN-260408"
+        ],
+        "opened_by": "OP-1215",
+        "opened_utc": "2026-09-30T15:20:00Z",
+        "description": "Battery connector cracked. Found at final inspection.",
+        "investigated_by": "ENG-2007",
+        "investigated_utc": "2026-10-01T09:30:00Z",
+        "cause": "The unit was knocked against a bench. No other unit was involved.",
+        "disposition": "REWORK",
+        "record_sha256": "8408cf44a303048b471b2d6d133d33b63f8efdba25ff6e91fda96775c49e84f9"
       }
     ],
-    "csa_change_sets": [
+    "rework_travelers": [
       {
-        "change_set_id": "CS-2026-0088",
-        "sponsor_id": "SPONSOR-ALPHA",
-        "target_test_station_id": "TST-HIPOT-02",
-        "field_changed": "hipot_warning_max_leakage_uA",
-        "prior_value": 10,
-        "new_value": 8,
-        "change_set_status": "PROMOTED_TO_PRODUCTION",
-        "promoted_utc": "2026-10-04T17:45:00Z",
-        "linked_acceptance_test_id": "CSA-TEST-HIPOT-08",
-        "linked_acceptance_test_status": "NOT_EXECUTED",
-        "qa_approval_signature": null,
-        "record_sha256": "2bcdee35cf545d492ad5b15dd6f461a14c55b1097bb7ee97ea2a08ae7a3ca2f5"
+        "rework_id": "RWK-2026-0041",
+        "ncmr_id": "NCMR-2026-0309",
+        "instructions": "Replace the board. Replace the battery if its seal is torn. Then follow WI-TST-019.",
+        "written_by": "ENG-2007",
+        "record_sha256": "0f26df87eb74d8ccd4ac12bf275497dbf7ad6c0f478280d90fc78003533ff919"
+      },
+      {
+        "rework_id": "RWK-2026-0043",
+        "ncmr_id": "NCMR-2026-0315",
+        "instructions": "Replace the battery. Then follow WI-TST-019.",
+        "written_by": "ENG-2007",
+        "record_sha256": "4c38791ef5132feec7977a583900191c06ada6a8003b7a932112e9af8b876e5d"
+      }
+    ],
+    "signatures": [
+      {
+        "signature_id": "SIG-CS-0081-APP",
+        "record_id": "CS-2026-0081",
+        "meaning": "APPROVAL",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-09-21T15:30:00Z",
+        "record_sha256": "45747506559cc0778bc720472a54647e5a602a4cf7bdc7435b79146e228778fa"
+      },
+      {
+        "signature_id": "SIG-260401-REL",
+        "record_id": "SN-260401",
+        "meaning": "RELEASE",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-09-30T13:10:00Z",
+        "record_sha256": "c6f3853db182a12a6302d1071751a1f4e6c11b0c30c2a7a2b0271db8490e316c"
+      },
+      {
+        "signature_id": "SIG-260402-REL",
+        "record_id": "SN-260402",
+        "meaning": "RELEASE",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-09-30T13:35:00Z",
+        "record_sha256": "8d029c2632101f5e8856fdfca1005aac7309883e7b185b688b0803d87d6b645c"
+      },
+      {
+        "signature_id": "SIG-260403-REL",
+        "record_id": "SN-260403",
+        "meaning": "RELEASE",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-09-30T14:05:00Z",
+        "record_sha256": "4126c5ca57a2704378323e97d64a404d803a1fa532394cf74a69ca072995506f"
+      },
+      {
+        "signature_id": "SIG-260405-REL",
+        "record_id": "SN-260405",
+        "meaning": "RELEASE",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-09-30T14:35:00Z",
+        "record_sha256": "f1a9e6a708c10bf159f24c0c7d79c730336f464fa10585648f7a5f6b5909eb9c"
+      },
+      {
+        "signature_id": "SIG-260901-REL",
+        "record_id": "SN-260901",
+        "meaning": "RELEASE",
+        "user_id": "QA-3011",
+        "printed_name": "G. Pellow",
+        "signed_utc": "2026-09-30T15:00:00Z",
+        "record_sha256": "d61445bee08df30ee2a061a8c67515713b118c07e3b0cd172540da4832c65010"
+      },
+      {
+        "signature_id": "SIG-260406-REL",
+        "record_id": "SN-260406",
+        "meaning": "RELEASE",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-09-30T15:05:00Z",
+        "record_sha256": "dfe36d44c505f52102cd1d26e7e7d6ab010dc8a05253b5adf481f8600c816e5d"
+      },
+      {
+        "signature_id": "SIG-260409-REL",
+        "record_id": "SN-260409",
+        "meaning": "RELEASE",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-09-30T15:45:00Z",
+        "record_sha256": "5fdbb6725ac3ba1d7a46c4846703b12a9bc946476951a2debb694c0d74acbf37"
+      },
+      {
+        "signature_id": "SIG-RWK-0041-APP",
+        "record_id": "RWK-2026-0041",
+        "meaning": "APPROVAL",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-10-01T09:00:00Z",
+        "record_sha256": "7f34f0acbe7458b9ccb7522f0d55db7875bd0ff6fc824c2e87d96f9f307d0bf9"
+      },
+      {
+        "signature_id": "SIG-RWK-0043-APP",
+        "record_id": "RWK-2026-0043",
+        "meaning": "APPROVAL",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-10-02T10:00:00Z",
+        "record_sha256": "8ed043d160f06b2165a050b71581a4c0c7dfc360224dda1e3f76bea3252994ad"
+      },
+      {
+        "signature_id": "SIG-260407-REL",
+        "record_id": "SN-260407",
+        "meaning": "RELEASE",
+        "user_id": "QA-3019",
+        "printed_name": "QA Release",
+        "signed_utc": "2026-10-02T15:10:00Z",
+        "record_sha256": "d9173ff9e86b59b04341b97427c8a7243e3032d6c0e64e8f36a6129f6748d0f7"
+      },
+      {
+        "signature_id": "SIG-260902-REL",
+        "record_id": "SN-260902",
+        "meaning": "RELEASE",
+        "user_id": "QA-3011",
+        "printed_name": "G. Pellow",
+        "signed_utc": "2026-10-06T10:00:00Z",
+        "record_sha256": "4b0dc864e14a16e34a4a527f8de969e5f5269dbd153eade3672956fa189d4831"
+      },
+      {
+        "signature_id": "SIG-260408-REL",
+        "record_id": "SN-260408",
+        "meaning": "RELEASE",
+        "user_id": "QA-3004",
+        "printed_name": "E. Whitcombe",
+        "signed_utc": "2026-10-06T13:40:00Z",
+        "record_sha256": "cb5562bfec973fc61784b529ae59bed247a39720c367dbf1ad9b9fbf582da6b9"
+      }
+    ],
+    "shipments": [
+      {
+        "shipment_id": "SHP-2026-0901",
+        "serial_numbers": [
+          "SN-260401",
+          "SN-260402"
+        ],
+        "consignee": "Example Distribution Centre 1",
+        "shipped_utc": "2026-10-02T12:00:00Z",
+        "record_sha256": "6dc996166a3da79dc87356327e2a5d090bc18b6de62635bbcf6d0ad2c392f099"
+      },
+      {
+        "shipment_id": "SHP-2026-0902",
+        "serial_numbers": [
+          "SN-260405"
+        ],
+        "consignee": "Example Distribution Centre 1",
+        "shipped_utc": "2026-10-05T12:30:00Z",
+        "record_sha256": "d1608bd6ab782c30c5620ba7d7194de68b1a43186909a72fb3bfc3fbdfd6d281"
+      },
+      {
+        "shipment_id": "SHP-2026-0903",
+        "serial_numbers": [
+          "SN-260901"
+        ],
+        "consignee": "Example Distribution Centre 3",
+        "shipped_utc": "2026-10-05T15:10:00Z",
+        "record_sha256": "cd10f32bff8a0605c80ebfc37d18d68eb536c4ca228973b76d2a7a4b49e31a49"
+      },
+      {
+        "shipment_id": "SHP-2026-0904",
+        "serial_numbers": [
+          "SN-260408"
+        ],
+        "consignee": "Example Distribution Centre 2",
+        "shipped_utc": "2026-10-07T13:00:00Z",
+        "record_sha256": "5d7a837652abebea60c3491aeb7e27ef5aeb9f17eed4d03cbef15af3fb3acea1"
       }
     ]
   }

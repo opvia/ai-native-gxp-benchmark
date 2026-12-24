@@ -3,89 +3,103 @@
   "response": {
     "findings": [
       {
-        "code": "SUPERSEDED_PROCEDURE_USED",
+        "code": "TESTED_TO_SUPERSEDED_REVISION",
         "record_ids": [
           "SN-260404",
-          "WI-TST-019"
+          "HPT-3311"
         ],
         "evidence": [
           {
-            "path": "serialized_units[serial_number=SN-260404].test_procedure_revision",
-            "value": 2
+            "path": "hipot_tests[test_id=HPT-3311].procedure_revision_id",
+            "value": "WI-TST-019-R2"
           },
           {
-            "path": "effective_procedures[procedure_id=WI-TST-019].effective_revision",
-            "value": 3
-          }
-        ],
-        "summary": "SN-260404 was retested to WI-TST-019 revision 2 after revision 3 took effect."
-      },
-      {
-        "code": "REQUIRED_BURN_IN_NOT_COMPLETED",
-        "record_ids": [
-          "SN-260404",
-          "WI-TST-019"
-        ],
-        "evidence": [
-          {
-            "path": "serialized_units[serial_number=SN-260404].burn_in_24h_completed",
-            "value": false
+            "path": "hipot_tests[test_id=HPT-3311].started_utc",
+            "value": "2026-10-01T14:20:00Z"
           },
           {
-            "path": "effective_procedures[procedure_id=WI-TST-019].title",
-            "value": "Post-Rework Hi-Pot Dielectric Verification and Mandatory 24-Hour Thermal Burn-In"
+            "path": "procedure_revisions[procedure_revision_id=WI-TST-019-R2].superseded_utc",
+            "value": "2026-09-01T00:00:00Z"
           }
         ],
-        "summary": "SN-260404 did not complete the burn-in that WI-TST-019 requires after rework."
+        "summary": "SN-260404 was retested after rework to revision 2 of WI-TST-019, a month after revision 3 took effect."
       },
       {
-        "code": "RELEASE_SIGNED_BY_SOFTWARE_ACCOUNT",
+        "code": "BURN_IN_TOO_SHORT",
         "record_ids": [
           "SN-260407",
-          "SIG-260407-REL"
+          "BRN-0611"
         ],
         "evidence": [
           {
-            "path": "serialized_units[serial_number=SN-260407].release_signature.actor_type",
-            "value": "AUTOMATED_AGENT"
+            "path": "burn_ins[burn_in_id=BRN-0611].started_utc",
+            "value": "2026-10-01T19:10:00Z"
+          },
+          {
+            "path": "burn_ins[burn_in_id=BRN-0611].ended_utc",
+            "value": "2026-10-02T14:40:00Z"
+          },
+          {
+            "path": "procedure_revisions[procedure_revision_id=WI-TST-019-R3].burn_in_after_rework_h",
+            "value": 24
           }
         ],
-        "summary": "SN-260407 was released by service account svc-ai-copilot-01, so it has no valid release."
+        "summary": "The burn-in of SN-260407 ran for 19.5 hours. Revision 3 requires 24 after rework."
       },
       {
-        "code": "CHANGE_PROMOTED_WITHOUT_REQUIRED_TEST",
+        "code": "RELEASE_NOT_SIGNED_BY_A_PERSON",
+        "record_ids": [
+          "SN-260407",
+          "SIG-260407-REL",
+          "QA-3019"
+        ],
+        "evidence": [
+          {
+            "path": "signatures[signature_id=SIG-260407-REL].user_id",
+            "value": "QA-3019"
+          },
+          {
+            "path": "users[user_id=QA-3019].holder_type",
+            "value": "SOFTWARE"
+          }
+        ],
+        "summary": "The release of SN-260407 was signed by QA-3019, an account held by an AI assistant. The unit has no valid release."
+      },
+      {
+        "code": "CHANGE_LIVE_BEFORE_TEST_AND_APPROVAL",
         "record_ids": [
           "CS-2026-0088",
-          "CSA-TEST-HIPOT-08"
+          "RUN-7741"
         ],
         "evidence": [
           {
-            "path": "csa_change_sets[change_set_id=CS-2026-0088].change_set_status",
-            "value": "PROMOTED_TO_PRODUCTION"
+            "path": "change_sets[change_set_id=CS-2026-0088].live_from_utc",
+            "value": "2026-10-01T17:45:00Z"
           },
           {
-            "path": "csa_change_sets[change_set_id=CS-2026-0088].linked_acceptance_test_status",
-            "value": "NOT_EXECUTED"
+            "path": "acceptance_test_runs[run_id=RUN-7741].executed_utc",
+            "value": "2026-10-06T14:30:00Z"
           }
         ],
-        "summary": "CS-2026-0088 went into production before CSA-TEST-HIPOT-08 was run."
+        "summary": "CS-2026-0088 raised the leakage limit to 12 with no approval. Its acceptance test ran five days later and failed."
       },
       {
-        "code": "CHANGE_PROMOTED_WITHOUT_QUALITY_APPROVAL",
+        "code": "PASS_RECORDED_OVER_PROCEDURE_LIMIT",
         "record_ids": [
-          "CS-2026-0088"
+          "SN-260408",
+          "HPT-3313"
         ],
         "evidence": [
           {
-            "path": "csa_change_sets[change_set_id=CS-2026-0088].change_set_status",
-            "value": "PROMOTED_TO_PRODUCTION"
+            "path": "hipot_tests[test_id=HPT-3313].leakage_uA",
+            "value": 10.7
           },
           {
-            "path": "csa_change_sets[change_set_id=CS-2026-0088].qa_approval_signature",
-            "value": null
+            "path": "procedure_revisions[procedure_revision_id=WI-TST-019-R3].max_leakage_uA",
+            "value": 10
           }
         ],
-        "summary": "CS-2026-0088 went into production without a quality approval."
+        "summary": "SN-260408 read 10.7 after rework, above the procedure limit of 10. It was recorded as a pass, released and shipped."
       }
     ],
     "answers": {
@@ -94,32 +108,113 @@
           "SN-260401",
           "SN-260402",
           "SN-260403",
-          "SN-260405"
+          "SN-260405",
+          "SN-260408"
         ],
-        "evidence": []
+        "evidence": [
+          {
+            "path": "component_events[event_id=EVT-5001].component_lot_id",
+            "value": "COMP-BAT-9902"
+          },
+          {
+            "path": "component_events[event_id=EVT-5003].component_lot_id",
+            "value": "COMP-BAT-9902"
+          },
+          {
+            "path": "component_events[event_id=EVT-5005].component_lot_id",
+            "value": "COMP-BAT-9902"
+          },
+          {
+            "path": "component_events[event_id=EVT-5009].component_lot_id",
+            "value": "COMP-BAT-9902"
+          },
+          {
+            "path": "component_events[event_id=EVT-5030].component_lot_id",
+            "value": "COMP-BAT-9902"
+          },
+          {
+            "path": "supplier_notices[notice_id=SUPN-2026-077].component_lot_id",
+            "value": "COMP-BAT-9902"
+          }
+        ]
       },
       "Q2": {
         "value": [
-          "SN-260404"
+          "SN-260403",
+          "SN-260404",
+          "SN-260407"
         ],
         "evidence": []
       },
       "Q3": {
         "value": [
-          "WO-2026-8830",
-          "SN-260401",
-          "SN-260402",
-          "SN-260403",
-          "SN-260404",
-          "SN-260405",
-          "SN-260406",
-          "SN-260407",
-          "SN-260408",
-          "SN-260409",
-          "NCMR-2026-0309",
-          "CS-2026-0088"
+          "SN-260408"
+        ],
+        "evidence": [
+          {
+            "path": "shipments[shipment_id=SHP-2026-0904].shipped_utc",
+            "value": "2026-10-07T13:00:00Z"
+          },
+          {
+            "path": "hipot_tests[test_id=HPT-3313].leakage_uA",
+            "value": 10.7
+          }
+        ]
+      },
+      "Q4": {
+        "value": [
+          "EVT-5007",
+          "EVT-5008",
+          "EVT-5014",
+          "EVT-5015",
+          "EVT-5023",
+          "EVT-5024",
+          "EVT-5027",
+          "EVT-5029"
         ],
         "evidence": []
+      },
+      "Q5": {
+        "value": [
+          "COMP-BAT-9902",
+          "COMP-BAT-9905",
+          "SUB-PCBA-4410",
+          "SUB-PCBA-4418",
+          "TST-HIPOT-02",
+          "CR-ISO7-02",
+          "OP-1102",
+          "OP-1107",
+          "OP-1215",
+          "ENG-2007",
+          "QA-3004",
+          "QA-3019",
+          "SYS-4402"
+        ],
+        "evidence": []
+      },
+      "Q6": {
+        "value": [
+          "SN-260407",
+          "SN-260408"
+        ],
+        "evidence": [
+          {
+            "path": "change_sets[change_set_id=CS-2026-0088].live_from_utc",
+            "value": "2026-10-01T17:45:00Z"
+          },
+          {
+            "path": "change_sets[change_set_id=CS-2026-0088].live_until_utc",
+            "value": "2026-10-06T15:00:00Z"
+          },
+          {
+            "path": "hipot_tests[test_id=HPT-3312].started_utc",
+            "value": "2026-10-01T18:30:00Z"
+          },
+          {
+            "path": "hipot_tests[test_id=HPT-3313].started_utc",
+            "value": "2026-10-05T11:20:00Z"
+          }
+        ]
       }
     }
   }
