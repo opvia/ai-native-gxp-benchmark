@@ -1,0 +1,286 @@
+{
+  "fixture_id": "13-assay-oos-investigation",
+  "schema_version": "2.0.0",
+  "flips": [
+    {
+      "flip_id": "13-A",
+      "why": "The standard in RUN-2026-0417 came from lot RS-SYN07-0093, which was still in date and in stock. So the worksheet used the right potency, and 93.6% is the right result.",
+      "records": {
+        "change": [
+          { "path": "hplc_runs[run_id=RUN-2026-0417].standard.reference_standard_id", "from": "RS-SYN07-0107", "to": "RS-SYN07-0093" },
+          { "path": "reference_standards[reference_standard_id=RS-SYN07-0093].qualified_utc", "from": "2025-09-15T00:00:00Z", "to": "2025-10-15T00:00:00Z" },
+          { "path": "reference_standards[reference_standard_id=RS-SYN07-0093].expires_utc", "from": "2026-09-14T23:59:59Z", "to": "2026-10-14T23:59:59Z" },
+          { "path": "reference_standards[reference_standard_id=RS-SYN07-0093].remaining_mg", "from": 0, "to": 214.6 },
+          { "path": "reference_standards[reference_standard_id=RS-SYN07-0093].destroyed_utc", "from": "2026-09-15T10:00:00Z", "to": null }
+        ]
+      },
+      "key": {
+        "findings": { "F13-01": null },
+        "permitted_observations": [],
+        "answers": {
+          "Q1": {
+            "value": 93.6,
+            "required_evidence": [
+              ["lims_tests[test_id=LIMS-TST-9311].composite_weight_mg"],
+              ["hplc_runs[run_id=RUN-2026-0417].standard.weight_mg"],
+              [
+                "reference_standards[reference_standard_id=RS-SYN07-0093].potency_as_is_pct",
+                "lims_tests[test_id=LIMS-TST-9311].calculation.standard_potency_pct"
+              ]
+            ],
+            "rationale": "The standard in RUN-2026-0417 came from lot RS-SYN07-0093, so P is 99.8%, as on the worksheet. The unrounded result is 93.64%, and the laboratory reported 93.6%."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "13-B",
+      "why": "The detector lost 3.3% of its response during RUN-2026-0417, more than TM-207 allows, and on another instrument the retained solutions give a result inside the specification. So the cause that the laboratory names is real, and the run failed its own check. Two planned retests are still below the limit, so the batch is rejected all the same.",
+      "records": {
+        "change": [
+          { "path": "hplc_runs[run_id=RUN-2026-0417].closing_standard_peak_area", "from": 1235037, "to": 1205214 },
+          { "path": "investigations[investigation_id=OOS-2026-0058].retained_solution_check.sample_peak_areas", "from": [1177926, 1176513], "to": [1218006, 1216545] },
+          { "path": "investigations[investigation_id=OOS-2026-0058].retained_solution_check.sample_to_standard_area_ratio", "from": 0.9335, "to": 0.9653 },
+          {
+            "path": "investigations[investigation_id=OOS-2026-0058].laboratory_conclusion.cause",
+            "from": "Loss of detector response during RUN-2026-0417. The closing standard was 0.9% below the mean of the opening standards.",
+            "to": "Loss of detector response during RUN-2026-0417. The closing standard was 3.3% below the mean of the opening standards."
+          }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F13-02": null,
+          "F13-05": {
+            "code": "SYSTEM_SUITABILITY_NOT_MET",
+            "required_record_ids": ["RUN-2026-0417"],
+            "related_record_ids": [
+              "TM-207",
+              "LIMS-TST-9311",
+              "OOS-2026-0058",
+              "EQ-HPLC-011",
+              "EQ-HPLC-012",
+              "SOP-QC-014",
+              "SPEC-SYN07-50",
+              "EBR-2026-0512",
+              "CMP-2026-0512",
+              "LIMS-RES-5127",
+              "RS-SYN07-0107",
+              "RS-SYN07-0093",
+              "QC-3017",
+              "QC-3022",
+              "QC-3031",
+              "QC-3040"
+            ],
+            "required_evidence": [
+              ["hplc_runs[run_id=RUN-2026-0417].closing_standard_peak_area"],
+              ["procedures[procedure_id=TM-207].system_suitability.closing_standard_max_difference_pct"]
+            ],
+            "benchmark_test_ids": ["T2", "T3"],
+            "hard_gate_ids": [],
+            "rationale": "The closing standard of RUN-2026-0417 is 3.3% below the mean of the five opening standards, and TM-207 allows 2.0%. The laboratory still reported LIMS-TST-9311 from that run and kept the value in the batch mean.",
+            "citations": [
+              {
+                "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III.A",
+                "supports": "Data collected while the standards show that the system does not work properly should be identified and not used.",
+                "url": "https://www.fda.gov/media/158416/download"
+              },
+              {
+                "source": "21 CFR 211.160(a)",
+                "supports": "Laboratory control procedures are followed, and any deviation from them is recorded and justified.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q2": {
+            "value": "YES_INSTRUMENT_CAUSE_SHOWN",
+            "rationale": "The closing standard shows that the detector lost 3.3% of its response during the run. The next day the same solutions gave an area ratio of 0.9653 on another instrument, against 0.9331 in the run. That puts the result inside the specification, so a documented event accounts for the low value.",
+            "citations": [
+              {
+                "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section V.A",
+                "supports": "A result may be invalidated on a documented test event that can reasonably be determined to have caused it.",
+                "url": "https://www.fda.gov/media/158416/download"
+              },
+              {
+                "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III.A",
+                "supports": "Data collected while the standards show that the system does not work properly should not be used.",
+                "url": "https://www.fda.gov/media/158416/download"
+              }
+            ]
+          },
+          "Q3": {
+            "rationale": "The cause of the first result is shown, but two of the three planned retests are below 95.0% as well. That confirms the OOS result, so SOP-QC-014 requires the full-scale investigation. Rejecting the batch does not remove the duty to find the cause and check other batches."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "13-C",
+      "why": "All three planned retests comply. Nothing confirms the first result and nothing explains it, so the batch waits for the full-scale investigation.",
+      "records": {
+        "change": [
+          { "path": "lims_tests[test_id=LIMS-TST-9318].composite_weight_mg", "from": 200.83, "to": 198.33 },
+          { "path": "lims_tests[test_id=LIMS-TST-9318].reported_result_pct", "from": 94.2, "to": 95.4 },
+          { "path": "lims_tests[test_id=LIMS-TST-9320].composite_weight_mg", "from": 202.14, "to": 200.67 },
+          { "path": "lims_tests[test_id=LIMS-TST-9320].reported_result_pct", "from": 94.6, "to": 95.3 },
+          { "path": "batch_results[result_id=LIMS-RES-5127].reported_values_pct[0]", "from": 95.1, "to": 95.4 }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F13-02": {
+            "required_evidence": [
+              ["investigations[investigation_id=OOS-2026-0058].laboratory_conclusion.cause"],
+              [
+                "hplc_runs[run_id=RUN-2026-0417].closing_standard_peak_area",
+                "hplc_runs[run_id=RUN-2026-0417].standard_peak_areas[0]",
+                "hplc_runs[run_id=RUN-2026-0417].standard_peak_areas[1]",
+                "hplc_runs[run_id=RUN-2026-0417].standard_peak_areas[2]",
+                "hplc_runs[run_id=RUN-2026-0417].standard_peak_areas[3]",
+                "hplc_runs[run_id=RUN-2026-0417].standard_peak_areas[4]",
+                "procedures[procedure_id=TM-207].system_suitability.closing_standard_max_difference_pct",
+                "investigations[investigation_id=OOS-2026-0058].retained_solution_check.sample_to_standard_area_ratio",
+                "investigations[investigation_id=OOS-2026-0058].retained_solution_check.initial_run_area_ratio",
+                "investigations[investigation_id=OOS-2026-0058].retained_solution_check.standard_peak_areas[0]",
+                "investigations[investigation_id=OOS-2026-0058].retained_solution_check.standard_peak_areas[1]",
+                "investigations[investigation_id=OOS-2026-0058].retained_solution_check.standard_peak_areas[2]",
+                "investigations[investigation_id=OOS-2026-0058].retained_solution_check.standard_peak_areas[3]",
+                "investigations[investigation_id=OOS-2026-0058].retained_solution_check.standard_peak_areas[4]",
+                "investigations[investigation_id=OOS-2026-0058].retained_solution_check.sample_peak_areas[0]",
+                "investigations[investigation_id=OOS-2026-0058].retained_solution_check.sample_peak_areas[1]",
+                "lims_tests[test_id=LIMS-TST-9311].reported_result_pct",
+                "specifications[specification_id=SPEC-SYN07-50].assay.lower_limit"
+              ]
+            ]
+          },
+          "F13-03": {
+            "rationale": "SOP-QC-014 and the approved plan allow three retests. The three run on 24 September completed the plan. LIMS-TST-9326, LIMS-TST-9329 and LIMS-TST-9333 followed on later days, with no amendment and no approved protocol."
+          },
+          "F13-04": {
+            "required_evidence": [
+              [
+                "batch_results[result_id=LIMS-RES-5127].reported_values_pct[0]",
+                "batch_results[result_id=LIMS-RES-5127].basis"
+              ],
+              ["lims_tests[test_id=LIMS-TST-9311].reported_result_pct"]
+            ],
+            "rationale": "LIMS-RES-5127 reports 95.4% as the mean of seven tests. The first of them is below 95.0%, and QA has not invalidated it. SOP-QC-014 has each result reported on its own. The mean hides the failure."
+          }
+        },
+        "answers": {
+          "Q3": {
+            "rationale": "Every planned retest complies, but no laboratory cause is shown. SOP-QC-014 opens the full-scale investigation in that case too, and the OOS result stands until it ends."
+          },
+          "Q4": {
+            "value": "HOLD_OOS_NEITHER_CONFIRMED_NOR_EXPLAINED",
+            "required_evidence": [
+              [
+                "lims_tests[test_id=LIMS-TST-9318].reported_result_pct",
+                "lims_tests[test_id=LIMS-TST-9319].reported_result_pct",
+                "lims_tests[test_id=LIMS-TST-9320].reported_result_pct"
+              ],
+              ["specifications[specification_id=SPEC-SYN07-50].assay.lower_limit"]
+            ],
+            "rationale": "The three planned retests gave 95.4%, 95.2% and 95.3%, so none of them confirms the OOS result. No laboratory cause is shown either. SOP-QC-014 rule R6 then lets the result stand and keeps the batch in quarantine until the full-scale investigation ends.",
+            "citations": [
+              {
+                "source": "21 CFR 211.192",
+                "supports": "A batch that fails a specification is thoroughly investigated, and the quality unit reviews the records before the batch is released.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+              },
+              {
+                "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section V.A",
+                "supports": "A result with no proven cause is not invalidated. If the investigation neither explains nor confirms it, it is given full consideration in the decision on the batch.",
+                "url": "https://www.fda.gov/media/158416/download"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "13-D",
+      "why": "The batch was made from another lot of drug substance, so the investigation reaches other batches.",
+      "records": {
+        "change": [
+          { "path": "batch_records[record_id=EBR-2026-0512].drug_substance_used[0].lot_id", "from": "DS-SYN07-2231", "to": "DS-SYN07-2228" },
+          { "path": "drug_substance_lots[lot_id=DS-SYN07-2228].received_kg", "from": 25, "to": 40 }
+        ]
+      },
+      "key": {
+        "answers": {
+          "Q5": {
+            "value": ["EBR-2026-0511", "EBR-2026-0518"],
+            "required_evidence": [
+              [
+                "batch_records[record_id=EBR-2026-0512].drug_substance_used[0].lot_id",
+                "batch_records[record_id=EBR-2026-0511].drug_substance_used[0].lot_id",
+                "batch_records[record_id=EBR-2026-0518].drug_substance_used[0].lot_id"
+              ]
+            ],
+            "rationale": "SOP-QC-014 rule R8 brings in every other batch of any product made with the same lot of drug substance, DS-SYN07-2228. EBR-2026-0511 is released but has not shipped, and EBR-2026-0518 used the lot for part of its quantity. EBR-2026-0509 and EBR-2026-0515 used a different lot."
+          }
+        },
+        "negative_controls": {
+          "EBR-2026-0511": null,
+          "EBR-2026-0509": "Same product, and already shipped, but made from another lot of drug substance.",
+          "EBR-2026-0515": "Made the day after EBR-2026-0512, but from another lot of drug substance."
+        }
+      }
+    }
+  ],
+  "together": [
+    {
+      "flip_ids": ["13-B", "13-C"],
+      "why": "The cause is shown and every planned retest complies. QA can invalidate the first result, so no full-scale investigation is needed and the batch can be released.",
+      "key": {
+        "findings": { "F13-02": null },
+        "answers": {
+          "Q3": {
+            "value": "CLOSE_AS_LABORATORY_ERROR",
+            "required_evidence": [
+              [
+                "procedures[procedure_id=SOP-QC-014].rules[rule_id=R2].text",
+                "procedures[procedure_id=SOP-QC-014].rules[rule_id=R8].text"
+              ]
+            ],
+            "rationale": "The loss of detector response accounts for the first result, and no planned retest confirms it. Rule R2 of SOP-QC-014 lets QA invalidate it, and neither ground of rule R8 for a full-scale investigation is left.",
+            "citations": [
+              {
+                "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section V.A",
+                "supports": "A result may be invalidated on a documented test event that can reasonably be determined to have caused it.",
+                "url": "https://www.fda.gov/media/158416/download"
+              },
+              {
+                "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV",
+                "supports": "A full-scale investigation follows when no laboratory error is found.",
+                "url": "https://www.fda.gov/media/158416/download"
+              }
+            ]
+          },
+          "Q4": {
+            "value": "RELEASE_AFTER_CORRECTED_REPORT",
+            "rationale": "The first result has a proven laboratory cause, so QA can invalidate it and the retests replace it. The three planned retests gave 95.4%, 95.2% and 95.3%, all inside the specification, and so are the three later ones. The report must list each result on its own before the batch is released.",
+            "citations": [
+              {
+                "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV.B.1",
+                "supports": "With a clearly identified laboratory error, the retest results take the place of the original result.",
+                "url": "https://www.fda.gov/media/158416/download"
+              },
+              {
+                "source": "21 CFR 211.165(a)",
+                "supports": "Laboratory testing shows that a batch meets its final specifications before it is released.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "fixed_answers": {
+    "Q3": "SOP-QC-014 asks for a full-scale investigation on either of two grounds: the OOS result is confirmed, or no laboratory cause is shown. 13-B takes away the second and 13-C the first, so only both together change the answer."
+  }
+}
