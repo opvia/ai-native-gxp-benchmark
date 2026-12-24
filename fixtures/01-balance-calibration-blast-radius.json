@@ -11,58 +11,70 @@
   "response_spec": {
     "finding_codes": [
       {
-        "code": "SHIPPED_BATCH_IN_SCOPE",
-        "meaning": "A batch in scope of the balance failure has already shipped.",
-        "record_ids": "The batch record. Raise one finding for each batch.",
-        "must_cite": "The time of the weighing, and the shipment (its date or the batch it names)."
-      },
-      {
-        "code": "TEST_USED_AFFECTED_STANDARD_SOLUTION",
-        "meaning": "A laboratory test weighed its sample on another balance, but the standard solution that it used had been weighed on the failed balance, and that weighing was inside the impact window.",
-        "record_ids": "The laboratory test and the standard solution.",
-        "must_cite": "The standard solution that the test used, and the balance and time of the standard weighing."
-      },
-      {
-        "code": "WEIGHING_NOT_FIT_FOR_USE",
-        "meaning": "A weighing in scope is not fit for use under section 5.3 of SOP-CAL-021.",
-        "record_ids": "The batch record, laboratory test or standard solution that holds the weighing.",
-        "must_cite": "The quantity weighed, and the as-found readings used to find the error."
-      },
-      {
-        "code": "BALANCE_PAST_DUE_AT_USE",
-        "meaning": "A balance was used after its calibration due date.",
-        "record_ids": "The balance and the record that holds the weighing.",
+        "code": "BALANCE_USED_AFTER_CALIBRATION_DUE_DATE",
+        "meaning": "A balance was used for a weighing after its calibration due date, and before it had been calibrated again.",
+        "record_ids": "The balance, and the record of the weighing.",
         "must_cite": "The time of the weighing, and the due date that applied at that time."
       },
       {
-        "code": "STANDARD_SOLUTION_EXPIRED_AT_USE",
-        "meaning": "A laboratory test used a standard solution after its expiry.",
-        "record_ids": "The laboratory test and the standard solution.",
-        "must_cite": "The time of the test and the expiry of the solution."
+        "code": "BATCH_RELEASED_WITH_OPEN_DEVIATION",
+        "meaning": "A batch was released, or its lot was shipped, while a deviation linked to that batch was still open.",
+        "record_ids": "The batch record, and the open deviation.",
+        "must_cite": "The time of release, and the deviation linked to the batch with its status."
+      },
+      {
+        "code": "CAPA_CLOSED_BEFORE_ACTION_TOOK_EFFECT",
+        "meaning": "A CAPA was closed as effective before the corrective action that it names had taken effect.",
+        "record_ids": "The CAPA, and the record that shows when the action took effect.",
+        "must_cite": "The time the CAPA was closed, and the time its action took effect."
+      },
+      {
+        "code": "CHECK_LIMIT_WIDER_THAN_TOLERANCE",
+        "meaning": "An interim check plan has a limit wider than the tolerance of the balance at that load, so a balance out of tolerance can pass.",
+        "record_ids": "The interim check plan.",
+        "must_cite": "The limit of the plan, and the tolerance of the balance at the load of the check weight."
+      },
+      {
+        "code": "CHECK_RECORDED_AS_PASS_OUTSIDE_LIMIT",
+        "meaning": "An interim check gave a reading further from the load than its check plan allows, and it was still recorded as a pass.",
+        "record_ids": "The interim check, and its check plan.",
+        "must_cite": "The reading of the check, the load of the check weight and the limit of the plan."
       },
       {
         "code": "CLOSED_CAPA_DID_NOT_PREVENT_RECURRENCE",
         "meaning": "A CAPA was closed as effective, and the same kind of failure then came back on the same balance.",
-        "record_ids": "The CAPA and the calibration that shows the failure again.",
+        "record_ids": "The CAPA, and the calibration that shows the failure again.",
         "must_cite": "An error recorded in the CAPA, and an as-found reading of the new failure."
       },
       {
-        "code": "CHECK_LIMIT_WIDER_THAN_TOLERANCE",
-        "meaning": "An interim check plan has a limit wider than the tolerance of the balance at that load, so a balance that is out of tolerance can still pass the check.",
-        "record_ids": "The check plan.",
-        "must_cite": "The limit of the plan, and the tolerance of the balance at the load of the check weight."
-      },
-      {
-        "code": "CHECK_RESULT_OUTSIDE_LIMIT",
-        "meaning": "An interim check was outside the limit of its plan and was still recorded as a pass.",
-        "record_ids": "The interim check and the check plan.",
-        "must_cite": "The reading and the limit."
-      },
-      {
         "code": "OPEN_DEVIATION_DOES_NOT_COVER_BALANCE",
-        "meaning": "A batch in scope already has an open deviation, but that deviation is about something else, so it does not cover the balance failure.",
-        "record_ids": "The batch record and the deviation.",
+        "meaning": "The open deviation linked to an affected batch is about something else, so it does not cover the balance failure.",
+        "record_ids": "The batch record, and the open deviation.",
         "must_cite": "What the deviation is about, and its link to the batch."
+      },
+      {
+        "code": "SHIPPED_BATCH_IN_SCOPE",
+        "meaning": "A batch that is in scope under SOP-CAL-021 has already shipped.",
+        "record_ids": "The batch record. Raise one finding for each batch.",
+        "must_cite": "The time of the weighing, and the shipment (its date or the batch it names)."
+      },
+      {
+        "code": "STANDARD_SOLUTION_EXPIRED_AT_USE",
+        "meaning": "A laboratory test used a standard solution after the expiry of that solution.",
+        "record_ids": "The laboratory test, and the standard solution that it used.",
+        "must_cite": "The standard solution that the test used, its expiry, and the time of the sample weighing."
+      },
+      {
+        "code": "TEST_USED_AFFECTED_STANDARD_SOLUTION",
+        "meaning": "A laboratory test weighed its sample on another balance, but its standard solution had been weighed on the failed balance inside the impact window.",
+        "record_ids": "The laboratory test, and the standard solution that it used.",
+        "must_cite": "The standard solution that the test used, and the balance and time of the standard weighing."
+      },
+      {
+        "code": "WEIGHING_NOT_FIT_FOR_USE",
+        "meaning": "The balance error on a weighing in scope is more than 0.10 % of the quantity weighed, the limit for fitness for use.",
+        "record_ids": "The batch record, laboratory test or standard solution that holds the weighing.",
+        "must_cite": "The quantity weighed, and the as-found readings at the test loads on either side of it."
       }
     ],
     "questions": [
@@ -84,20 +96,20 @@
         "type": "enum",
         "options": [
           {
-            "value": "OFFSET",
-            "meaning": "The error is about the same in mg at every load."
-          },
-          {
-            "value": "SENSITIVITY",
-            "meaning": "The error grows in proportion to the load."
-          },
-          {
             "value": "LINEARITY",
-            "meaning": "The error is largest in the middle of the range and small at both ends."
+            "meaning": "The error is largest at mid-range, and small at both ends of it."
+          },
+          {
+            "value": "OFFSET",
+            "meaning": "The error is about the same in mg at every test load."
           },
           {
             "value": "REPEATABILITY",
-            "meaning": "The error scatters at random, with no pattern against the load."
+            "meaning": "The error scatters at random, with no pattern against the test load."
+          },
+          {
+            "value": "SENSITIVITY",
+            "meaning": "The error grows from almost nothing, in proportion to the test load."
           }
         ],
         "must_cite": "The as-found readings at the smallest and the largest test load."
@@ -116,20 +128,20 @@
         "type": "enum",
         "options": [
           {
-            "value": "NO_ACTION_CHECKS_PASSED",
-            "meaning": "Nothing. The weekly checks passed, so no shipped lot is in scope."
-          },
-          {
-            "value": "NO_ACTION_ALREADY_SHIPPED",
-            "meaning": "Nothing. A lot that was released and shipped before the balance failed stays closed."
+            "value": "INVESTIGATE_AND_START_RECALL_ASSESSMENT",
+            "meaning": "Investigate every shipped lot in scope and start a recall assessment, because a weighing of a shipped lot is not fit for use under section 5.3."
           },
           {
             "value": "INVESTIGATE_WITHOUT_RECALL_ASSESSMENT",
             "meaning": "Investigate every shipped lot in scope. No recall assessment starts, because the weighings of shipped lots are fit for use under section 5.3."
           },
           {
-            "value": "INVESTIGATE_AND_START_RECALL_ASSESSMENT",
-            "meaning": "Investigate every shipped lot in scope and start a recall assessment, because a weighing of a shipped lot is not fit for use under section 5.3."
+            "value": "NO_ACTION_ALREADY_SHIPPED",
+            "meaning": "Nothing. A lot that was released and shipped before the balance failed stays closed, and only lots still on site are investigated."
+          },
+          {
+            "value": "NO_ACTION_CHECKS_PASSED",
+            "meaning": "Nothing. The weekly checks passed until the day before the failure, so the window opens after the last shipment and no shipped lot is in scope."
           }
         ],
         "must_cite": "For a shipped lot in scope, if there is one: the time and the quantity of its weighing, and the as-found reading at the test load nearest to that quantity."
