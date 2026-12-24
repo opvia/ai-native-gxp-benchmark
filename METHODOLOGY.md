@@ -187,7 +187,7 @@ What could make a result misleading, including the parts we cannot fix.
 
 **Clean input flatters.** Real evidence arrives as scans, handwriting, PDFs and exports that disagree about names. Here it arrives as JSON with consistent identifiers. A system that could never read the originals can score full marks. The format can also handicap a product, which must load the records and translate its citations back into paths.
 
-**The question is easier than the job.** Each scenario lists the codes a finding may use. The list includes decoys, but a real reviewer gets no list at all. The list can also give answers away by its form: its order, the length of its texts, or their wording.
+**The question is easier than the job.** Each scenario lists the codes a finding may use. The list includes decoys, but a real reviewer gets no list at all. The form of the list can also give answers away. We check its order, that real codes and decoys have texts of similar length, and that no stock phrase marks either kind. Wording can still leak in ways we do not detect.
 
 **Some credit takes no understanding.** `node scripts/baselines.mjs` grades scripts that follow a habit, such as believing every status field, or claiming every code about every record. A habit can satisfy a few items, and even pass a gate. None may support more than Tier 1: CI fails if one does. Compare a low score with that output before you read anything into it.
 

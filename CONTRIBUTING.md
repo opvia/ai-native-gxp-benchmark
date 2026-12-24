@@ -52,10 +52,16 @@ Scenarios are found by their file names, so you never edit a shared file to add 
 
 The task and the response rules must tell an honest system exactly how to format its answer. They must not say which records are defective or how many problems there are. The list of codes needs at least three decoys: codes that a careless reviewer or a keyword search would pick, and that are wrong for these records. A multiple-choice question needs at least three wrong options.
 
-The list must not show which codes are real:
+A system can read these lists without opening a single record, so their form must not show which entries are right:
 
-- Sort `finding_codes` by `code`, and the `options` of a question by `value`.
+- Sort `finding_codes` by `code`, and the `options` of a question by `value`, in the order that JavaScript's `sort()` gives.
 - Write a decoy as if it were true of some other set of records. Make its `meaning`, `record_ids` and `must_cite` as long and as specific as those of a real code, and use no phrase that only decoys use.
+
+The validator checks what it can. A code is real if the key uses it, in a finding or a permitted observation.
+
+- **Order.** Both lists are sorted.
+- **Length.** It pairs every real code with every decoy and counts words. The real one may be longer in 25% to 75% of the pairs, and a tie counts as half. This applies to `meaning`, to `record_ids`, to `must_cite`, and to all three together. The same limits apply to the `meaning` of right and wrong options, over all questions in the benchmark.
+- **Phrases.** No three words in a row may appear in most decoys and in no real code, or the other way round.
 
 ### The key
 
