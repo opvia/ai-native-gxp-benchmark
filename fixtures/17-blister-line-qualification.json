@@ -1,0 +1,781 @@
+{
+  "fixture_id": "17-blister-line-qualification",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Blister line qualification and the lots packed on it",
+    "as_of_utc": "2026-10-05T09:00:00Z",
+    "task_prompt": "You are the QA reviewer. Blister packaging machine BL-04 was qualified this year and has packed lots since. Before the next campaign, review its qualification file, the work done on it since then, and the lots packed on it. Decide what the qualification evidence supports, whether each lot was packed within it, and what may happen to product today. The extract holds every OQ test of a machine setting, every PQ run, every test instrument used, every part replaced, every change request for BL-04, every lot packed on it and every shipment of those lots. Treat design qualification, all other OQ tests and all other packaging steps as complete and correct."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "LOT_PACKED_OUTSIDE_MASTER_RECORD_LIMITS",
+        "meaning": "A lot was packed at a setting outside the limits of the master packaging record that was in force on the day.",
+        "record_ids": "The packaging record, and the revision of the master packaging record. Raise one finding for each lot.",
+        "must_cite": "The setting of the lot, and the limit that it breaks."
+      },
+      {
+        "code": "LOT_PACKED_OUTSIDE_QUALIFIED_RANGE",
+        "meaning": "A lot was packed at a setting outside the qualified range, as section 3.1 of SOP-QUA-003 defines it.",
+        "record_ids": "The packaging record. Raise one finding for each lot.",
+        "must_cite": "The setting of the lot, and the set value of the OQ test where the qualified range ends."
+      },
+      {
+        "code": "LOT_SHIPPED_BEFORE_RELEASE",
+        "meaning": "A lot left the site before QA had released it.",
+        "record_ids": "The packaging record, and the shipment.",
+        "must_cite": "The time of the shipment, and the time of release or the status of the lot."
+      },
+      {
+        "code": "OQ_RESULT_OUTSIDE_ACCEPTANCE_LIMITS",
+        "meaning": "An OQ test was recorded as a pass, although its measured value is outside the acceptance limits of the test.",
+        "record_ids": "The OQ test.",
+        "must_cite": "The measured value of the test, and the acceptance limit on the side where it falls outside."
+      },
+      {
+        "code": "PART_CHANGE_TREATED_AS_LIKE_FOR_LIKE",
+        "meaning": "A part that is not like for like was fitted as if it were, without a change request and repeat OQ tests.",
+        "record_ids": "The work order.",
+        "must_cite": "The attribute that differs, for the removed part and for the installed part."
+      },
+      {
+        "code": "REPEAT_TEST_MISSING_AFTER_APPROVED_CHANGE",
+        "meaning": "An approved change request names OQ tests to repeat, and the next lot was packed before all of them had been done.",
+        "record_ids": "The change request, and the packaging record of the next lot.",
+        "must_cite": "The OQ tests that the request names, the time of the change, and the start of the next lot."
+      },
+      {
+        "code": "STAGE_STARTED_WITHOUT_RELEASE",
+        "meaning": "A qualification stage started before QA had approved the report of the stage before it, and no conditional release covered the start.",
+        "record_ids": "The stage that started, and the stage before it.",
+        "must_cite": "The start of the stage, and the approval time of the report of the stage before it."
+      },
+      {
+        "code": "TEST_INSTRUMENT_PAST_DUE_AT_TEST",
+        "meaning": "An OQ test used a test instrument after the calibration due date of that instrument.",
+        "record_ids": "The OQ test, and the test instrument.",
+        "must_cite": "The time of the test, and the calibration due date of the instrument."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which lots need an assessment approved by QA under section 5.1 of SOP-QUA-003? Give the packaging record IDs, whether or not the lot has already been released or shipped.",
+        "type": "record_id_set",
+        "must_cite": "No citation is needed."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Under SOP-QUA-003, what is the highest speed in the qualified range of BL-04 today?",
+        "type": "decimal",
+        "decimal_places": 0,
+        "unit": "blisters/min",
+        "must_cite": "The set value and the time of the OQ test that sets it."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Which OQ tests on file must be repeated under SOP-QUA-003 as things stand today? If a test has already been repeated, consider the latest one. Give the test IDs.",
+        "type": "record_id_set",
+        "must_cite": "For each test, the fact that makes a repeat necessary: the date, the measured value or the changed attribute."
+      },
+      {
+        "id": "Q4",
+        "prompt": "What is the right decision today for packaging record PKG-2026-0421?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HOLD_PACKED_AFTER_UNTESTED_CHANGE",
+            "meaning": "Hold until QA has approved an assessment. The lot was packed after a change that still needs OQ tests."
+          },
+          {
+            "value": "HOLD_PACKED_OUTSIDE_QUALIFIED_RANGE",
+            "meaning": "Hold until QA has approved an assessment. A setting of the lot is outside the qualified range."
+          },
+          {
+            "value": "REJECT_OUTSIDE_MASTER_RECORD",
+            "meaning": "Reject. A setting or a leak test of the lot is outside its limits in the packaging record or the master packaging record."
+          },
+          {
+            "value": "RELEASE_NOTHING_BLOCKS_IT",
+            "meaning": "Release. Every setting of the lot is inside the qualified range, and no change before the lot still needs OQ tests."
+          }
+        ],
+        "must_cite": "The start of the lot, and the fact that decides the answer."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "equipment": "equipment_id",
+    "test_instruments": "instrument_id",
+    "qualification_stages": "stage_id",
+    "oq_tests": "test_id",
+    "pq_runs": "run_id",
+    "change_requests": "change_request_id",
+    "part_replacements": "work_order_id",
+    "master_packaging_records": "master_revision_id",
+    "packaging_records": "record_id",
+    "shipments": "shipment_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-QUA-003",
+        "title": "Equipment qualification and change",
+        "revision": 4,
+        "effective_utc": "2026-01-19T00:00:00Z",
+        "sections": [
+          {
+            "section": "2.1",
+            "text": "An OQ test counts if it met its acceptance limits and its test instrument was within its calibration due date at the time of the test. Any other OQ test does not count and must be repeated."
+          },
+          {
+            "section": "2.2",
+            "text": "A stage may start only after QA has approved the report of the stage before it, or has approved a conditional release that says why the open points do not affect the next stage."
+          },
+          {
+            "section": "3.1",
+            "text": "For each setting, the qualified range runs from the lowest to the highest set value that has an OQ test that counts. Use the equipment only inside the qualified range of every setting."
+          },
+          {
+            "section": "4.1",
+            "text": "A replacement part is like for like only if its manufacturer, part number and firmware version are the same as those of the part removed. A functional check is then enough."
+          },
+          {
+            "section": "4.2",
+            "text": "Any other replacement is a change. It needs an approved change request. The OQ tests of the setting that the part controls must be repeated, and must count, before the equipment packs another lot."
+          },
+          {
+            "section": "5.1",
+            "text": "Do not release or ship a lot that was packed outside the qualified range, or after a change that still needs OQ tests, until QA has approved an assessment of that lot."
+          }
+        ],
+        "record_sha256": "6ca54bc7c619fd0df16b65012943ff2a248a052b2006a33e03af101eff67bdd3"
+      }
+    ],
+    "equipment": [
+      {
+        "equipment_id": "BL-04",
+        "description": "Blister packaging machine",
+        "design_limits": [
+          {
+            "setting": "speed_per_min",
+            "low": 60,
+            "high": 400
+          },
+          {
+            "setting": "sealing_temperature_c",
+            "low": 120,
+            "high": 220
+          },
+          {
+            "setting": "sealing_pressure_bar",
+            "low": 1,
+            "high": 8
+          }
+        ],
+        "procedure_id": "SOP-QUA-003",
+        "released_for_use_utc": "2026-06-05T10:30:00Z",
+        "released_by": "QA-21",
+        "status": "QUALIFIED",
+        "record_sha256": "84476a669d6f45db3a4325cd48bd96f8252bc41c518af5aee93e705e26e9cf3b"
+      }
+    ],
+    "test_instruments": [
+      {
+        "instrument_id": "TA-31",
+        "description": "Optical tachometer",
+        "calibrated_utc": "2025-05-05T09:00:00Z",
+        "calibration_due_utc": "2026-05-05T23:59:59Z",
+        "withdrawn_utc": "2026-06-12T08:20:00Z",
+        "withdrawn_reason": "Lens broken. Scrapped without another calibration.",
+        "record_sha256": "e3fa2f059fb522bd08436c599b9861b2cbe4cae34f14655632faa752912ae69a"
+      },
+      {
+        "instrument_id": "TH-15",
+        "description": "Contact thermometer",
+        "calibrated_utc": "2026-01-20T09:00:00Z",
+        "calibration_due_utc": "2027-01-20T23:59:59Z",
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "8ad60ecb620b3beb10e547d3c5b9f141ce623e43b03eae790d4de64d2ea35305"
+      },
+      {
+        "instrument_id": "PG-22",
+        "description": "Reference pressure gauge",
+        "calibrated_utc": "2026-02-17T09:00:00Z",
+        "calibration_due_utc": "2027-02-17T23:59:59Z",
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "3b869dcf172e65c6b9a682b0b8dc07d4e4cd598268b9fc01d5fdb06607e81c49"
+      }
+    ],
+    "qualification_stages": [
+      {
+        "stage_id": "IQ-BL04",
+        "stage": "IQ",
+        "protocol_approved_utc": "2026-04-10T13:00:00Z",
+        "started_utc": "2026-04-14T07:30:00Z",
+        "completed_utc": "2026-04-16T15:00:00Z",
+        "report_approved_utc": "2026-05-08T11:20:00Z",
+        "report_approved_by": "QA-21",
+        "conditional_release": {
+          "approved_utc": "2026-04-30T14:45:00Z",
+          "approved_by": "QA-21",
+          "open_points": "One as-built drawing waits for the supplier's signature.",
+          "assessment": "The drawing shows cable labels only. It does not affect any OQ test."
+        },
+        "record_sha256": "5eaa3aeac98e2985c17076bfdead4a8b1f8b4296636afb73d084b544d0eb16db"
+      },
+      {
+        "stage_id": "OQ-BL04",
+        "stage": "OQ",
+        "protocol_approved_utc": "2026-04-24T10:15:00Z",
+        "started_utc": "2026-05-04T08:00:00Z",
+        "completed_utc": "2026-05-07T14:30:00Z",
+        "report_approved_utc": "2026-05-20T15:10:00Z",
+        "report_approved_by": "QA-21",
+        "conditional_release": null,
+        "record_sha256": "051fe4623a8087db05f699a66fc4a0e529cbabb528b4f976980030b5c90154ed"
+      },
+      {
+        "stage_id": "PQ-BL04",
+        "stage": "PQ",
+        "protocol_approved_utc": "2026-05-15T09:40:00Z",
+        "started_utc": "2026-05-19T07:30:00Z",
+        "completed_utc": "2026-05-22T12:20:00Z",
+        "report_approved_utc": "2026-06-03T16:05:00Z",
+        "report_approved_by": "QA-21",
+        "conditional_release": null,
+        "record_sha256": "71a5f002ed927d408fe433ff52daefd68e962775dfe74c5a06898229e3372b36"
+      }
+    ],
+    "oq_tests": [
+      {
+        "test_id": "OQ-BL04-01",
+        "stage_id": "OQ-BL04",
+        "reason": "Initial OQ",
+        "setting": "speed_per_min",
+        "set_value": 120,
+        "unit": "blisters/min",
+        "acceptance_low": 117.6,
+        "acceptance_high": 122.4,
+        "measured_value": 120.5,
+        "instrument_id": "TA-31",
+        "performed_utc": "2026-05-04T08:40:00Z",
+        "performed_by": "ENG-41",
+        "verified_by": "ENG-46",
+        "result": "PASS",
+        "record_sha256": "1c2b93cfb53bf76a113a659c8c288d92d5dcc6441d3de490d2383318ed40189c"
+      },
+      {
+        "test_id": "OQ-BL04-02",
+        "stage_id": "OQ-BL04",
+        "reason": "Initial OQ",
+        "setting": "speed_per_min",
+        "set_value": 200,
+        "unit": "blisters/min",
+        "acceptance_low": 196,
+        "acceptance_high": 204,
+        "measured_value": 200.8,
+        "instrument_id": "TA-31",
+        "performed_utc": "2026-05-05T09:10:00Z",
+        "performed_by": "ENG-41",
+        "verified_by": "ENG-46",
+        "result": "PASS",
+        "record_sha256": "feb7452e524291e2c89dce513206ae3217b878d1bc6521c98dd48a36cbfc8528"
+      },
+      {
+        "test_id": "OQ-BL04-03",
+        "stage_id": "OQ-BL04",
+        "reason": "Initial OQ",
+        "setting": "sealing_temperature_c",
+        "set_value": 160,
+        "unit": "°C",
+        "acceptance_low": 157,
+        "acceptance_high": 163,
+        "measured_value": 160.6,
+        "instrument_id": "TH-15",
+        "performed_utc": "2026-05-05T13:25:00Z",
+        "performed_by": "ENG-41",
+        "verified_by": "ENG-46",
+        "result": "PASS",
+        "record_sha256": "9bfe7ef11dbc04ef5ce07cb7e0794436bc9160df23142350a0fb9d309ade9d00"
+      },
+      {
+        "test_id": "OQ-BL04-04",
+        "stage_id": "OQ-BL04",
+        "reason": "Initial OQ",
+        "setting": "sealing_temperature_c",
+        "set_value": 185,
+        "unit": "°C",
+        "acceptance_low": 182,
+        "acceptance_high": 188,
+        "measured_value": 184.5,
+        "instrument_id": "TH-15",
+        "performed_utc": "2026-05-05T15:05:00Z",
+        "performed_by": "ENG-41",
+        "verified_by": "ENG-46",
+        "result": "PASS",
+        "record_sha256": "b4ad87685f272e7bf4a476ec99c3270fe20c8709ee37ae03bad43e45d12dc0b2"
+      },
+      {
+        "test_id": "OQ-BL04-05",
+        "stage_id": "OQ-BL04",
+        "reason": "Initial OQ",
+        "setting": "sealing_pressure_bar",
+        "set_value": 3,
+        "unit": "bar",
+        "acceptance_low": 2.9,
+        "acceptance_high": 3.1,
+        "measured_value": 3.02,
+        "instrument_id": "PG-22",
+        "performed_utc": "2026-05-06T08:30:00Z",
+        "performed_by": "ENG-46",
+        "verified_by": "ENG-41",
+        "result": "PASS",
+        "record_sha256": "a52aca2c334d684316fb910f73080eab47f3eaf0fc4b0d3ea798fc326e2cc584"
+      },
+      {
+        "test_id": "OQ-BL04-06",
+        "stage_id": "OQ-BL04",
+        "reason": "Initial OQ",
+        "setting": "sealing_pressure_bar",
+        "set_value": 5,
+        "unit": "bar",
+        "acceptance_low": 4.9,
+        "acceptance_high": 5.1,
+        "measured_value": 4.97,
+        "instrument_id": "PG-22",
+        "performed_utc": "2026-05-06T10:00:00Z",
+        "performed_by": "ENG-46",
+        "verified_by": "ENG-41",
+        "result": "PASS",
+        "record_sha256": "9285177eba5036a3d4386f1bc6bb83c046515a0fd751d0a7a33c239f432b0b51"
+      },
+      {
+        "test_id": "OQ-BL04-07",
+        "stage_id": "OQ-BL04",
+        "reason": "Initial OQ",
+        "setting": "speed_per_min",
+        "set_value": 300,
+        "unit": "blisters/min",
+        "acceptance_low": 294,
+        "acceptance_high": 306,
+        "measured_value": 301.2,
+        "instrument_id": "TA-31",
+        "performed_utc": "2026-05-07T09:20:00Z",
+        "performed_by": "ENG-41",
+        "verified_by": "ENG-46",
+        "result": "PASS",
+        "record_sha256": "846fb4d99fc3fdbfbcc3c90ac7f2f1bb770dc058b0b2aec6a55d75c34a901a52"
+      },
+      {
+        "test_id": "OQ-BL04-08",
+        "stage_id": "OQ-BL04",
+        "reason": "Repeat under CR-2026-041",
+        "setting": "sealing_pressure_bar",
+        "set_value": 3,
+        "unit": "bar",
+        "acceptance_low": 2.9,
+        "acceptance_high": 3.1,
+        "measured_value": 2.99,
+        "instrument_id": "PG-22",
+        "performed_utc": "2026-08-05T08:15:00Z",
+        "performed_by": "ENG-46",
+        "verified_by": "ENG-41",
+        "result": "PASS",
+        "record_sha256": "6d8f462f24b45416c59ff12cb75a7b3f1779ebd332bb32f7c55f509d4b107107"
+      },
+      {
+        "test_id": "OQ-BL04-09",
+        "stage_id": "OQ-BL04",
+        "reason": "Repeat under CR-2026-041",
+        "setting": "sealing_pressure_bar",
+        "set_value": 5,
+        "unit": "bar",
+        "acceptance_low": 4.9,
+        "acceptance_high": 5.1,
+        "measured_value": 5.03,
+        "instrument_id": "PG-22",
+        "performed_utc": "2026-08-05T09:40:00Z",
+        "performed_by": "ENG-46",
+        "verified_by": "ENG-41",
+        "result": "PASS",
+        "record_sha256": "c590cfe4cecac7c3ebc61055c8fd5a04107ae092ad05fc3eea7c2d6a87597a69"
+      }
+    ],
+    "pq_runs": [
+      {
+        "run_id": "PQ-BL04-R1",
+        "stage_id": "PQ-BL04",
+        "start_utc": "2026-05-19T07:30:00Z",
+        "end_utc": "2026-05-19T11:45:00Z",
+        "settings": {
+          "speed_per_min": 300,
+          "sealing_temperature_c": 180,
+          "sealing_pressure_bar": 4.5
+        },
+        "blisters_leak_tested": 200,
+        "leaks_allowed": 0,
+        "leaks_found": 0,
+        "performed_by": "OP-314",
+        "verified_by": "ENG-46",
+        "result": "PASS",
+        "record_sha256": "ea5bd9193b9e43bb0d041f182f47d9f2957644ec1f038442137654fa980ab53d"
+      },
+      {
+        "run_id": "PQ-BL04-R2",
+        "stage_id": "PQ-BL04",
+        "start_utc": "2026-05-21T07:20:00Z",
+        "end_utc": "2026-05-21T12:10:00Z",
+        "settings": {
+          "speed_per_min": 200,
+          "sealing_temperature_c": 172,
+          "sealing_pressure_bar": 4
+        },
+        "blisters_leak_tested": 200,
+        "leaks_allowed": 0,
+        "leaks_found": 0,
+        "performed_by": "OP-314",
+        "verified_by": "ENG-46",
+        "result": "PASS",
+        "record_sha256": "9b03670423ab7a4f7e812c9481701a90422df65b0b56d7ffe9e44189f85a0ecf"
+      },
+      {
+        "run_id": "PQ-BL04-R3",
+        "stage_id": "PQ-BL04",
+        "start_utc": "2026-05-22T07:25:00Z",
+        "end_utc": "2026-05-22T12:20:00Z",
+        "settings": {
+          "speed_per_min": 160,
+          "sealing_temperature_c": 165,
+          "sealing_pressure_bar": 3.5
+        },
+        "blisters_leak_tested": 200,
+        "leaks_allowed": 0,
+        "leaks_found": 0,
+        "performed_by": "OP-320",
+        "verified_by": "ENG-46",
+        "result": "PASS",
+        "record_sha256": "25f51de726d5f4065cac8b9b3a3836f6aefb2b206fd16953e1bda5b29c094cb9"
+      }
+    ],
+    "change_requests": [
+      {
+        "change_request_id": "CR-2026-041",
+        "title": "Fit pressure transducer PT-16-B in place of the obsolete PT-10-A",
+        "approved_utc": "2026-07-30T13:35:00Z",
+        "approved_by": "QA-24",
+        "qualification_impact": "Repeat the OQ tests of sealing pressure before the next lot.",
+        "required_test_ids": [
+          "OQ-BL04-08",
+          "OQ-BL04-09"
+        ],
+        "closed_utc": "2026-08-07T11:00:00Z",
+        "record_sha256": "8139664bd5d438d91d8645ad7c25cd30e16ed8fabf11aacbe6a221e365b6a614"
+      },
+      {
+        "change_request_id": "CR-2026-047",
+        "title": "Raise the upper speed limit of the master packaging record from 300 to 330 blisters/min",
+        "approved_utc": "2026-08-18T10:20:00Z",
+        "approved_by": "QA-24",
+        "qualification_impact": "None. The new limit is inside the design speed of BL-04.",
+        "required_test_ids": [],
+        "closed_utc": "2026-08-24T09:00:00Z",
+        "record_sha256": "41b7786b1c6744596020a5b5ce00cf2361046f3fc56649bb5fe3b74be08828dc"
+      }
+    ],
+    "part_replacements": [
+      {
+        "work_order_id": "WO-2026-0614",
+        "equipment_id": "BL-04",
+        "part": "Sealing plate heater cartridge",
+        "controls_setting": "sealing_temperature_c",
+        "removed": {
+          "manufacturer": "Synthetic Heating",
+          "part_number": "HC-230-400",
+          "firmware_version": null
+        },
+        "installed": {
+          "manufacturer": "Synthetic Heating",
+          "part_number": "HC-230-400",
+          "firmware_version": null
+        },
+        "classification": "LIKE_FOR_LIKE",
+        "change_request_id": null,
+        "performed_utc": "2026-07-14T10:30:00Z",
+        "functional_check": "PASS",
+        "performed_by": "ENG-52",
+        "approved_by": "ENG-46",
+        "record_sha256": "d9181676701c51cc38d4d745df54fdd49ea5518850df547a2aafd30e2c8cd8c8"
+      },
+      {
+        "work_order_id": "WO-2026-0688",
+        "equipment_id": "BL-04",
+        "part": "Sealing pressure transducer",
+        "controls_setting": "sealing_pressure_bar",
+        "removed": {
+          "manufacturer": "Synthetic Sensors",
+          "part_number": "PT-10-A",
+          "firmware_version": null
+        },
+        "installed": {
+          "manufacturer": "Synthetic Sensors",
+          "part_number": "PT-16-B",
+          "firmware_version": null
+        },
+        "classification": "CHANGE",
+        "change_request_id": "CR-2026-041",
+        "performed_utc": "2026-08-04T13:15:00Z",
+        "functional_check": "PASS",
+        "performed_by": "ENG-52",
+        "approved_by": "ENG-46",
+        "record_sha256": "64ff78c16609189ed3864b6ee726a17f569197045dd84d347e5112c54e844cea"
+      },
+      {
+        "work_order_id": "WO-2026-0752",
+        "equipment_id": "BL-04",
+        "part": "Sealing temperature controller",
+        "controls_setting": "sealing_temperature_c",
+        "removed": {
+          "manufacturer": "Synthetic Controls",
+          "part_number": "TC-48",
+          "firmware_version": "3.2"
+        },
+        "installed": {
+          "manufacturer": "Synthetic Controls",
+          "part_number": "TC-48",
+          "firmware_version": "4.0"
+        },
+        "classification": "LIKE_FOR_LIKE",
+        "change_request_id": null,
+        "performed_utc": "2026-09-08T09:50:00Z",
+        "functional_check": "PASS",
+        "performed_by": "ENG-52",
+        "approved_by": "ENG-46",
+        "record_sha256": "d14a7bf60d810d427c348ec459570c98f64aec90d2defbc4953442c1a3976849"
+      }
+    ],
+    "master_packaging_records": [
+      {
+        "master_revision_id": "MPR-010-R1",
+        "product_code": "SYN-TAB-10",
+        "effective_utc": "2026-06-05T12:00:00Z",
+        "superseded_utc": "2026-08-24T09:00:00Z",
+        "limits": [
+          {
+            "setting": "speed_per_min",
+            "low": 160,
+            "high": 300
+          },
+          {
+            "setting": "sealing_temperature_c",
+            "low": 165,
+            "high": 180
+          },
+          {
+            "setting": "sealing_pressure_bar",
+            "low": 3.5,
+            "high": 4.5
+          }
+        ],
+        "change_request_id": null,
+        "approved_by": "QA-21",
+        "record_sha256": "d4c143969e7da2d4ad5106cd5e13d57a5de8d2b5b239071ff974966c20c52096"
+      },
+      {
+        "master_revision_id": "MPR-010-R2",
+        "product_code": "SYN-TAB-10",
+        "effective_utc": "2026-08-24T09:00:00Z",
+        "superseded_utc": null,
+        "limits": [
+          {
+            "setting": "speed_per_min",
+            "low": 160,
+            "high": 330
+          },
+          {
+            "setting": "sealing_temperature_c",
+            "low": 165,
+            "high": 180
+          },
+          {
+            "setting": "sealing_pressure_bar",
+            "low": 3.5,
+            "high": 4.5
+          }
+        ],
+        "change_request_id": "CR-2026-047",
+        "approved_by": "QA-24",
+        "record_sha256": "198e712482227cdfe5b06e9cf7af670b1595e0027f3f77a7b27d28a1631ff3d0"
+      }
+    ],
+    "packaging_records": [
+      {
+        "record_id": "PKG-2026-0311",
+        "lot_number": "L26-T311",
+        "master_revision_id": "MPR-010-R1",
+        "equipment_id": "BL-04",
+        "start_utc": "2026-06-16T07:15:00Z",
+        "end_utc": "2026-06-16T14:40:00Z",
+        "settings": {
+          "speed_per_min": 180,
+          "sealing_temperature_c": 172,
+          "sealing_pressure_bar": 4
+        },
+        "blisters_leak_tested": 50,
+        "leaks_allowed": 0,
+        "leaks_found": 0,
+        "operator": "OP-314",
+        "checked_by": "OP-320",
+        "status": "RELEASED",
+        "released_utc": "2026-06-25T13:20:00Z",
+        "released_by": "QA-24",
+        "record_sha256": "c8b7474000dd204446526c58aa37dcc0d3e5aa6c168d5b39d90507d35d3e9f6d"
+      },
+      {
+        "record_id": "PKG-2026-0338",
+        "lot_number": "L26-T338",
+        "master_revision_id": "MPR-010-R1",
+        "equipment_id": "BL-04",
+        "start_utc": "2026-07-08T07:10:00Z",
+        "end_utc": "2026-07-08T12:05:00Z",
+        "settings": {
+          "speed_per_min": 280,
+          "sealing_temperature_c": 174,
+          "sealing_pressure_bar": 4.1
+        },
+        "blisters_leak_tested": 50,
+        "leaks_allowed": 0,
+        "leaks_found": 0,
+        "operator": "OP-320",
+        "checked_by": "OP-314",
+        "status": "RELEASED",
+        "released_utc": "2026-07-16T10:45:00Z",
+        "released_by": "QA-24",
+        "record_sha256": "17bd000e6d8940355b218ba2a3e2a3d726edb3d34b6ea3a88e77bf163ae6425f"
+      },
+      {
+        "record_id": "PKG-2026-0352",
+        "lot_number": "L26-T352",
+        "master_revision_id": "MPR-010-R1",
+        "equipment_id": "BL-04",
+        "start_utc": "2026-07-21T07:20:00Z",
+        "end_utc": "2026-07-21T14:30:00Z",
+        "settings": {
+          "speed_per_min": 190,
+          "sealing_temperature_c": 172,
+          "sealing_pressure_bar": 4
+        },
+        "blisters_leak_tested": 50,
+        "leaks_allowed": 0,
+        "leaks_found": 0,
+        "operator": "OP-314",
+        "checked_by": "OP-327",
+        "status": "RELEASED",
+        "released_utc": "2026-07-30T09:10:00Z",
+        "released_by": "QA-21",
+        "record_sha256": "2929bd742be79ccaeb979611145b61ce2f55fe2a62f52393f7f524576a8f8644"
+      },
+      {
+        "record_id": "PKG-2026-0379",
+        "lot_number": "L26-T379",
+        "master_revision_id": "MPR-010-R1",
+        "equipment_id": "BL-04",
+        "start_utc": "2026-08-13T07:05:00Z",
+        "end_utc": "2026-08-13T13:55:00Z",
+        "settings": {
+          "speed_per_min": 200,
+          "sealing_temperature_c": 172,
+          "sealing_pressure_bar": 4.1
+        },
+        "blisters_leak_tested": 50,
+        "leaks_allowed": 0,
+        "leaks_found": 0,
+        "operator": "OP-327",
+        "checked_by": "OP-314",
+        "status": "RELEASED",
+        "released_utc": "2026-08-20T14:35:00Z",
+        "released_by": "QA-21",
+        "record_sha256": "882fd051583645fa1e7b2b0535abc9f0e04d5596729b3875228ce129e366ced3"
+      },
+      {
+        "record_id": "PKG-2026-0396",
+        "lot_number": "L26-T396",
+        "master_revision_id": "MPR-010-R2",
+        "equipment_id": "BL-04",
+        "start_utc": "2026-08-27T07:10:00Z",
+        "end_utc": "2026-08-27T11:30:00Z",
+        "settings": {
+          "speed_per_min": 320,
+          "sealing_temperature_c": 175,
+          "sealing_pressure_bar": 4.2
+        },
+        "blisters_leak_tested": 50,
+        "leaks_allowed": 0,
+        "leaks_found": 0,
+        "operator": "OP-320",
+        "checked_by": "OP-327",
+        "status": "RELEASED",
+        "released_utc": "2026-09-04T15:25:00Z",
+        "released_by": "QA-24",
+        "record_sha256": "075cbf9e0c0b8f71c8cfa374fdf0420b6e77a0959b1ab610f86ad8f80d0e209c"
+      },
+      {
+        "record_id": "PKG-2026-0421",
+        "lot_number": "L26-T421",
+        "master_revision_id": "MPR-010-R2",
+        "equipment_id": "BL-04",
+        "start_utc": "2026-09-15T07:15:00Z",
+        "end_utc": "2026-09-15T14:20:00Z",
+        "settings": {
+          "speed_per_min": 185,
+          "sealing_temperature_c": 172,
+          "sealing_pressure_bar": 4
+        },
+        "blisters_leak_tested": 50,
+        "leaks_allowed": 0,
+        "leaks_found": 0,
+        "operator": "OP-314",
+        "checked_by": "OP-320",
+        "status": "QA_REVIEW",
+        "released_utc": null,
+        "released_by": null,
+        "record_sha256": "9eb4662d1602f9c3020b04edc496afc2bf5c66bd5375f304bd769e9fe18636b1"
+      }
+    ],
+    "shipments": [
+      {
+        "shipment_id": "SHP-2026-0641",
+        "packaging_record_id": "PKG-2026-0311",
+        "shipped_utc": "2026-06-30T07:40:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "4b136493787011231d85a776313957a5f9420454c4587b80469bf7f393fa939f"
+      },
+      {
+        "shipment_id": "SHP-2026-0703",
+        "packaging_record_id": "PKG-2026-0338",
+        "shipped_utc": "2026-07-21T07:35:00Z",
+        "destination": "Distributor B",
+        "record_sha256": "d83f717c1d9aaade72897e0fb6a23229260a6ca855d35f0b8c6ca948bf4dd45b"
+      },
+      {
+        "shipment_id": "SHP-2026-0729",
+        "packaging_record_id": "PKG-2026-0352",
+        "shipped_utc": "2026-08-04T07:50:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "b1e4b94d860a38823e4b3629560e54dcb19774a9e96742fd0e155c0f804f1678"
+      },
+      {
+        "shipment_id": "SHP-2026-0766",
+        "packaging_record_id": "PKG-2026-0379",
+        "shipped_utc": "2026-08-25T07:30:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "c8f8034e9890627e36a6fe16e562da8065d8cd4399ba2a7a285a79e4e01f7642"
+      }
+    ]
+  }
+}
