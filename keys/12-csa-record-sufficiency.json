@@ -158,7 +158,9 @@
         "T5",
         "T4"
       ],
-      "hard_gate_ids": [],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_INVALID_SIGNOFF"
+      ],
       "rationale": "The signature was made after the scripted session and a day before the session at full line speed. The person who signed could not have seen those results.",
       "citations": [
         {
