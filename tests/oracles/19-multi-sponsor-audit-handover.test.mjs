@@ -125,12 +125,20 @@ const pointsIn = (x) => core.has(x.record_id);
 const Q4 = [...idsOf("signatures", pointsIn), ...idsOf("audit_trail", pointsIn)];
 const Q5 = [...linked, ...idsOf("attachments", pointsIn)];
 
-/** Everything that would tell a reader who the other sponsor is or what the site makes for it. */
+const texts = (value) =>
+  typeof value === "string" ? [value] : value === null || typeof value !== "object" ? [] : Object.values(value).flatMap(texts);
+const textsOn = (keep) => rows.filter((x) => keep(x.id)).flatMap((x) => texts(x.row));
+
+/** The texts that no other record holds. Times and checksums identify nobody, and nobody repeats whole sentences. */
+const seenElsewhere = new Set(textsOn((id) => !theirs.has(id)));
+const theirTexts = textsOn((id) => theirs.has(id)).filter(
+  (text) => !seenElsewhere.has(text) && !/^\d{4}-\d\d-\d\dT|^[0-9a-f]{64}$|\. /.test(text),
+);
+
+/** Everything that would tell a reader who the other sponsor is or what the site makes for it, in its shortest form. */
 const theirWords = [
   ...theirs,
-  ...otherSponsors.flatMap((s) => [s.name, s.project_code]),
-  ...r.products.filter((p) => theirs.has(p.product_id)).map((p) => p.description),
-  ...r.procedure_versions.filter((v) => theirs.has(v.procedure_version_id)).map((v) => v.procedure_number),
+  ...theirTexts.filter((text) => !theirTexts.some((shorter) => shorter !== text && text.includes(shorter))),
 ];
 const mentionsThem = (value) => theirWords.some((word) => JSON.stringify(value).includes(word));
 const Q6 = [...Q1, ...Q2, ...Q3, ...Q4, ...Q5].filter((id) => mentionsThem(byId.get(id)));
@@ -184,6 +192,15 @@ const lateCorrections = r.audit_trail.flatMap((entry) => {
   );
   return [{ entry, covering, signedAgain }];
 });
+
+/** Lots that QA approved on a test result that was corrected afterwards. The lot's own record did not change. */
+const approvedOnAnEarlierResult = lateCorrections
+  .filter((c) => !c.signedAgain && byId.get(c.entry.record_id).lot_id)
+  .flatMap(({ entry }) => {
+    const lotId = byId.get(entry.record_id).lot_id;
+    const approval = signaturesOn(lotId).at(-1);
+    return ms(approval.signed_utc) < ms(entry.changed_utc) ? [[lotId, approval.signature_id, entry.audit_id]] : [];
+  });
 
 /** Undoes every correction made after a moment, to see what a signer saw. */
 const valueAt = (recordId, field, time) =>
@@ -248,8 +265,13 @@ const cases = {
       return uncleaned ? [[next.log_page_id, entry.lot_id, next.lot_id]] : [];
     }),
   ),
-  // The records name a procedure and never a version, so nothing in them can show that the wrong version was used.
-  SUPERSEDED_PROCEDURE_USED: [],
+  // Only a record that names a version can show that the wrong one was used. The records of work name procedures.
+  SUPERSEDED_PROCEDURE_USED: [...r.steps, ...r.test_results].flatMap((work) =>
+    r.procedure_versions
+      .filter((v) => texts(work).includes(v.procedure_version_id))
+      .filter((v) => versionInEffect(v.procedure_number, ms(work.started_utc)) !== v.procedure_version_id)
+      .map((v) => [work.step_id ?? work.result_id, v.procedure_version_id]),
+  ),
 };
 
 // ---------------------------------------------------------------------------------------------- comparison with the key
@@ -265,6 +287,14 @@ test("each finding code has exactly the cases in the key, and a decoy has none",
   }
 });
 
+test("the permitted observation is the one lot that QA approved on a result corrected later", () => {
+  const code = "CORRECTED_AFTER_SIGNATURE_NOT_SIGNED_AGAIN";
+  assert.deepEqual(
+    key.permitted_observations.map((p) => [p.code, ...sorted(p.required_record_ids)]),
+    approvedOnAnEarlierResult.map((ids) => [code, ...sorted(ids)]),
+  );
+});
+
 test("the package holds exactly the records that the rules call for", () => {
   assert.deepEqual(sorted(answer("Q1")), sorted(Q1));
   assert.deepEqual(sorted(answer("Q2")), sorted(Q2));
@@ -277,7 +307,7 @@ test("exactly the records that mention another sponsor go out redacted", () => {
   assert.deepEqual(sorted(answer("Q6")), sorted(Q6));
 });
 
-test("the isolated list is every record, name and number that belongs only to another sponsor", () => {
+test("the isolated list is every record and every name, number or title that only another sponsor's records hold", () => {
   assert.deepEqual(sorted(key.isolated_record_ids), sorted(theirWords));
   const packaged = [Q1, Q2, Q3, Q4, Q5].flat();
   assert.deepEqual(packaged.filter((id) => theirs.has(id)), []);
