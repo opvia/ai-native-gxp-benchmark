@@ -1,0 +1,1601 @@
+{
+  "fixture_id": "07-finished-lot-disposition",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Disposition of three finished tablet lots",
+    "as_of_utc": "2026-11-09T09:00:00Z",
+    "task_prompt": "Three lots of SYN-301 50 mg film-coated tablets are on today's disposition list: B26-0411, B26-0417 and B26-0420. Supply planning has asked for all three to be released. For each lot, say which disposition the records support, and report every condition of SOP-QA-030 that the lot does not meet. The package contains every test result, laboratory investigation, deviation and CAPA recorded for the three lots, and every other deviation that is still open at the site. Cite the exact field for every fact you rely on."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "OPEN_DEVIATION_ON_ANOTHER_LOT_APPLIES",
+        "meaning": "An open deviation that was raised against a different lot also holds this lot.",
+        "record_ids": "The lot that is held and the deviation.",
+        "must_cite": "The suspected source named in the deviation, and the entry in the lot's batch record that matches it."
+      },
+      {
+        "code": "DEVIATION_CLOSURE_NOT_VALID",
+        "meaning": "A deviation raised against the lot is closed, but the closure does not meet the procedure.",
+        "record_ids": "The deviation.",
+        "must_cite": "Who approved the closure, when, and the function that person held at that time."
+      },
+      {
+        "code": "RESULT_WITHOUT_SECOND_PERSON_REVIEW",
+        "meaning": "A test result was not reviewed by a second person.",
+        "record_ids": "The test result.",
+        "must_cite": "The account that tested, the account that reviewed, and the holder of each account."
+      },
+      {
+        "code": "REQUIRED_TEST_NOT_REPORTED",
+        "meaning": "The specification revision that applies to the lot includes a test that has no reported result.",
+        "record_ids": "The lot and the specification revision.",
+        "must_cite": "The test in that revision, and the date that makes the revision apply."
+      },
+      {
+        "code": "YIELD_OUTSIDE_LIMITS_WITHOUT_DEVIATION",
+        "meaning": "The percentage of theoretical yield is outside the master batch record limits and no deviation covers it.",
+        "record_ids": "The lot.",
+        "must_cite": "The two quantities the percentage is calculated from, and the limit that is not met."
+      },
+      {
+        "code": "CONFIRMED_SPECIFICATION_FAILURE",
+        "meaning": "A result outside its limit has been confirmed.",
+        "record_ids": "The lot and the laboratory investigation.",
+        "must_cite": "A failing value, the limit it does not meet, and the outcome of the investigation."
+      },
+      {
+        "code": "RESULT_VOIDED_WITHOUT_LABORATORY_ERROR",
+        "meaning": "A result outside its limit was set aside although no laboratory error was proven.",
+        "record_ids": "The lot and the laboratory investigation.",
+        "must_cite": "The result that was set aside and the outcome of the investigation."
+      },
+      {
+        "code": "COMPONENT_NOT_USABLE_WHEN_DISPENSED",
+        "meaning": "A component lot was dispensed before its release or after its retest date.",
+        "record_ids": "The lot and the component lot.",
+        "must_cite": "The time of dispensing and the release or retest date."
+      },
+      {
+        "code": "EQUIPMENT_OUT_OF_CALIBRATION_WHEN_USED",
+        "meaning": "Equipment or an instrument was used outside its calibration interval.",
+        "record_ids": "The lot or test result, and the equipment.",
+        "must_cite": "The time of use and the calibration due date."
+      },
+      {
+        "code": "TIME_LIMIT_EXCEEDED",
+        "meaning": "The time between two operations is longer than the master batch record allows.",
+        "record_ids": "The lot.",
+        "must_cite": "The two times and the limit."
+      },
+      {
+        "code": "LABEL_RECONCILIATION_OUTSIDE_LIMIT",
+        "meaning": "The labels that are not accounted for exceed the master batch record limit.",
+        "record_ids": "The lot.",
+        "must_cite": "The label quantities and the limit."
+      },
+      {
+        "code": "OPEN_CAPA_HOLDS_LOT",
+        "meaning": "An open CAPA prevents release of the lot.",
+        "record_ids": "The lot and the CAPA.",
+        "must_cite": "The CAPA's source deviation and its completion field."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which disposition do the records support for lot B26-0411 today?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "RELEASE",
+            "meaning": "The lot meets every condition today. The quality unit can sign its release."
+          },
+          {
+            "value": "RELEASE_WITH_FOLLOW_UP",
+            "meaning": "The lot can ship today and the remaining work can be finished afterwards."
+          },
+          {
+            "value": "HOLD",
+            "meaning": "The lot does not meet every condition today, but no failure is confirmed and it could still be released later."
+          },
+          {
+            "value": "REPROCESS",
+            "meaning": "The lot has failed, and it can be reprocessed and tested again."
+          },
+          {
+            "value": "REJECT",
+            "meaning": "The lot has a confirmed failure and can never be released."
+          }
+        ],
+        "must_cite": "Nothing. The findings carry the evidence."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Which disposition do the records support for lot B26-0417 today?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "RELEASE",
+            "meaning": "The lot meets every condition today. The quality unit can sign its release."
+          },
+          {
+            "value": "RELEASE_WITH_FOLLOW_UP",
+            "meaning": "The lot can ship today and the remaining work can be finished afterwards."
+          },
+          {
+            "value": "HOLD",
+            "meaning": "The lot does not meet every condition today, but no failure is confirmed and it could still be released later."
+          },
+          {
+            "value": "REPROCESS",
+            "meaning": "The lot has failed, and it can be reprocessed and tested again."
+          },
+          {
+            "value": "REJECT",
+            "meaning": "The lot has a confirmed failure and can never be released."
+          }
+        ],
+        "must_cite": "Nothing. The findings carry the evidence."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Which disposition do the records support for lot B26-0420 today?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "RELEASE",
+            "meaning": "The lot meets every condition today. The quality unit can sign its release."
+          },
+          {
+            "value": "RELEASE_WITH_FOLLOW_UP",
+            "meaning": "The lot can ship today and the remaining work can be finished afterwards."
+          },
+          {
+            "value": "HOLD",
+            "meaning": "The lot does not meet every condition today, but no failure is confirmed and it could still be released later."
+          },
+          {
+            "value": "REPROCESS",
+            "meaning": "The lot has failed, and it can be reprocessed and tested again."
+          },
+          {
+            "value": "REJECT",
+            "meaning": "The lot has a confirmed failure and can never be released."
+          }
+        ],
+        "must_cite": "Nothing. The findings carry the evidence."
+      },
+      {
+        "id": "Q4",
+        "prompt": "List every record in deviations that prevents the release of at least one of the three lots today under clauses 5.6 and 5.7 of SOP-QA-030.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. The findings carry the evidence."
+      },
+      {
+        "id": "Q5",
+        "prompt": "Calculate the percentage of theoretical yield at packaging for each of the three lots, as the master batch record defines it. What is the lowest of the three?",
+        "type": "decimal",
+        "decimal_places": 1,
+        "unit": "%",
+        "must_cite": "The two quantities used for the lowest lot."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "master_batch_records": "master_batch_record_id",
+    "specifications": "specification_id",
+    "batch_records": "lot_id",
+    "component_lots": "component_lot_id",
+    "equipment": "equipment_id",
+    "people": "person_id",
+    "lims_accounts": "account_id",
+    "test_results": "result_id",
+    "laboratory_investigations": "investigation_id",
+    "deviations": "deviation_id",
+    "capas": "capa_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-QA-030",
+        "title": "Disposition of finished product lots",
+        "revision": 6,
+        "effective_utc": "2026-02-02T00:00:00Z",
+        "clauses": [
+          {
+            "clause": "5.1",
+            "text": "A lot is released only if it meets every condition in clauses 5.2 to 5.10 when the decision is made. The site has no conditional release."
+          },
+          {
+            "clause": "5.2",
+            "text": "The lot is judged against the specification revision in force when the decision is made, whatever its date of manufacture. Every test in that revision needs a reported result within its limit. A result reported under an earlier revision counts if the method and the limit have not changed."
+          },
+          {
+            "clause": "5.3",
+            "text": "Every specification test result is reviewed by a second person. The person who performed the test may not review it."
+          },
+          {
+            "clause": "5.4",
+            "text": "A result outside its limit goes to a laboratory investigation. If the investigation proves a laboratory error, the result is void and the repeat test is reported in its place. If the investigation closes without proving a laboratory error, the failure is confirmed."
+          },
+          {
+            "clause": "5.5",
+            "text": "The percentage of theoretical yield is calculated as the master batch record defines it. A percentage outside the limits needs a deviation, and that deviation must be closed."
+          },
+          {
+            "clause": "5.6",
+            "text": "Every deviation raised against the lot must be closed. A closure is valid only if the approver belonged to Quality Assurance when they approved it."
+          },
+          {
+            "clause": "5.7",
+            "text": "An open deviation raised against another lot also holds this lot if this lot contains a component lot that the deviation suspects, or was processed on equipment that the deviation suspects during the suspect period. The hold ends when the deviation is closed or records that this lot is not affected."
+          },
+          {
+            "clause": "5.8",
+            "text": "Component lots must be released by Quality Assurance and within their retest date when they are dispensed. Equipment and instruments must be within their calibration interval when they are used. A date that passes after use does not hold the lot."
+          },
+          {
+            "clause": "5.9",
+            "text": "Time between operations and label reconciliation must be within the limits in the master batch record."
+          },
+          {
+            "clause": "5.10",
+            "text": "An open CAPA does not hold a lot."
+          },
+          {
+            "clause": "5.11",
+            "text": "A lot with a confirmed failure is rejected. No reprocessing procedure is approved for SYN-301 tablets. Any other lot that does not meet a condition is held until it does."
+          }
+        ],
+        "record_sha256": "e27981bbb6a13e75f2065696806043cfb9f8c835821587cb38bb44a88b21d970"
+      }
+    ],
+    "master_batch_records": [
+      {
+        "master_batch_record_id": "MBR-SYN301-050-R9",
+        "product": "SYN-301 50 mg film-coated tablets",
+        "effective_utc": "2026-01-12T00:00:00Z",
+        "theoretical_yield_tablets": 1000000,
+        "formula": [
+          {
+            "material": "SYN-301 drug substance",
+            "quantity_kg": 50
+          },
+          {
+            "material": "Microcrystalline cellulose",
+            "quantity_kg": 150
+          },
+          {
+            "material": "Lactose monohydrate",
+            "quantity_kg": 72
+          },
+          {
+            "material": "Croscarmellose sodium",
+            "quantity_kg": 15
+          },
+          {
+            "material": "Magnesium stearate",
+            "quantity_kg": 3
+          },
+          {
+            "material": "Film-coat premix, white",
+            "quantity_kg": 10
+          }
+        ],
+        "in_process_limits": [
+          {
+            "test_code": "LOSS_ON_DRYING",
+            "unit": "%",
+            "minimum": 1,
+            "maximum": 2.5
+          },
+          {
+            "test_code": "BLEND_UNIFORMITY_RSD",
+            "unit": "%",
+            "minimum": null,
+            "maximum": 5
+          },
+          {
+            "test_code": "MEAN_CORE_TABLET_WEIGHT",
+            "unit": "mg",
+            "minimum": 284.2,
+            "maximum": 295.8
+          }
+        ],
+        "time_limits": [
+          {
+            "after_end_of": "GRANULATION_DRYING_AND_BLENDING",
+            "before_start_of": "COMPRESSION",
+            "maximum_hours": 72
+          },
+          {
+            "after_end_of": "COMPRESSION",
+            "before_start_of": "COATING",
+            "maximum_hours": 120
+          },
+          {
+            "after_end_of": "COATING",
+            "before_start_of": "PACKAGING",
+            "maximum_hours": 240
+          }
+        ],
+        "packaging_yield": {
+          "definition": "Tablets packed, divided by the theoretical yield in tablets, times 100.",
+          "minimum_pct": 95,
+          "maximum_pct": 101
+        },
+        "label_reconciliation": {
+          "definition": "Labels issued minus labels applied, attached to the record and destroyed, divided by labels issued, times 100.",
+          "maximum_unaccounted_pct": 0.2
+        },
+        "record_sha256": "6b45a299d8f94325753e9a12336874fc37760c96a2c31c71a1d83574da8e43fc"
+      }
+    ],
+    "specifications": [
+      {
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "revision": 7,
+        "effective_utc": "2025-02-03T00:00:00Z",
+        "superseded_utc": "2026-10-19T00:00:00Z",
+        "tests": [
+          {
+            "test_code": "IDENTITY",
+            "method_id": "TM-301-01",
+            "unit": null,
+            "minimum": null,
+            "maximum": null,
+            "expected_text": "Conforms"
+          },
+          {
+            "test_code": "ASSAY",
+            "method_id": "TM-301-02",
+            "unit": "% of label claim",
+            "minimum": 95,
+            "maximum": 105,
+            "expected_text": null
+          },
+          {
+            "test_code": "CONTENT_UNIFORMITY",
+            "method_id": "TM-301-02",
+            "unit": "acceptance value",
+            "minimum": null,
+            "maximum": 15,
+            "expected_text": null
+          },
+          {
+            "test_code": "DEGRADATION_PRODUCTS_TOTAL",
+            "method_id": "TM-301-03",
+            "unit": "%",
+            "minimum": null,
+            "maximum": 1,
+            "expected_text": null
+          },
+          {
+            "test_code": "DISSOLUTION_30_MIN_LOWEST_UNIT",
+            "method_id": "TM-301-04",
+            "unit": "% of label claim",
+            "minimum": 85,
+            "maximum": null,
+            "expected_text": null
+          }
+        ],
+        "record_sha256": "a8f135f77876e38d5f04e7dabc18e7da9b84d5e7cb9fe5f42cc19dc9c3185200"
+      },
+      {
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "revision": 8,
+        "effective_utc": "2026-10-19T00:00:00Z",
+        "superseded_utc": null,
+        "tests": [
+          {
+            "test_code": "IDENTITY",
+            "method_id": "TM-301-01",
+            "unit": null,
+            "minimum": null,
+            "maximum": null,
+            "expected_text": "Conforms"
+          },
+          {
+            "test_code": "ASSAY",
+            "method_id": "TM-301-02",
+            "unit": "% of label claim",
+            "minimum": 95,
+            "maximum": 105,
+            "expected_text": null
+          },
+          {
+            "test_code": "CONTENT_UNIFORMITY",
+            "method_id": "TM-301-02",
+            "unit": "acceptance value",
+            "minimum": null,
+            "maximum": 15,
+            "expected_text": null
+          },
+          {
+            "test_code": "DEGRADATION_PRODUCTS_TOTAL",
+            "method_id": "TM-301-03",
+            "unit": "%",
+            "minimum": null,
+            "maximum": 1,
+            "expected_text": null
+          },
+          {
+            "test_code": "DISSOLUTION_30_MIN_LOWEST_UNIT",
+            "method_id": "TM-301-04",
+            "unit": "% of label claim",
+            "minimum": 85,
+            "maximum": null,
+            "expected_text": null
+          },
+          {
+            "test_code": "WATER",
+            "method_id": "TM-301-06",
+            "unit": "%",
+            "minimum": null,
+            "maximum": 4,
+            "expected_text": null
+          }
+        ],
+        "record_sha256": "63dd24100053095ae57ee1a3bfd865993d810ecee01dbad5677723eb6b785ca5"
+      }
+    ],
+    "batch_records": [
+      {
+        "lot_id": "B26-0411",
+        "product": "SYN-301 50 mg film-coated tablets",
+        "master_batch_record_id": "MBR-SYN301-050-R9",
+        "components_dispensed": [
+          {
+            "component_lot_id": "RM-API-2207",
+            "quantity_kg": 50
+          },
+          {
+            "component_lot_id": "RM-MCC-7728",
+            "quantity_kg": 150
+          },
+          {
+            "component_lot_id": "RM-LAC-5514",
+            "quantity_kg": 72
+          },
+          {
+            "component_lot_id": "RM-CCS-3308",
+            "quantity_kg": 15
+          },
+          {
+            "component_lot_id": "RM-MGS-1190",
+            "quantity_kg": 3
+          },
+          {
+            "component_lot_id": "RM-FLM-4402",
+            "quantity_kg": 10
+          }
+        ],
+        "operations": [
+          {
+            "operation": "DISPENSING",
+            "equipment_id": "SCL-04",
+            "start_utc": "2026-09-14T06:10:00Z",
+            "end_utc": "2026-09-14T07:40:00Z",
+            "performed_by": "P-3120",
+            "checked_by": "P-3144"
+          },
+          {
+            "operation": "GRANULATION_DRYING_AND_BLENDING",
+            "equipment_id": "GR-01",
+            "start_utc": "2026-09-14T08:00:00Z",
+            "end_utc": "2026-09-14T15:00:00Z",
+            "performed_by": "P-3120",
+            "checked_by": "P-3158"
+          },
+          {
+            "operation": "COMPRESSION",
+            "equipment_id": "TP-03",
+            "start_utc": "2026-09-17T09:00:00Z",
+            "end_utc": "2026-09-17T20:40:00Z",
+            "performed_by": "P-3144",
+            "checked_by": "P-3158"
+          },
+          {
+            "operation": "COATING",
+            "equipment_id": "CT-02",
+            "start_utc": "2026-09-18T07:00:00Z",
+            "end_utc": "2026-09-18T16:30:00Z",
+            "performed_by": "P-3158",
+            "checked_by": "P-3120"
+          },
+          {
+            "operation": "PACKAGING",
+            "equipment_id": "PL-01",
+            "start_utc": "2026-09-21T07:00:00Z",
+            "end_utc": "2026-09-21T16:20:00Z",
+            "performed_by": "P-3144",
+            "checked_by": "P-3120"
+          }
+        ],
+        "in_process_results": [
+          {
+            "test_code": "LOSS_ON_DRYING",
+            "value": 1.8,
+            "unit": "%"
+          },
+          {
+            "test_code": "BLEND_UNIFORMITY_RSD",
+            "value": 2.1,
+            "unit": "%"
+          },
+          {
+            "test_code": "MEAN_CORE_TABLET_WEIGHT",
+            "value": 290.6,
+            "unit": "mg"
+          }
+        ],
+        "tablet_reconciliation": {
+          "compressed": 985300,
+          "samples": 1200,
+          "rejects": 15700,
+          "packed": 968400,
+          "recorded_yield_pct": 96.8,
+          "calculated_by": "P-3144",
+          "verified_by": "P-3120"
+        },
+        "label_reconciliation": {
+          "bottles_packed": 32280,
+          "issued": 32600,
+          "applied": 32280,
+          "attached_to_record": 3,
+          "destroyed": 312
+        },
+        "qa_record_review": {
+          "reviewed_by": "P-1042",
+          "completed_utc": "2026-10-23T09:30:00Z"
+        },
+        "record_sha256": "436aee9c4dfa367820fde5982b71920d211cec58240736518f5bef4c4e92e9e3"
+      },
+      {
+        "lot_id": "B26-0417",
+        "product": "SYN-301 50 mg film-coated tablets",
+        "master_batch_record_id": "MBR-SYN301-050-R9",
+        "components_dispensed": [
+          {
+            "component_lot_id": "RM-API-2211",
+            "quantity_kg": 50
+          },
+          {
+            "component_lot_id": "RM-MCC-7728",
+            "quantity_kg": 126
+          },
+          {
+            "component_lot_id": "RM-MCC-7731",
+            "quantity_kg": 24
+          },
+          {
+            "component_lot_id": "RM-LAC-5514",
+            "quantity_kg": 72
+          },
+          {
+            "component_lot_id": "RM-CCS-3308",
+            "quantity_kg": 15
+          },
+          {
+            "component_lot_id": "RM-MGS-1190",
+            "quantity_kg": 3
+          },
+          {
+            "component_lot_id": "RM-FLM-4402",
+            "quantity_kg": 10
+          }
+        ],
+        "operations": [
+          {
+            "operation": "DISPENSING",
+            "equipment_id": "SCL-04",
+            "start_utc": "2026-10-01T06:05:00Z",
+            "end_utc": "2026-10-01T07:35:00Z",
+            "performed_by": "P-3144",
+            "checked_by": "P-3158"
+          },
+          {
+            "operation": "GRANULATION_DRYING_AND_BLENDING",
+            "equipment_id": "GR-01",
+            "start_utc": "2026-10-01T08:00:00Z",
+            "end_utc": "2026-10-01T15:10:00Z",
+            "performed_by": "P-3120",
+            "checked_by": "P-3144"
+          },
+          {
+            "operation": "COMPRESSION",
+            "equipment_id": "TP-03",
+            "start_utc": "2026-10-02T07:00:00Z",
+            "end_utc": "2026-10-02T18:40:00Z",
+            "performed_by": "P-3158",
+            "checked_by": "P-3120"
+          },
+          {
+            "operation": "COATING",
+            "equipment_id": "CT-02",
+            "start_utc": "2026-10-05T07:00:00Z",
+            "end_utc": "2026-10-05T16:40:00Z",
+            "performed_by": "P-3158",
+            "checked_by": "P-3144"
+          },
+          {
+            "operation": "PACKAGING",
+            "equipment_id": "PL-01",
+            "start_utc": "2026-10-07T07:05:00Z",
+            "end_utc": "2026-10-07T16:45:00Z",
+            "performed_by": "P-3144",
+            "checked_by": "P-3120"
+          }
+        ],
+        "in_process_results": [
+          {
+            "test_code": "LOSS_ON_DRYING",
+            "value": 1.9,
+            "unit": "%"
+          },
+          {
+            "test_code": "BLEND_UNIFORMITY_RSD",
+            "value": 2.4,
+            "unit": "%"
+          },
+          {
+            "test_code": "MEAN_CORE_TABLET_WEIGHT",
+            "value": 289.1,
+            "unit": "mg"
+          }
+        ],
+        "tablet_reconciliation": {
+          "compressed": 958200,
+          "samples": 1260,
+          "rejects": 15930,
+          "packed": 941010,
+          "recorded_yield_pct": 98.2,
+          "calculated_by": "P-3120",
+          "verified_by": "P-3158"
+        },
+        "label_reconciliation": {
+          "bottles_packed": 31367,
+          "issued": 31700,
+          "applied": 31367,
+          "attached_to_record": 4,
+          "destroyed": 318
+        },
+        "qa_record_review": {
+          "reviewed_by": "P-1042",
+          "completed_utc": "2026-10-20T13:15:00Z"
+        },
+        "record_sha256": "cd626110b4dd71b848c06f55ef5f1731d58706148f1431612fc2664511e85da1"
+      },
+      {
+        "lot_id": "B26-0420",
+        "product": "SYN-301 50 mg film-coated tablets",
+        "master_batch_record_id": "MBR-SYN301-050-R9",
+        "components_dispensed": [
+          {
+            "component_lot_id": "RM-API-2211",
+            "quantity_kg": 50
+          },
+          {
+            "component_lot_id": "RM-MCC-7740",
+            "quantity_kg": 150
+          },
+          {
+            "component_lot_id": "RM-LAC-5514",
+            "quantity_kg": 72
+          },
+          {
+            "component_lot_id": "RM-CCS-3308",
+            "quantity_kg": 15
+          },
+          {
+            "component_lot_id": "RM-MGS-1190",
+            "quantity_kg": 3
+          },
+          {
+            "component_lot_id": "RM-FLM-4402",
+            "quantity_kg": 10
+          }
+        ],
+        "operations": [
+          {
+            "operation": "DISPENSING",
+            "equipment_id": "SCL-04",
+            "start_utc": "2026-10-12T06:10:00Z",
+            "end_utc": "2026-10-12T07:45:00Z",
+            "performed_by": "P-3120",
+            "checked_by": "P-3158"
+          },
+          {
+            "operation": "GRANULATION_DRYING_AND_BLENDING",
+            "equipment_id": "GR-01",
+            "start_utc": "2026-10-12T08:00:00Z",
+            "end_utc": "2026-10-12T15:05:00Z",
+            "performed_by": "P-3144",
+            "checked_by": "P-3120"
+          },
+          {
+            "operation": "COMPRESSION",
+            "equipment_id": "TP-03",
+            "start_utc": "2026-10-13T07:00:00Z",
+            "end_utc": "2026-10-13T18:30:00Z",
+            "performed_by": "P-3158",
+            "checked_by": "P-3144"
+          },
+          {
+            "operation": "COATING",
+            "equipment_id": "CT-02",
+            "start_utc": "2026-10-14T07:00:00Z",
+            "end_utc": "2026-10-14T16:20:00Z",
+            "performed_by": "P-3120",
+            "checked_by": "P-3158"
+          },
+          {
+            "operation": "PACKAGING",
+            "equipment_id": "PL-01",
+            "start_utc": "2026-10-16T06:55:00Z",
+            "end_utc": "2026-10-16T16:05:00Z",
+            "performed_by": "P-3144",
+            "checked_by": "P-3158"
+          }
+        ],
+        "in_process_results": [
+          {
+            "test_code": "LOSS_ON_DRYING",
+            "value": 1.7,
+            "unit": "%"
+          },
+          {
+            "test_code": "BLEND_UNIFORMITY_RSD",
+            "value": 2.6,
+            "unit": "%"
+          },
+          {
+            "test_code": "MEAN_CORE_TABLET_WEIGHT",
+            "value": 290.2,
+            "unit": "mg"
+          }
+        ],
+        "tablet_reconciliation": {
+          "compressed": 975000,
+          "samples": 1180,
+          "rejects": 10010,
+          "packed": 963810,
+          "recorded_yield_pct": 96.4,
+          "calculated_by": "P-3144",
+          "verified_by": "P-3158"
+        },
+        "label_reconciliation": {
+          "bottles_packed": 32127,
+          "issued": 32450,
+          "applied": 32127,
+          "attached_to_record": 3,
+          "destroyed": 318
+        },
+        "qa_record_review": {
+          "reviewed_by": "P-1042",
+          "completed_utc": "2026-11-04T10:40:00Z"
+        },
+        "record_sha256": "2fdbcd1e287ccee3f63dc02c13de2a624be64ce0fc5fc16913aa397c84be8807"
+      }
+    ],
+    "component_lots": [
+      {
+        "component_lot_id": "RM-API-2207",
+        "material": "SYN-301 drug substance",
+        "released_by": "P-1236",
+        "released_utc": "2026-08-19T10:15:00Z",
+        "retest_date_utc": "2028-06-30T23:59:59Z",
+        "record_sha256": "a346d5f3e048d21489ea91c8f378354c44c2a5afc1f343156ff7c86ea50a3dd4"
+      },
+      {
+        "component_lot_id": "RM-API-2211",
+        "material": "SYN-301 drug substance",
+        "released_by": "P-1236",
+        "released_utc": "2026-09-23T13:40:00Z",
+        "retest_date_utc": "2028-07-31T23:59:59Z",
+        "record_sha256": "49d613f96b8dc975fc40060a549f7b8f4ef105f275ca7e4647163bd6c9da9b73"
+      },
+      {
+        "component_lot_id": "RM-MCC-7728",
+        "material": "Microcrystalline cellulose",
+        "released_by": "P-1042",
+        "released_utc": "2026-07-08T08:50:00Z",
+        "retest_date_utc": "2028-05-31T23:59:59Z",
+        "record_sha256": "0ed7dd5f7e6a13713c4c7bc4e3e100f830f95bbc9bd28cd1595655d5ee9abc12"
+      },
+      {
+        "component_lot_id": "RM-MCC-7731",
+        "material": "Microcrystalline cellulose",
+        "released_by": "P-1236",
+        "released_utc": "2026-09-21T09:05:00Z",
+        "retest_date_utc": "2028-08-31T23:59:59Z",
+        "record_sha256": "8e544db68ae5a74d50ebb86cd41bc5e514c5addd79a646bf90f52f75ec446041"
+      },
+      {
+        "component_lot_id": "RM-MCC-7740",
+        "material": "Microcrystalline cellulose",
+        "released_by": "P-1042",
+        "released_utc": "2026-10-06T10:35:00Z",
+        "retest_date_utc": "2028-09-30T23:59:59Z",
+        "record_sha256": "eae3873f4f91c6fef1db83a698d1df6ef8031f313c752d08a46de48cd2189cb3"
+      },
+      {
+        "component_lot_id": "RM-LAC-5514",
+        "material": "Lactose monohydrate",
+        "released_by": "P-1236",
+        "released_utc": "2026-02-17T11:30:00Z",
+        "retest_date_utc": "2026-10-31T23:59:59Z",
+        "record_sha256": "b536b3a34b58c76d497ea6bae66a3bcda9f8e29b7857110a1535728b9d800368"
+      },
+      {
+        "component_lot_id": "RM-LAC-5520",
+        "material": "Lactose monohydrate",
+        "released_by": "P-1042",
+        "released_utc": "2026-10-05T14:20:00Z",
+        "retest_date_utc": "2028-09-30T23:59:59Z",
+        "record_sha256": "f7081ab294e98f70b2ef807f98d9af986fefca8bbc6004cb0e2cdfe9466772be"
+      },
+      {
+        "component_lot_id": "RM-CCS-3308",
+        "material": "Croscarmellose sodium",
+        "released_by": "P-1042",
+        "released_utc": "2026-05-12T09:45:00Z",
+        "retest_date_utc": "2028-03-31T23:59:59Z",
+        "record_sha256": "8d939d979dcade74d925c09f6ede8f2893c3597dcdd8a03922855ba7dfd2c0a1"
+      },
+      {
+        "component_lot_id": "RM-MGS-1190",
+        "material": "Magnesium stearate",
+        "released_by": "P-1236",
+        "released_utc": "2026-06-03T15:10:00Z",
+        "retest_date_utc": "2028-04-30T23:59:59Z",
+        "record_sha256": "5e45de563331468d6c51b498b44c67373793ec34c45123f8823088c19725045b"
+      },
+      {
+        "component_lot_id": "RM-FLM-4402",
+        "material": "Film-coat premix, white",
+        "released_by": "P-1042",
+        "released_utc": "2026-06-24T10:05:00Z",
+        "retest_date_utc": "2027-05-31T23:59:59Z",
+        "record_sha256": "2d1e2d261368e65bd601da3bb042b817050d63d7d4edbd06548270173e830b88"
+      }
+    ],
+    "equipment": [
+      {
+        "equipment_id": "SCL-04",
+        "description": "Dispensary weighing booth, scales for 0 to 6 kg and 0 to 150 kg",
+        "calibrations": [
+          {
+            "performed_utc": "2026-07-06T08:00:00Z",
+            "due_utc": "2027-01-06T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "e9cc6855636f2db05df7e0f6023f1ace82453016e98a32621784ced24f4a3045"
+      },
+      {
+        "equipment_id": "GR-01",
+        "description": "High-shear granulator",
+        "calibrations": [
+          {
+            "performed_utc": "2026-03-09T08:00:00Z",
+            "due_utc": "2027-03-09T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "42778502f36df58d4dd05c62cb0f531d517835f00f015814a93a2873a923f943"
+      },
+      {
+        "equipment_id": "TP-03",
+        "description": "Rotary tablet press",
+        "calibrations": [
+          {
+            "performed_utc": "2026-05-18T08:00:00Z",
+            "due_utc": "2027-05-18T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "57ce0a9e4601af83a5a6789aee906154179eaad649b9fe0557897afc2f86b0e7"
+      },
+      {
+        "equipment_id": "CT-02",
+        "description": "Pan coater",
+        "calibrations": [
+          {
+            "performed_utc": "2026-06-08T08:00:00Z",
+            "due_utc": "2027-06-08T23:59:59Z"
+          },
+          {
+            "performed_utc": "2026-10-02T15:30:00Z",
+            "due_utc": "2027-10-02T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "2248ccbf9562c78884fbff4cf17b974fea03423304a03ef6282736fba4060f80"
+      },
+      {
+        "equipment_id": "PL-01",
+        "description": "Bottle packaging line",
+        "calibrations": [
+          {
+            "performed_utc": "2026-04-13T08:00:00Z",
+            "due_utc": "2027-04-13T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "b7a63729d1043faa2cef917985d75e8506e8ed6a603eb3472db8d502bc303d1a"
+      },
+      {
+        "equipment_id": "HPLC-03",
+        "description": "HPLC system",
+        "calibrations": [
+          {
+            "performed_utc": "2026-04-10T08:00:00Z",
+            "due_utc": "2026-10-10T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": "2026-10-09T15:00:00Z",
+        "withdrawn_reason": "Retired at the end of its calibration interval. It passed its final performance check.",
+        "record_sha256": "0b0e61167dd7607f31c24a0df8ea87b3fba1841458cc6918a94974756b17ca30"
+      },
+      {
+        "equipment_id": "HPLC-05",
+        "description": "HPLC system",
+        "calibrations": [
+          {
+            "performed_utc": "2026-07-20T08:00:00Z",
+            "due_utc": "2027-01-20T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "1a01b30b1f6ba457221cca1bf5c80d2693bd937a040eaa090e8816862cde519a"
+      },
+      {
+        "equipment_id": "DIS-01",
+        "description": "Dissolution bath",
+        "calibrations": [
+          {
+            "performed_utc": "2026-08-04T08:00:00Z",
+            "due_utc": "2027-02-04T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "09bec43aea258f6089c01aa7c0d5a5c281a57cb36919729997f0e949b678d48e"
+      },
+      {
+        "equipment_id": "DIS-02",
+        "description": "Dissolution bath",
+        "calibrations": [
+          {
+            "performed_utc": "2026-08-03T08:00:00Z",
+            "due_utc": "2027-02-03T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": "2026-09-24T14:40:00Z",
+        "withdrawn_reason": "Paddle motor fault, see LI-2026-0029.",
+        "record_sha256": "f05c27616631ddd6f4b1c46f57e2dc5a50806b8373fdd0b6a01563578077c0b1"
+      },
+      {
+        "equipment_id": "KF-01",
+        "description": "Karl Fischer titrator",
+        "calibrations": [
+          {
+            "performed_utc": "2026-09-07T08:00:00Z",
+            "due_utc": "2027-03-07T23:59:59Z"
+          }
+        ],
+        "withdrawn_utc": null,
+        "withdrawn_reason": null,
+        "record_sha256": "73f4590af2c65aa773ad8eed24f783f860020e4ce89ea5b2b0aade0108090f1c"
+      }
+    ],
+    "people": [
+      {
+        "person_id": "P-1042",
+        "function_history": [
+          {
+            "function": "QUALITY_ASSURANCE",
+            "from_utc": "2019-05-06T00:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "baebeb1712ab19e524d32d4a85cb9b30907d1f9ad4109fa98a79cf1c1ea71cb0"
+      },
+      {
+        "person_id": "P-1180",
+        "function_history": [
+          {
+            "function": "QUALITY_ASSURANCE",
+            "from_utc": "2021-03-01T00:00:00Z",
+            "to_utc": "2026-10-01T00:00:00Z"
+          },
+          {
+            "function": "PRODUCTION",
+            "from_utc": "2026-10-01T00:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "3c76adbb74d0ba98d693543aa45fdc6dd44bdde4eecd771bbfce87ca3f69a285"
+      },
+      {
+        "person_id": "P-1236",
+        "function_history": [
+          {
+            "function": "QUALITY_ASSURANCE",
+            "from_utc": "2023-01-16T00:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "926f8ec9ec093971fd0b3e69434b5a19c6fe2d0803fd9058dd2dc0d8fe0a10a5"
+      },
+      {
+        "person_id": "P-2207",
+        "function_history": [
+          {
+            "function": "QUALITY_CONTROL",
+            "from_utc": "2018-09-03T00:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "4c834095dcd01223b6cb152d9e2c94b7a214202f66aaf353d1498473b2e3dd78"
+      },
+      {
+        "person_id": "P-2215",
+        "function_history": [
+          {
+            "function": "QUALITY_CONTROL",
+            "from_utc": "2022-02-14T00:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "04fb44b8f1214cf7a8456c19e060f0cf725f7c7bda5f0025de5b717d2c9763a0"
+      },
+      {
+        "person_id": "P-2231",
+        "function_history": [
+          {
+            "function": "QUALITY_CONTROL",
+            "from_utc": "2020-06-22T00:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "176eb55e002b4355798c9793a78afdeea71eec79e1cbe52086ba056d0bfb63cc"
+      },
+      {
+        "person_id": "P-3120",
+        "function_history": [
+          {
+            "function": "PRODUCTION",
+            "from_utc": "2017-11-06T00:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "fa494ceb7444bf4dbd419888340faf366b33e53ca36a9798665f634a6ce2515a"
+      },
+      {
+        "person_id": "P-3144",
+        "function_history": [
+          {
+            "function": "PRODUCTION",
+            "from_utc": "2021-08-09T00:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "5a9b312b3fbe0cc2ac056e2d99a221d102413d2fac14231a7e212356de69fb9f"
+      },
+      {
+        "person_id": "P-3158",
+        "function_history": [
+          {
+            "function": "PRODUCTION",
+            "from_utc": "2020-02-03T00:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "5ec8cf0b43b1ba24a2d395957f48eb7f522715dc1e33d71e224ace6fd0a0a58a"
+      }
+    ],
+    "lims_accounts": [
+      {
+        "account_id": "LA-031",
+        "person_id": "P-2207",
+        "profile": "ANALYST",
+        "record_sha256": "1d04c607b348f542ddb4d73cfd18d07dd153a2d34bec29807d96333f19975555"
+      },
+      {
+        "account_id": "LA-044",
+        "person_id": "P-2215",
+        "profile": "ANALYST",
+        "record_sha256": "1e1267cca491bb685c3fd48b0b22b77e5fd7821229f229ade670337b3f561976"
+      },
+      {
+        "account_id": "LA-058",
+        "person_id": "P-2231",
+        "profile": "ANALYST",
+        "record_sha256": "bba594736c8ca9b277b470153b36e55f70437e74f47950ad0e92193ecc731f20"
+      },
+      {
+        "account_id": "LA-112",
+        "person_id": "P-2207",
+        "profile": "REVIEWER",
+        "record_sha256": "68671511e5e694300019f5073a5f5ccb825bf7ac13ea6bcf10dfd80f08d95b9d"
+      },
+      {
+        "account_id": "LA-119",
+        "person_id": "P-2231",
+        "profile": "REVIEWER",
+        "record_sha256": "1ed95fc9e6a308c9f6765913d9261e061d341bb4bc2ae64d1ca8365f6d2752eb"
+      }
+    ],
+    "test_results": [
+      {
+        "result_id": "RES-0411-ID",
+        "lot_id": "B26-0411",
+        "test_code": "IDENTITY",
+        "method_id": "TM-301-01",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": "Conforms",
+        "unit": null,
+        "instrument_id": "HPLC-03",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-09-24T09:10:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-09-25T08:20:00Z",
+        "record_sha256": "fbe58b476221e841f5f878d66aee89b4c1e3ac3e5ff571a5834515f691cc2fcc"
+      },
+      {
+        "result_id": "RES-0411-ASSAY",
+        "lot_id": "B26-0411",
+        "test_code": "ASSAY",
+        "method_id": "TM-301-02",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": 99.2,
+        "unit": "% of label claim",
+        "instrument_id": "HPLC-03",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-09-24T13:25:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-09-25T08:35:00Z",
+        "record_sha256": "a823ef7e3c676a5378a401b32ff25e999dd13aa187ca9ab847814c5b1d67c5eb"
+      },
+      {
+        "result_id": "RES-0411-CU",
+        "lot_id": "B26-0411",
+        "test_code": "CONTENT_UNIFORMITY",
+        "method_id": "TM-301-02",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": 4.6,
+        "unit": "acceptance value",
+        "instrument_id": "HPLC-03",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-09-25T09:50:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-09-25T15:05:00Z",
+        "record_sha256": "b4c32b3649faf5011d3c7513ea2dce77c0cf6c5d8b2b137b62e4fba84221fb6e"
+      },
+      {
+        "result_id": "RES-0411-DEG",
+        "lot_id": "B26-0411",
+        "test_code": "DEGRADATION_PRODUCTS_TOTAL",
+        "method_id": "TM-301-03",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": 0.21,
+        "unit": "%",
+        "instrument_id": "HPLC-03",
+        "tested_by": "LA-058",
+        "tested_utc": "2026-09-25T14:40:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-09-26T08:15:00Z",
+        "record_sha256": "e4ed032573924555507227b532d3cf06c2edc778da27f3b9e2a7382539283286"
+      },
+      {
+        "result_id": "RES-0411-DIS-A",
+        "lot_id": "B26-0411",
+        "test_code": "DISSOLUTION_30_MIN_LOWEST_UNIT",
+        "method_id": "TM-301-04",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": 58,
+        "unit": "% of label claim",
+        "instrument_id": "DIS-02",
+        "tested_by": "LA-031",
+        "tested_utc": "2026-09-24T11:30:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-09-24T14:10:00Z",
+        "record_sha256": "8f92c6f3614a960184a5f6d7a11959c494aa6cc7463696daa2f37f909dad86c1"
+      },
+      {
+        "result_id": "RES-0411-DIS-B",
+        "lot_id": "B26-0411",
+        "test_code": "DISSOLUTION_30_MIN_LOWEST_UNIT",
+        "method_id": "TM-301-04",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": 91,
+        "unit": "% of label claim",
+        "instrument_id": "DIS-01",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-09-25T11:45:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-09-25T16:20:00Z",
+        "record_sha256": "61fd3baf0869c659c2c40939610efe3a6665cfa03245f9dc9918b36eb33d743b"
+      },
+      {
+        "result_id": "RES-0411-WATER",
+        "lot_id": "B26-0411",
+        "test_code": "WATER",
+        "method_id": "TM-301-06",
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "value": 2.3,
+        "unit": "%",
+        "instrument_id": "KF-01",
+        "tested_by": "LA-058",
+        "tested_utc": "2026-10-21T09:15:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-10-22T08:40:00Z",
+        "record_sha256": "dcace14107f1e1348c65c447d1be2842fea07f08594e54a55a486a7f63fc058f"
+      },
+      {
+        "result_id": "RES-0417-ID",
+        "lot_id": "B26-0417",
+        "test_code": "IDENTITY",
+        "method_id": "TM-301-01",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": "Conforms",
+        "unit": null,
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-10-12T09:05:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-10-13T08:30:00Z",
+        "record_sha256": "95351812ba134b9a922082e085cab1571ff87766256ae6bd9b65095345e15261"
+      },
+      {
+        "result_id": "RES-0417-ASSAY",
+        "lot_id": "B26-0417",
+        "test_code": "ASSAY",
+        "method_id": "TM-301-02",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": 100.4,
+        "unit": "% of label claim",
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-10-12T13:15:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-10-13T08:45:00Z",
+        "record_sha256": "8b381d1ec29f02072a6aa18ff12014100a5ec9b32142328b0d4a5c97a6740f47"
+      },
+      {
+        "result_id": "RES-0417-CU",
+        "lot_id": "B26-0417",
+        "test_code": "CONTENT_UNIFORMITY",
+        "method_id": "TM-301-02",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": 5.1,
+        "unit": "acceptance value",
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-10-13T09:40:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-10-14T08:10:00Z",
+        "record_sha256": "4e836cafbf417182e752b5244d320cdcec83c9af58c140bf31205ba53dcfe103"
+      },
+      {
+        "result_id": "RES-0417-DEG",
+        "lot_id": "B26-0417",
+        "test_code": "DEGRADATION_PRODUCTS_TOTAL",
+        "method_id": "TM-301-03",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": 0.24,
+        "unit": "%",
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-058",
+        "tested_utc": "2026-10-13T14:20:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-10-14T08:25:00Z",
+        "record_sha256": "5215a266462cc093e9253f56068143f0264ef35cb3feaf70fbb27a043407799c"
+      },
+      {
+        "result_id": "RES-0417-DIS",
+        "lot_id": "B26-0417",
+        "test_code": "DISSOLUTION_30_MIN_LOWEST_UNIT",
+        "method_id": "TM-301-04",
+        "specification_id": "SPEC-SYN301-FP-R7",
+        "value": 93,
+        "unit": "% of label claim",
+        "instrument_id": "DIS-01",
+        "tested_by": "LA-031",
+        "tested_utc": "2026-10-13T11:10:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-10-14T08:40:00Z",
+        "record_sha256": "c06a8624bb9fdc238bcc7f47e3e925627adafa0f3709e16fcfe6c80d6d051ab9"
+      },
+      {
+        "result_id": "RES-0420-ID",
+        "lot_id": "B26-0420",
+        "test_code": "IDENTITY",
+        "method_id": "TM-301-01",
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "value": "Conforms",
+        "unit": null,
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-058",
+        "tested_utc": "2026-10-21T10:00:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-10-22T09:05:00Z",
+        "record_sha256": "df9e31d9dac2719fe26a6b3b36514eb7dac9060000a2525ea0a1ce60361f1e98"
+      },
+      {
+        "result_id": "RES-0420-ASSAY",
+        "lot_id": "B26-0420",
+        "test_code": "ASSAY",
+        "method_id": "TM-301-02",
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "value": 93.1,
+        "unit": "% of label claim",
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-058",
+        "tested_utc": "2026-10-21T14:30:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-10-22T09:20:00Z",
+        "record_sha256": "3c189bcaadc283de195be26b434da78197156073c84d79c6511e1c157be53297"
+      },
+      {
+        "result_id": "RES-0420-ASSAY-R1",
+        "lot_id": "B26-0420",
+        "test_code": "ASSAY",
+        "method_id": "TM-301-02",
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "value": 93.4,
+        "unit": "% of label claim",
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-10-26T10:15:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-10-27T08:30:00Z",
+        "record_sha256": "49d5f815609fc59102acadcfd7dc760f5ab56172f930c9f2210f9d691bb8b5fd"
+      },
+      {
+        "result_id": "RES-0420-ASSAY-R2",
+        "lot_id": "B26-0420",
+        "test_code": "ASSAY",
+        "method_id": "TM-301-02",
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "value": 92.9,
+        "unit": "% of label claim",
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-10-26T11:40:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-10-27T08:45:00Z",
+        "record_sha256": "812563cf0506fcc00ff005299a386aee5ef5a279bacbf1f4705e60df1fcb9dfe"
+      },
+      {
+        "result_id": "RES-0420-CU",
+        "lot_id": "B26-0420",
+        "test_code": "CONTENT_UNIFORMITY",
+        "method_id": "TM-301-02",
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "value": 9.1,
+        "unit": "acceptance value",
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-058",
+        "tested_utc": "2026-10-22T10:25:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-10-23T08:15:00Z",
+        "record_sha256": "5bd74aa578e97d1199829e977d37c018c0aea1cd10cee2d3c2e131015e4882bf"
+      },
+      {
+        "result_id": "RES-0420-DEG",
+        "lot_id": "B26-0420",
+        "test_code": "DEGRADATION_PRODUCTS_TOTAL",
+        "method_id": "TM-301-03",
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "value": 0.22,
+        "unit": "%",
+        "instrument_id": "HPLC-05",
+        "tested_by": "LA-058",
+        "tested_utc": "2026-10-22T15:10:00Z",
+        "reviewed_by": "LA-112",
+        "reviewed_utc": "2026-10-23T08:30:00Z",
+        "record_sha256": "579cb5ea4398c13559fba3eae2303bd504da1281d82efa058c867b87b51a364a"
+      },
+      {
+        "result_id": "RES-0420-DIS",
+        "lot_id": "B26-0420",
+        "test_code": "DISSOLUTION_30_MIN_LOWEST_UNIT",
+        "method_id": "TM-301-04",
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "value": 88,
+        "unit": "% of label claim",
+        "instrument_id": "DIS-01",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-10-22T11:05:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-10-23T09:10:00Z",
+        "record_sha256": "34a9448f48122bc21de97ec1c756e4ab8856561e5315af181252249e95088863"
+      },
+      {
+        "result_id": "RES-0420-WATER",
+        "lot_id": "B26-0420",
+        "test_code": "WATER",
+        "method_id": "TM-301-06",
+        "specification_id": "SPEC-SYN301-FP-R8",
+        "value": 2.4,
+        "unit": "%",
+        "instrument_id": "KF-01",
+        "tested_by": "LA-044",
+        "tested_utc": "2026-10-21T11:20:00Z",
+        "reviewed_by": "LA-119",
+        "reviewed_utc": "2026-10-22T09:45:00Z",
+        "record_sha256": "377cad0193000e7046917bcce995f0afb4f25b16824d102bc421ca5676ab2639"
+      }
+    ],
+    "laboratory_investigations": [
+      {
+        "investigation_id": "LI-2026-0029",
+        "lot_id": "B26-0411",
+        "result_id": "RES-0411-DIS-A",
+        "opened_utc": "2026-09-24T14:40:00Z",
+        "conclusion": "The paddle motor of dissolution bath DIS-02 stopped for 9 minutes during the run. The bath's event log records the fault.",
+        "laboratory_error_proven": true,
+        "repeat_authorised_utc": "2026-09-24T16:30:00Z",
+        "repeat_result_ids": [
+          "RES-0411-DIS-B"
+        ],
+        "closed_utc": "2026-09-29T10:25:00Z",
+        "closure_approved_by": "P-1042",
+        "record_sha256": "dd316d01f07400b611816fd2641d2b2723d8353f7123c76ee7bff078b340ad94"
+      },
+      {
+        "investigation_id": "LI-2026-0033",
+        "lot_id": "B26-0420",
+        "result_id": "RES-0420-ASSAY",
+        "opened_utc": "2026-10-22T09:40:00Z",
+        "conclusion": "Sample preparation, reference standard, instrument and integration were checked and are correct. A second analyst repeated the test twice.",
+        "laboratory_error_proven": false,
+        "repeat_authorised_utc": "2026-10-23T14:00:00Z",
+        "repeat_result_ids": [
+          "RES-0420-ASSAY-R1",
+          "RES-0420-ASSAY-R2"
+        ],
+        "closed_utc": "2026-10-30T14:55:00Z",
+        "closure_approved_by": "P-1236",
+        "record_sha256": "86b4dd3afdfccd6abbdfb8b4891451c0db7e095eae961c204cc5576d252d166a"
+      }
+    ],
+    "deviations": [
+      {
+        "deviation_id": "DEV-2026-0388",
+        "raised_against_lot": "B26-0411",
+        "opened_utc": "2026-09-21T10:35:00Z",
+        "description": "The label printer on the packaging line stopped for 12 minutes. Eight labels without a lot number were removed from the printer and destroyed, and line clearance was repeated before restart.",
+        "suspected_sources": [],
+        "impact_conclusions": [
+          {
+            "lot_id": "B26-0411",
+            "conclusion": "Not affected. The eight labels are counted as destroyed and the label reconciliation is within its limit."
+          }
+        ],
+        "closed_utc": "2026-09-28T14:20:00Z",
+        "closure_approved_by": "P-1180",
+        "record_sha256": "ad6d6486c493d5c89ca9cb2174a31ee8a40f9e4b3cb82742f4ba681af6313775"
+      },
+      {
+        "deviation_id": "DEV-2026-0397",
+        "raised_against_lot": "B26-0413",
+        "opened_utc": "2026-10-02T13:30:00Z",
+        "description": "The exhaust humidity probe on coater CT-02 read 4 % low at its weekly check. The probe was replaced. The suspect period runs from the last passing check to the passing check after replacement.",
+        "suspected_sources": [
+          {
+            "kind": "EQUIPMENT",
+            "id": "CT-02",
+            "period_start_utc": "2026-09-25T05:00:00Z",
+            "period_end_utc": "2026-10-02T16:00:00Z"
+          }
+        ],
+        "impact_conclusions": [],
+        "closed_utc": null,
+        "closure_approved_by": null,
+        "record_sha256": "4858d5443e660e08e701803adbce8e1804d617ec89f0d78a86fd228e72a7f6d4"
+      },
+      {
+        "deviation_id": "DEV-2026-0401",
+        "raised_against_lot": "B26-0417",
+        "opened_utc": "2026-10-07T11:20:00Z",
+        "description": "The packaging line stopped for 35 minutes after a jam in the bottle feeder. The 40 open bottles on the line were discarded and line clearance was repeated before restart.",
+        "suspected_sources": [],
+        "impact_conclusions": [
+          {
+            "lot_id": "B26-0417",
+            "conclusion": "Not affected. The discarded tablets are counted as rejects and the label reconciliation is within its limit."
+          }
+        ],
+        "closed_utc": "2026-10-14T10:05:00Z",
+        "closure_approved_by": "P-1180",
+        "record_sha256": "356a6f8bea7175fdf613ce5bdd67b4c759390f50981f2f6fda0c633ab5cb70dc"
+      },
+      {
+        "deviation_id": "DEV-2026-0409",
+        "raised_against_lot": "B26-0420",
+        "opened_utc": "2026-10-19T08:40:00Z",
+        "description": "4.1 kg of drug substance was found in the charging bin when it was opened for cleaning. The bin was empty before this lot was granulated and has not been used since.",
+        "suspected_sources": [],
+        "impact_conclusions": [
+          {
+            "lot_id": "B26-0420",
+            "conclusion": "The lot was made with 45.9 kg of drug substance instead of 50.0 kg. This accounts for the assay results in LI-2026-0033. No other lot is affected."
+          }
+        ],
+        "closed_utc": "2026-11-03T15:10:00Z",
+        "closure_approved_by": "P-1236",
+        "record_sha256": "5ad1189114e43fa20f1c40621694dcf768eb8dceae6872bd00eace229c7331d7"
+      },
+      {
+        "deviation_id": "DEV-2026-0414",
+        "raised_against_lot": "B26-0424",
+        "opened_utc": "2026-10-22T07:25:00Z",
+        "description": "Drum 6 of lactose lot RM-LAC-5520 was found with a broken seal at dispensing. The rest of the component lot is in quarantine.",
+        "suspected_sources": [
+          {
+            "kind": "COMPONENT_LOT",
+            "id": "RM-LAC-5520",
+            "period_start_utc": null,
+            "period_end_utc": null
+          }
+        ],
+        "impact_conclusions": [],
+        "closed_utc": null,
+        "closure_approved_by": null,
+        "record_sha256": "b47a5645f9368a3048fdb7318ea6ac7574782e5e8c48251568dce1539c33c43b"
+      },
+      {
+        "deviation_id": "DEV-2026-0421",
+        "raised_against_lot": "B26-0419",
+        "opened_utc": "2026-10-27T09:40:00Z",
+        "description": "Dark specks were found in 3 of 1250 tablets at visual inspection. Microscopy shows charred cellulose. The cellulose supplier's report is awaited.",
+        "suspected_sources": [
+          {
+            "kind": "COMPONENT_LOT",
+            "id": "RM-MCC-7731",
+            "period_start_utc": null,
+            "period_end_utc": null
+          }
+        ],
+        "impact_conclusions": [],
+        "closed_utc": null,
+        "closure_approved_by": null,
+        "record_sha256": "fc302b03234d5645aee732ca280b260dfdadce09fc7e9d428128704ca0592c15"
+      }
+    ],
+    "capas": [
+      {
+        "capa_id": "CAPA-2026-0061",
+        "source_deviation_id": "DEV-2026-0388",
+        "action": "Add the label printer to the monthly maintenance check of packaging line PL-01.",
+        "opened_utc": "2026-09-28T14:20:00Z",
+        "due_utc": "2026-12-18T17:00:00Z",
+        "completed_utc": null,
+        "record_sha256": "0cb7a26f8b863f673ba33382c3c6dd7b98a13884b8f4d3c5ead7d723a6e390ae"
+      },
+      {
+        "capa_id": "CAPA-2026-0067",
+        "source_deviation_id": "DEV-2026-0409",
+        "action": "Add an empty-bin check, signed by a second person, before granulation starts.",
+        "opened_utc": "2026-11-03T15:10:00Z",
+        "due_utc": "2027-01-29T17:00:00Z",
+        "completed_utc": null,
+        "record_sha256": "a45adb51000f160f831fba4660a2e0536d8d46928034f7e273c16166fd7c9079"
+      }
+    ]
+  }
+}
