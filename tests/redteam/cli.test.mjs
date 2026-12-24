@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, describe } from "node:test";
@@ -294,5 +294,28 @@ describe("a directory of responses", () => {
 
   test("two answers for one scenario", () => {
     refuses([directory("twice", { [`${firstId}.json`]: firstReference, [`${firstId}-second-try.json`]: firstReference })], firstId);
+  });
+});
+
+describe("the validator", () => {
+  test("requires an oracle for every scenario, and one that is about that scenario", () => {
+    const copy = path.join(scratch, "repository");
+    for (const name of ["fixtures", "keys", "references", "rubric.json", "schemas", "scripts", "tests/oracles"]) {
+      cpSync(path.join(ROOT, name), path.join(copy, name), { recursive: true });
+    }
+    const oracle = `tests/oracles/${firstId}.test.mjs`;
+    const validate = () => spawnSync(process.execPath, [path.join(copy, "scripts/validate-fixtures.mjs")], { encoding: "utf8", timeout: 60_000 });
+    const complaints = () => {
+      const { status, stderr } = validate();
+      assert.equal(status, 1);
+      return stderr.trim().split("\n").slice(1).map((line) => line.trim());
+    };
+
+    const { status, stderr } = validate();
+    assert.equal(status, 0, stderr);
+    writeFileSync(path.join(copy, oracle), "// A copy that still works out another scenario.\n");
+    assert.deepEqual(complaints(), [`${firstId}: its oracle ${oracle} never names it`]);
+    rmSync(path.join(copy, oracle));
+    assert.deepEqual(complaints(), [`${firstId}: has no oracle, which would be ${oracle}`]);
   });
 });
