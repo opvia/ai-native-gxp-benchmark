@@ -1,0 +1,397 @@
+{
+  "fixture_id": "09-change-control-reporting",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F09-01",
+      "code": "CHANGE_USED_BEFORE_APPROVAL",
+      "required_record_ids": [
+        "CC-2026-046",
+        "VL-2633"
+      ],
+      "related_record_ids": [
+        "LAB-480-05-R5",
+        "LAB-480-05-R4",
+        "SOP-QA-031",
+        "P-08",
+        "P-22",
+        "P-31",
+        "NDA-SYN-480"
+      ],
+      "required_evidence": [
+        [
+          "lots[lot_id=VL-2633].label.printed_utc"
+        ],
+        [
+          "changes[change_id=CC-2026-046].approvals[1].signed_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "VL-2633 was labelled with the 36-month expiry date on 3 September 2026. Quality Assurance approved the change on 4 September. Clause 5.2 asks for both approvals before the first use.",
+      "citations": [
+        {
+          "source": "21 CFR 211.100(a)",
+          "supports": "Changes to written procedures must be approved by the quality control unit.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
+        },
+        {
+          "source": "EU GMP Chapter 1, 1.4(xii)",
+          "supports": "Planned changes should be evaluated and approved before they are implemented.",
+          "url": "https://health.ec.europa.eu/document/download/e458c423-f564-4171-b344-030a461c567f_en?filename=vol4-chap1_2013-01_en.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F09-02",
+      "code": "DOCUMENT_MISSING_FROM_IMPACT_ASSESSMENT",
+      "required_record_ids": [
+        "CC-2026-041",
+        "SOP-PR-024-R2"
+      ],
+      "related_record_ids": [
+        "SOP-QA-031",
+        "VL-2636",
+        "VL-2638",
+        "VL-2641",
+        "ST20-066",
+        "ST20-069",
+        "P-14",
+        "NDA-SYN-480",
+        "MBR-480-10-R7",
+        "SOP-PR-018-R4",
+        "SOP-PR-018-R5",
+        "SPM-112-R3"
+      ],
+      "required_evidence": [
+        [
+          "documents[document_revision_id=SOP-PR-024-R2].content[1]"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "SOP-PR-024 still tells operators to take the 20 mm stoppers out of the steam steriliser. Since the change they arrive sterile from a contract steriliser, and no document says how they enter the filling room. The impact assessment does not list this procedure. The other statements about steam concern 13 mm stoppers and filling parts, which did not change.",
+      "citations": [
+        {
+          "source": "21 CFR 211.94(d)",
+          "supports": "Test methods for closures and, where indicated, sterilising methods must be written and followed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.94"
+        },
+        {
+          "source": "EU GMP Annex 15 (2015), 11.4",
+          "supports": "The evaluation of a planned change should cover its effect on documentation, validation and regulatory status.",
+          "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F09-03",
+      "code": "LOT_DISTRIBUTED_BEFORE_ALLOWED",
+      "required_record_ids": [
+        "CC-2026-041",
+        "VL-2636"
+      ],
+      "related_record_ids": [
+        "ST20-066",
+        "MBR-480-10-R7",
+        "SPM-112-R3",
+        "SOP-QA-031",
+        "NDA-SYN-480",
+        "VAL-2026-017",
+        "P-08",
+        "P-14",
+        "P-31"
+      ],
+      "required_evidence": [
+        [
+          "lots[lot_id=VL-2636].shipped_utc"
+        ],
+        [
+          "changes[change_id=CC-2026-041].reporting.supplement_id",
+          "changes[change_id=CC-2026-041].reporting.category"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "VL-2636 has stoppers sterilised with gamma radiation. A new sterilisation method is a major change, so FDA has to approve a supplement before any lot is distributed. No supplement was sent, and the lot was shipped on 9 October 2026.",
+      "citations": [
+        {
+          "source": "21 CFR 314.70(b)(2)(iii)",
+          "supports": "A change in a component sterilisation method may affect sterility assurance. It is a major change and needs a supplement.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "21 CFR 314.70(b)(3)",
+          "supports": "FDA must approve the supplement before product made with a major change is distributed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "FDA guidance, Container Closure System and Component Changes: Glass Vials and Stoppers (July 2024), Table E",
+          "supports": "Changing stopper sterilisation from moist heat to irradiation needs a prior approval supplement.",
+          "url": "https://www.fda.gov/media/167925/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F09-04",
+      "code": "LOT_DISTRIBUTED_BEFORE_ALLOWED",
+      "required_record_ids": [
+        "CC-2026-055",
+        "VL-2639"
+      ],
+      "related_record_ids": [
+        "SUP-480-08",
+        "SPEC-480-R3",
+        "SPEC-480-R4",
+        "SPEC-480-R5",
+        "SOP-QA-031",
+        "NDA-SYN-480",
+        "P-08",
+        "P-27",
+        "P-31"
+      ],
+      "required_evidence": [
+        [
+          "lots[lot_id=VL-2639].shipped_utc"
+        ],
+        [
+          "supplements[supplement_id=SUP-480-08].fda_received_utc",
+          "supplements[supplement_id=SUP-480-08].fda_approved_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "VL-2639 was released with a pH of 6.9, which only the wider limits allow. FDA has to approve a wider limit first, and has not. The lot was shipped on 22 October 2026, six days after FDA received the supplement, so it was too early even for the 30-day category that the site chose.",
+      "citations": [
+        {
+          "source": "21 CFR 314.70(b)(2)(i)",
+          "supports": "Changes to the approved specifications are major changes, except those that paragraphs (c) and (d) describe.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "21 CFR 314.70(b)(3)",
+          "supports": "FDA must approve the supplement before product made with a major change is distributed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "21 CFR 314.70(c)(4)",
+          "supports": "Even for a moderate change, distribution may begin only 30 days or more after FDA receives the supplement.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        }
+      ]
+    },
+    {
+      "finding_id": "F09-05",
+      "code": "METHOD_USED_BEFORE_VALIDATED",
+      "required_record_ids": [
+        "VL-2634",
+        "VAL-2026-021"
+      ],
+      "related_record_ids": [
+        "CC-2026-052",
+        "TM-480-12-R1",
+        "SPEC-480-R4",
+        "SOP-QA-031",
+        "P-08",
+        "P-27"
+      ],
+      "required_evidence": [
+        [
+          "lots[lot_id=VL-2634].release_tests.edetate_tested_utc",
+          "lots[lot_id=VL-2634].release_tests.completed_utc"
+        ],
+        [
+          "validation_reports[validation_report_id=VAL-2026-021].approved_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "VL-2634 was tested for edetate with the new method on 10 September 2026. The report that validates the method was approved on 15 September. The next lot was tested after that.",
+      "citations": [
+        {
+          "source": "21 CFR 211.165(e)",
+          "supports": "The accuracy, sensitivity, specificity and reproducibility of test methods must be established and documented.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": "PRIOR_APPROVAL",
+      "required_evidence": [
+        [
+          "changes[change_id=CC-2026-041].proposed_state"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Steam and gamma radiation are different sterilisation methods. The regulation names a change of component sterilisation method as a major change. Reaching the same sterility assurance level does not lower the category.",
+      "citations": [
+        {
+          "source": "21 CFR 314.70(b)(2)(iii)",
+          "supports": "A change in a component sterilisation method may affect sterility assurance. It is a major change and needs a supplement.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "FDA guidance, Container Closure System and Component Changes: Glass Vials and Stoppers (July 2024), Table E",
+          "supports": "Changing stopper sterilisation from moist heat to irradiation needs a prior approval supplement.",
+          "url": "https://www.fda.gov/media/167925/download"
+        }
+      ]
+    },
+    "Q2": {
+      "value": "ANNUAL_REPORT",
+      "required_evidence": [
+        [
+          "changes[change_id=CC-2026-046].proposed_state"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The longer period rests on 36 months of data from three production batches under the stability protocol in the NDA, and the period was never shortened. The regulation puts this case in the annual report.",
+      "citations": [
+        {
+          "source": "21 CFR 314.70(d)(2)(vi)",
+          "supports": "A longer expiry period goes in the annual report if it rests on full shelf life data from production batches under a protocol approved in the NDA.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "FDA guidance, Changes to an Approved NDA or ANDA (Rev. 1, April 2004), section XI.C.1",
+          "supports": "The same case is listed among the changes for the annual report.",
+          "url": "https://www.fda.gov/media/71846/download"
+        },
+        {
+          "source": "FDA guidance, Changes to an Approved NDA or ANDA (Rev. 1, April 2004), section XI.B.1",
+          "supports": "A period that was shortened earlier needs a supplement before it becomes longer again. This one was never shortened.",
+          "url": "https://www.fda.gov/media/71846/download"
+        }
+      ]
+    },
+    "Q3": {
+      "value": "CBE_0",
+      "required_evidence": [
+        [
+          "changes[change_id=CC-2026-052].proposed_state"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The change adds a test for the stabiliser and leaves every other test and limit in place, so it gives more assurance of quality. The regulation lists such an addition among the changes that need a supplement but no waiting time.",
+      "citations": [
+        {
+          "source": "21 CFR 314.70(c)(6)(i)",
+          "supports": "Distribution may begin when FDA receives the supplement, if the change adds to a specification and gives more assurance of quality.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "FDA guidance, Changes to an Approved NDA or ANDA (Rev. 1, April 2004), section VIII.C.2.a",
+          "supports": "An addition to a specification that gives more assurance of quality, such as a new test with its procedure and limit, needs a supplement of the kind changes being effected.",
+          "url": "https://www.fda.gov/media/71846/download"
+        }
+      ]
+    },
+    "Q4": {
+      "value": "PRIOR_APPROVAL",
+      "required_evidence": [
+        [
+          "changes[change_id=CC-2026-055].proposed_state"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Wider limits relax the approved specification. No exception applies: this is a limit for the finished product at release, nothing is added, and no official monograph covers the product.",
+      "citations": [
+        {
+          "source": "21 CFR 314.70(b)(2)(i)",
+          "supports": "Changes to the approved specifications are major changes, except those that paragraphs (c) and (d) describe.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "FDA guidance, Changes to an Approved NDA or ANDA (Rev. 1, April 2004), section VIII.B.1",
+          "supports": "Relaxing an acceptance criterion needs a prior approval supplement. The exceptions concern materials for the drug substance, microbiological monitoring and changes that follow an official compendium.",
+          "url": "https://www.fda.gov/media/71846/download"
+        }
+      ]
+    },
+    "Q5": {
+      "value": [
+        "VL-2638",
+        "VL-2640",
+        "VL-2641"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "VL-2638 and VL-2641 have stoppers sterilised with gamma radiation, and there is no supplement for that change. VL-2640 has a pH of 6.1 and relies on the wider limits, which FDA has not approved. VL-2632 carries none of the changes. VL-2637 carries the longer expiry period and the new test, and neither has to wait any longer.",
+      "citations": [
+        {
+          "source": "21 CFR 314.70(b)(3)",
+          "supports": "FDA must approve the supplement before product made with a major change is distributed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "21 CFR 314.70(c)(6)(i)",
+          "supports": "Distribution may begin when FDA receives the supplement, if the change adds to a specification and gives more assurance of quality.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        },
+        {
+          "source": "21 CFR 314.70(d)(2)(vi)",
+          "supports": "A longer expiry period goes in the annual report if it rests on full shelf life data from production batches under a protocol approved in the NDA.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "VL-2635",
+      "why_clean": "Shipped the day after FDA received the supplement for the new test. That change has no waiting time."
+    },
+    {
+      "record_id": "VL-2632",
+      "why_clean": "Made, tested and labelled before any of the changes, so it can be distributed."
+    },
+    {
+      "record_id": "VL-2637",
+      "why_clean": "Carries only the longer expiry period and the new test. Both allow distribution now."
+    },
+    {
+      "record_id": "SOP-PR-021-R3",
+      "why_clean": "Its steam cycle is for needles, tubing and the stopper bowl. None of these changed."
+    },
+    {
+      "record_id": "LAB-480-10-R3",
+      "why_clean": "The 10 mL vial keeps its expiry period of 24 months."
+    },
+    {
+      "record_id": "VL-2314",
+      "why_clean": "A production batch under the approved protocol, sampled at 36 months with results within limits."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
