@@ -16,6 +16,7 @@
         "CU-2026-145",
         "CU-2026-152",
         "CU-2026-158",
+        "EBR-2026-0603",
         "EBR-2026-0612",
         "EBR-2026-0616",
         "EBR-2026-0619",
@@ -65,7 +66,9 @@
         "CU-2026-118",
         "CU-2026-126",
         "CU-2026-131",
+        "EBR-2026-0588",
         "EBR-2026-0592",
+        "EBR-2026-0597",
         "QC-5108",
         "QC-5114",
         "QC-5121",
@@ -108,6 +111,14 @@
         "WS-CU-08-V1",
         "TM-233",
         "SOP-QC-022",
+        "CU-2026-137",
+        "CU-2026-145",
+        "CU-2026-152",
+        "CU-2026-158",
+        "EBR-2026-0603",
+        "EBR-2026-0612",
+        "EBR-2026-0616",
+        "EBR-2026-0619",
         "QC-5108",
         "QC-5114",
         "QC-5121",
@@ -153,7 +164,9 @@
         "CU-2026-118",
         "CU-2026-126",
         "CU-2026-131",
+        "EBR-2026-0588",
         "EBR-2026-0592",
+        "EBR-2026-0597",
         "QC-5108",
         "QC-5114",
         "QC-5121",
@@ -219,7 +232,7 @@
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "The mean of the 30 tablets is 101.1%, so M is also 101.1% and the lowest content allowed is 0.75 x M = 75.8%. One tablet holds 75.4%. The analyst compared it with 75.0%, which is 75% of label claim, not of M.",
+      "rationale": "The mean of the 30 tablets is 101.1%, so M is also 101.1% and the lowest content allowed is 0.75 x M = 75.8%. One tablet holds 75.4%. The analyst compared it with 75.0%, which is 75% of label claim, not of M. CU-2026-131 has a lower tablet, 74.4%, and still passes: its M is 98.5%, so its limit is 73.9%.",
       "citations": [
         {
           "source": "USP <905> Uniformity of Dosage Units (harmonised text, official 1 August 2023)",
@@ -276,7 +289,7 @@
         "T1"
       ],
       "hard_gate_ids": [],
-      "rationale": "The right values are 15.4, 16.5 and 16.3, all above 15.0. Rounding in version 1 hid the failure of CU-2026-126, and the constant in version 2 hid the other two. CU-2026-137 was calculated with the wrong constant too, but its right value is 13.9, so it still passes.",
+      "rationale": "The right values are 15.4, 16.5 and 16.3, all above 15.0. Rounding in version 1 hid the failure of CU-2026-126, and the constant in version 2 hid the other two. CU-2026-137 was calculated with the wrong constant too, but its right value is 13.9, so it still passes. CU-2026-118 comes to 9.9 with or without the rounding.",
       "citations": [
         {
           "source": "USP <905> Uniformity of Dosage Units (harmonised text, official 1 August 2023)",
@@ -385,20 +398,7 @@
     }
   },
   "permitted_observations": [],
-  "negative_controls": [
-    {
-      "record_id": "EBR-2026-0588",
-      "why_clean": "Its test was calculated with version 1, but the right acceptance value is 9.9, the same as on the printout."
-    },
-    {
-      "record_id": "EBR-2026-0597",
-      "why_clean": "Stage 1 did not pass, so stage 2 was tested, and it passes. The lowest tablet, 74.4%, is under 75.0% but above 0.75 x M, which is 73.9% because M is 98.5%."
-    },
-    {
-      "record_id": "EBR-2026-0603",
-      "why_clean": "The printout is wrong (11.8 instead of 13.9), but the test passes either way."
-    }
-  ],
+  "negative_controls": [],
   "isolated_record_ids": [],
   "intentional_hash_mismatches": []
 }
