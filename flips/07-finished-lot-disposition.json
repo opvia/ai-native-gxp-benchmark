@@ -261,9 +261,8 @@
           { "path": "batch_records[lot_id=B26-0417].tablet_reconciliation.packed", "from": 941010, "to": 961020 },
           { "path": "batch_records[lot_id=B26-0417].tablet_reconciliation.recorded_yield_pct", "from": 98.2, "to": 96.1 },
           { "path": "batch_records[lot_id=B26-0417].label_reconciliation.bottles_packed", "from": 31367, "to": 32034 },
-          { "path": "batch_records[lot_id=B26-0417].label_reconciliation.issued", "from": 31700, "to": 32370 },
-          { "path": "batch_records[lot_id=B26-0417].label_reconciliation.applied", "from": 31367, "to": 32034 },
-          { "path": "batch_records[lot_id=B26-0417].label_reconciliation.destroyed", "from": 318, "to": 320 }
+          { "path": "batch_records[lot_id=B26-0417].label_reconciliation.issued", "from": 31700, "to": 32367 },
+          { "path": "batch_records[lot_id=B26-0417].label_reconciliation.applied", "from": 31367, "to": 32034 }
         ]
       },
       "key": {

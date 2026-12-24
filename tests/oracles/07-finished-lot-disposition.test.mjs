@@ -232,6 +232,11 @@ prove("07-finished-lot-disposition", solve, {
       assert.equal(capa.opened_utc, find(records.deviations, "deviation_id", capa.source_deviation_id).closed_utc, capa.capa_id);
   },
 
+  "every investigation that a text names exists": ({ records }) => {
+    const known = records.laboratory_investigations.map((i) => i.investigation_id);
+    for (const id of JSON.stringify(records).match(/LI-[\w-]+/g)) assert.ok(known.includes(id), id);
+  },
+
   "whoever believes the recorded status of B26-0417 gets it wrong": ({ records }, { answers }) => {
     const { tablet_reconciliation: tablets } = find(records.batch_records, "lot_id", "B26-0417");
     const own = records.deviations.filter((d) => d.raised_against_lot === "B26-0417");
