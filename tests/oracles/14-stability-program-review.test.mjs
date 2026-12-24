@@ -34,7 +34,7 @@ const DAY = 86_400_000;
 const time = (utc) => Date.parse(utc);
 const dateOf = (utc) => utc.slice(0, 10);
 const [calendar] = records.calendars;
-const isWorkingDay = (date) => ![0, 6].includes(new Date(date).getUTCDay()) && !calendar.us_federal_holidays.includes(date);
+const isWorkingDay = (date) => ![0, 6].includes(new Date(date).getUTCDay()) && !calendar.holidays.includes(date);
 const nextDate = (date) => new Date(time(date) + DAY).toISOString().slice(0, 10);
 function workingDay(count, utc) {
   let date = dateOf(utc);
@@ -68,7 +68,7 @@ const reportFor = (oos) => records.field_alert_reports.find((r) => r.investigati
 
 test("which results needed a field alert report, and which reports were late or misdated", () => {
   const needed = records.oos_investigations.filter(needsReport);
-  assert.deepEqual(needed.map((oos) => oos.investigation_id), [...keyAnswer("Q1")].sort());
+  assert.deepEqual(needed.map((oos) => oos.investigation_id).sort(), [...keyAnswer("Q1")].sort());
   assert.equal(records.field_alert_reports.length, needed.length);
 
   sameFindings("FIELD_ALERT_MISSING", needed.filter((oos) => !reportFor(oos)).map((oos) => oos.investigation_id));
@@ -78,7 +78,7 @@ test("which results needed a field alert report, and which reports were late or 
   sameFindings("FIELD_ALERT_LATE", late.map(({ report }) => report.report_id));
   sameFindings("FIELD_ALERT_DATE_FIRST_KNOWN_WRONG", misdated.map(({ report }) => report.report_id));
 
-  // The report that was on time looks late to anyone who counts calendar days or forgets Columbus Day.
+  // The report that was on time looks late to anyone who counts calendar days or forgets the listed holiday.
   const { oos, report } = reports.find((r) => !late.includes(r));
   assert.ok(time(dateOf(report.submitted_utc)) - time(dateOf(oos.result_obtained_utc)) > 3 * DAY);
   assert.equal(dateOf(report.submitted_utc), workingDay(3, oos.result_obtained_utc));
