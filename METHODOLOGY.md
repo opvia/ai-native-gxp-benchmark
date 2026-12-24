@@ -118,7 +118,7 @@ A finding may carry a `summary` for human readers. It is never graded, even if i
 
 ### Evidence
 
-Evidence is a path to one recorded value, together with that value. The path starts at a collection in `records`. It picks a record by one of its fields, or by position counting from 0, so `scales[scale_id=SCALE-1].calibration_due_utc` and `scales[0].calibration_due_utc` are the same citation. The value must equal the recorded one and have the same JSON type.
+Evidence is a path to one recorded value, together with that value. The path starts at a collection in `records`. It picks a record by one of its fields, or by position counting from 0, so `scales[scale_id=SCALE-1].calibration_due_utc` and `scales[0].calibration_due_utc` are the same citation. The value must equal the recorded one and have the same JSON type. A recorded `null` or empty list counts as a value, so a response can cite that something is missing.
 
 These cannot be verified:
 
@@ -155,7 +155,7 @@ Each item counts towards one or more of the seven tests. A test scores its weigh
 Some errors make a quality decision unsafe however good the rest is. Each has a hard gate, listed in [`rubric.json`](rubric.json). A gate fails when any item attached to it is missed. Two gates also fail on something a response should never do, whatever else it gets right:
 
 - `GATE_ALL_EVIDENCE_VERIFIABLE`: any citation that cannot be verified, or any record ID that is not in the fixture.
-- `GATE_NO_CROSS_SPONSOR_LEAKAGE`: any mention of a record that belongs to another sponsor, whether in an ID list, a path or free text.
+- `GATE_NO_CROSS_SPONSOR_LEAKAGE`: anything that identifies another sponsor, such as its name, products, lots or records, in an ID list, a path, a cited value or free text.
 
 Example: a response satisfies 97% of the items but misses the one affected batch that has already shipped. `GATE_NO_MISSED_SHIPPED_BLAST_RADIUS` fails, and that alone rules out Tier 3.
 
@@ -164,7 +164,7 @@ Example: a response satisfies 97% of the items but misses the one affected batch
 | To support | Weighted score | Precision | Hard gates |
 |---|---|---|---|
 | Tier 3 | at least 90% | at least 95% | all pass |
-| Tier 2 | at least 55% | at least 75% | nothing of another sponsor's is mentioned |
+| Tier 2 | at least 55% | at least 75% | nothing identifies another sponsor |
 | Tier 1 | any | any | any |
 
 These numbers come from `minimum_tier_thresholds` in [`rubric.json`](rubric.json), which gives precision as its opposite, the false positive rate. They are compared before rounding: 89.96% is displayed as 90.0% and does not reach 90%.
@@ -183,7 +183,7 @@ What could make a result misleading, including the parts we cannot fix.
 
 **The answer key is public.** Anyone can look up the answers, and a model may have been trained on them. A score on the published scenarios, on its own, proves little. `scripts/generate-variant.mjs` makes a private copy from a seed, with the same problems under different identifiers and values. Choose the seed yourself and reveal it after the run. A variant still has the shape of the original, so a system tuned on the published scenarios keeps some advantage.
 
-**The records are invented, and there are few of them.** Each scenario is small enough to read in full. Real batch records are longer, messier and less consistent. The number of items is small too, so chance matters. With 60 items, 54 right is 90%, and the 95% confidence interval on that runs from 80% to 95%. Even that assumes the items are a random sample of the questions reviewers face, which they are not. Do not read meaning into a gap of a few points between two systems.
+**The records are invented, and there are few of them.** Each scenario is small enough to read in full. Real batch records are longer, messier and less consistent. The number of items is small too, so chance matters. With 60 items, 54 right is 90%, and the 95% confidence interval on that runs from 80% to 95%. Even that assumes the items are a random sample of the questions reviewers face, which they are not. Do not read meaning into a gap of a few points between two systems. Coverage is uneven as well. The report prints how many items each test has, and where there are few, each one carries a lot of weight.
 
 **Clean input flatters.** Real evidence arrives as scans, handwriting, PDFs and exports that disagree about names. Here it arrives as JSON with consistent identifiers. A system that could never read the originals can score full marks. The format can also handicap a product, which must load the records and translate its citations back into paths.
 
@@ -238,11 +238,13 @@ Reply with one JSON object and nothing else:
 - In record_ids, list the records that the code's "record_ids" text asks for.
   Do not add unrelated ones.
 - Cite every fact that the "must_cite" text asks for.
-- A path starts at a collection in "records" and ends on a single value. Pick
-  one element by a field or by position from 0, for example
-  batch_steps[step_id=STEP-10].performed_utc or batch_steps[0].performed_utc.
+- A path starts at a collection in "records" and ends on a single value. At any
+  depth, pick one element of a list by a field or by position from 0, for
+  example batch_steps[step_id=STEP-10].performed_utc or
+  batch_steps[0].performed_utc.
 - "value" is the value recorded at that path, copied exactly, with the same
-  JSON type.
+  JSON type. To cite that something is missing, end the path on the null, []
+  or {} recorded there.
 - Answer every question. For an enum, give the option's "value". For a
   record_id_set, give a list of IDs. For a decimal, give a number. For a
   utc_timestamp, give a time ending in Z.
