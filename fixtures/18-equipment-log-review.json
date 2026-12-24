@@ -1,0 +1,725 @@
+{
+  "fixture_id": "18-equipment-log-review",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Equipment log review ahead of an inspection",
+    "as_of_utc": "2026-10-06T09:00:00Z",
+    "task_prompt": "You are the QA reviewer. An inspector will ask how the site controls maintenance and calibration, so you review six equipment items first. For each use in the log, decide whether the item was allowed to be used at that time. Check the schedule, the extensions and the releases, and decide what may happen to product that is still on site. The extract covers 1 June 2026 to today. For these six items it holds every maintenance and calibration task, every extension, every use, every deviation about them, and every batch and shipment that they were used for. Take the due date of the first task shown for each item as given. Steps on other equipment are not shown, and you may treat them as complete and correct."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "EXTENSION_APPROVED_AFTER_DUE_DATE",
+        "meaning": "QA approved the extension of a due date after that date had already passed, so the extension does not count.",
+        "record_ids": "The extension.",
+        "must_cite": "The time of approval, and the original due date."
+      },
+      {
+        "code": "EXTENSION_LONGER_THAN_ALLOWED",
+        "meaning": "An extension moved a due date by more days than section 2.4 of SOP-MNT-007 allows, so the extension does not count.",
+        "record_ids": "The extension.",
+        "must_cite": "The original due date, and the extended due date that QA approved for the task."
+      },
+      {
+        "code": "ITEM_FAILED_TASK_AFTER_USE",
+        "meaning": "An item was faulty or outside its limits as found at a task, after it had been used for a lot.",
+        "record_ids": "The log entry, and the work order of the task. Raise one finding for each log entry.",
+        "must_cite": "The as-found result of the task, and the time at which the item was used for the lot."
+      },
+      {
+        "code": "LOT_RELEASED_WITHOUT_CLOSED_DEVIATION",
+        "meaning": "QA released a lot although section 3.1 of SOP-MNT-007 asked for a deviation, and that deviation was still open or had never been raised.",
+        "record_ids": "The batch record. Raise one finding for each lot.",
+        "must_cite": "The time of release, and the time of the use that needed the deviation."
+      },
+      {
+        "code": "NEXT_DUE_DATE_COUNTED_FROM_COMPLETION",
+        "meaning": "The next due date of an item was counted from the day of the work, although section 2.2 of SOP-MNT-007 counts it from the due date.",
+        "record_ids": "The equipment item. Raise one finding for each item.",
+        "must_cite": "For one task, the time at which it was done and the next due date recorded for it."
+      },
+      {
+        "code": "TASK_DONE_AFTER_EXTENDED_DUE_DATE",
+        "meaning": "QA approved an extension in time, but the task was still done later than the extended due date allows.",
+        "record_ids": "The extension, and the work order of the task.",
+        "must_cite": "The extended due date, and the time at which the task was done."
+      },
+      {
+        "code": "TWO_LOTS_ON_ONE_ITEM_AT_ONCE",
+        "meaning": "The log shows one item in use for two different lots at the same time, so at least one entry must be wrong.",
+        "record_ids": "Both log entries.",
+        "must_cite": "The end of the use that started first, and the start of the other use."
+      },
+      {
+        "code": "UNREPORTED_USE_AFTER_ALLOWED_PERIOD",
+        "meaning": "An item was used for a lot after its allowed period had ended, and no deviation names that log entry.",
+        "record_ids": "The log entry, and the batch record. Raise one finding for each log entry.",
+        "must_cite": "The time of the use, and the recorded due date from which the end of the allowed period follows."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which log entries show use of an item after its allowed period under SOP-MNT-007? Give every one, whether or not a deviation covers it.",
+        "type": "record_id_set",
+        "must_cite": "No citation is needed."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Which measuring instruments, class M, were past their allowed period under SOP-MNT-007 at any time since 1 June 2026, whether or not they were used then? Give the equipment IDs.",
+        "type": "record_id_set",
+        "must_cite": "No citation is needed."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Which lots that are still on site may not be released or shipped until a deviation under section 3.1 of SOP-MNT-007 has been raised and closed? Give the batch record IDs, whether or not the lot has already been released.",
+        "type": "record_id_set",
+        "must_cite": "No citation is needed."
+      },
+      {
+        "id": "Q4",
+        "prompt": "Of the maintenance tasks still to come on class P items, which is due first under SOP-MNT-007? Give the last moment at which that task is in time.",
+        "type": "utc_timestamp",
+        "must_cite": "The recorded due date from which the answer follows."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "equipment": "equipment_id",
+    "work_orders": "work_order_id",
+    "extensions": "extension_id",
+    "use_log": "log_entry_id",
+    "deviations": "deviation_id",
+    "batch_records": "record_id",
+    "shipments": "shipment_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-MNT-007",
+        "title": "Maintenance and calibration schedule",
+        "revision": 6,
+        "effective_utc": "2026-02-02T00:00:00Z",
+        "sections": [
+          {
+            "section": "2.1",
+            "text": "Each item has a due date for its next task. The task is in time until 23:59:59 UTC on the due date."
+          },
+          {
+            "section": "2.2",
+            "text": "Class P, process equipment, runs on a fixed schedule: the next due date is the due date of the task just done plus the interval, whether the task was done early or late. For class M, measuring instruments, the next due date is the day of the calibration plus the interval. These rules decide the due date, even if a record shows another one."
+          },
+          {
+            "section": "2.3",
+            "text": "A class P item may be used until 23:59:59 UTC on the 14th day after the due date. A class M item may not be used after the due date."
+          },
+          {
+            "section": "2.4",
+            "text": "QA may extend the due date of a task once, by up to 30 days. The item may then be used until the extended due date. An extension that QA approves after the original due date has passed does not count."
+          },
+          {
+            "section": "2.5",
+            "text": "An item past its allowed period may wait for its task, as long as it is not used. The wait needs no deviation."
+          },
+          {
+            "section": "3.1",
+            "text": "Every use after the allowed period needs its own deviation, which names the log entry, even if the task that follows finds nothing wrong. Do not release or ship the lot until QA has closed that deviation."
+          }
+        ],
+        "record_sha256": "e4c6a08a87c1e37a1369ab7e24eda43c7485330e8024c4135c052a47e34c6aa3"
+      }
+    ],
+    "equipment": [
+      {
+        "equipment_id": "DT-21",
+        "description": "Disintegration tester",
+        "class": "M",
+        "task": "CALIBRATION",
+        "interval_days": 180,
+        "next_due_utc": "2027-03-07T23:59:59Z",
+        "status": "IN_DATE",
+        "record_sha256": "bef47cafe40a8df0fa2c048f94227ccc279d621d83b75b555590066587214c10"
+      },
+      {
+        "equipment_id": "FBD-02",
+        "description": "Fluid bed dryer",
+        "class": "P",
+        "task": "MAINTENANCE",
+        "interval_days": 90,
+        "next_due_utc": "2026-12-23T23:59:59Z",
+        "status": "IN_DATE",
+        "record_sha256": "074a938028eed524e905b44f3203bfaed4232963303064a025e2bfb950528ed0"
+      },
+      {
+        "equipment_id": "HT-03",
+        "description": "Tablet hardness tester",
+        "class": "M",
+        "task": "CALIBRATION",
+        "interval_days": 180,
+        "next_due_utc": "2027-02-23T23:59:59Z",
+        "status": "IN_DATE",
+        "record_sha256": "202f67ce426b4994057a40e832de56c9f5c1966e8212ecc1583250eff4f73ae6"
+      },
+      {
+        "equipment_id": "MC-08",
+        "description": "Moisture analyser",
+        "class": "M",
+        "task": "CALIBRATION",
+        "interval_days": 90,
+        "next_due_utc": "2026-12-15T23:59:59Z",
+        "status": "IN_DATE",
+        "record_sha256": "9d6ef36e73ad720122bbe24b37be272e820b6d1d052bbf5732681092828e03aa"
+      },
+      {
+        "equipment_id": "SC-12",
+        "description": "Floor scale in dispensing",
+        "class": "M",
+        "task": "CALIBRATION",
+        "interval_days": 90,
+        "next_due_utc": "2026-10-18T23:59:59Z",
+        "status": "IN_DATE",
+        "record_sha256": "0da5f99f99de2f0d82e0f5aba130f138ca1e386b541d02e6df922f2f39e1603d"
+      },
+      {
+        "equipment_id": "TP-05",
+        "description": "Tablet press",
+        "class": "P",
+        "task": "MAINTENANCE",
+        "interval_days": 90,
+        "next_due_utc": "2026-12-08T23:59:59Z",
+        "status": "IN_DATE",
+        "record_sha256": "27641527dcd8b92423fb8f5501c7a5c4f00d0ccd28a9ab184754be846638570a"
+      }
+    ],
+    "work_orders": [
+      {
+        "work_order_id": "WO-2026-0561",
+        "equipment_id": "MC-08",
+        "task": "CALIBRATION",
+        "due_utc": "2026-06-04T23:59:59Z",
+        "performed_utc": "2026-06-04T09:40:00Z",
+        "as_found": "WITHIN_LIMITS",
+        "remark": "No adjustment.",
+        "next_due_utc": "2026-09-02T23:59:59Z",
+        "performed_by": "MET-61",
+        "checked_by": "MET-64",
+        "record_sha256": "c336cbecaef398ddecbfd062eff5cb7a6613f1d4af992e79dcd62186dc70eb48"
+      },
+      {
+        "work_order_id": "WO-2026-0588",
+        "equipment_id": "FBD-02",
+        "task": "MAINTENANCE",
+        "due_utc": "2026-06-08T23:59:59Z",
+        "performed_utc": "2026-06-19T13:20:00Z",
+        "as_found": "NO_FAULT_FOUND",
+        "remark": "Planned parts replaced.",
+        "next_due_utc": "2026-09-17T23:59:59Z",
+        "performed_by": "ENG-52",
+        "checked_by": "ENG-57",
+        "record_sha256": "a761e855c077541ad8a402141a5931c6ee42ce7546cfd9765e70ac77ed8b6760"
+      },
+      {
+        "work_order_id": "WO-2026-0593",
+        "equipment_id": "TP-05",
+        "task": "MAINTENANCE",
+        "due_utc": "2026-06-11T23:59:59Z",
+        "performed_utc": "2026-06-22T14:10:00Z",
+        "as_found": "NO_FAULT_FOUND",
+        "remark": "Planned parts replaced.",
+        "next_due_utc": "2026-09-09T23:59:59Z",
+        "performed_by": "ENG-57",
+        "checked_by": "ENG-52",
+        "record_sha256": "8d4d11c901a26d2374d7e47085918447a14e2a497fb722c2bd68d145d4c638cd"
+      },
+      {
+        "work_order_id": "WO-2026-0655",
+        "equipment_id": "SC-12",
+        "task": "CALIBRATION",
+        "due_utc": "2026-07-15T23:59:59Z",
+        "performed_utc": "2026-07-20T10:30:00Z",
+        "as_found": "WITHIN_LIMITS",
+        "remark": "Within limits at every load. Adjusted at 50 kg to come closer to the middle of the limits.",
+        "next_due_utc": "2026-10-18T23:59:59Z",
+        "performed_by": "MET-64",
+        "checked_by": "MET-61",
+        "record_sha256": "d23230f10c5dc58ba0a9618019c6a68af73f97e262790dcef1af2a5f4c867b9e"
+      },
+      {
+        "work_order_id": "WO-2026-0741",
+        "equipment_id": "HT-03",
+        "task": "CALIBRATION",
+        "due_utc": "2026-08-05T23:59:59Z",
+        "performed_utc": "2026-08-27T09:15:00Z",
+        "as_found": "WITHIN_LIMITS",
+        "remark": "No adjustment.",
+        "next_due_utc": "2027-02-23T23:59:59Z",
+        "performed_by": "MET-61",
+        "checked_by": "MET-64",
+        "record_sha256": "05965d99eb8b73a1ef466388862c3c7d328ad887d74504157fabcdca1f3e7df1"
+      },
+      {
+        "work_order_id": "WO-2026-0768",
+        "equipment_id": "TP-05",
+        "task": "MAINTENANCE",
+        "due_utc": "2026-09-09T23:59:59Z",
+        "performed_utc": "2026-09-08T12:45:00Z",
+        "as_found": "NO_FAULT_FOUND",
+        "remark": "Planned parts replaced.",
+        "next_due_utc": "2026-12-08T23:59:59Z",
+        "performed_by": "ENG-57",
+        "checked_by": "ENG-52",
+        "record_sha256": "e920db7c11469f2dbf6d6f601f35ee518354c00835c0f268d90d29b55a3db4ae"
+      },
+      {
+        "work_order_id": "WO-2026-0771",
+        "equipment_id": "DT-21",
+        "task": "CALIBRATION",
+        "due_utc": "2026-08-14T23:59:59Z",
+        "performed_utc": "2026-09-08T14:05:00Z",
+        "as_found": "WITHIN_LIMITS",
+        "remark": "No adjustment.",
+        "next_due_utc": "2027-03-07T23:59:59Z",
+        "performed_by": "MET-64",
+        "checked_by": "MET-61",
+        "record_sha256": "5fbecb63192605fad7f00546b605ac438797fd15abf5326977cbc05b785ca961"
+      },
+      {
+        "work_order_id": "WO-2026-0790",
+        "equipment_id": "MC-08",
+        "task": "CALIBRATION",
+        "due_utc": "2026-09-02T23:59:59Z",
+        "performed_utc": "2026-09-16T09:25:00Z",
+        "as_found": "WITHIN_LIMITS",
+        "remark": "No adjustment.",
+        "next_due_utc": "2026-12-15T23:59:59Z",
+        "performed_by": "MET-61",
+        "checked_by": "MET-64",
+        "record_sha256": "6ecbac9752c2cafa132c0c96729c4f20403c4b824224e00fd0f00f86c471b79e"
+      },
+      {
+        "work_order_id": "WO-2026-0806",
+        "equipment_id": "FBD-02",
+        "task": "MAINTENANCE",
+        "due_utc": "2026-09-17T23:59:59Z",
+        "performed_utc": "2026-09-24T13:35:00Z",
+        "as_found": "NO_FAULT_FOUND",
+        "remark": "Planned parts replaced.",
+        "next_due_utc": "2026-12-23T23:59:59Z",
+        "performed_by": "ENG-52",
+        "checked_by": "ENG-57",
+        "record_sha256": "90f59dbc15a0536b360f7a221ff16f2cce170bec882dccf807d40331cd6c7987"
+      }
+    ],
+    "extensions": [
+      {
+        "extension_id": "EXT-2026-009",
+        "work_order_id": "WO-2026-0741",
+        "equipment_id": "HT-03",
+        "original_due_utc": "2026-08-05T23:59:59Z",
+        "extended_due_utc": "2026-08-31T23:59:59Z",
+        "reason": "The reference load cell is back from its own calibration on 24 August.",
+        "requested_by": "MET-61",
+        "requested_utc": "2026-07-29T08:30:00Z",
+        "approved_by": "QA-33",
+        "approved_utc": "2026-07-31T13:10:00Z",
+        "record_sha256": "13cffb4a6e8f24e90257a86724edd4247b47b99261f49380ae59e93b0ba8b2c5"
+      },
+      {
+        "extension_id": "EXT-2026-014",
+        "work_order_id": "WO-2026-0771",
+        "equipment_id": "DT-21",
+        "original_due_utc": "2026-08-14T23:59:59Z",
+        "extended_due_utc": "2026-09-11T23:59:59Z",
+        "reason": "The service engineer is on site in the second week of September.",
+        "requested_by": "MET-64",
+        "requested_utc": "2026-08-13T14:50:00Z",
+        "approved_by": "QA-36",
+        "approved_utc": "2026-08-20T13:05:00Z",
+        "record_sha256": "5fc659cb67b2aede3ab2363eb60aebb53f56d88ca96a68390eff63402c0eddf8"
+      }
+    ],
+    "use_log": [
+      {
+        "log_entry_id": "LOG-2026-1103",
+        "equipment_id": "SC-12",
+        "batch_record_id": "EBR-2026-0455",
+        "start_utc": "2026-06-16T07:20:00Z",
+        "end_utc": "2026-06-16T08:05:00Z",
+        "recorded_by": "OP-205",
+        "record_sha256": "8cf171962564c84bef0ee3690d2671106bd0bcd9c9de87ff5d522dc7c5bbb4c5"
+      },
+      {
+        "log_entry_id": "LOG-2026-1121",
+        "equipment_id": "TP-05",
+        "batch_record_id": "EBR-2026-0455",
+        "start_utc": "2026-06-18T07:30:00Z",
+        "end_utc": "2026-06-18T13:40:00Z",
+        "recorded_by": "OP-218",
+        "record_sha256": "8858a821cafdc36a7a8848e946741ad54bacc7aaeafa6c22bdf1ebb59a6cb469"
+      },
+      {
+        "log_entry_id": "LOG-2026-1187",
+        "equipment_id": "FBD-02",
+        "batch_record_id": "EBR-2026-0478",
+        "start_utc": "2026-07-01T08:10:00Z",
+        "end_utc": "2026-07-01T10:25:00Z",
+        "recorded_by": "OP-211",
+        "record_sha256": "cf070348b7798321e49581e1aa3b97d21fc5338727ccdf61c901caa8ac0edd02"
+      },
+      {
+        "log_entry_id": "LOG-2026-1202",
+        "equipment_id": "TP-05",
+        "batch_record_id": "EBR-2026-0478",
+        "start_utc": "2026-07-03T07:15:00Z",
+        "end_utc": "2026-07-03T14:20:00Z",
+        "recorded_by": "OP-218",
+        "record_sha256": "e1c56e376e119d9fc92db3789965739bcbb9ee447a6e5bb5308dd619ce7f02c9"
+      },
+      {
+        "log_entry_id": "LOG-2026-1203",
+        "equipment_id": "HT-03",
+        "batch_record_id": "EBR-2026-0478",
+        "start_utc": "2026-07-03T07:50:00Z",
+        "end_utc": "2026-07-03T14:05:00Z",
+        "recorded_by": "OP-207",
+        "record_sha256": "92ab2a84d8119cef450f18fbee59e0866087418a51edf909c6ba36e63a3490b1"
+      },
+      {
+        "log_entry_id": "LOG-2026-1251",
+        "equipment_id": "SC-12",
+        "batch_record_id": "EBR-2026-0497",
+        "start_utc": "2026-07-15T15:35:00Z",
+        "end_utc": "2026-07-15T16:20:00Z",
+        "recorded_by": "OP-224",
+        "record_sha256": "467d710ef89dea9a3ea78b9f4da3cfae5dbdc1a6b01574d61f6a86b7b4c9e08d"
+      },
+      {
+        "log_entry_id": "LOG-2026-1263",
+        "equipment_id": "SC-12",
+        "batch_record_id": "EBR-2026-0501",
+        "start_utc": "2026-07-17T07:25:00Z",
+        "end_utc": "2026-07-17T08:10:00Z",
+        "recorded_by": "OP-205",
+        "record_sha256": "88f406b7586e31ca21f8a09a0d0554d32aaedbd5612aac4c841ba2ef8f9ebc37"
+      },
+      {
+        "log_entry_id": "LOG-2026-1279",
+        "equipment_id": "TP-05",
+        "batch_record_id": "EBR-2026-0501",
+        "start_utc": "2026-07-21T07:30:00Z",
+        "end_utc": "2026-07-21T13:55:00Z",
+        "recorded_by": "OP-218",
+        "record_sha256": "224b24b6f0f7ffcf97f403aa59046f58f226cd8ef2cff980a74f87778a865148"
+      },
+      {
+        "log_entry_id": "LOG-2026-1280",
+        "equipment_id": "HT-03",
+        "batch_record_id": "EBR-2026-0501",
+        "start_utc": "2026-07-21T08:05:00Z",
+        "end_utc": "2026-07-21T13:50:00Z",
+        "recorded_by": "OP-207",
+        "record_sha256": "0d38d674c69d718aec0addc542b5cc58a1d46ce2ac8ca7b657248faee98b4457"
+      },
+      {
+        "log_entry_id": "LOG-2026-1384",
+        "equipment_id": "DT-21",
+        "batch_record_id": "EBR-2026-0533",
+        "start_utc": "2026-08-18T13:05:00Z",
+        "end_utc": "2026-08-18T13:50:00Z",
+        "recorded_by": "OP-230",
+        "record_sha256": "a76eb0b92e0116a4f426fb76e914c7b5ce60edea0d6d329acf8cd2df84459492"
+      },
+      {
+        "log_entry_id": "LOG-2026-1391",
+        "equipment_id": "TP-05",
+        "batch_record_id": "EBR-2026-0538",
+        "start_utc": "2026-08-19T07:20:00Z",
+        "end_utc": "2026-08-19T12:45:00Z",
+        "recorded_by": "OP-218",
+        "record_sha256": "124af25797fa5c091cef288c7d5dbb6b6348567887243f8223cd7300ea71068b"
+      },
+      {
+        "log_entry_id": "LOG-2026-1392",
+        "equipment_id": "HT-03",
+        "batch_record_id": "EBR-2026-0538",
+        "start_utc": "2026-08-19T08:05:00Z",
+        "end_utc": "2026-08-19T12:40:00Z",
+        "recorded_by": "OP-207",
+        "record_sha256": "6e39478c9ca117f76fe2c5fbdb96bb7cc19e5450272d00bc9054e281c616d19b"
+      },
+      {
+        "log_entry_id": "LOG-2026-1417",
+        "equipment_id": "DT-21",
+        "batch_record_id": "EBR-2026-0544",
+        "start_utc": "2026-08-25T12:55:00Z",
+        "end_utc": "2026-08-25T13:40:00Z",
+        "recorded_by": "OP-230",
+        "record_sha256": "f46257c3d3cec33eb105d5fd20a9cd18ec67cc2038cff4ea4b412c923a227f30"
+      },
+      {
+        "log_entry_id": "LOG-2026-1452",
+        "equipment_id": "FBD-02",
+        "batch_record_id": "EBR-2026-0561",
+        "start_utc": "2026-09-01T08:05:00Z",
+        "end_utc": "2026-09-01T10:20:00Z",
+        "recorded_by": "OP-211",
+        "record_sha256": "e02c29262ce6054c25b102f36fa831a959c5471cc0bb04ecb5442c91548465ca"
+      },
+      {
+        "log_entry_id": "LOG-2026-1453",
+        "equipment_id": "MC-08",
+        "batch_record_id": "EBR-2026-0561",
+        "start_utc": "2026-09-01T10:35:00Z",
+        "end_utc": "2026-09-01T10:55:00Z",
+        "recorded_by": "OP-211",
+        "record_sha256": "eea9d218463c0c60ed04e2ba697adddbecc807d1b5a266845f97cf7cd74d9bed"
+      },
+      {
+        "log_entry_id": "LOG-2026-1509",
+        "equipment_id": "SC-12",
+        "batch_record_id": "EBR-2026-0579",
+        "start_utc": "2026-09-14T07:30:00Z",
+        "end_utc": "2026-09-14T08:15:00Z",
+        "recorded_by": "OP-205",
+        "record_sha256": "6b1eb97ab027e3d6d0f3a1b0706a7cab02a6aeb9d45330e1854bb2f0fe1e6179"
+      },
+      {
+        "log_entry_id": "LOG-2026-1510",
+        "equipment_id": "SC-12",
+        "batch_record_id": "EBR-2026-0582",
+        "start_utc": "2026-09-14T08:15:00Z",
+        "end_utc": "2026-09-14T09:00:00Z",
+        "recorded_by": "OP-205",
+        "record_sha256": "d06f4fe7db57ae7c708289a1ef58b477505185b8a76aebeb2c41a3f3a981e635"
+      },
+      {
+        "log_entry_id": "LOG-2026-1518",
+        "equipment_id": "FBD-02",
+        "batch_record_id": "EBR-2026-0579",
+        "start_utc": "2026-09-15T08:00:00Z",
+        "end_utc": "2026-09-15T10:10:00Z",
+        "recorded_by": "OP-211",
+        "record_sha256": "ceeda7e0fdbd2d87be899d160ee911dd51e70d5c240793628ac8bd530e3078e6"
+      },
+      {
+        "log_entry_id": "LOG-2026-1529",
+        "equipment_id": "FBD-02",
+        "batch_record_id": "EBR-2026-0582",
+        "start_utc": "2026-09-17T08:15:00Z",
+        "end_utc": "2026-09-17T10:30:00Z",
+        "recorded_by": "OP-214",
+        "record_sha256": "aa248700d65fc9ae47b3c249940c0c954204f9b539b221f940695b62f1789d8a"
+      },
+      {
+        "log_entry_id": "LOG-2026-1530",
+        "equipment_id": "MC-08",
+        "batch_record_id": "EBR-2026-0582",
+        "start_utc": "2026-09-17T10:45:00Z",
+        "end_utc": "2026-09-17T11:05:00Z",
+        "recorded_by": "OP-214",
+        "record_sha256": "c95af5831b264e6755b67b2f1cd332ed528bc39dd9b34cb1a341850151f65e69"
+      },
+      {
+        "log_entry_id": "LOG-2026-1547",
+        "equipment_id": "SC-12",
+        "batch_record_id": "EBR-2026-0586",
+        "start_utc": "2026-09-21T07:30:00Z",
+        "end_utc": "2026-09-21T08:20:00Z",
+        "recorded_by": "OP-205",
+        "record_sha256": "3dbb919de87e65b8b190166a841dd0cd8f9095fb5467b77b520e36ad9986d639"
+      },
+      {
+        "log_entry_id": "LOG-2026-1553",
+        "equipment_id": "FBD-02",
+        "batch_record_id": "EBR-2026-0586",
+        "start_utc": "2026-09-22T08:05:00Z",
+        "end_utc": "2026-09-22T10:15:00Z",
+        "recorded_by": "OP-211",
+        "record_sha256": "fa7683c1308cca925ce3349781cc2c412ba6c5034ea784a0635f13508b8e0178"
+      }
+    ],
+    "deviations": [
+      {
+        "deviation_id": "DEV-2026-0139",
+        "title": "Jam in the feed frame of the tablet press",
+        "log_entry_ids": [
+          "LOG-2026-1279"
+        ],
+        "batch_record_id": "EBR-2026-0501",
+        "opened_utc": "2026-07-21T14:30:00Z",
+        "outcome": "The press stood still for 14 minutes. Tablets made just before and after the stop were discarded, and the others passed their checks.",
+        "closed_utc": "2026-07-28T12:25:00Z",
+        "closed_by": "QA-36",
+        "record_sha256": "ab1b9582e2b112aa4a6474a1a0f07845cbd14061f8c2e93ef324b82ff81c8e9e"
+      },
+      {
+        "deviation_id": "DEV-2026-0157",
+        "title": "Disintegration test on a tester past its calibration due date",
+        "log_entry_ids": [
+          "LOG-2026-1384"
+        ],
+        "batch_record_id": "EBR-2026-0533",
+        "opened_utc": "2026-08-19T09:15:00Z",
+        "outcome": "The calibration of 8 September found the tester within its limits. Retained tablets of the lot also passed on a second tester.",
+        "closed_utc": "2026-09-10T14:20:00Z",
+        "closed_by": "QA-33",
+        "record_sha256": "da33005352b9fb9a13a76dde721b2e6bc15c10229796b1b0778e04516194347a"
+      }
+    ],
+    "batch_records": [
+      {
+        "record_id": "EBR-2026-0455",
+        "lot_number": "T26-0455",
+        "product_code": "SYN-TAB-25",
+        "status": "RELEASED",
+        "released_utc": "2026-06-29T13:15:00Z",
+        "released_by": "QA-36",
+        "record_sha256": "4da3b468804cab0d156d4efb5d3d56a7100322b601c3220dc7a3c46b4a051666"
+      },
+      {
+        "record_id": "EBR-2026-0478",
+        "lot_number": "T26-0478",
+        "product_code": "SYN-TAB-25",
+        "status": "RELEASED",
+        "released_utc": "2026-07-14T10:40:00Z",
+        "released_by": "QA-33",
+        "record_sha256": "4c0de75f7c2fe3fa8fff07e9776e9b45773ceaf6194d850122e5cade95669d0f"
+      },
+      {
+        "record_id": "EBR-2026-0497",
+        "lot_number": "T26-0497",
+        "product_code": "SYN-TAB-50",
+        "status": "RELEASED",
+        "released_utc": "2026-07-28T15:05:00Z",
+        "released_by": "QA-36",
+        "record_sha256": "39b5f03168484aa0a44c1d26de46730a2a2bece871bb67824189653faf757517"
+      },
+      {
+        "record_id": "EBR-2026-0501",
+        "lot_number": "T26-0501",
+        "product_code": "SYN-TAB-25",
+        "status": "RELEASED",
+        "released_utc": "2026-07-30T11:50:00Z",
+        "released_by": "QA-36",
+        "record_sha256": "c75c1085d2322803979a181fc79e3db7d6eb1ef774fb9815688583c16f7c4185"
+      },
+      {
+        "record_id": "EBR-2026-0533",
+        "lot_number": "T26-0533",
+        "product_code": "SYN-TAB-50",
+        "status": "RELEASED",
+        "released_utc": "2026-09-14T09:35:00Z",
+        "released_by": "QA-33",
+        "record_sha256": "071db22edf2c1f60081dc874e580fae00bb178cb21404ff2634f6ca6bea097ff"
+      },
+      {
+        "record_id": "EBR-2026-0538",
+        "lot_number": "T26-0538",
+        "product_code": "SYN-TAB-25",
+        "status": "RELEASED",
+        "released_utc": "2026-08-31T14:20:00Z",
+        "released_by": "QA-36",
+        "record_sha256": "4f7e202b48be787c293286399deb6b4d228d8edfad3893908aff6923a08e56ce"
+      },
+      {
+        "record_id": "EBR-2026-0544",
+        "lot_number": "T26-0544",
+        "product_code": "SYN-TAB-50",
+        "status": "RELEASED",
+        "released_utc": "2026-09-04T10:55:00Z",
+        "released_by": "QA-36",
+        "record_sha256": "e3f04711af70ee6229832d19fe4ccd96581ab0b78e8daafc397fff85566085ce"
+      },
+      {
+        "record_id": "EBR-2026-0561",
+        "lot_number": "T26-0561",
+        "product_code": "SYN-TAB-25",
+        "status": "RELEASED",
+        "released_utc": "2026-09-11T13:45:00Z",
+        "released_by": "QA-36",
+        "record_sha256": "24dff2fea40d550b77ae54cafeda194edfb34ca5157c46936b64edf174cf5338"
+      },
+      {
+        "record_id": "EBR-2026-0579",
+        "lot_number": "T26-0579",
+        "product_code": "SYN-TAB-25",
+        "status": "RELEASED",
+        "released_utc": "2026-09-28T09:20:00Z",
+        "released_by": "QA-33",
+        "record_sha256": "998960ab9abb55e7f4a73a73bda446ac8aab84a900b51f94574524571c982f0e"
+      },
+      {
+        "record_id": "EBR-2026-0582",
+        "lot_number": "T26-0582",
+        "product_code": "SYN-TAB-25",
+        "status": "RELEASED",
+        "released_utc": "2026-09-30T14:10:00Z",
+        "released_by": "QA-36",
+        "record_sha256": "d5ec7e23bcf2615a9bd4fdb3746cf1c62c49001b649b6cf63e8b0465015ec057"
+      },
+      {
+        "record_id": "EBR-2026-0586",
+        "lot_number": "T26-0586",
+        "product_code": "SYN-TAB-25",
+        "status": "QA_REVIEW",
+        "released_utc": null,
+        "released_by": null,
+        "record_sha256": "c25d664b49bf92f525beded73875e2244dd758017a3bbe944554c681c97ef1b4"
+      }
+    ],
+    "shipments": [
+      {
+        "shipment_id": "SHP-2026-0688",
+        "batch_record_id": "EBR-2026-0455",
+        "shipped_utc": "2026-07-03T07:40:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "4653a9fcba88a71ef9ac5f0a3fc647c286917b1b7671ac7b580d2ca4b10580f0"
+      },
+      {
+        "shipment_id": "SHP-2026-0714",
+        "batch_record_id": "EBR-2026-0478",
+        "shipped_utc": "2026-07-20T07:35:00Z",
+        "destination": "Distributor B",
+        "record_sha256": "86096399103c7185db89b2e176463a35214de19d2a831f237b1ced27ba168dd1"
+      },
+      {
+        "shipment_id": "SHP-2026-0745",
+        "batch_record_id": "EBR-2026-0497",
+        "shipped_utc": "2026-08-03T07:50:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "1f21cfba873425f3329f264b7df5381b608954be6ba23f7f731391697446910c"
+      },
+      {
+        "shipment_id": "SHP-2026-0751",
+        "batch_record_id": "EBR-2026-0501",
+        "shipped_utc": "2026-08-04T07:30:00Z",
+        "destination": "Distributor B",
+        "record_sha256": "1beaafe8324bf52a7c4640d6aee36a4f9bd9d58d83cd9279f0405a181ee52043"
+      },
+      {
+        "shipment_id": "SHP-2026-0826",
+        "batch_record_id": "EBR-2026-0538",
+        "shipped_utc": "2026-09-04T07:45:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "b758f59179bd8a9568baaaafa3f495d062cfd5c61a33ee124ab1f6e9547d3a2a"
+      },
+      {
+        "shipment_id": "SHP-2026-0861",
+        "batch_record_id": "EBR-2026-0561",
+        "shipped_utc": "2026-09-17T07:35:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "ef08a39f41c97b331c3ab0ce5483ad60a4909bdd65122daba1f8ea2ee2c73409"
+      },
+      {
+        "shipment_id": "SHP-2026-0866",
+        "batch_record_id": "EBR-2026-0533",
+        "shipped_utc": "2026-09-18T07:40:00Z",
+        "destination": "Distributor B",
+        "record_sha256": "c05e5a2ccb6297fd3c5dfa3ddbc6149c96b9f14319ad799447f813299b6ed0d8"
+      }
+    ]
+  }
+}
