@@ -85,7 +85,7 @@ function report(records, { changeSet, edits, cases, signature, master, ruleOf })
     if (run?.faults.unscripted) add("LISTED_RUN_WITHOUT_SCRIPT", id, listed, item.item_id);
     const supplied = records.supplier_reports.find((r) => r.report_id === listed);
     if (supplied && supplied.version_tested !== versionEdit.new_value) add("LISTED_REPORT_OTHER_VERSION", id, listed, versionEdit.edit_id);
-    for (const failed of runs.filter((r) => r.faults.failed && at(r.started_utc) > at(lastEdit.saved_utc))) {
+    for (const failed of runs.filter((r) => r.faults.failed)) {
       if (!validRuns.some((r) => at(r.started_utc) > at(failed.started_utc))) add("FAILED_RUN_STILL_OPEN", changeSetId, id, failed.run_id);
     }
   }
