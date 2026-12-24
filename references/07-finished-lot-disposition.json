@@ -64,7 +64,7 @@
             "value": "P-2207"
           }
         ],
-        "summary": "The dissolution result was tested under account LA-031 and reviewed under account LA-112. Both accounts belong to P-2207, so nobody else reviewed it."
+        "summary": "The dissolution result was tested under account LA-031 and reviewed under account LA-112. Both accounts belong to P-2207, so nobody else reviewed it. Initials would count as well as a signature, but only those of a second person."
       },
       {
         "code": "REQUIRED_TEST_NOT_REPORTED",

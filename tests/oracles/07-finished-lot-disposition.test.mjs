@@ -179,11 +179,16 @@ test("quantities, sequence and second-person checks are otherwise clean", () => 
     assert.ok(own.every((utc) => at(utc) < at(lot.qa_record_review.completed_utc)), lot.lot_id);
   }
   const results = index(records.test_results, "result_id");
+  const accounts = index(records.lims_accounts, "account_id");
+  const holder = (account) => accounts.get(account).person_id;
   for (const r of results.values()) assert.ok(at(r.tested_utc) < at(r.reviewed_utc), r.result_id);
   for (const i of records.laboratory_investigations) {
     const original = results.get(i.result_id);
     const sequence = [original.reviewed_utc, i.opened_utc, i.repeat_authorised_utc, ...i.repeat_result_ids.map((id) => results.get(id).tested_utc), i.closed_utc];
     assert.deepEqual(sequence, [...sequence].sort((a, b) => at(a) - at(b)), i.investigation_id);
+    // Whoever made the first test neither repeats it nor reviews the repeat.
+    for (const { result_id, tested_by, reviewed_by } of i.repeat_result_ids.map((id) => results.get(id)))
+      assert.ok(![tested_by, reviewed_by].some((account) => holder(account) === holder(original.tested_by)), result_id);
   }
 });
 
