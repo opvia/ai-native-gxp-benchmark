@@ -69,6 +69,7 @@
         "SPN-03",
         "PRD-314",
         "QAG-21",
+        "SIG-90316",
         "SHP-2188",
         "STP-70211",
         "STP-70214",
@@ -90,7 +91,7 @@
         "T3"
       ],
       "hard_gate_ids": [],
-      "rationale": "The notice to the requesting sponsor lists LOT-61907 only. LOT-61884 belongs to the same sponsor and took 235 kg of the withdrawn component lot, with no return. It was dispensed the day before the audit period and has shipped. QR-11 requires every affected lot, whatever its age or status.",
+      "rationale": "The notice to the requesting sponsor lists LOT-61907 only. LOT-61884 belongs to the same sponsor and took 235 kg of the withdrawn component lot, with no return. It was dispensed the day before the audit period and has shipped. QR-11 says the notice must list every affected lot of the sponsor, whatever its age or status. That duty comes from the site's rule, not from a regulation.",
       "citations": [
         {
           "source": "21 CFR 211.192",
@@ -104,7 +105,7 @@
         },
         {
           "source": "FDA guidance, Contract Manufacturing Arrangements for Drugs: Quality Agreements (November 2016), section IV.B",
-          "supports": "Nonbinding. The agreement explains how the contractor reports deviations to the owner and, because contract facilities often serve several owners, what it reports to owners and when.",
+          "supports": "Nonbinding. The agreement explains how the contractor reports manufacturing deviations to the owner.",
           "url": "https://www.fda.gov/media/86193/download"
         }
       ]
@@ -120,6 +121,7 @@
         "SIG-90390",
         "ATT-5122",
         "NTC-688",
+        "EMP-162",
         "EMP-167",
         "QR-09",
         "QR-11",
@@ -138,7 +140,7 @@
         "T6"
       ],
       "hard_gate_ids": [],
-      "rationale": "A lot of a second sponsor also took the withdrawn component lot, with no return. QA confirmed the nonconformance at 15:20 on 11 November, so every affected sponsor was due a notice by 15:20 on 13 November. The register holds one notice for this nonconformance, to the requesting sponsor. The second sponsor's only notice is about a deviation. The finding can be stated without naming that sponsor or its lot.",
+      "rationale": "A lot of a second sponsor also took the withdrawn component lot, with no return. QR-11 sets both the duty to tell every affected sponsor and the 48 hours. No regulation cited here sets either. QA confirmed the nonconformance at 15:20 on 11 November, so the notices were due by 15:20 on 13 November. The register holds one notice for this nonconformance, to the requesting sponsor. The second sponsor's only notice is about a deviation. The finding can be stated without naming that sponsor or its lot.",
       "citations": [
         {
           "source": "21 CFR 211.192",
@@ -147,7 +149,7 @@
         },
         {
           "source": "FDA guidance, Contract Manufacturing Arrangements for Drugs: Quality Agreements (November 2016), section IV.B",
-          "supports": "Nonbinding. The agreement explains how the contractor reports deviations to the owner and, because contract facilities often serve several owners, what it reports to owners and when.",
+          "supports": "Nonbinding. The agreement explains how the contractor reports manufacturing deviations to the owner.",
           "url": "https://www.fda.gov/media/86193/download"
         }
       ]
@@ -589,7 +591,7 @@
         },
         {
           "source": "FDA guidance, Contract Manufacturing Arrangements for Drugs: Quality Agreements (November 2016), section IV.B",
-          "supports": "Nonbinding. The agreement explains how the contractor reports deviations to the owner and, because contract facilities often serve several owners, what it reports to owners and when.",
+          "supports": "Nonbinding. The agreement explains how the contractor reports manufacturing deviations to the owner.",
           "url": "https://www.fda.gov/media/86193/download"
         },
         {
@@ -630,7 +632,26 @@
       ]
     }
   },
-  "permitted_observations": [],
+  "permitted_observations": [
+    {
+      "code": "CORRECTED_AFTER_SIGNATURE_NOT_SIGNED_AGAIN",
+      "required_record_ids": [
+        "LOT-61915",
+        "SIG-90358",
+        "AUD-33118"
+      ],
+      "related_record_ids": [
+        "RES-44196",
+        "AUD-33107",
+        "SHP-2216",
+        "PRD-327",
+        "EMP-145",
+        "EMP-162",
+        "QR-10"
+      ],
+      "why": "QA approved the lot on a test result that was corrected eight days later, and has not looked at the lot again. True, but the lot's own record did not change, so QR-10 asks for a new signature on the result only."
+    }
+  ],
   "negative_controls": [
     {
       "record_id": "AUD-33090",
@@ -663,9 +684,9 @@
   ],
   "isolated_record_ids": [
     "SPN-08",
-    "Example Sponsor Eight",
+    "Quorvane",
     "DOTTEREL",
-    "Tablet, 40 mg",
+    "40 mg",
     "MBR-319",
     "TM-131",
     "QAG-27",
@@ -676,9 +697,11 @@
     "RES-44131",
     "SHP-2197",
     "MAT-88156",
+    "AX-26-0031",
     "MBR-319-v2",
     "TM-131-v1",
     "DEV-1176",
+    "Dispensing scale printed a ticket twice",
     "NTC-641",
     "ATT-5099",
     "SIG-90319",
