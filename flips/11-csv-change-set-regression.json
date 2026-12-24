@@ -102,13 +102,7 @@
         "answers": {
           "Q2": {
             "value": { "add": ["SR-01"] },
-            "required_evidence": [
-              ["test_runs[run_id=RUN-41].started_utc"],
-              ["test_runs[run_id=RUN-44].started_utc"],
-              ["test_runs[run_id=RUN-45].started_utc"],
-              ["supplier_reports[report_id=SR-01].version_tested"],
-              ["supplier_reports[report_id=SR-02].version_tested"]
-            ],
+            "required_evidence": { "add": [["supplier_reports[report_id=SR-01].version_tested"]] },
             "rationale": "RUN-41 and RUN-44 passed after the last edit that reaches their items. RUN-44 follows a failed run with a recorded cause and no change to the system. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-01 and SR-02 cover versions 4.3.0 and 2.7.1, the versions promoted, and the site does not have to repeat a supplier's test. RUN-42 does not meet section 3.3(a), RUN-43 failed and the runs from March are older than the edits."
           },
           "Q3": {
@@ -127,11 +121,7 @@
           },
           "Q4": {
             "value": { "remove": ["B-1111"] },
-            "required_evidence": [
-              ["change_sets[change_set_id=CS-2611].promoted_utc"],
-              ["batches[batch_id=B-1108].order_started_utc"],
-              ["batches[batch_id=B-1110].order_started_utc"]
-            ],
+            "required_evidence": { "remove": [["batches[batch_id=B-1111].order_started_utc"]] },
             "rationale": "Both started after the promotion and used the container label, which has no valid evidence. The blend yield step adds no other batch. B-1108 has already shipped. B-1111 has weighed on the new version of the scale interface module, but the supplier report covers that version, and it has printed no label yet. B-1107 dispensed after the promotion but started before it, so it kept the old configuration. B-1109 and B-1112 never used the label."
           }
         },
@@ -184,11 +174,7 @@
         "answers": {
           "Q2": {
             "value": { "remove": ["RUN-44"] },
-            "required_evidence": [
-              ["test_runs[run_id=RUN-41].started_utc"],
-              ["test_runs[run_id=RUN-45].started_utc"],
-              ["supplier_reports[report_id=SR-02].version_tested"]
-            ],
+            "required_evidence": { "remove": [["test_runs[run_id=RUN-44].started_utc"]] },
             "rationale": "RUN-41 passed after the last edit that reaches its item. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-02 covers version 2.7.1, the version promoted. RUN-44 passed, but the cause of the failure before it is not recorded. RUN-42 does not meet section 3.3(a), SR-01 covers another version, RUN-43 failed and the runs from March are older than the edits."
           },
           "Q3": {
@@ -215,13 +201,7 @@
           },
           "Q4": {
             "value": { "add": ["B-1109"] },
-            "required_evidence": [
-              ["change_sets[change_set_id=CS-2611].promoted_utc"],
-              ["batches[batch_id=B-1108].order_started_utc"],
-              ["batches[batch_id=B-1109].order_started_utc"],
-              ["batches[batch_id=B-1110].order_started_utc"],
-              ["batches[batch_id=B-1111].order_started_utc"]
-            ],
+            "required_evidence": { "add": [["batches[batch_id=B-1109].order_started_utc"]] },
             "rationale": "These four started after the promotion. B-1108, B-1110 and B-1111 used the scale interface module, whose new version has no evidence. B-1108 and B-1109 used the batch record printout, whose only passing run does not count. B-1108 and B-1109 have already shipped. B-1107 dispensed after the promotion but started before it, so it kept the old configuration. B-1112 has used only the home screen, which RUN-45 covers."
           }
         },
@@ -277,12 +257,6 @@
       "key": {
         "answers": {
           "Q2": {
-            "required_evidence": [
-              ["test_runs[run_id=RUN-41].started_utc"],
-              ["test_runs[run_id=RUN-45].started_utc"],
-              ["supplier_reports[report_id=SR-01].version_tested"],
-              ["supplier_reports[report_id=SR-02].version_tested"]
-            ],
             "rationale": "RUN-41 passed after the last edit that reaches its item. RUN-45 needs no script, because the home screen is rated NOT_HIGH, and the person who saved the edit may test it. SR-01 and SR-02 cover versions 4.3.0 and 2.7.1, the versions promoted, and the site does not have to repeat a supplier's test. RUN-44 passed, but the cause of the failure before it is not recorded. RUN-42 does not meet section 3.3(a), RUN-43 failed and the runs from March are older than the edits."
           },
           "Q3": {
@@ -304,12 +278,6 @@
             ]
           },
           "Q4": {
-            "required_evidence": [
-              ["change_sets[change_set_id=CS-2611].promoted_utc"],
-              ["batches[batch_id=B-1108].order_started_utc"],
-              ["batches[batch_id=B-1109].order_started_utc"],
-              ["batches[batch_id=B-1110].order_started_utc"]
-            ],
             "rationale": "These three started after the promotion. B-1108 and B-1110 used the container label, and B-1108 and B-1109 the batch record printout. Neither item has valid evidence. The blend yield step adds no other batch. B-1108 and B-1109 have already shipped. B-1111 has weighed on the new version of the scale interface module, but the supplier report covers that version, and it has printed nothing yet. B-1107 dispensed after the promotion but started before it, so it kept the old configuration. B-1112 has used only the home screen, which RUN-45 covers."
           }
         }
