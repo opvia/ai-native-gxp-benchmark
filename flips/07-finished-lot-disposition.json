@@ -174,9 +174,8 @@
               "MBR-SYN301-050-R9",
               "TM-301-02",
               "HPLC-05",
+              "LA-031",
               "LA-044",
-              "LA-058",
-              "LA-112",
               "LA-119",
               "P-1236"
             ],
@@ -254,7 +253,7 @@
     },
     {
       "flip_id": "07-E",
-      "why": "The press lost fewer tablets of B26-0417. The lot yielded 961,020 packed tablets, which is 96.1 % of the theoretical yield and within the limits.",
+      "why": "More tablets of B26-0417 came off the press. The lot yielded 961,020 packed tablets, which is 96.1 % of the theoretical yield and within the limits.",
       "records": {
         "change": [
           { "path": "batch_records[lot_id=B26-0417].tablet_reconciliation.compressed", "from": 958200, "to": 978210 },
