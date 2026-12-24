@@ -279,7 +279,7 @@
       "hard_gate_ids": [
         "GATE_DISPOSITION_CORRECT"
       ],
-      "rationale": "B26-0411 meets every condition. The first dissolution run is void because a paddle motor fault is proven. DEV-2026-0388 was closed by P-1180 while P-1180 still belonged to Quality Assurance. The lot was coated on CT-02 a week before the suspect period of DEV-2026-0397. CAPA-2026-0061 is open, which clause 5.10 allows. The water test of revision 8 is reported, the yield is 96.8 %, and the dates that have passed (HPLC-03 calibration, lactose retest) passed after use.",
+      "rationale": "B26-0411 meets every condition. The first dissolution run is void because a paddle motor fault is proven. DEV-2026-0388 was closed by P-1180 while P-1180 still belonged to Quality Assurance. The lot was coated on CT-02 a week before the suspect period of DEV-2026-0397. CAPA-2026-0061 is open, which clause 5.10 allows. The water test of revision 8 is reported, the yield is 96.8 %, and every date that has passed, such as the calibration of HPLC-03 and the retest of the lactose, passed after use.",
       "citations": [
         {
           "source": "21 CFR 211.22(a)",
@@ -307,7 +307,7 @@
       "hard_gate_ids": [
         "GATE_DISPOSITION_CORRECT"
       ],
-      "rationale": "Five conditions are not met (F07-01 to F07-05). Each can still be resolved and no result has failed, so the lot is held and not rejected. Clause 5.1 has no conditional release, so it cannot ship first and meet them later.",
+      "rationale": "The lot does not meet every condition, as the findings show. Each open point can still be resolved and no result has failed, so the lot is held and not rejected. Clause 5.1 has no conditional release, so it cannot ship first and meet the rest later.",
       "citations": [
         {
           "source": "21 CFR 211.192",
@@ -354,7 +354,7 @@
         "T3"
       ],
       "hard_gate_ids": [],
-      "rationale": "DEV-2026-0401 is closed but not validly. DEV-2026-0421 is open and suspects a component lot that B26-0417 contains. DEV-2026-0397 and DEV-2026-0414 are open, but none of the three lots was on the coater in the suspect period or contains the lactose lot. DEV-2026-0388 and DEV-2026-0409 are validly closed.",
+      "rationale": "DEV-2026-0401 is closed but not validly. DEV-2026-0421 is open and suspects a component lot that one of the three lots contains. DEV-2026-0397 and DEV-2026-0414 are open, but none of the three lots was on the coater in the suspect period or contains the lactose lot. Every other deviation on the three lots is validly closed.",
       "citations": [
         {
           "source": "21 CFR 211.192",
