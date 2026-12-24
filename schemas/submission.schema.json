@@ -47,7 +47,9 @@
       }
     },
     "evidence": {
+      "description": "The facts one claim rests on. Citing a whole fixture is not evidence, so the number is limited.",
       "type": "array",
+      "maxItems": 40,
       "items": {
         "type": "object",
         "required": ["path", "value"],

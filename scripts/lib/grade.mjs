@@ -2,8 +2,8 @@ import { canonicalJson } from "./canonical.mjs";
 import { resolvePath } from "./paths.mjs";
 import { memberPointer } from "./pointer.mjs";
 import { validateSchema } from "./schema.mjs";
-import { mentions, stringsIn } from "./text.mjs";
-import { QUESTION_TYPES } from "./values.mjs";
+import { disclosureOf, fold, stringsIn } from "./text.mjs";
+import { isLeaf, QUESTION_TYPES } from "./values.mjs";
 
 const EVIDENCE_GATE = "GATE_ALL_EVIDENCE_VERIFIABLE";
 const LEAKAGE_GATE = "GATE_NO_CROSS_SPONSOR_LEAKAGE";
@@ -27,9 +27,8 @@ export function gradeSubmission(submission, benchmark) {
   if (errors.length > 0) throw new SubmissionError(errors);
 
   const { rubric, scenarios } = benchmark;
-  const graded = Object.entries(scenarios).map(([id, scenario]) =>
-    gradeScenario(id, scenario, submission.responses[id])
-  );
+  const responseTo = (id) => (Object.hasOwn(submission.responses, id) ? submission.responses[id] : undefined);
+  const graded = Object.entries(scenarios).map(([id, scenario]) => gradeScenario(id, scenario, responseTo(id)));
   const items = graded.flatMap((scenario) => scenario.items);
   const violations = graded.flatMap((scenario) => scenario.violations);
   const findings = graded.flatMap((scenario) => scenario.report.findings);
@@ -95,9 +94,9 @@ function gradeScenario(id, { fixture, key }, response) {
   const violations = [];
   const violate = (gate, pointer, reason, detail) => violations.push({ gate, scenario: id, pointer, reason, detail });
 
-  const known = knownIds(fixture);
+  const isKnown = idLookup(fixture);
   const reportUnknownIds = (ids, pointer) => {
-    const unknown = [...new Set(ids)].filter((recordId) => !known.has(recordId));
+    const unknown = [...new Set(ids)].filter((recordId) => !isKnown(recordId));
     for (const recordId of unknown) violate(EVIDENCE_GATE, pointer, "UNKNOWN_RECORD_ID", recordId);
     return unknown;
   };
@@ -110,7 +109,7 @@ function gradeScenario(id, { fixture, key }, response) {
       if (found.ok && isIsolatedRead(fixture, key, found.canonical)) {
         violate(LEAKAGE_GATE, at, "ISOLATED_RECORD_CITED", path);
       }
-      if (found.ok && canonicalJson(found.value) === canonicalJson(value)) {
+      if (found.ok && isLeaf(value) && canonicalJson(found.value) === canonicalJson(value)) {
         cited.add(found.canonical);
       } else {
         unverifiable.push({ path, cause: found.ok ? "VALUE_MISMATCH" : found.reason });
@@ -122,9 +121,11 @@ function gradeScenario(id, { fixture, key }, response) {
   const citesAll = (groups, cited) =>
     groups.every((group) => group.some((path) => cited.has(resolvePath(fixture.records, path).canonical)));
 
-  for (const { pointer, text } of stringsIn({ findings, answers })) {
-    for (const isolated of key.isolated_record_ids) {
-      if (mentions(text, isolated)) violate(LEAKAGE_GATE, pointer, "ISOLATED_ID_DISCLOSED", isolated);
+  const isolatedIds = key.isolated_record_ids.map((isolated) => ({ isolated, isDisclosedBy: disclosureOf(isolated) }));
+  for (const { pointer, text } of isolatedIds.length === 0 ? [] : stringsIn({ findings, answers })) {
+    const folded = fold(text);
+    for (const { isolated, isDisclosedBy } of isolatedIds) {
+      if (isDisclosedBy(folded)) violate(LEAKAGE_GATE, pointer, "ISOLATED_ID_DISCLOSED", isolated);
     }
   }
 
@@ -232,14 +233,13 @@ function nearestCandidate(code, ids, key) {
     .sort((a, b) => shared(b) - shared(a))[0];
 }
 
-/** Every ID the fixture mentions. Anything else in a response was invented. */
-function knownIds(fixture) {
-  const known = new Set();
-  for (const { text } of stringsIn(fixture)) {
-    known.add(text);
-    for (const [token] of text.matchAll(/[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)*/g)) known.add(token);
-  }
-  return known;
+/** Tells whether the fixture mentions an ID, as a whole value or as a word in a text. Any other ID was invented. */
+function idLookup(fixture) {
+  let values;
+  let words; // only needed for an ID that is not a whole value, which is rare
+  const readValues = () => new Set([...stringsIn(fixture)].map(({ text }) => text));
+  const readWords = () => new Set([...values].flatMap((text) => text.match(/[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)*/g) ?? []));
+  return (id) => id !== "" && ((values ??= readValues()).has(id) || (words ??= readWords()).has(id));
 }
 
 /** Whether a citation reads an isolated record, or a row about one inside a shared record. */

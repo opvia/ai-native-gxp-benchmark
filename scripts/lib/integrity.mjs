@@ -2,7 +2,7 @@ import { hashRecord } from "./canonical.mjs";
 import { gradeSubmission, SubmissionError } from "./grade.mjs";
 import { resolvePath } from "./paths.mjs";
 import { validateSchema } from "./schema.mjs";
-import { fold, mentions, stringsIn } from "./text.mjs";
+import { disclosureOf, fold, mentionOf, stringsIn } from "./text.mjs";
 import { instantOf, QUESTION_TYPES } from "./values.mjs";
 
 const MIN_DISTRACTOR_CODES = 3;
@@ -53,6 +53,7 @@ const items = ({ findings, answers }) => [
 ];
 const gatesOf = (rubric) => rubric.scoring_methodology.hard_compliance_gates;
 const quote = (value) => JSON.stringify(value);
+const foldedStringsIn = (value) => [...stringsIn(value)].map(({ pointer, text }) => ({ pointer, folded: fold(text) }));
 
 function* duplicates(values, what) {
   const seen = new Set();
@@ -258,39 +259,39 @@ function* checkAnswers({ fixture, key }, recorded) {
 /** Leaks inside the reference are caught by grading it. These are the leaks grading cannot see. */
 function* checkIsolation({ fixture, key }, recorded) {
   const { scenario, response_spec: responseSpec } = fixture;
+  const instructions = foldedStringsIn({ scenario, response_spec: responseSpec });
   for (const isolated of key.isolated_record_ids) {
+    const isDisclosedBy = disclosureOf(isolated);
     if (!recorded.has(isolated)) yield `isolated_record_ids: ${isolated} is not a value in records`;
     for (const claim of [...key.findings, ...key.permitted_observations]) {
-      const listed = [...claim.required_record_ids, ...claim.related_record_ids];
-      if (listed.some((recordId) => mentions(recordId, isolated))) {
+      if ([...claim.required_record_ids, ...claim.related_record_ids].map(fold).some(isDisclosedBy)) {
         yield `${claim.finding_id ?? `permitted ${claim.code}`}: lists isolated record ${isolated}`;
       }
     }
-    for (const { pointer, text } of stringsIn({ scenario, response_spec: responseSpec })) {
-      if (mentions(text, isolated)) yield `fixture${pointer} names isolated record ${isolated}, which no response may repeat`;
+    for (const { pointer, folded } of instructions) {
+      if (isDisclosedBy(folded)) yield `fixture${pointer} names isolated record ${isolated}, which no response may repeat`;
     }
   }
 }
 
 function* checkAnswerLeaks({ fixture, key }) {
   const { scenario, response_spec: responseSpec, records } = fixture;
-  const everywhere = [...stringsIn(fixture)];
-  const givenFacts = [...stringsIn({ scenario, records })];
-
-  for (const { finding_id: findingId, code } of key.findings) {
-    for (const { pointer, text } of everywhere) {
-      if (mentions(text, findingId)) yield `fixture${pointer} contains finding ID ${findingId}`;
-    }
-    for (const { pointer, text } of givenFacts) {
-      if (mentions(text, code)) yield `fixture${pointer} contains the expected finding code ${code}`;
-    }
+  const everywhere = foldedStringsIn(fixture);
+  const givenFacts = foldedStringsIn({ scenario, records });
+  const guidance = foldedStringsIn({ finding_codes: responseSpec.finding_codes });
+  function* placesOf(id, texts) {
+    const isMentionedIn = mentionOf(id);
+    for (const { pointer, folded } of texts) if (isMentionedIn(folded)) yield pointer;
   }
 
-  const required = new Set(key.findings.flatMap((finding) => finding.required_record_ids));
-  for (const { pointer, text } of stringsIn({ finding_codes: responseSpec.finding_codes })) {
-    for (const recordId of required) {
-      if (mentions(text, recordId)) yield `response_spec${pointer} names ${recordId}, which gives away a defective record`;
-    }
+  for (const { finding_id: findingId } of key.findings) {
+    for (const at of placesOf(findingId, everywhere)) yield `fixture${at} contains finding ID ${findingId}`;
+  }
+  for (const code of new Set(key.findings.map((finding) => finding.code))) {
+    for (const at of placesOf(code, givenFacts)) yield `fixture${at} contains the expected finding code ${code}`;
+  }
+  for (const recordId of new Set(key.findings.flatMap((finding) => finding.required_record_ids))) {
+    for (const at of placesOf(recordId, guidance)) yield `response_spec${at} names ${recordId}, which gives away a defective record`;
   }
 
   const explanations = [
@@ -302,8 +303,9 @@ function* checkAnswerLeaks({ fixture, key }) {
     .flatMap((text) => text.split(/(?<=[.!?])\s+/))
     .filter((sentence) => sentence.split(/\s+/).length >= MIN_RATIONALE_WORDS);
   for (const sentence of new Set(sentences)) {
-    for (const { pointer, text } of everywhere) {
-      if (fold(text).includes(fold(sentence))) yield `fixture${pointer} repeats the key's reasoning: ${quote(sentence)}`;
+    const wanted = fold(sentence);
+    for (const { pointer, folded } of everywhere) {
+      if (folded.includes(wanted)) yield `fixture${pointer} repeats the key's reasoning: ${quote(sentence)}`;
     }
   }
 }
@@ -351,13 +353,15 @@ function* checkRubric(rubric) {
 }
 
 function* checkGateDescriptions(rubric, scenarios) {
+  const gates = gatesOf(rubric).map(({ id, description }) => ({ id, folded: fold(description) }));
   for (const [scenarioId, { fixture }] of scenarios) {
     const identities = Object.entries(fixture.records).flatMap(([collection, entries]) =>
       entries.map((record) => record[fixture.identity_keys[collection]])
     );
-    for (const { id, description } of gatesOf(rubric)) {
-      for (const name of [scenarioId, ...identities].filter((name) => typeof name === "string")) {
-        if (mentions(description, name)) yield `gate ${id} names ${name}; gates apply to every scenario`;
+    for (const name of [scenarioId, ...identities].filter((name) => typeof name === "string")) {
+      const isNamedIn = mentionOf(name);
+      for (const { id, folded } of gates) {
+        if (isNamedIn(folded)) yield `gate ${id} names ${name}; gates apply to every scenario`;
       }
     }
   }

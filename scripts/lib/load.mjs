@@ -2,6 +2,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SubmissionError } from "./grade.mjs";
+import { parseJson } from "./json.mjs";
+import { validateSchema } from "./schema.mjs";
 
 const REPOSITORY = fileURLToPath(new URL("../..", import.meta.url));
 const SCENARIO_FOLDERS = { fixture: "fixtures", key: "keys", reference: "references" };
@@ -9,7 +11,7 @@ const SCENARIO_FOLDERS = { fixture: "fixtures", key: "keys", reference: "referen
 function readJson(file) {
   const text = readFileSync(file, "utf8");
   try {
-    return JSON.parse(text);
+    return parseJson(text);
   } catch (error) {
     throw new Error(`${file} is not valid JSON: ${error.message}`);
   }
@@ -46,6 +48,14 @@ export function loadBenchmark(rootDir = REPOSITORY) {
   };
 }
 
+/** The wrapper around one response. The response itself is checked with the whole submission. */
+const responseFileSchema = (id) => ({
+  type: "object",
+  required: ["fixture_id", "response"],
+  additionalProperties: false,
+  properties: { fixture_id: { description: "The file name.", const: id }, response: true },
+});
+
 /**
  * Reads a submission file, or assembles one from a directory of per-scenario files shaped
  * `{ fixture_id, response }` and named after their scenario.
@@ -53,16 +63,15 @@ export function loadBenchmark(rootDir = REPOSITORY) {
 export function loadSubmission(fileOrDirectory) {
   if (!statSync(fileOrDirectory).isDirectory()) return readJson(fileOrDirectory);
 
-  const errors = [];
-  const responses = {};
-  for (const id of namesIn(fileOrDirectory, ".json")) {
-    const { fixture_id: fixtureId, response, ...unknown } = readJson(join(fileOrDirectory, `${id}.json`)) ?? {};
-    if (fixtureId !== id) errors.push({ pointer: `/${id}/fixture_id`, message: `must be ${JSON.stringify(id)}, like the file name` });
-    for (const name of Object.keys(unknown)) errors.push({ pointer: `/${id}/${name}`, message: "unknown property" });
-    responses[id] = response ?? null;
-  }
+  const files = namesIn(fileOrDirectory, ".json").map((id) => [id, readJson(join(fileOrDirectory, `${id}.json`))]);
+  if (files.length === 0) throw new Error(`${fileOrDirectory} holds no .json files, so there is nothing to score`);
+  const errors = files.flatMap(([id, file]) =>
+    validateSchema(responseFileSchema(id), file).map(({ pointer, message }) => ({ pointer: `/${id}${pointer}`, message }))
+  );
   if (errors.length > 0) throw new SubmissionError(errors);
 
   const name = basename(resolve(fileOrDirectory));
+  // Object.fromEntries, because assigning to a file name like __proto__ would replace the prototype.
+  const responses = Object.fromEntries(files.map(([id, { response }]) => [id, response]));
   return { schema_version: "2.0.0", submission_id: name, system_name: name, responses };
 }

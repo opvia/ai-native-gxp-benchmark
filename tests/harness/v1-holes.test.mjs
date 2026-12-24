@@ -61,7 +61,7 @@ test("a finding that lists every record matches nothing", () => {
 
 test("repeating a valid citation does not dilute a false one", () => {
   const report = gradeWith(({ findings }) => {
-    findings[2].evidence = [...Array(50).fill(findings[2].evidence[0]), { path: "runs[run_id=RUN-1].signature", value: "QA-1" }];
+    findings[2].evidence = [...Array(30).fill(findings[2].evidence[0]), { path: "runs[run_id=RUN-1].signature", value: "QA-1" }];
   });
   assert.deepEqual(reasonsOf(report, 2), ["UNVERIFIABLE_EVIDENCE"]);
   assert.equal(report.hard_gates[EVIDENCE].passed, false);

@@ -91,8 +91,9 @@
         "prompt": { "type": "string", "minLength": 1 },
         "type": { "enum": ["enum", "record_id_set", "decimal", "utc_timestamp"] },
         "options": {
+          "description": "One right option and at least three wrong ones.",
           "type": "array",
-          "minItems": 3,
+          "minItems": 4,
           "items": {
             "type": "object",
             "required": ["value", "meaning"],
