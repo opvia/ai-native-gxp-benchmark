@@ -50,6 +50,11 @@
           "source": "21 CFR 211.160(b)(4)",
           "supports": "Instruments are calibrated under a written program with limits for accuracy and precision and provisions for remedial action when the limits are not met.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         }
       ]
     },
@@ -280,6 +285,11 @@
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
         },
         {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
           "source": "EU GMP Part II, 5.35",
           "supports": "For active substances: a calibration deviation on a critical instrument is investigated for its impact on what was made with it since the last successful calibration.",
           "url": "https://health.ec.europa.eu/document/download/bd537ccf-9271-4230-bca1-2d8cb655fd83_en?filename=2014-08_gmp_part1.pdf"
@@ -318,11 +328,6 @@
           "source": "21 CFR 211.194(a)",
           "supports": "Laboratory records include complete data from all tests, including the weight of sample used and all calculations.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.194"
-        },
-        {
-          "source": "21 CFR 211.166(a)(3)",
-          "supports": "The stability program uses reliable, meaningful and specific test methods.",
-          "url": "https://www.ecfr.gov/current/title-21/section-211.166"
         }
       ]
     },
@@ -373,6 +378,11 @@
           "source": "21 CFR 211.160(b)(4)",
           "supports": "Instruments are calibrated under a written program with limits for accuracy and precision and provisions for remedial action when the limits are not met.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         },
         {
           "source": "21 CFR 211.194(a)",
