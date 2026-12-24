@@ -1,0 +1,1540 @@
+{
+  "title": "Regulatory sources of the AI-Native GxP Benchmark",
+  "how_to_read": [
+    "This file lists the laws, standards and guidance that rubric.json and the files in keys/ cite or mention, and what each cited clause says.",
+    "Search for the text of a citation to find its clause.",
+    "The paraphrases are ours and are not legal advice. The official text at the link prevails.",
+    "Each status is as of the date in checked_on. Before you rely on one, look it up again at status_url, or at url when there is no status_url."
+  ],
+  "status_values": {
+    "in_force": "A regulation, or the version in operation of a guideline or standard.",
+    "guidance": "Current guidance from a regulator or an industry body. Not binding.",
+    "draft": "Not adopted. No finding or answer may rest on it alone.",
+    "statement": "A letter, preamble or report that shows how a regulator reads a rule. Not a rule itself.",
+    "superseded": "Replaced by a later text. Listed only to explain an older citation."
+  },
+  "verified_from_values": {
+    "official_text": "The clause was read in the issuing body's own publication.",
+    "published_copy": "The clause was checked in a copy that the publisher did not supply.",
+    "equivalent_text": "Not verified in the source itself, which could not be opened. The content was checked in a harmonised text from another publisher."
+  },
+  "sources": [
+    {
+      "id": "21-cfr-11",
+      "title": "21 CFR Part 11, Electronic Records; Electronic Signatures",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "in_force",
+      "legal_weight": "Binding US regulation. FDA exercises enforcement discretion over 11.10(a), (b), (c), (e) and (k)(2).",
+      "applies_to": "Electronic records that other FDA rules require or that are submitted to FDA, and the signatures on them.",
+      "version": "Text of the eCFR as of 22 December 2026.",
+      "url": "https://www.ecfr.gov/current/title-21/part-11",
+      "checked_on": "2026-12-23",
+      "how_verified": "The text of the part was downloaded from the eCFR and each cited paragraph was read.",
+      "clauses": [
+        {
+          "citation": "21 CFR 11.1(b)",
+          "paraphrase": "Part 11 covers electronic records kept under an FDA records requirement, and those submitted to FDA. It does not cover paper records sent by electronic means.",
+          "quote": "records in electronic form that are created, modified, maintained, archived, retrieved, or transmitted, under any records requirements set forth in agency regulations",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.1",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.3(b)(7)",
+          "paraphrase": "An electronic signature is executed, adopted or authorised by an individual as the legally binding equivalent of a handwritten signature.",
+          "quote": "executed, adopted, or authorized by an individual to be the legally binding equivalent of the individual's handwritten signature",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.3",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.10",
+          "paraphrase": "Controls for closed systems must ensure that electronic records are authentic, keep their integrity and, when appropriate, stay confidential.",
+          "quote": "designed to ensure the authenticity, integrity, and, when appropriate, the confidentiality of electronic records",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.10(a)",
+          "paraphrase": "Systems must be validated for accuracy, reliability, consistent intended performance and the ability to detect invalid or altered records.",
+          "quote": "Validation of systems to ensure accuracy, reliability, consistent intended performance, and the ability to discern invalid or altered records.",
+          "note": "FDA has exercised enforcement discretion over this requirement since 2003. It still enforces the rules that require the record.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.10(b)",
+          "paraphrase": "The system must be able to generate accurate and complete copies, in human readable and electronic form, that FDA can inspect, review and copy.",
+          "quote": "generate accurate and complete copies of records in both human readable and electronic form suitable for inspection, review, and copying by the agency",
+          "note": "FDA has exercised enforcement discretion over this requirement since 2003. It still enforces the rules that require the record.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.10(c)",
+          "paraphrase": "Records must be protected so that they can be retrieved accurately and readily throughout the retention period.",
+          "quote": "Protection of records to enable their accurate and ready retrieval throughout the records retention period.",
+          "note": "FDA has exercised enforcement discretion over this requirement since 2003. It still enforces the rules that require the record.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.10(e)",
+          "paraphrase": "Audit trails must be secure, computer-generated and time-stamped. Changes must not hide earlier information, and the trail is kept as long as the record.",
+          "quote": "secure, computer-generated, time-stamped audit trails to independently record the date and time of operator entries and actions that create, modify, or delete electronic records",
+          "note": "FDA has exercised enforcement discretion over this requirement since 2003. It still enforces the rules that require the record. The clause names the date and time. FDA's 1997 preamble, comment 75, adds who and what.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.10(g)",
+          "paraphrase": "Authority checks must ensure that only authorised individuals can use the system, sign a record or alter one.",
+          "quote": "authority checks to ensure that only authorized individuals can use the system, electronically sign a record",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.50(a)",
+          "paraphrase": "A signed record must show the signer's printed name, the date and time of signing, and the meaning of the signature.",
+          "quote": "Signed electronic records shall contain information associated with the signing that clearly indicates all of the following",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.50",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.50(a)(3)",
+          "paraphrase": "A signed record must show what the signature means, for example review or approval.",
+          "quote": "The meaning (such as review, approval, responsibility, or authorship) associated with the signature.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.50",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.50(b)",
+          "paraphrase": "The signer's name, the date and time, and the meaning of the signature must appear in any human readable form of the record.",
+          "quote": "shall be included as part of any human readable form of the electronic record (such as electronic display or printout)",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.50",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.70",
+          "paraphrase": "A signature must be linked to its record so that it cannot be removed, copied or transferred by ordinary means to falsify a record. No method is prescribed.",
+          "quote": "cannot be excised, copied, or otherwise transferred to falsify an electronic record by ordinary means",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.70",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.100(a)",
+          "paraphrase": "Each electronic signature must be unique to one individual and must not be reused by, or reassigned to, anyone else.",
+          "quote": "Each electronic signature shall be unique to one individual and shall not be reused by, or reassigned to, anyone else.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.100",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.200(a)",
+          "paraphrase": "A signature that is not based on biometrics must use at least two distinct identification components, and only its genuine owner may use it.",
+          "quote": "Employ at least two distinct identification components such as an identification code and password.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.200",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.200(a)(1)",
+          "paraphrase": "A signature that is not based on biometrics must use at least two distinct identification components.",
+          "quote": "Employ at least two distinct identification components such as an identification code and password.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.200",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.200(a)(1)(i)",
+          "paraphrase": "In one continuous session, the first signing uses every component. Later signings may use one that only the signer can use.",
+          "quote": "at least one electronic signature component that is only executable by, and designed to be used only by, the individual",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.200",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.200(a)(2)",
+          "paraphrase": "A signature that is not based on biometrics must be used only by its genuine owner.",
+          "quote": "Be used only by their genuine owners",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.200",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 11.300(a)",
+          "paraphrase": "No two individuals may have the same combination of identification code and password.",
+          "quote": "no two individuals have the same combination of identification code and password",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.300",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "21-cfr-211",
+      "title": "21 CFR Part 211, Current Good Manufacturing Practice for Finished Pharmaceuticals",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "in_force",
+      "legal_weight": "Binding US regulation.",
+      "applies_to": "Drug products for humans or animals, except medical gases and drugs for positron emission tomography.",
+      "version": "Text of the eCFR as of 22 December 2026.",
+      "url": "https://www.ecfr.gov/current/title-21/part-211",
+      "checked_on": "2026-12-23",
+      "how_verified": "The text of the part was downloaded from the eCFR and each cited paragraph was read.",
+      "clauses": [
+        {
+          "citation": "21 CFR 211.22(a)",
+          "paraphrase": "The quality control unit approves or rejects drug products, including those made under contract. It has the authority to review production records, to assure that any errors were fully investigated.",
+          "quote": "the authority to review production records to assure that no errors have occurred or, if errors have occurred, that they have been fully investigated",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.22(c)",
+          "paraphrase": "The quality control unit must approve or reject all procedures and specifications that affect the drug product.",
+          "quote": "approving or rejecting all procedures or specifications impacting on the identity, strength, quality, and purity of the drug product",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.22(d)",
+          "paraphrase": "The responsibilities and procedures of the quality control unit must be in writing, and the procedures must be followed.",
+          "quote": "The responsibilities and procedures applicable to the quality control unit shall be in writing; such written procedures shall be followed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.25(a)",
+          "paraphrase": "People must be trained in the operations they perform and in the written procedures for them. Training in good manufacturing practice must be continuing. The rule sets no fixed interval.",
+          "quote": "Training shall be in the particular operations that the employee performs",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.25",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.68(a)",
+          "paraphrase": "Equipment must be routinely calibrated, inspected or checked under a written program, and records of this must be kept.",
+          "quote": "routinely calibrated, inspected, or checked according to a written program designed to assure proper performance",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.68(b)",
+          "paraphrase": "Only authorised personnel may change records in computer systems. Input and output must be checked for accuracy, and backup data must be exact, complete and secure.",
+          "quote": "changes in master production and control records or other records are instituted only by authorized personnel",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.84(a)",
+          "paraphrase": "Each lot of components must be withheld from use until the quality control unit releases it.",
+          "quote": "withheld from use until the lot has been sampled, tested, or examined, as appropriate, and released for use by the quality control unit",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.84",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.100(a)",
+          "paraphrase": "Written procedures for production and process control, and any changes to them, must be reviewed and approved by the quality control unit.",
+          "quote": "including any changes, shall be drafted, reviewed, and approved by the appropriate organizational units and reviewed and approved by the quality control unit",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.100(b)",
+          "paraphrase": "Written procedures must be followed and documented when the work is done. Any deviation from them must be recorded and justified.",
+          "quote": "Any deviation from the written procedures shall be recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.101(c)",
+          "paraphrase": "A second person must examine each container of a dispensed component to assure that it was released, is identified, and has the weight stated in the batch record. One person is enough when automated equipment does the weighing.",
+          "quote": "Each container of component dispensed to manufacturing shall be examined by a second person",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.101",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.103",
+          "paraphrase": "Actual yield and percentage of theoretical yield must be determined at the end of each appropriate phase, and verified by a second person, or by one person when equipment calculates them.",
+          "quote": "Actual yields and percentages of theoretical yield shall be determined at the conclusion of each appropriate phase of manufacturing, processing, packaging, or holding",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.103",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.111",
+          "paraphrase": "Time limits for phases of production must be set when appropriate. A deviation is acceptable only if it does not compromise quality, and must be justified and documented.",
+          "quote": "When appropriate, time limits for the completion of each phase of production shall be established to assure the quality of the drug product.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.111",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.115",
+          "paraphrase": "Reprocessing needs written procedures and the review and approval of the quality control unit.",
+          "quote": "Reprocessing shall not be performed without the review and approval of the quality control unit.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.115",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.137(a)",
+          "paraphrase": "A drug product must bear an expiration date set by stability testing, so that it meets its standards at the time of use.",
+          "quote": "it shall bear an expiration date determined by appropriate stability testing",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.137",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.150(b)",
+          "paraphrase": "The distribution of each lot must be readily determinable, so that it can be recalled.",
+          "quote": "the distribution of each lot of drug product can be readily determined to facilitate its recall if necessary",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.150",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.160(a)",
+          "paraphrase": "The quality control unit must approve laboratory specifications, test procedures and other controls, and any change to them. They must be followed, and any deviation recorded and justified.",
+          "quote": "The requirements in this subpart shall be followed and shall be documented at the time of performance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.160(b)(4)",
+          "paraphrase": "Laboratory instruments must be calibrated at suitable intervals under a written program with accuracy limits and provisions for remedial action. Those that do not meet their specifications must not be used.",
+          "quote": "Instruments, apparatus, gauges, and recording devices not meeting established specifications shall not be used.",
+          "note": "The clause belongs to the laboratory controls of Subpart I. 21 CFR 211.68(a) covers production equipment.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.165(a)",
+          "paraphrase": "Laboratory testing must show that each batch meets its final specifications before release.",
+          "quote": "appropriate laboratory determination of satisfactory conformance to final specifications for the drug product, including the identity and strength of each active ingredient, prior to release",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.165(f)",
+          "paraphrase": "Drug products that do not meet their specifications must be rejected. Reprocessing may be performed.",
+          "quote": "Drug products failing to meet established standards or specifications and any other relevant quality control criteria shall be rejected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.166(a)",
+          "paraphrase": "There must be a written stability testing program. It must be followed, and its results set storage conditions and expiration dates.",
+          "quote": "There shall be a written testing program designed to assess the stability characteristics of drug products.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.166",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.166(a)(3)",
+          "paraphrase": "The stability program must include reliable, meaningful and specific test methods.",
+          "quote": "Reliable, meaningful, and specific test methods",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.166",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.180(c)",
+          "paraphrase": "Required records, or copies of them, must be readily available for inspection, and may be copied during it.",
+          "quote": "All records required under this part, or copies of such records, shall be readily available for authorized inspection during the retention period",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.180",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.180(d)",
+          "paraphrase": "Required records may be kept as originals or as true copies.",
+          "quote": "may be retained either as original records or as true copies",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.180",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.182",
+          "paraphrase": "The use of major equipment must be logged with the date, time, product and lot number of each batch processed.",
+          "quote": "individual equipment logs that show the date, time, product, and lot number of each batch processed",
+          "note": "Equipment dedicated to one product can be exempt from individual logs.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.182",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.186(b)(7)",
+          "paraphrase": "The master record must state the theoretical yield, with the maximum and minimum percentages beyond which an investigation is required.",
+          "quote": "the maximum and minimum percentages of theoretical yield beyond which investigation according to § 211.192 is required",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.186",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.188",
+          "paraphrase": "A batch production and control record must be prepared for each batch, with complete information about its production and control.",
+          "quote": "shall include complete information relating to the production and control of each batch",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.188(a)",
+          "paraphrase": "The batch record must include an accurate, checked, dated and signed reproduction of the master record.",
+          "quote": "An accurate reproduction of the appropriate master production or control record, checked for accuracy, dated, and signed",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.188(b)",
+          "paraphrase": "The batch record must document each significant step, including equipment, component batches, results, the people involved and any investigation.",
+          "quote": "Documentation that each significant step in the manufacture, processing, packing, or holding of the batch was accomplished",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.188(b)(11)",
+          "paraphrase": "The batch record must identify who performed, and who directly supervised or checked, each significant step.",
+          "quote": "Identification of the persons performing and directly supervising or checking each significant step in the operation",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.192",
+          "paraphrase": "The quality control unit must review and approve all production and control records before release. A discrepancy or failure must be investigated, even after distribution, and in other batches it may affect.",
+          "quote": "The investigation shall extend to other batches of the same drug product and other drug products that may have been associated with the specific failure",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.194(a)",
+          "paraphrase": "Laboratory records must hold complete data from every test, including the amount of sample, all calculations and the results.",
+          "quote": "Laboratory records shall include complete data derived from all tests necessary to assure compliance with established specifications and standards",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.194(a)(4)",
+          "paraphrase": "Laboratory records must hold all data secured in the course of each test.",
+          "quote": "A complete record of all data secured in the course of each test",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.194(a)(5)",
+          "paraphrase": "Laboratory records must hold all calculations made for a test, with conversion and equivalency factors.",
+          "quote": "A record of all calculations performed in connection with the test, including units of measure, conversion factors, and equivalency factors.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.194(a)(6)",
+          "paraphrase": "Laboratory records must state the results and how they compare with the standards for the material tested.",
+          "quote": "A statement of the results of tests and how the results compare with established standards",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.194(a)(8)",
+          "paraphrase": "Laboratory records must carry the initials or signature of a second person who reviewed the original records.",
+          "quote": "The initials or signature of a second person showing that the original records have been reviewed for accuracy, completeness, and compliance with established standards.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.194(c)",
+          "paraphrase": "Complete records must be kept of the testing and standardisation of reference standards, reagents and standard solutions.",
+          "quote": "Complete records shall be maintained of any testing and standardization of laboratory reference standards, reagents, and standard solutions.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.194(d)",
+          "paraphrase": "Complete records must be kept of the periodic calibration of laboratory instruments.",
+          "quote": "Complete records shall be maintained of the periodic calibration of laboratory instruments, apparatus, gauges, and recording devices",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "21-cfr-314",
+      "title": "21 CFR Part 314, Applications for FDA Approval to Market a New Drug",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "in_force",
+      "legal_weight": "Binding US regulation.",
+      "applies_to": "Holders of approved new drug applications and, through 21 CFR 314.98, of abbreviated ones.",
+      "version": "Text of the eCFR as of 22 December 2026.",
+      "url": "https://www.ecfr.gov/current/title-21/part-314",
+      "checked_on": "2026-12-23",
+      "how_verified": "The text of the part was downloaded from the eCFR and each cited paragraph was read.",
+      "clauses": [
+        {
+          "citation": "21 CFR 314.81(b)(1)",
+          "paraphrase": "The applicant must send FDA a field alert report within 3 working days of receiving certain information about a distributed product.",
+          "quote": "within 3 working days of receipt by the applicant",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.81",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 314.81(b)(1)(ii)",
+          "paraphrase": "The information that triggers a field alert report includes the failure of a distributed batch to meet the specification in its application.",
+          "quote": "any failure of one or more distributed batches of the drug product to meet the specification established for it in the application",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.81",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "21-cfr-806",
+      "title": "21 CFR Part 806, Medical Devices; Reports of Corrections and Removals",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "in_force",
+      "legal_weight": "Binding US regulation.",
+      "applies_to": "Makers and importers of medical devices.",
+      "version": "Text of the eCFR as of 22 December 2026.",
+      "url": "https://www.ecfr.gov/current/title-21/part-806",
+      "checked_on": "2026-12-23",
+      "how_verified": "The text of the part was downloaded from the eCFR and each cited paragraph was read.",
+      "clauses": [
+        {
+          "citation": "21 CFR 806.10",
+          "paraphrase": "A correction or removal made to reduce a risk to health, or to remedy a violation that may present one, must be reported to FDA within 10 working days of starting it.",
+          "quote": "within 10-working days of initiating such correction or removal",
+          "url": "https://www.ecfr.gov/current/title-21/section-806.10",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "21-cfr-820",
+      "title": "21 CFR Part 820, Quality Management System Regulation",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "in_force",
+      "legal_weight": "Binding US regulation.",
+      "applies_to": "Makers of finished medical devices for human use.",
+      "version": "Text of the eCFR as of 22 December 2026. The amended rule (89 FR 7496) took effect on 2 February 2026.",
+      "url": "https://www.ecfr.gov/current/title-21/part-820",
+      "checked_on": "2026-12-23",
+      "how_verified": "The text of the part was downloaded from the eCFR and each cited paragraph was read.",
+      "clauses": [
+        {
+          "citation": "21 CFR 820.10(a)",
+          "paraphrase": "A device manufacturer must document a quality management system that complies with the applicable requirements of ISO 13485, which 21 CFR 820.7 incorporates by reference.",
+          "quote": "Document a quality management system that complies with the applicable requirements of ISO 13485",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 820.10(d)",
+          "paraphrase": "Makers of devices that support or sustain life, whose failure could cause significant injury, must also meet ISO 13485 clause 7.5.9.2, on traceability of implantable devices, as appropriate.",
+          "quote": "must comply with the requirements in Traceability for Implantable Devices, Clause 7.5.9.2 in ISO 13485",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 820.45(c)",
+          "paraphrase": "Labelling and packaging operations must prevent mixups, and include an inspection before use to assure that every device has the correct labelling.",
+          "quote": "inspection of the labeling and packaging before use to assure that all devices have correct labeling and packaging",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.45",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-part-11-preamble",
+      "title": "Electronic Records; Electronic Signatures, preamble to the final rule",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "statement",
+      "legal_weight": "Not a rule. FDA's explanation of Part 11 when it issued it.",
+      "applies_to": "The reading of 21 CFR Part 11.",
+      "version": "62 FR 13430, 20 March 1997.",
+      "url": "https://www.govinfo.gov/content/pkg/FR-1997-03-20/html/97-6833.htm",
+      "checked_on": "2026-12-24",
+      "how_verified": "The Federal Register text was downloaded and the cited comments were read.",
+      "clauses": [
+        {
+          "citation": "FDA preamble to 21 CFR Part 11, 62 FR 13430 (20 March 1997), comment 75",
+          "paraphrase": "FDA expects the audit trail to show who did what, and when.",
+          "quote": "The agency expects the audit trail to document who did what and when",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA preamble to 21 CFR Part 11, 62 FR 13430 (20 March 1997), comment 91",
+          "paraphrase": "Part 11 does not limit the delegation of authority. The delegate signs in his or her own name, with a note of the delegation.",
+          "quote": "the signature applied should be that of the delegatee, with some notation of that fact, and not the name of the delegator",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA preamble to 21 CFR Part 11, 62 FR 13430 (20 March 1997), comment 114",
+          "paraphrase": "A shared identification code and password may give read-only access, but must not be used as an electronic signature.",
+          "quote": "such commonly shared codes and passwords would not be regarded, and must not be used, as electronic signatures",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-part-11-scope",
+      "title": "Part 11, Electronic Records; Electronic Signatures - Scope and Application",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "guidance",
+      "legal_weight": "Not binding. It states FDA's current thinking.",
+      "applies_to": "All records and signatures under 21 CFR Part 11.",
+      "version": "Final. The document is dated August 2003 and FDA's page September 2003. Docket FDA-2003-D-0143.",
+      "url": "https://www.fda.gov/media/75414/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/part-11-electronic-records-electronic-signatures-scope-and-application",
+      "checked_on": "2026-12-23",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, Part 11, Electronic Records; Electronic Signatures - Scope and Application (2003), section I",
+          "paraphrase": "FDA does not intend to enforce the Part 11 requirements for validation, audit trails, record retention and copies. It still enforces the rules that require the records.",
+          "quote": "we do not intend to take enforcement action to enforce compliance with the validation, audit trail, record retention, and record copying requirements of part 11",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-data-integrity",
+      "title": "Data Integrity and Compliance With Drug CGMP: Questions and Answers",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "guidance",
+      "legal_weight": "Not binding. It states FDA's current thinking.",
+      "applies_to": "Drug manufacturing under 21 CFR Parts 210, 211 and 212.",
+      "version": "Final, December 2018. Docket FDA-2018-D-3984.",
+      "url": "https://www.fda.gov/media/119267/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/data-integrity-and-compliance-drug-cgmp-questions-and-answers",
+      "checked_on": "2026-12-23",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 1(c)",
+          "paraphrase": "An audit trail lets the course of events be reconstructed. For an HPLC run it should show the user, the date and time, the integration parameters and any reprocessing.",
+          "quote": "electronic record that allows for reconstruction of the course of events relating to the creation, modification, or deletion of an electronic record",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 2",
+          "paraphrase": "Excluding a test result needs a valid, documented and scientifically sound justification. The invalidated result stays in the record given to the quality unit.",
+          "quote": "requires a valid, documented, scientifically sound justification",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 4",
+          "paraphrase": "Access to change records and settings must be limited to authorised personnel. The system administrator should be independent of those responsible for the record content.",
+          "quote": "should be assigned to personnel independent from those responsible for the record content",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 5",
+          "paraphrase": "A shared login cannot identify one individual, so what is done under it cannot be attributed to a specific person. A shared account that can only read is acceptable for viewing data.",
+          "quote": "a unique individual cannot be identified through the login",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 7",
+          "paraphrase": "Those who review a record should review the audit trail of changes to its data along with it.",
+          "quote": "should review the audit trails that capture changes to data associated with the record as they review the rest of the record",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 9",
+          "paraphrase": "An electronic copy is a true copy if it preserves the content and meaning of the original, including the metadata needed to reconstruct the activity and the static or dynamic nature of the record.",
+          "quote": "provided the copies preserve the content and meaning of the original record",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 10",
+          "paraphrase": "A printout may not replace a dynamic electronic record. A second person must review the original laboratory records.",
+          "quote": "original laboratory records, including paper and electronic records, are subject to second-person review",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 14",
+          "paraphrase": "When chromatography is reprocessed, written procedures must be followed and every result kept for review.",
+          "quote": "written procedures must be established and followed and each result retained for review",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-out-of-specification",
+      "title": "Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "guidance",
+      "legal_weight": "Not binding. It states FDA's current thinking.",
+      "applies_to": "Chemistry-based laboratory testing of drugs that FDA's Center for Drug Evaluation and Research regulates.",
+      "version": "Final, revision 1, May 2022. Docket FDA-1998-D-0019.",
+      "url": "https://www.fda.gov/media/158416/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/investigating-out-specification-oos-test-results-pharmaceutical-production-level-2-revision",
+      "checked_on": "2026-12-23",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), footnote 6",
+          "paraphrase": "The guidance is about OOS results. Much of it may also be useful for results that are out of trend.",
+          "quote": "much of the guidance may be useful for examining results that are out of trend",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III",
+          "paraphrase": "An OOS result should not be put down to laboratory error unless the investigation clearly establishes that cause. Rejecting the batch does not remove the need to investigate.",
+          "quote": "OOS test results should not be attributed to analytical error without completing an investigation that clearly establishes a laboratory root cause.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III.B",
+          "paraphrase": "The supervisor should check the raw data, the calculations, the instruments and the reference standards behind an OOS result.",
+          "quote": "Verify that the calculations used to convert raw data values into a final test result are scientifically sound, appropriate, and correct",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV",
+          "paraphrase": "When no laboratory error is found, a full-scale investigation should follow. It should weigh the effect on batches already distributed.",
+          "quote": "a full-scale OOS investigation using a predefined procedure should be conducted",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV.B.1",
+          "paraphrase": "The maximum number of retests should be set in advance in a written procedure, and should not depend on the results. More testing needs a protocol approved by the quality unit.",
+          "quote": "The number of retests should not be adjusted depending on the results obtained.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV.C.1.b",
+          "paraphrase": "The original OOS result should not be averaged with retest results, because the average hides the variability. The quality unit needs every individual result.",
+          "quote": "is not appropriate because it hides variability among the individual results",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV.C.2",
+          "paraphrase": "An outlier test does not find a cause and should not be used to invalidate a chemical test result. It does not apply to content uniformity or dissolution.",
+          "quote": "It will not identify the cause of an extreme observation and, therefore, should not be used to invalidate the suspect result.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section V.A",
+          "paraphrase": "A result may be invalidated only on a documented test event that can reasonably be shown to have caused it. A confirmed OOS result should lead to rejection.",
+          "quote": "only upon the observation and documentation of a test event that can reasonably be determined to have caused the OOS result",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-field-alert-reports",
+      "title": "Field Alert Report Submission: Questions and Answers",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "guidance",
+      "legal_weight": "Not binding. It states FDA's current thinking.",
+      "applies_to": "Holders of approved new drug applications and abbreviated ones.",
+      "version": "Final, July 2021. Docket FDA-2018-D-2326.",
+      "url": "https://www.fda.gov/media/114549/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/field-alert-report-submission-questions-and-answers-guidance-industry",
+      "checked_on": "2026-12-24",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 1g",
+          "paraphrase": "No report is needed for a product that has not been distributed, unless the investigation reaches a distributed batch.",
+          "quote": "A FAR is only required for distributed drug products.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 1h",
+          "paraphrase": "No report is needed for a result that is scientifically invalidated within 3 working days. Otherwise the report is due.",
+          "quote": "If an OOS result is not scientifically invalidated, you must submit a FAR within 3 working days of your initial receipt of the OOS information.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 3a",
+          "paraphrase": "The day the information is identified, by any laboratory, is day 0. The report is due by close of business on day 3. Federal holidays and weekends do not count.",
+          "quote": "We consider working days to be any day from Monday through Friday, excluding U.S. Federal holidays.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 4f",
+          "paraphrase": "The date first known is the date the information was received, not the date the problem was confirmed.",
+          "quote": "it is the date you received information of the kinds outlined in § 314.81(b)(1)",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-computer-software-assurance",
+      "title": "Computer Software Assurance for Production and Quality Management System Software",
+      "issuing_body": "FDA, Center for Devices and Radiological Health and Center for Biologics Evaluation and Research",
+      "status": "guidance",
+      "legal_weight": "Not binding. It states FDA's current thinking.",
+      "applies_to": "Software used in the production or quality management system of medical devices. It is not written for drugs, and it excludes software that is itself a device.",
+      "version": "Final, 3 February 2026. Replaces the version of 24 September 2025. Docket FDA-2022-D-0795.",
+      "url": "https://www.fda.gov/media/188844/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/computer-software-assurance-production-and-quality-management-system-software",
+      "checked_on": "2026-12-23",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section I",
+          "paraphrase": "FDA recommends a risk-based way to gain confidence in software used in device production or the quality management system. It replaces section 6 of the 2002 software validation guidance.",
+          "quote": "computers and automated data processing systems used as part of medical device production or the quality management system",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section III",
+          "paraphrase": "The guidance covers production and quality management system software for devices. It gives no recommendations for validating device software functions.",
+          "quote": "This guidance does not provide recommendations for the design and development verification or validation requirements for device software functions",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.1",
+          "paraphrase": "Validation is required for software used in production or the quality management system. General business software, such as email, is generally outside. Intended use is judged for each feature.",
+          "quote": "FDA recommends that manufacturers examine the intended uses of the individual features, functions, and operations to facilitate development of a risk-based assurance strategy.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2",
+          "paraphrase": "A function is high process risk when its failure may cause a quality problem that foreseeably compromises safety. Failures to consider are the reasonably foreseeable ones, not only the likely ones.",
+          "quote": "when its failure to perform as intended may result in a quality problem that foreseeably compromises safety",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, first and second ERP examples",
+          "paraphrase": "The same restocking feature is not high process risk when a qualified person checks the materials before use, and is high process risk when nobody does.",
+          "quote": "However, a qualified person checks the materials before their use in production.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, list of high process risk functions",
+          "paraphrase": "Functions that are generally high process risk include deciding whether product is acceptable with little or no human review, and producing instructions needed for safe use.",
+          "quote": "Measure, inspect, analyze and/or determine acceptability of product or process with limited or no additional human awareness or review",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, list of functions that are generally not high process risk",
+          "paraphrase": "Functions that are generally not high process risk include collecting and recording process data for review, with no direct effect on production.",
+          "quote": "Collect and record data from the process for monitoring and review purposes that do not have a direct impact on production or process performance",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+          "paraphrase": "Assurance effort should match the medical device risk for high process risk functions, and the process risk for the rest. Scripted and unscripted testing can both serve either class.",
+          "quote": "heightened risks of software features, functions, or operations generally entail greater rigor for assurance efforts",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "paraphrase": "Later inspection, supplier work and other controls can reduce the assurance effort. For some lower-risk functions supplier work may be enough.",
+          "quote": "consider whether there are any additional controls or mechanisms in place throughout the quality management system that may decrease the impact",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "paraphrase": "The record should hold the intended use, the risk analysis, the testing, the issues found, a conclusion, who tested and when, and approval when appropriate. FDA recommends digital records over screenshots.",
+          "quote": "Documentation of assurance activities need not include more evidence than necessary to show that the software feature, function, or operation performs as intended",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.B",
+          "paraphrase": "Part 11 generally applies to a document that Part 820 requires and that is kept in electronic form. It does not apply to activity logs that are not needed as evidence of validation.",
+          "quote": "If a manufacturer maintains in electronic form a document required under Part 820, then Part 11 generally applies.",
+          "note": "FDA's enforcement discretion over 21 CFR 11.10(a) does not extend to the software validation that ISO 13485 clauses 4.1.6, 7.5.6 and 7.6 require.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), Appendix A, Example 1, Electronic Signature Function",
+          "paraphrase": "In FDA's example, failure of the signature function may delay compliance but does not foreseeably compromise safety, so it is not high process risk.",
+          "quote": "would not result in a quality problem that foreseeably compromises safety",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), Appendix A, Example 1, Product Containment Function",
+          "paraphrase": "In FDA's example, the prompt to decide on a correction or removal is high process risk, and is tested with a detailed scripted protocol.",
+          "quote": "would result in a necessary correction or removal not being initiated, resulting in a quality problem that foreseeably compromises safety",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), Appendix A, Example 2, record-keeping and reporting functions",
+          "paraphrase": "In FDA's example, training records and reports affect the integrity of a quality record but do not foreseeably compromise safety, so they are not high process risk.",
+          "quote": "would impact the integrity of the quality record but would not foreseeably compromise safety",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-software-validation",
+      "title": "General Principles of Software Validation",
+      "issuing_body": "FDA, Center for Devices and Radiological Health and Center for Biologics Evaluation and Research",
+      "status": "guidance",
+      "legal_weight": "Not binding. It states FDA's current thinking.",
+      "applies_to": "Medical device software, and software used to design or make devices. FDA's 2003 guidance on Part 11 also points to it for the validation of computerised systems.",
+      "version": "Final, 11 January 2002. FDA's software assurance guidance has replaced section 6. The rest still states FDA's thinking. Docket FDA-1997-D-0029.",
+      "url": "https://www.fda.gov/media/73141/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/general-principles-software-validation",
+      "checked_on": "2026-12-24",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, General Principles of Software Validation (2002), section 4.7",
+          "paraphrase": "A small change can have a wide effect. After any change, work out its extent and impact on the whole system, and run regression tests on unchanged parts that are vulnerable.",
+          "quote": "appropriate level of software regression testing to show that unchanged but vulnerable portions of the system have not been adversely affected",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, General Principles of Software Validation (2002), section 5.2.5",
+          "paraphrase": "Errors found in testing should be logged, classified, reviewed and resolved before the software is released.",
+          "quote": "Errors detected during testing should be logged, classified, reviewed, and resolved prior to release of the software.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, General Principles of Software Validation (2002), section 5.2.7",
+          "paraphrase": "The validation effort for a change depends on the type of change and on what it affects. Good documentation of how modules relate can limit that effort.",
+          "quote": "The specific validation effort necessary for each software change is determined by the type of change",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-quality-agreements",
+      "title": "Contract Manufacturing Arrangements for Drugs: Quality Agreements",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "guidance",
+      "legal_weight": "Not binding. It states FDA's current thinking.",
+      "applies_to": "Companies that contract out drug manufacturing, and the facilities that do it.",
+      "version": "Final, November 2016. Docket FDA-2013-D-0558.",
+      "url": "https://www.fda.gov/media/86193/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/contract-manufacturing-arrangements-drugs-quality-agreements-guidance-industry",
+      "checked_on": "2026-12-23",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, Contract Manufacturing Arrangements for Drugs: Quality Agreements (November 2016), section IV.A",
+          "paraphrase": "A quality agreement says who carries out which CGMP activity. It should not cover general business terms such as confidentiality or price.",
+          "quote": "Quality agreements should not cover general business terms and conditions such as confidentiality",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Contract Manufacturing Arrangements for Drugs: Quality Agreements (November 2016), section IV.B",
+          "paraphrase": "The agreement should explain how the contractor reports deviations to the owner. It should also say what each owner is told about objectionable conditions seen in inspections and audits.",
+          "quote": "The quality agreement should explain how the contractor will report manufacturing deviations to the owner",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-warning-letter-320-26-58",
+      "title": "Warning Letter 320-26-58",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "statement",
+      "legal_weight": "Not a rule. FDA's finding about one drug maker, which shows how FDA reads 21 CFR 211.22 for work done with AI.",
+      "applies_to": "The company that received it.",
+      "version": "2 April 2026.",
+      "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/purolea-cosmetics-lab-722591-04022026",
+      "checked_on": "2026-12-24",
+      "how_verified": "The letter was read on FDA's website.",
+      "clauses": [
+        {
+          "citation": "FDA Warning Letter 320-26-58 (2 April 2026)",
+          "paraphrase": "The firm had used AI to write specifications, procedures and master records, and had not reviewed them: a violation of 21 CFR 211.22(c). FDA told it that an authorised human from its quality unit must clear any AI output.",
+          "quote": "any output or recommendations from an AI agent must be reviewed and cleared by an authorized human representative of your firm's QU",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-ema-ai-principles",
+      "title": "Guiding Principles of Good AI Practice in Drug Development",
+      "issuing_body": "FDA and European Medicines Agency (EMA)",
+      "status": "guidance",
+      "legal_weight": "Not binding. Ten principles meant as a basis for later good practice.",
+      "applies_to": "AI used to produce evidence across the life cycle of medicines, manufacturing included.",
+      "version": "January 2026.",
+      "url": "https://www.fda.gov/media/189581/download",
+      "status_url": "https://www.ema.europa.eu/en/news/ema-fda-set-common-principles-ai-medicine-development-0",
+      "checked_on": "2026-12-24",
+      "how_verified": "The document was downloaded from FDA and read. EMA's announcement was read on its website.",
+      "clauses": [
+        {
+          "citation": "FDA and EMA, Guiding Principles of Good AI Practice in Drug Development (January 2026), principle 6",
+          "paraphrase": "Where data came from, how it was processed and what was decided should be documented so that it can be traced and verified. Sensitive data should be protected.",
+          "quote": "Data source provenance, processing steps, and analytical decisions are documented in a detailed, traceable, and verifiable manner, in line with GxP requirements.",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-chapter-1",
+      "title": "EU GMP Guide, Part I, Chapter 1, Pharmaceutical Quality System",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Medicinal products for human use. Regulation (EU) 2025/2091 covers veterinary ones.",
+      "version": "In operation since 31 January 2013.",
+      "url": "https://health.ec.europa.eu/document/download/e458c423-f564-4171-b344-030a461c567f_en?filename=vol4-chap1_2013-01_en.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "clauses": [
+        {
+          "citation": "EU GMP Chapter 1, 1.4(xii)",
+          "paraphrase": "Planned changes should be evaluated, and approved before they are made.",
+          "quote": "prospective evaluation of planned changes and their approval prior to implementation",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Chapter 1, 1.4(xiv)",
+          "paraphrase": "Investigations should apply an appropriate level of root cause analysis. If the true cause cannot be found, the most likely ones should be addressed. The effectiveness of actions should be assessed.",
+          "quote": "An appropriate level of root cause analysis should be applied during the investigation of deviations, suspected product defects and other problems.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Chapter 1, 1.8(vii)",
+          "paraphrase": "Significant deviations are fully recorded and investigated, to find the root cause and take corrective and preventive action.",
+          "quote": "Any significant deviations are fully recorded, investigated with the objective of determining the root cause and appropriate corrective and preventive action implemented",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-chapter-3",
+      "title": "EU GMP Guide, Part I, Chapter 3, Premises and Equipment",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Medicinal products for human use. Regulation (EU) 2025/2091 covers veterinary ones.",
+      "version": "In operation since 1 March 2015.",
+      "url": "https://health.ec.europa.eu/document/download/18d76565-137b-41d2-a602-794527f708c1_en?filename=chapter_3.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "clauses": [
+        {
+          "citation": "EU GMP Chapter 3, 3.40",
+          "paraphrase": "Balances and measuring equipment should have a range and precision that suit their use.",
+          "quote": "Balances and measuring equipment of an appropriate range and precision should be available for production and control operations.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Chapter 3, 3.41",
+          "paraphrase": "Measuring, weighing, recording and control equipment should be calibrated and checked at defined intervals, with records.",
+          "quote": "Measuring, weighing, recording and control equipment should be calibrated and checked at defined intervals by appropriate methods.",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-chapter-4",
+      "title": "EU GMP Guide, Part I, Chapter 4, Documentation",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Medicinal products for human use. Regulation (EU) 2025/2091 covers veterinary ones.",
+      "version": "January 2011, in operation since 30 June 2011.",
+      "url": "https://health.ec.europa.eu/document/download/104b3eb8-81a7-4858-9419-cb06562adb66_en?filename=chapter4_01-2011_en.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "note": "A revision went to consultation in July 2025 and is still a draft.",
+      "clauses": [
+        {
+          "citation": "EU GMP Chapter 4, 4.20",
+          "paraphrase": "The batch processing record should name the operators, materials and major equipment, and hold signed authorisation for any deviation from the processing instructions.",
+          "quote": "signed authorisation for any deviation from the Manufacturing Formula and Processing Instructions",
+          "note": "A note to the clause accepts reports limited to exceptions, where a validated process is continuously monitored and controlled.",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-chapter-7",
+      "title": "EU GMP Guide, Part I, Chapter 7, Outsourced Activities",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Medicinal products for human use. Regulation (EU) 2025/2091 covers veterinary ones.",
+      "version": "In operation since 31 January 2013.",
+      "url": "https://health.ec.europa.eu/document/download/58b5106a-cf6f-4352-9dca-1caf5d27d97e_en?filename=vol4-chap7_2012-06_en.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "clauses": [
+        {
+          "citation": "EU GMP Chapter 7, 7.16",
+          "paraphrase": "All records of outsourced activities should be kept by, or be available to, the company that placed the contract.",
+          "quote": "should be kept by, or be available to, the Contract Giver",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-chapter-8",
+      "title": "EU GMP Guide, Part I, Chapter 8, Complaints, Quality Defects and Product Recalls",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Medicinal products for human use. Regulation (EU) 2025/2091 covers veterinary ones.",
+      "version": "In operation since 1 March 2015.",
+      "url": "https://health.ec.europa.eu/document/download/b1eb2292-cb0d-4e3f-aea9-e3fe79faf6e3_en?filename=2014-08_gmp_chap8.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "clauses": [
+        {
+          "citation": "EU GMP Chapter 8, 8.11",
+          "paraphrase": "When a defect is found or suspected in a batch, checking other batches should be considered. Those that may contain parts of the defective batch or defective components should be investigated.",
+          "quote": "other batches which may contain portions of the defective batch or defective components should be investigated",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Chapter 8, 8.12",
+          "paraphrase": "Defect investigations should review earlier defect reports for signs of a recurring problem.",
+          "quote": "Quality defect investigations should include a review of previous quality defect reports",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-part-2",
+      "title": "EU GMP Guide, Part II, Basic Requirements for Active Substances used as Starting Materials",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Active substances of medicinal products for human use. A useful comparison for finished products, not a requirement for them.",
+      "version": "13 August 2014, in operation since 1 September 2014.",
+      "url": "https://health.ec.europa.eu/document/download/bd537ccf-9271-4230-bca1-2d8cb655fd83_en?filename=2014-08_gmp_part1.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-24",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "clauses": [
+        {
+          "citation": "EU GMP Part II, 5.35",
+          "paraphrase": "When a critical instrument deviates from its calibration standard, the possible effect on what was made with it since the last successful calibration should be investigated.",
+          "quote": "Deviations from approved standards of calibration on critical instruments should be investigated",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Part II, 5.47",
+          "paraphrase": "Changes to a computerised system should follow a change procedure and be formally authorised, documented and tested.",
+          "quote": "should be formally authorized, documented and tested",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-annex-1",
+      "title": "EU GMP Guide, Annex 1, Manufacture of Sterile Medicinal Products",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Sterile medicinal products for human use.",
+      "version": "Adopted on 22 August 2022. Fully applicable since 25 August 2024.",
+      "url": "https://health.ec.europa.eu/document/download/e05af55b-38e9-42bf-8495-194bbf0b9262_en?filename=20220825_gmp-an1_en_0.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "clauses": [
+        {
+          "citation": "EU GMP Annex 1 (2022), 8.87",
+          "paraphrase": "A sterilising grade filter should pass a non-destructive integrity test after use, before it is removed from its housing.",
+          "quote": "should be subject to a non-destructive integrity test post-use prior to removal of the filter from its housing",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-annex-11",
+      "title": "EU GMP Guide, Annex 11, Computerised Systems",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Computerised systems used in GMP work on medicinal products for human use.",
+      "version": "Revision of January 2011, in operation since 30 June 2011.",
+      "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "note": "A revision with different clause numbers went to consultation in July 2025 and is still a draft.",
+      "clauses": [
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 2",
+          "paraphrase": "Personnel should have the qualifications, level of access and defined responsibilities that their duties need.",
+          "quote": "All personnel should have appropriate qualifications, level of access and defined responsibilities to carry out their assigned duties.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 3.1",
+          "paraphrase": "There must be formal agreements with third parties, including those that process data. They should state clearly what each party is responsible for.",
+          "quote": "these agreements should include clear statements of the responsibilities of the third party",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 3.3",
+          "paraphrase": "The user should review the documentation of commercial off-the-shelf products, to check that user requirements are met.",
+          "quote": "should be reviewed by regulated users to check that user requirements are fulfilled",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 4.2",
+          "paraphrase": "Validation documentation should include change control records, if applicable, and reports on deviations seen during validation.",
+          "quote": "Validation documentation should include change control records (if applicable) and reports on any deviations observed during the validation process.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 4.7",
+          "paraphrase": "There should be evidence of appropriate test methods and scenarios. Limits and error handling should be considered, and automated test tools assessed.",
+          "quote": "Evidence of appropriate test methods and test scenarios should be demonstrated.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 7",
+          "paraphrase": "Stored data should be protected against damage, stay accessible, readable and accurate, and be backed up.",
+          "quote": "Data should be secured by both physical and electronic means against damage.",
+          "note": "Version 1 of this benchmark cited clause 7 for traceability, which it does not cover.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 8.2",
+          "paraphrase": "For records that support batch release, it should be possible to print whether any data has changed since the original entry.",
+          "quote": "indicating if any of the data has been changed since the original entry",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 9",
+          "paraphrase": "A system-generated record of GMP-relevant changes and deletions should be considered, on the basis of risk. The reason for a change should be documented and audit trails regularly reviewed.",
+          "quote": "the creation of a record of all GMP-relevant changes and deletions",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 10",
+          "paraphrase": "Changes to a computerised system, including its configuration, should be made only in a controlled manner under a defined procedure.",
+          "quote": "should only be made in a controlled manner in accordance with a defined procedure",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 12.4",
+          "paraphrase": "Data and document systems should record who entered, changed, confirmed or deleted data, and when.",
+          "quote": "identity of operators entering, changing, confirming or deleting data including date and time",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 14(b)",
+          "paraphrase": "An electronic signature should be permanently linked to its record.",
+          "quote": "be permanently linked to their respective record",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 15",
+          "paraphrase": "A system used to certify and release batches should allow only Qualified Persons to do so, and identify and record them, using an electronic signature.",
+          "quote": "should allow only Qualified Persons to certify the release of the batches",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-annex-16",
+      "title": "EU GMP Guide, Annex 16, Certification by a Qualified Person and Batch Release",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Batches of medicinal products for human use released in, or exported from, the EU.",
+      "version": "In operation since 15 April 2016.",
+      "url": "https://health.ec.europa.eu/document/download/20c41532-33d5-4635-ae80-8735d3d09fe0_en?filename=v4_an16_201510_en.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "clauses": [
+        {
+          "citation": "EU GMP Annex 16, 1.1",
+          "paraphrase": "A Qualified Person must certify each batch of finished product before it is released for sale or supply in the EU or for export.",
+          "quote": "by a QP within the EU before being released for sale or supply in the EU or for export",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 16, 1.7.16",
+          "paraphrase": "Investigations into a batch should be complete enough to support its certification.",
+          "quote": "have been completed to a sufficient level to support certification",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-annex-22-draft",
+      "title": "EU GMP Guide, Annex 22, Artificial Intelligence (draft)",
+      "issuing_body": "European Commission",
+      "status": "draft",
+      "legal_weight": "None yet. A draft for consultation, not part of the EU GMP Guide.",
+      "applies_to": "Static, deterministic AI models in critical GMP applications. Generative AI and large language models are outside its scope.",
+      "version": "Consultation draft. The consultation ran from 7 July to 7 October 2025.",
+      "url": "https://health.ec.europa.eu/document/download/5f38a92d-bb8e-4264-8898-ea076e926db6_en?filename=mp_vol4_chap4_annex22_consultation_guideline_en.pdf",
+      "status_url": "https://health.ec.europa.eu/consultations/stakeholders-consultation-eudralex-volume-4-good-manufacturing-practice-guidelines-chapter-4-annex_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The draft was downloaded from the Commission's website and read. The Commission's page for EudraLex Volume 4 did not list it as adopted.",
+      "note": "Version 1 of this benchmark named test T7 after this annex. The draft does not ask for prompt logs, hashes of the records an AI read, or a ban on training by the supplier.",
+      "clauses": [
+        {
+          "citation": "EU GMP Annex 22, consultation draft, scope",
+          "paraphrase": "The draft covers static models with deterministic output. It excludes generative AI and large language models, and says they should not be used in critical GMP applications.",
+          "quote": "the document does not apply to Generative AI and Large Language Models (LLM), and such models should not be used in critical GMP applications",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 22, consultation draft, 10.2",
+          "paraphrase": "A tested model should be under configuration control before it is used, with measures to detect unauthorised changes.",
+          "quote": "A tested model should be put under configuration control before being deployed in operation",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 22, consultation draft, 10.5",
+          "paraphrase": "When a model gives an input to a decision made by a person, and the model was tested less for that reason, records of the human review should be kept.",
+          "quote": "and where the effort to test such model has been diminished, records should be kept from this process",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-annex-11-draft",
+      "title": "EU GMP Guide, Annex 11, Computerised Systems (draft revision)",
+      "issuing_body": "European Commission",
+      "status": "draft",
+      "legal_weight": "None yet. A draft for consultation. The texts of January 2011 apply until a final version is adopted and in operation.",
+      "applies_to": "Computerised systems used in GMP work.",
+      "version": "Consultation draft. The consultation ran from 7 July to 7 October 2025.",
+      "url": "https://health.ec.europa.eu/document/download/40231f18-e564-4043-94de-c031f813d38b_en?filename=mp_vol4_chap4_annex11_consultation_guideline_en.pdf",
+      "status_url": "https://health.ec.europa.eu/consultations/stakeholders-consultation-eudralex-volume-4-good-manufacturing-practice-guidelines-chapter-4-annex_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The draft was downloaded from the Commission's website and read. The Commission's page for EudraLex Volume 4 did not list it as adopted.",
+      "clauses": []
+    },
+    {
+      "id": "eu-gmp-chapter-4-draft",
+      "title": "EU GMP Guide, Part I, Chapter 4, Documentation (draft revision)",
+      "issuing_body": "European Commission",
+      "status": "draft",
+      "legal_weight": "None yet. A draft for consultation. The texts of January 2011 apply until a final version is adopted and in operation.",
+      "applies_to": "GMP documentation.",
+      "version": "Consultation draft. The consultation ran from 7 July to 7 October 2025.",
+      "url": "https://health.ec.europa.eu/document/download/fa336a6e-753b-46fc-b53b-9178bacd8878_en?filename=mp_vol4_chap4_consultation_guideline_en.pdf",
+      "status_url": "https://health.ec.europa.eu/consultations/stakeholders-consultation-eudralex-volume-4-good-manufacturing-practice-guidelines-chapter-4-annex_en",
+      "checked_on": "2026-12-24",
+      "how_verified": "The draft was downloaded from the Commission's website and read. The Commission's page for EudraLex Volume 4 did not list it as adopted.",
+      "clauses": []
+    },
+    {
+      "id": "ema-annex-22-workshop",
+      "title": "Report of the multistakeholder workshop on Annex 22 of 30 June 2026",
+      "issuing_body": "European Medicines Agency (EMA)",
+      "status": "statement",
+      "legal_weight": "Not a rule. A report of a discussion.",
+      "applies_to": "The scope of draft EU GMP Annex 22.",
+      "version": "EMA/156789/2026, published on 2 October 2026.",
+      "url": "https://www.ema.europa.eu/en/documents/report/report-multistakeholder-workshop-expert-contributions-artificial-intelligence-guidance-development-annex-22_en.pdf",
+      "checked_on": "2026-12-23",
+      "how_verified": "The report was downloaded from EMA's website and read.",
+      "clauses": [
+        {
+          "citation": "EMA, report of the workshop of 30 June 2026 on Annex 22 (EMA/156789/2026), introduction",
+          "paraphrase": "The drafting group has discussed allowing generative AI and large language models under a documented, risk-based control strategy. Concerns about such a strategy remain. The workshop is to inform the revision of the draft.",
+          "quote": "The drafting group has therefore discussed the scope of Annex 22 to allow dynamic or adaptive models, probabilistic models, and Generative AI/LLMs in GMP applications",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "pics-pi-041-1",
+      "title": "PI 041-1, Good Practices for Data Management and Integrity in Regulated GMP/GDP Environments",
+      "issuing_body": "Pharmaceutical Inspection Co-operation Scheme (PIC/S)",
+      "status": "guidance",
+      "legal_weight": "Not binding. Section 3.7 says that it is not enforceable under law.",
+      "applies_to": "Inspectors of GMP and GDP sites, and the sites they inspect.",
+      "version": "PI 041-1, 1 July 2021.",
+      "url": "https://picscheme.org/docview/4234",
+      "checked_on": "2026-12-24",
+      "how_verified": "The document was downloaded from the PIC/S website and the cited items were read. It is not quoted, because PIC/S does not allow commercial reproduction.",
+      "clauses": [
+        {
+          "citation": "PIC/S guidance PI 041-1 (July 2021), section 9.5, item 2",
+          "paraphrase": "The system clock should be synchronised with connected systems, and only authorised personnel should have access to clocks.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "PIC/S guidance PI 041-1 (July 2021), section 9.5, item 4",
+          "paraphrase": "An electronic signature should be permanently linked to its record. A later change to the data should invalidate the signature until the data are reviewed and signed again.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "PIC/S guidance PI 041-1 (July 2021), section 9.6, item 1",
+          "paraphrase": "Audit trails should be enabled and locked at all times.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "PIC/S guidance PI 041-1 (July 2021), section 9.7, item 2",
+          "paraphrase": "Manual integration and reprocessing of laboratory results should be done in an approved and controlled manner, and the original data kept.",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "iso-13485-2016",
+      "title": "ISO 13485:2016, Medical devices, Quality management systems, Requirements for regulatory purposes",
+      "issuing_body": "International Organization for Standardization (ISO)",
+      "status": "in_force",
+      "legal_weight": "Binding on device makers in the US, because 21 CFR 820.7 incorporates this edition by reference.",
+      "applies_to": "Makers of medical devices. Not medicinal products.",
+      "version": "Edition of March 2016, the one that 21 CFR 820.7 names.",
+      "url": "https://www.iso.org/standard/59752.html",
+      "status_url": "https://www.ecfr.gov/current/title-21/section-820.7",
+      "checked_on": "2026-12-24",
+      "how_verified": "ISO's page refused automated access. Each clause was checked in a copy, not supplied by ISO, of the edition that 21 CFR 820.7 incorporates by reference. ISO holds the copyright, so the text is not quoted.",
+      "clauses": [
+        {
+          "citation": "ISO 13485:2016 clause 4.1.6",
+          "paraphrase": "Software used in the quality management system must be validated before first use and, as appropriate, after changes, in proportion to risk.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 4.2.4",
+          "paraphrase": "Documents must be controlled. The clause includes preventing the unintended use of obsolete documents.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 4.2.5",
+          "paraphrase": "Records must stay legible, identifiable and retrievable, and changes to them must stay identifiable.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 7.5.1",
+          "paraphrase": "Each device or batch must have a verified and approved record that gives traceability and the amounts made and approved for distribution.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 7.5.6",
+          "paraphrase": "Processes whose output cannot be or is not verified must be validated. So must software used in production, before first use and, as appropriate, after changes.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 7.5.9.2",
+          "paraphrase": "For implantable devices, traceability records must cover components, materials and work environment conditions that could make the device miss its requirements.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 7.6",
+          "paraphrase": "Where valid results depend on it, measuring equipment must be calibrated or verified. When it is found not to conform, the validity of earlier results must be assessed. Software used for measuring must be validated.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 8.2.6",
+          "paraphrase": "Product must be measured against its requirements. Release must wait until the planned checks are complete, and the record must identify the person who authorised it.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 8.3.1",
+          "paraphrase": "Nonconforming product must be identified and controlled. The evaluation must decide whether to investigate, and the reasons must be recorded.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 8.3.2",
+          "paraphrase": "Nonconforming product found before delivery must be dealt with, for example by removing the nonconformity, or by accepting it on concession with a justification and approval.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 8.3.3",
+          "paraphrase": "When nonconforming product is found after delivery or use has started, the action must fit its actual or possible effects, and be recorded.",
+          "note": "Version 1 of this benchmark cited 8.3.3 for rework. Rework is 8.3.4.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 8.3.4",
+          "paraphrase": "Rework must follow a documented procedure with the same review and approval as the original one, and the product must be verified afterwards.",
+          "verified_from": "published_copy"
+        },
+        {
+          "citation": "ISO 13485:2016 clause 8.5.2",
+          "paraphrase": "Corrective action must remove the cause of a nonconformity to prevent recurrence, and its effectiveness must be reviewed.",
+          "verified_from": "published_copy"
+        }
+      ]
+    },
+    {
+      "id": "ich-q10",
+      "title": "ICH Q10, Pharmaceutical Quality System",
+      "issuing_body": "International Council for Harmonisation (ICH)",
+      "status": "guidance",
+      "legal_weight": "Not binding. It says that what it adds to regional GMP requirements is optional.",
+      "applies_to": "Makers of drug substances and drug products.",
+      "version": "Step 4 version of 4 June 2008. FDA published it as final guidance in April 2009, docket FDA-2007-D-0370.",
+      "url": "https://database.ich.org/sites/default/files/Q10%20Guideline.pdf",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/q10-pharmaceutical-quality-system",
+      "checked_on": "2026-12-24",
+      "how_verified": "The guideline was downloaded from ICH and the cited section was read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "ICH Q10 (June 2008), section 3.2.2",
+          "paraphrase": "Investigations should be structured, with the aim of finding the root cause, and as deep as the risk calls for. In commercial manufacturing the effectiveness of corrective and preventive actions should be evaluated.",
+          "quote": "A structured approach to the investigation process should be used with the objective of determining the root cause.",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "ich-q1a-r2",
+      "title": "ICH Q1A(R2), Stability Testing of New Drug Substances and Products",
+      "issuing_body": "International Council for Harmonisation (ICH)",
+      "status": "guidance",
+      "legal_weight": "Not binding in the US. FDA has listed it as final guidance since November 2003.",
+      "applies_to": "Stability data for new drug substances and products.",
+      "version": "Step 4 version of 6 February 2003. FDA docket FDA-2002-D-0222.",
+      "url": "https://database.ich.org/sites/default/files/Q1A%28R2%29%20Guideline.pdf",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/q1ar2-stability-testing-new-drug-substances-and-products",
+      "checked_on": "2026-12-24",
+      "how_verified": "The guideline was downloaded from ICH and read. The status was read on FDA's guidance page.",
+      "note": "ICH Q1 of 17 November 2026 replaces it at ICH. On the date checked, FDA still listed Q1A(R2) as final and its own version of Q1 as a draft.",
+      "clauses": [
+        {
+          "citation": "ICH Q1A(R2) (February 2003), section 2.2.7.1",
+          "paraphrase": "After a significant change within 6 months at the accelerated condition, the intermediate condition should be tested. A 5% change in assay is a significant change, and so is a degradation product above its limit.",
+          "quote": "additional testing at the intermediate storage condition should be conducted and evaluated against significant change criteria",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "ich-q1",
+      "title": "ICH Q1, Stability Testing of Drug Substances and Drug Products",
+      "issuing_body": "International Council for Harmonisation (ICH)",
+      "status": "guidance",
+      "legal_weight": "Not binding. Final at ICH. On the date checked, FDA's own version was still a draft of June 2025.",
+      "applies_to": "Stability data for drug substances and products.",
+      "version": "Step 4 version of 17 November 2026. It replaces ICH Q1A to Q1F and Q5C.",
+      "url": "https://database.ich.org/sites/default/files/ICH_Q1_Step4_FinalGuideline_2026_1711.pdf",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/q1-stability-testing-drug-substances-and-drug-products",
+      "checked_on": "2026-12-24",
+      "how_verified": "The guideline was downloaded from ICH and the cited parts were read. The US status was read on FDA's guidance page. The EU status was not checked.",
+      "clauses": [
+        {
+          "citation": "ICH Q1 (Step 4, adopted 17 November 2026), section 7.2",
+          "paraphrase": "For synthetics stored long term at 25 C and 60% RH, a significant change within 6 months at the accelerated condition calls for testing at the intermediate condition.",
+          "quote": "testing at the intermediate storage condition should be conducted",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "ICH Q1 (Step 4, adopted 17 November 2026), glossary",
+          "paraphrase": "The glossary defines a significant change for a drug product. It keeps the 5% change in assay and the degradation product above its limit.",
+          "quote": "A 5% change in assay from its initial value",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "usp-905",
+      "title": "USP General Chapter <905>, Uniformity of Dosage Units",
+      "issuing_body": "United States Pharmacopeia (USP)",
+      "status": "in_force",
+      "legal_weight": "An official compendial test. Under 21 U.S.C. 351(b), such tests decide whether a drug that the compendium recognises meets its standard.",
+      "applies_to": "Dosage units of drug products.",
+      "version": "Harmonised text, official since 1 August 2023.",
+      "url": "https://www.usp.org/sites/default/files/usp/document/harmonization/excipients/m99694.pdf",
+      "checked_on": "2026-12-24",
+      "how_verified": "USP's website refused automated access, so the chapter itself was not opened. The values were checked in the harmonised English text of Japanese Pharmacopoeia 6.02 (https://www.pmda.go.jp/files/000152791.pdf). ICH and FDA treat the three pharmacopoeias as interchangeable on this test, on conditions (FDA guidance Q4B Annex 6, June 2014). The official date comes from a search result for USP's notice.",
+      "clauses": [
+        {
+          "citation": "USP <905> Uniformity of Dosage Units (harmonised text, official 1 August 2023)",
+          "paraphrase": "AV = |M - X| + ks, with k 2.4 for 10 units and 2.0 for 30. Above 15.0 at the first stage, 20 more units are tested. No unit may then lie outside 0.75 M to 1.25 M.",
+          "verified_from": "equivalent_text"
+        }
+      ]
+    },
+    {
+      "id": "ispe-gamp-5",
+      "title": "GAMP 5, A Risk-Based Approach to Compliant GxP Computerized Systems",
+      "issuing_body": "International Society for Pharmaceutical Engineering (ISPE)",
+      "status": "guidance",
+      "legal_weight": "Not binding. An industry guide. No regulator issued it.",
+      "applies_to": "Computerised systems in regulated life science companies.",
+      "version": "Second edition, July 2022.",
+      "url": "https://ispe.org/publications/guidance-documents/gamp-5-guide-2nd-edition",
+      "checked_on": "2026-12-24",
+      "how_verified": "The guide is sold and its text is not public. Only the contents list that ISPE publishes was read, so no clause is listed and no test rests on it.",
+      "note": "Version 1 of this benchmark cited GAMP 5 and FDA's software assurance guidance as one framework. They are separate documents. FDA's guidance names GAMP 5 once, in a footnote, as a further resource.",
+      "clauses": []
+    }
+  ]
+}
