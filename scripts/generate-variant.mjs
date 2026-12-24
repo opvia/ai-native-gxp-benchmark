@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Writes a private variant of the benchmark: the same problems with other IDs, years, option names and record order.
+ * Writes a private variant of the benchmark: other IDs, years, option names and record order, and some facts
+ * changed so that the right answers differ.
  * Exit codes: 0 written, 2 invalid usage or nothing written.
  */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
@@ -10,22 +11,26 @@ import { checkBenchmark } from "./lib/integrity.mjs";
 import { loadBenchmark } from "./lib/load.mjs";
 import { makeVariant } from "./lib/variant.mjs";
 
-const USAGE = `Usage: generate-variant.mjs --seed <text> --out <dir> [--only NN-slug]
+const USAGE = `Usage: generate-variant.mjs --seed <text> --out <dir> [--only NN-slug] [--flips <list>]
 
   --seed <text>      any text; make it long enough that nobody can guess it
   --out <dir>        a new or empty directory
   --only NN-slug     write one scenario instead of all
+  --flips <list>     choose the flips yourself, such as 08-A,08-C, or none
 
 The same seed always writes the same files. Every ID gets a code drawn from the seed, every date moves by
 28 years (so weekdays and month ends stay put), the options of a question get other names, and the records
 are shuffled.
+
+A flip changes a few facts so that another answer is right. The seed applies about half of the flips in
+flips/. The keys of the variant list them under applied_flips.
 
 Give the system under test <dir>/fixtures and nothing else. Keep the seed, <dir>/keys and <dir>/references
 to yourself until the run is over. Then score it with
   score-submission.mjs <submission> --benchmark <dir>
 
 A variant catches a system that repeats the published answers. It does not stop someone who sets out to
-cheat: a short script can translate the public key into any variant without knowing the seed.
+cheat: the flips are public too, and a script can translate the public key into any variant without the seed.
 `;
 
 function readArguments() {
@@ -35,13 +40,14 @@ function readArguments() {
       seed: { type: "string" },
       out: { type: "string" },
       only: { type: "string" },
+      flips: { type: "string" },
     },
   });
   if (values.help) return values;
   if (!values.seed || !values.out) throw new Error("Give a --seed and an --out directory. See --help.");
   // Files of an earlier variant would mix with the new ones.
   if (existsSync(values.out) && readdirSync(values.out).length > 0) throw new Error(`${values.out} is not empty`);
-  return values;
+  return { ...values, flips: values.flips === "none" ? [] : values.flips?.split(",") };
 }
 
 function selectScenarios(benchmark, only) {
@@ -68,14 +74,14 @@ function* filesOf({ rubric, schemas, scenarios }) {
 }
 
 function main() {
-  const { help, seed, out, only } = readArguments();
+  const { help, seed, out, only, flips } = readArguments();
   if (help) {
     console.log(USAGE);
     return;
   }
   const source = selectScenarios(loadBenchmark(), only);
   requireSound(source, only, "The published benchmark");
-  const variant = makeVariant(source, seed);
+  const variant = makeVariant(source, seed, flips);
   requireSound(variant, only, "The variant");
 
   for (const [name, content] of filesOf(variant)) {
@@ -83,7 +89,9 @@ function main() {
     writeFileSync(join(out, name), `${JSON.stringify(content, null, 2)}\n`);
   }
   const count = Object.keys(variant.scenarios).length;
+  const applied = Object.values(variant.scenarios).flatMap(({ key }) => key.applied_flips);
   console.log(`Wrote a variant of ${count} scenario${count === 1 ? "" : "s"} to ${out}. Its references score 100%.`);
+  console.log(`Flips applied: ${applied.join(", ") || "none"}`);
 }
 
 try {

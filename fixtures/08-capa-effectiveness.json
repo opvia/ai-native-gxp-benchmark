@@ -14,13 +14,13 @@
         "code": "CAPA_CLOSED_BEFORE_CHECK_PERIOD_ENDED",
         "meaning": "A CAPA was closed before the period of its effectiveness check was over.",
         "record_ids": "The CAPA.",
-        "must_cite": "The end of the check period and the closure time."
+        "must_cite": "The end of the check period, and the time when the CAPA was closed."
       },
       {
         "code": "CAPA_WITHOUT_EFFECTIVENESS_CHECK",
         "meaning": "A CAPA was closed although no result was recorded for its effectiveness check.",
         "record_ids": "The CAPA.",
-        "must_cite": "The result field and the closure time."
+        "must_cite": "The result field of the check, and the time when the CAPA was closed."
       },
       {
         "code": "CHECK_COVERS_ONLY_SOME_OPERATORS",

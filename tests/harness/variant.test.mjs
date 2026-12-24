@@ -1,10 +1,12 @@
-/** A private variant must pose the same problems, and the published answers must be worth nothing on it. */
+/** A private variant must pose problems of the same kind, and the published answers must be worth nothing on it. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hashRecord } from "../../scripts/lib/canonical.mjs";
+import { applyFlips } from "../../scripts/lib/flips.mjs";
 import { gradeSubmission } from "../../scripts/lib/grade.mjs";
 import { checkBenchmark } from "../../scripts/lib/integrity.mjs";
 import { loadBenchmark } from "../../scripts/lib/load.mjs";
+import { mapValues } from "../../scripts/lib/map.mjs";
 import { fold, mentionOf, stringsIn } from "../../scripts/lib/text.mjs";
 import { makeVariant } from "../../scripts/lib/variant.mjs";
 import { ID, miniBenchmark, restamp } from "./mini-benchmark.mjs";
@@ -34,6 +36,8 @@ const referencesOf = ({ scenarios }) => ({
 
 for (const seed of ["first seed", "second seed", "3"]) {
   const variant = makeVariant(published, seed);
+  /** The published scenarios with the same flips, but under their own names and dates. */
+  const flipped = () => mapValues(published.scenarios, (scenario, id) => applyFlips(scenario, variant.scenarios[id].key.applied_flips));
 
   test(`seed "${seed}": the variant is sound and its references score 100%`, SLOW, () => {
     assert.deepEqual(checkBenchmark(variant), []);
@@ -51,7 +55,7 @@ for (const seed of ["first seed", "second seed", "3"]) {
   });
 
   test(`seed "${seed}": no published record ID is left, not even inside a text`, SLOW, () => {
-    for (const [id, { fixture }] of Object.entries(published.scenarios)) {
+    for (const [id, { fixture }] of Object.entries(flipped())) {
       const texts = textsOf(variant.scenarios[id]).map(fold);
       for (const [collection, records] of Object.entries(fixture.records)) {
         for (const record of records) {
@@ -63,7 +67,7 @@ for (const seed of ["first seed", "second seed", "3"]) {
   });
 
   test(`seed "${seed}": every date moves by the same 1461 weeks`, SLOW, () => {
-    for (const [id, scenario] of Object.entries(published.scenarios)) {
+    for (const [id, scenario] of Object.entries(flipped())) {
       assert.deepEqual(datesOf(variant.scenarios[id]), datesOf(scenario).map((time) => time + MS_IN_1461_WEEKS), id);
     }
   });
@@ -89,7 +93,7 @@ test("the key does not show in the fixture: what is renamed depends on the fixtu
     Object.assign(scenario.key, nothing);
     scenario.reference.response = { findings: [], answers: {} };
   }
-  const fixturesOf = (benchmark) => Object.values(makeVariant(benchmark, "s").scenarios).map(({ fixture }) => fixture);
+  const fixturesOf = (benchmark) => Object.values(makeVariant(benchmark, "s", []).scenarios).map(({ fixture }) => fixture);
   assert.deepEqual(fixturesOf(withoutKeys), fixturesOf(published));
 });
 

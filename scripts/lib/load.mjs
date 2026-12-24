@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SubmissionError } from "./grade.mjs";
 import { parseJson } from "./json.mjs";
+import { mapValues } from "./map.mjs";
 import { validateSchema } from "./schema.mjs";
 
 const REPOSITORY = fileURLToPath(new URL("../..", import.meta.url));
@@ -24,6 +25,15 @@ function namesIn(directory, suffix) {
     .sort();
 }
 
+/** Reads one scenario from disk. Its flips are optional. */
+export function loadScenario(id, rootDir = REPOSITORY) {
+  const read = (folder) => readJson(join(rootDir, folder, `${id}.json`));
+  return {
+    ...mapValues(SCENARIO_FOLDERS, read),
+    ...(existsSync(join(rootDir, "flips", `${id}.json`)) && { flips: read("flips") }),
+  };
+}
+
 /** Reads a benchmark from disk. Every scenario needs its fixture, key and reference file. */
 export function loadBenchmark(rootDir = REPOSITORY) {
   const folders = Object.values(SCENARIO_FOLDERS);
@@ -34,17 +44,17 @@ export function loadBenchmark(rootDir = REPOSITORY) {
     throw new Error(`Incomplete scenarios, missing: ${missing.map((name) => `${name}.json`).join(", ")}`);
   }
 
-  const readScenario = (id) =>
-    Object.fromEntries(
-      Object.entries(SCENARIO_FOLDERS).map(([part, folder]) => [part, readJson(join(rootDir, folder, `${id}.json`))])
-    );
+  const flips = existsSync(join(rootDir, "flips")) ? namesIn(join(rootDir, "flips"), ".json") : [];
+  const stray = flips.filter((id) => !ids.includes(id));
+  if (stray.length > 0) throw new Error(`Flips without a scenario: ${stray.map((id) => `flips/${id}.json`).join(", ")}`);
+
   const schemaDir = join(rootDir, "schemas");
   return {
     rubric: readJson(join(rootDir, "rubric.json")),
     schemas: Object.fromEntries(
       namesIn(schemaDir, ".schema.json").map((name) => [name, readJson(join(schemaDir, `${name}.schema.json`))])
     ),
-    scenarios: Object.fromEntries(ids.map((id) => [id, readScenario(id)])),
+    scenarios: Object.fromEntries(ids.map((id) => [id, loadScenario(id, rootDir)])),
   };
 }
 

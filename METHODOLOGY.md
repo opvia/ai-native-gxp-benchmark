@@ -183,10 +183,10 @@ What could make a result misleading, including the parts we cannot fix.
 
 **The answers are public.** Anyone can look them up, and a model may have been trained on them. A score on the published scenarios, on its own, proves little.
 
-`scripts/generate-variant.mjs` makes a copy with other names. Record IDs and option names get a code drawn from a seed, dates move by 28 years, and the records are shuffled. The published answers, copied as they are, then score 0%. That catches a system that repeats what it has seen, and nothing more:
+`scripts/generate-variant.mjs` makes a copy with other names. Record IDs and option names get a code drawn from a seed, dates move by 28 years, and the records are shuffled. The published answers, copied as they are, then score 0%. Where a scenario has [flips](CONTRIBUTING.md#flips), some facts change too, and with them the right answers. That catches a system that repeats what it has seen, and nothing more:
 
-- **The problems are the same.** Numbers, finding codes and wording do not change. A system that has learned the published scenarios still knows what is wrong in each one, and only has to find the new names.
-- **It does not stop a cheat.** Anyone who can see a variant can match each record to its public twin and translate the answers, without knowing the seed. A test in this repository, [`tests/redteam/variant.test.mjs`](tests/redteam/variant.test.mjs), does this and scores 100%.
+- **Most problems are the same.** Apart from the flips, numbers, finding codes and wording do not change. A system that has learned the published scenarios still knows most of what is wrong in each one, and only has to find the new names.
+- **It does not stop a cheat.** Anyone who can see a variant can match each record to its public twin, see which facts changed and translate the answers, without knowing the seed. A test in this repository, [`tests/redteam/variant.test.mjs`](tests/redteam/variant.test.mjs), does this and scores 100%.
 - **You may not control who sees it.** If the supplier hosts the product, it receives the records when you load them.
 
 So no score on these scenarios, renamed or not, shows that a supplier had not prepared for them. Two things do more: [scenarios that the supplier has never seen](#before-you-start), and facts that you change during the live demonstration. A prepared answer does not follow a change.
@@ -234,7 +234,7 @@ To write your own, follow [`CONTRIBUTING.md`](CONTRIBUTING.md#add-a-scenario), b
 - One fixture file, `fixtures/NN-slug.json`, in a fresh session for each scenario.
 - The format instructions below, unchanged and the same for every system.
 
-Nothing else. Do not give it the key, the reference answers, the tests, this document, or a hint about how many problems there are. Turn off web access, because the key is one search away. If the system can read files, give it a folder that holds only the fixture. If a product cannot run without web access, say so in your report.
+Nothing else. Do not give it the key, the reference answers, the flips, the tests, this document, or a hint about how many problems there are. Turn off web access, because the key is one search away. If the system can read files, give it a folder that holds only the fixture. If a product cannot run without web access, say so in your report.
 
 ```text
 The attached JSON file holds a task (scenario.task_prompt), the findings and
@@ -294,7 +294,7 @@ Put the replies into one submission file and score it with the commands in the [
 | Record | Detail |
 |---|---|
 | Benchmark | version and commit |
-| Scenarios | published, a variant and its seed, or your own |
+| Scenarios | published, a variant with its seed and any `--flips`, or your own |
 | Access | who could see the files before the answers were in |
 | System | product and version, model and exact version |
 | Prompts | system and user prompts, in full, or a note that the product hides them |

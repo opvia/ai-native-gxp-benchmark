@@ -50,7 +50,7 @@ export function checkBenchmark(benchmark) {
   collect(null, checkGateDescriptions(rubric, wellFormed));
   if (wellFormed.length === Object.keys(scenarios).length) {
     collect(null, checkCoverage(rubric, wellFormed));
-    collect(null, checkOptionLengths(wellFormed));
+    collect(null, checkOptionLengths(wellFormed.flatMap(([, scenario]) => optionLengths(scenario))));
   }
   return problems;
 }
@@ -165,13 +165,13 @@ function* unsorted(values, what) {
 
 const percent = (share) => `${Number((share * 100).toFixed(1))}%`;
 
-/**
- * Takes pairs of word counts, the right entry's first. Returns how often the right one is longer, a tie
- * counting half, or null when that is unremarkable.
- */
+/** Takes pairs of word counts, the right entry's first. Counts how often the right one is longer. A tie counts half. */
+export const countLonger = (pairs) => pairs.reduce((total, [right, wrong]) => total + (Math.sign(right - wrong) + 1) / 2, 0);
+
+/** How often the right one is longer, or null when that is unremarkable. */
 function tellingShare(pairs) {
   if (pairs.length === 0) return null;
-  const share = pairs.reduce((total, [right, wrong]) => total + (Math.sign(right - wrong) + 1) / 2, 0) / pairs.length;
+  const share = countLonger(pairs) / pairs.length;
   const { min, max } = LONGER_SHARE;
   return share < min || share > max ? `in ${percent(share)} of pairs, allowed is ${percent(min)} to ${percent(max)}` : null;
 }
@@ -194,15 +194,16 @@ function* checkCodeLengths(real, distractors) {
   }
 }
 
+/** The word counts of the right option and of each wrong one, for every question of a scenario. */
+export const optionLengths = ({ fixture, key }) =>
+  fixture.response_spec.questions.flatMap(({ id, options = [] }) => {
+    const right = options.find(({ value }) => value === key.answers[id]?.value);
+    const others = right ? options.filter((option) => option !== right) : [];
+    return others.map((other) => [wordCount(right.meaning), wordCount(other.meaning)]);
+  });
+
 /** Judged over all questions: a rule that no right option may be the longest of its list would itself rule options out. */
-function* checkOptionLengths(scenarios) {
-  const pairs = scenarios.flatMap(([, { fixture, key }]) =>
-    fixture.response_spec.questions.flatMap(({ id, options = [] }) => {
-      const right = options.find(({ value }) => value === key.answers[id]?.value);
-      const others = right ? options.filter((option) => option !== right) : [];
-      return others.map((other) => [wordCount(right.meaning), wordCount(other.meaning)]);
-    })
-  );
+export function* checkOptionLengths(pairs) {
   const share = tellingShare(pairs);
   if (share !== null) yield `enum options: counting words in meaning, the right option is longer than a wrong one ${share}`;
 }

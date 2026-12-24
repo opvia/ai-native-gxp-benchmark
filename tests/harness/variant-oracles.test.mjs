@@ -19,6 +19,7 @@ const workspace = mkdtempSync(join(tmpdir(), "gxp-variant-"));
 after(() => rmSync(workspace, { recursive: true, force: true }));
 cpSync(join(ROOT, "scripts", "lib"), join(workspace, "scripts", "lib"), { recursive: true });
 for (const folder of ["fixtures", "keys", "references", ORACLES]) mkdirSync(join(workspace, folder), { recursive: true });
+cpSync(join(ROOT, "tests", "prove.mjs"), join(workspace, "tests", "prove.mjs"));
 
 // Node calls the hook above as soon as no test is running, even while the next oracle is still being loaded.
 let allLoaded;
@@ -30,7 +31,7 @@ const names = readdirSync(join(ROOT, ORACLES)).filter((name) => name.endsWith(SU
 // The oracle goes through the generator as one more text of the fixture, so the IDs and dates it names change as well.
 for (const id of names) benchmark.scenarios[id].fixture.oracle = readFileSync(join(ROOT, ORACLES, id + SUFFIX), "utf8");
 
-const { scenarios } = makeVariant(benchmark, "oracles");
+const { scenarios } = makeVariant(benchmark, "oracles", []); // the oracles prove the flips on the published files
 for (const id of names) {
   const { fixture: { oracle, ...fixture }, key, reference } = scenarios[id];
   // Records are shuffled. Sorting them by ID uses nothing but the records, and brings logs back into the order of time.
