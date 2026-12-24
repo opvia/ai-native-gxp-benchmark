@@ -83,8 +83,12 @@ function patchKey(key, { key: patch = {} }) {
     answers: { ...key.answers, ...mapValues(patch.answers ?? {}, (change, id) => ({ ...key.answers[id], ...change })) },
     permitted_observations: patch.permitted_observations ?? key.permitted_observations,
     negative_controls: [...controls].map(([id, whyClean]) => ({ record_id: id, why_clean: whyClean })),
+    isolated_record_ids: patchList(key.isolated_record_ids, patch.isolated_record_ids),
   };
 }
+
+/** What several flips say about one list adds up, so they need no `together` entry for it. */
+export const patchList = (list, { add = [], remove = [] } = {}) => [...new Set([...list, ...add])].filter((entry) => !remove.includes(entry));
 
 /** The shortest response that satisfies a key: the required records, and the first path of every evidence group. */
 function shortestResponse(records, { findings, answers }) {

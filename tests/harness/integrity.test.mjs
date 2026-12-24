@@ -59,6 +59,7 @@ const CORRUPTIONS = [
   ["control in a permitted observation", ({ key }) => key.permitted_observations[0].related_record_ids.push("RUN-3"), /lists negative control RUN-3/],
   ["isolated record in a related list", ({ key }) => key.findings[2].related_record_ids.push("RUN-9"), /F90-03: lists isolated record RUN-9/],
   ["isolated ID that is not recorded", ({ key }) => key.isolated_record_ids.push("CLIENT-C"), /CLIENT-C is not a value in records/],
+  ["unlisted record of the other client", ({ key }) => (key.isolated_record_ids = ["CLIENT-B"]), /isolated_record_ids: RUN-9 belongs with isolated CLIENT-B, its client_id, so list it too/],
   ["unlisted name in an isolated record", ({ fixture }) => (fixture.records.runs[3].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
   ["unlisted name in an isolated row of a shared record", ({ fixture }) => (fixture.records.logs[0].rows[1].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
   ["clean ID with the number of an isolated one", (parts) => (isolateLot(parts).runs[2].ticket_id = "TCK-61892"), /runs\/2\/ticket_id: a response that quotes "TCK-61892" would fail, because it looks like isolated LOT-61892/],

@@ -354,6 +354,7 @@ function* checkAnswers({ fixture, key }, recorded) {
 function* checkIsolation({ fixture, key }, recorded) {
   const { scenario, response_spec: responseSpec } = fixture;
   const instructions = foldedStringsIn({ scenario, response_spec: responseSpec });
+  yield* checkUnlistedRecords({ fixture, key });
   yield* checkUnlistedNames({ fixture, key }, instructions);
   yield* checkLookalikes({ fixture, key });
   for (const isolated of key.isolated_record_ids) {
@@ -366,6 +367,18 @@ function* checkIsolation({ fixture, key }, recorded) {
     }
     for (const { pointer, folded } of instructions) {
       if (isDisclosedBy(folded)) yield `fixture${pointer} names isolated record ${isolated}, which no response may repeat`;
+    }
+  }
+}
+
+/** A record that points to the other party with a field of its own is theirs. One that names them further down is shared. */
+function* checkUnlistedRecords({ fixture: { records, identity_keys: identityKeys }, key }) {
+  const isolated = new Set(key.isolated_record_ids);
+  for (const [collection, entries] of Object.entries(records)) {
+    for (const record of entries) {
+      const id = record[identityKeys[collection]];
+      const [field] = Object.entries(record).find(([, value]) => isolated.has(value)) ?? [];
+      if (field !== undefined && !isolated.has(id)) yield `isolated_record_ids: ${id} belongs with isolated ${record[field]}, its ${field}, so list it too`;
     }
   }
 }
