@@ -2,8 +2,8 @@
 
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { BASELINES, gradeBaseline, runBaselines } from "../../scripts/baselines.mjs";
-import { benchmark, disagreements, published, submit } from "./harness.mjs";
+import { BASELINES, baselineSubmission, runBaselines } from "../../scripts/baselines.mjs";
+import { benchmark, disagreements, grade, published } from "./harness.mjs";
 
 describe("mechanical baselines", () => {
   const { rows, problems } = runBaselines(published);
@@ -15,8 +15,8 @@ describe("mechanical baselines", () => {
 
   test("are graded as the independent model grades them", () => {
     for (const name of Object.keys(BASELINES)) {
-      const responses = Object.fromEntries(Object.entries(benchmark.scenarios).map(([id, { fixture }]) => [id, BASELINES[name].respond(fixture)]));
-      assert.deepEqual(disagreements(gradeBaseline(name, benchmark), submit(responses)), [], name);
+      const submission = baselineSubmission(name, benchmark);
+      assert.deepEqual(disagreements(grade(submission).report, submission), [], name);
     }
   });
 
@@ -24,7 +24,7 @@ describe("mechanical baselines", () => {
     for (const [name, { respond }] of Object.entries(BASELINES)) {
       for (const { fixture } of Object.values(published.scenarios)) {
         const before = JSON.stringify(fixture);
-        const [once, again] = [respond(fixture), respond(fixture)].map((response) => JSON.stringify(response));
+        const [once, again] = [respond(fixture, 40), respond(fixture, 40)].map((response) => JSON.stringify(response));
         assert.equal(once, again, `${name} is not repeatable`);
         assert.equal(JSON.stringify(fixture), before, `${name} changed the fixture`);
       }

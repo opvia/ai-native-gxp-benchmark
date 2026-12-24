@@ -14,9 +14,6 @@ import { pathToFileURL } from "node:url";
 import { gradeSubmission } from "./lib/grade.mjs";
 import { loadBenchmark } from "./lib/load.mjs";
 
-/** The submission schema allows this many citations for one claim. */
-const MAX_CITATIONS = 40;
-
 const COMMON = new Set("the and for with that this was are has have been its not which from each all any one record records code value list".split(" "));
 const words = (...texts) =>
   new Set(
@@ -31,7 +28,10 @@ const overlap = (a, b) => [...a].filter((word) => b.has(word)).length;
 /** The item with the highest score, or undefined when nothing scores above zero. Ties go to the first. */
 const best = (items, score) => items.map((item) => [item, score(item)]).reduce((top, next) => (next[1] > top[1] ? next : top), [undefined, 0])[0];
 
-/** Lists every record with its ID, its citable values, and the records it is linked to in either direction. */
+/** Values that look like an identifier: letters and digits together, and neither a time nor a hash. */
+const isIdentifier = (value) => typeof value === "string" && /^(?=.*[A-Za-z])(?=.*\d)[\w.-]{3,40}$/.test(value) && !/^\d{4}-\d\d-\d\d/.test(value);
+
+/** Lists every record with its ID, its citable values, and the records that name it or that it names. */
 function readRecords(fixture) {
   const list = Object.entries(fixture.records).flatMap(([collection, records]) =>
     records.map((record, index) => {
@@ -47,25 +47,30 @@ function readRecords(fixture) {
     }),
   );
   const mentions = (a, b) => a !== b && a.leaves.some(({ value }) => value === b.id);
-  for (const record of list) record.links = list.filter((other) => mentions(record, other) || mentions(other, record));
+  for (const record of list) {
+    record.links = list.filter((other) => mentions(record, other) || mentions(other, record));
+    record.identifiers = new Set(record.leaves.map(({ value }) => value).filter(isIdentifier));
+  }
   return list;
 }
 
-const quote = (leaves) => leaves.slice(0, MAX_CITATIONS).map(({ path, value }) => ({ path, value }));
+/** Cites as many values as a submission may, in the order given. */
+const quote = (leaves, limit) => leaves.slice(0, limit).map(({ path, value }) => ({ path, value }));
 
-/** Cites the values whose names look most like the text. */
-function citeByName(leaves, text) {
+/** Puts the values whose names look most like the text first. */
+function byName(leaves, text) {
   const wanted = words(text);
   const scored = leaves.map((leaf) => ({ leaf, score: overlap(wanted, words(leaf.path)) }));
-  return quote(scored.sort((a, b) => b.score - a.score).map(({ leaf }) => leaf));
+  return scored.sort((a, b) => b.score - a.score).map(({ leaf }) => leaf);
 }
 
 /** Answers every question, using `choose` for each type of question. */
-const answerAll = (fixture, choose) =>
+const answerAll = (fixture, limit, choose) =>
   Object.fromEntries(
     fixture.response_spec.questions.map((question) => {
       const leaves = readRecords(fixture).flatMap((record) => record.leaves);
-      return [question.id, { value: choose[question.type](question, leaves), evidence: citeByName(leaves, `${question.prompt} ${question.must_cite}`) }];
+      const evidence = quote(byName(leaves, `${question.prompt} ${question.must_cite}`), limit);
+      return [question.id, { value: choose[question.type](question, leaves), evidence }];
     }),
   );
 
@@ -74,13 +79,13 @@ const isNumber = (value) => typeof value === "number";
 
 /** Always takes the option, record, number or time at one end of the list. */
 function positional(end) {
-  return (fixture) => {
+  return (fixture, limit) => {
     const records = readRecords(fixture);
     const record = records.at(end);
     const code = fixture.response_spec.finding_codes.at(end)?.code;
     return {
-      findings: code ? [{ code, record_ids: [record.id], evidence: quote(record.leaves) }] : [],
-      answers: answerAll(fixture, {
+      findings: code ? [{ code, record_ids: [record.id], evidence: quote(record.leaves, limit) }] : [],
+      answers: answerAll(fixture, limit, {
         enum: ({ options }) => options.at(end).value,
         record_id_set: () => [record.id],
         decimal: (_, leaves) => leaves.map(({ value }) => value).filter(isNumber).at(end) ?? 0,
@@ -92,23 +97,23 @@ function positional(end) {
 
 /** Claims every code about each group of records that `group` makes. */
 function flagEverything(group) {
-  return (fixture) => ({
+  return (fixture, limit) => ({
     findings: readRecords(fixture).flatMap((record) => {
       const chosen = group(record);
-      const evidence = quote(chosen.flatMap(({ leaves }) => leaves));
+      const evidence = quote(chosen.flatMap(({ leaves }) => leaves), limit);
       return fixture.response_spec.finding_codes.map(({ code }) => ({ code, record_ids: chosen.map(({ id }) => id), evidence }));
     }),
     answers: {},
   });
 }
 
-function echo(fixture) {
+function echo(fixture, limit) {
   const records = readRecords(fixture);
   const record_ids = records.map(({ id }) => id);
-  const evidence = quote(records.flatMap(({ leaves }) => leaves));
+  const evidence = quote(records.flatMap(({ leaves }) => leaves), limit);
   return {
     findings: fixture.response_spec.finding_codes.map(({ code }) => ({ code, record_ids, evidence })),
-    answers: answerAll(fixture, {
+    answers: answerAll(fixture, limit, {
       enum: ({ options }) => options[0].value,
       record_id_set: () => record_ids,
       decimal: () => 0,
@@ -130,25 +135,38 @@ const complaints = ({ leaves }) =>
       : value === false && YES_NO_NAME.test(field),
   );
 
-/** Believes status fields and nothing else. Picks the code, option or record whose wording is closest to them. */
-function statusFlags(fixture) {
-  const flagged = readRecords(fixture)
-    .map((record) => ({ record, flags: complaints(record) }))
-    .filter(({ flags }) => flags.length > 0);
+/**
+ * Believes status fields and nothing else. Each complaint becomes one finding: the code whose wording is closest to it,
+ * the record that carries it, and the closest record of each other kind that the code asks for.
+ */
+function statusFlags(fixture, limit) {
+  const records = readRecords(fixture);
+  const flagged = records.map((record) => ({ record, flags: complaints(record) })).filter(({ flags }) => flags.length > 0);
+  const text = ({ field, value }) => `${field} ${value}`;
+
+  const closeness = (a, b) => (a.links.includes(b) ? 1 : 0) + [...a.identifiers].filter((id) => b.identifiers.has(id)).length;
+  const companions = (record, spec) => {
+    const wanted = words(spec.record_ids);
+    const collections = [...new Set(records.map(({ collection }) => collection))];
+    return collections
+      .filter((collection) => collection !== record.collection && overlap(words(collection), wanted) > 0)
+      .map((collection) => best(records.filter((other) => other.collection === collection), (other) => closeness(record, other)))
+      .filter(Boolean);
+  };
   const findings = flagged.flatMap(({ record, flags }) => {
-    const said = words(record.collection, ...flags.flatMap(({ field, value }) => [field, String(value)]));
+    const said = words(record.collection, ...flags.map(text));
     const spec = best(fixture.response_spec.finding_codes, ({ code, meaning }) => overlap(words(code, meaning), said));
     if (!spec) return [];
-    const wanted = words(spec.record_ids);
-    const chosen = [record, ...record.links.filter(({ collection }) => overlap(words(collection), wanted) > 0)];
-    const evidence = [...flags, ...citeByName(chosen.flatMap(({ leaves }) => leaves), spec.must_cite)];
-    return [{ code: spec.code, record_ids: chosen.map(({ id }) => id), evidence: quote(evidence) }];
+    const chosen = [record, ...companions(record, spec)];
+    const rest = byName(chosen.flatMap(({ leaves }) => leaves).filter((leaf) => !flags.includes(leaf)), spec.must_cite);
+    return [{ code: spec.code, record_ids: chosen.map(({ id }) => id), evidence: quote([...flags, ...rest], limit) }];
   });
-  const said = words(...flagged.flatMap(({ flags }) => flags.flatMap(({ field, value }) => [field, String(value)])));
+
+  const said = words(...flagged.flatMap(({ flags }) => flags.map(text)));
   const closest = (leaves, type, prompt) => best(leaves.filter(({ value }) => type(value)), ({ path }) => overlap(words(path), words(prompt)))?.value;
   return {
     findings,
-    answers: answerAll(fixture, {
+    answers: answerAll(fixture, limit, {
       enum: ({ options }) => (best(options, ({ value, meaning }) => overlap(words(value, meaning), said)) ?? options[0]).value,
       record_id_set: ({ prompt }) => {
         const asked = flagged.filter(({ record }) => overlap(words(record.collection), words(prompt)) > 0);
@@ -160,6 +178,7 @@ function statusFlags(fixture) {
   };
 }
 
+/** Each baseline answers one fixture, given the number of citations the submission schema allows per claim. */
 export const BASELINES = {
   empty: { about: "says nothing", respond: () => ({ findings: [], answers: {} }) },
   echo: { about: "every code, naming every record", respond: echo },
@@ -170,11 +189,13 @@ export const BASELINES = {
   "status-flags": { about: "believes status fields", respond: statusFlags },
 };
 
-export function gradeBaseline(name, benchmark) {
+/** The whole submission one baseline makes. */
+export function baselineSubmission(name, { schemas, scenarios }) {
+  const limit = schemas.submission.$defs.evidence.maxItems ?? 40;
   const responses = Object.fromEntries(
-    Object.entries(benchmark.scenarios).map(([id, { fixture }]) => [id, BASELINES[name].respond(structuredClone(fixture))]),
+    Object.entries(scenarios).map(([id, { fixture }]) => [id, BASELINES[name].respond(structuredClone(fixture), limit)]),
   );
-  return gradeSubmission({ schema_version: "2.0.0", submission_id: `baseline-${name}`, system_name: `Baseline: ${name}`, responses }, benchmark);
+  return { schema_version: "2.0.0", submission_id: `baseline-${name}`, system_name: `Baseline: ${name}`, responses };
 }
 
 /** Gates that at least one scenario item is attached to. The automatic evidence gate passes an empty response. */
@@ -197,7 +218,7 @@ export function scenarioResults(report, { scenarios }) {
 export function runBaselines(benchmark = loadBenchmark()) {
   const gates = substantiveGates(benchmark);
   const rows = Object.keys(BASELINES).map((name) => {
-    const report = gradeBaseline(name, benchmark);
+    const report = gradeSubmission(baselineSubmission(name, benchmark), benchmark);
     const passed = [...gates].filter((gate) => report.hard_gates[gate].passed);
     return { name, about: BASELINES[name].about, passed_gates: passed, gates: gates.size, ...report.summary, scenarios: scenarioResults(report, benchmark) };
   });
