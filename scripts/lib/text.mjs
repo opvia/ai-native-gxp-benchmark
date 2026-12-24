@@ -1,12 +1,12 @@
 import { memberPointer } from "./pointer.mjs";
 
-/** Every string in a JSON value, property names included, with a JSON pointer to where it sits. */
+/** Every string in a JSON value, property names included, with a JSON pointer to where it sits. `isName` marks the names. */
 export function* stringsIn(root) {
   const pending = [{ pointer: "", value: root }]; // a stack of our own, so no nesting depth can overflow it
   while (pending.length > 0) {
     const { pointer, name, value } = pending.pop();
-    if (name !== undefined) yield { pointer, text: name };
-    if (typeof value === "string") yield { pointer, text: value };
+    if (name !== undefined) yield { pointer, text: name, isName: true };
+    if (typeof value === "string") yield { pointer, text: value, isName: false };
     else if (value !== null && typeof value === "object") {
       const isList = Array.isArray(value);
       for (const [key, child] of Object.entries(value).reverse()) {
@@ -50,6 +50,8 @@ export function disclosureOf(id) {
   const pattern = new RegExp(`(?<![A-Z0-9])${parts.join("[^A-Z0-9]{0,3}")}(?![A-Z0-9])`);
   return (folded) => parts.length > 0 && pattern.test(folded);
 }
+
+export const wordCount = (text) => text.trim().split(/\s+/).length;
 
 /** One line of output, with characters that could move the cursor, start a new line or hide text shown as \uXXXX. */
 export function printable(line) {

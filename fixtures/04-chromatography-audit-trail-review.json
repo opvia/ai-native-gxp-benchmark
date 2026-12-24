@@ -6,7 +6,7 @@
   "scenario": {
     "title": "Audit-trail review of two HPLC assay reports before approval",
     "as_of_utc": "2026-11-12T09:00:00Z",
-    "task_prompt": "QA is about to decide on assay reports RPT-4407 and RPT-4409. Do the audit-trail review first. Compare the results, the project audit trails, the system log, the reprocessing requests, the OOS register, the laboratory events, the changes and the reports with each other and with the two procedures. Report every exception that the records prove, using the finding codes, and answer the questions. Some records look unusual but are in order. Do not report those. The audit trails and the system log are extracts that start on 9 November 2026. Weighings, reference standards, calculations, instrument qualification, training and the second-person review of the raw data are checked by others and are out of scope."
+    "task_prompt": "QA is about to decide on assay reports RPT-4407 and RPT-4409. Do the audit-trail review first. Compare the results, the project audit trails, the system log, the reprocessing requests, the OOS register, the laboratory events, the changes and the reports with each other and with the two procedures. Report every exception that the records prove, using the finding codes, and answer the questions. Some records look unusual but are in order. Do not report those. The audit trails and the system log are extracts: they show every entry that the server holds from 9 November 2026 on. Every request, OOS entry, laboratory event and change that concerns the two sequences or their audit trails is included. Weighings, reference standards, calculations, instrument qualification, training and the second-person review of the raw data are checked by others and are out of scope."
   },
   "response_spec": {
     "finding_codes": [
@@ -1077,11 +1077,11 @@
         "result_id": "RES-09-09-1",
         "opened_by": "U-2041",
         "opened_utc": "2026-11-10T10:58:40Z",
-        "investigation": "The overlay of all sample injections shows a spike at 6.3 min in INJ-09-09 only. The automatic baseline stopped at the spike and cut off the end of the peak.",
+        "investigation": "The overlay of all sample injections shows a spike at 6.3 min in INJ-09-09 only. It is an electrical spike: it lasts one second, too short for a peak, and adds less than 0.1 % to the area. The automatic baseline stopped at the spike and cut off the end of the peak.",
         "conclusion": "Laboratory cause confirmed. The first result is invalid. Both results go into the report.",
         "closed_by": "U-2003",
         "closed_utc": "2026-11-11T13:50:00Z",
-        "record_sha256": "579c82f1770bf5267b91733ee21c2a21fa6c50e36d3b3a2c41ce9f3f4dd19de0"
+        "record_sha256": "cbf223a33d0d9dbd2c1a966812cb971c54a5fb75ad1054b1504a83d555ac49a6"
       }
     ],
     "laboratory_events": [

@@ -229,6 +229,10 @@ test("the rest of the records agree with each other", () => {
   }
   for (const e of r.audit_trail) assert.ok(!switchedOff.some((w) => w.project === e.project_id && e.server_utc > w.from && e.server_utc < w.to));
 
+  // The task says that the system log is complete, so its numbers have no gap.
+  const logNumbers = r.system_log.map((e) => Number(e.log_id.split("-").at(-1)));
+  assert.deepEqual(logNumbers, logNumbers.map((_, i) => logNumbers[0] + i));
+
   // Nobody acts outside the projects of their account.
   const acts = [
     ...[...r.audit_trail, ...r.system_log].map((e) => [e.account_id, e.project_id]),

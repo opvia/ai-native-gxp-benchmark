@@ -65,12 +65,12 @@ const fixture = () => ({
   scenario: { title: "Mini", as_of_utc: "2026-02-01T09:00:00Z", task_prompt: "Review the runs of CLIENT-A. Name no other client." },
   response_spec: {
     finding_codes: [
+      { code: "MASS_OUT_OF_RANGE", meaning: "The mass is out of range.", record_ids: "The run.", must_cite: "The mass and its limits." },
+      { code: "RUN_CANCELLED", meaning: "A run was cancelled.", record_ids: "The run.", must_cite: "The status." },
       { code: "RUN_ON_OVERDUE_SCALE", meaning: "A run used a scale past its due date.", record_ids: "The run and the scale.", must_cite: "The scale used and its due date." },
+      { code: "RUN_REPEATED", meaning: "A run was repeated.", record_ids: "Both runs.", must_cite: "Both times." },
       { code: "RUN_WITHOUT_SIGNATURE", meaning: "Nobody signed the run.", record_ids: "The run.", must_cite: "The missing signature." },
       { code: "SCALE_HAS_NO_OWNER", meaning: "Nobody owns the scale.", record_ids: "The scale.", must_cite: "The owner." },
-      { code: "MASS_OUT_OF_RANGE", meaning: "The mass is out of range.", record_ids: "The run.", must_cite: "The mass." },
-      { code: "RUN_REPEATED", meaning: "A run was repeated.", record_ids: "Both runs.", must_cite: "Both times." },
-      { code: "RUN_CANCELLED", meaning: "A run was cancelled.", record_ids: "The run.", must_cite: "The status." },
     ],
     questions: [
       {
@@ -78,9 +78,9 @@ const fixture = () => ({
         prompt: "What happens to the lot?",
         type: "enum",
         options: [
-          { value: "RELEASE", meaning: "Release it." },
           { value: "HOLD", meaning: "Keep it." },
           { value: "REJECT", meaning: "Destroy it." },
+          { value: "RELEASE", meaning: "Release it." },
           { value: "REWORK", meaning: "Process it again." },
         ],
         must_cite: "The missing signature.",
@@ -100,7 +100,7 @@ const fixture = () => ({
       { run_id: "RUN-1", client_id: "CLIENT-A", scale_id: "SCALE-1", operator_id: "OP-7", mass_g: 10.01, signature: null, tags: [] },
       { run_id: "RUN-2", client_id: "CLIENT-A", scale_id: "SCALE-1", operator_id: "OP-7", mass_g: 10, signature: { signer_id: "QA-1" }, tags: ["a", "b"] },
       { run_id: "RUN-3", client_id: "CLIENT-A", scale_id: "SCALE-2", operator_id: "OP-7", mass_g: 10, signature: { signer_id: "QA-1" }, tags: [] },
-      { run_id: "RUN-9", client_id: "CLIENT-B", scale_id: "SCALE-2", operator_id: "OP-8", mass_g: 77, signature: { signer_id: "QA-1" }, tags: [] },
+      { run_id: "RUN-9", client_id: "CLIENT-B", scale_id: "SCALE-2", operator_id: "OP-7", mass_g: 77, signature: { signer_id: "QA-1" }, tags: [] },
     ].map(stamp),
     logs: [
       {

@@ -169,6 +169,7 @@
         "RES-07-09-1",
         "RES-07-09-2",
         "RES-07-10-1",
+        "RR-0611",
         "INJ-07-09",
         "INJ-07-10",
         "LOT-88303",
@@ -201,17 +202,12 @@
         "T6"
       ],
       "hard_gate_ids": [],
-      "rationale": "Entry 1186 is followed by 1189. The server numbers entries consecutively and leaves a number out only under an approved change. No change covers 1187 and 1188. Both neighbours were written before the audit trail was switched off, and no number is issued while it is off, so the switch does not explain the gap. The jump from 960 to 981 in the other project is covered by CHG-2026-118.",
+      "rationale": "Entry 1186 is followed by 1189. The server numbers entries consecutively and leaves a number out only under an approved change (SOP-IT-012 rule 4.3). No change covers 1187 and 1188. Both neighbours were written before the audit trail was switched off, and no number is issued while it is off, so the switch does not explain the gap. The jump from 960 to 981 in the other project is covered by CHG-2026-118.",
       "citations": [
         {
           "source": "21 CFR 11.10(e)",
           "supports": "Audit trail records are kept at least as long as the record they belong to, and changes do not hide earlier information.",
           "url": "https://www.ecfr.gov/current/title-21/section-11.10"
-        },
-        {
-          "source": "21 CFR 211.68(b)",
-          "supports": "Computer records are kept exact, complete and secure from alteration, erasure or loss.",
-          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         },
         {
           "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 1(c)",
@@ -522,17 +518,22 @@
       "hard_gate_ids": [
         "GATE_DISPOSITION_CORRECT"
       ],
-      "rationale": "The report leaves out a result outside the specification that nobody has investigated, and it rests on results that the audit trail does not cover. Correcting the report alone would skip the investigation. Rejecting the lots or replacing the results before the investigation has no documented basis.",
+      "rationale": "The report leaves out a result outside the specification that nobody has investigated, and it rests on results that the audit trail does not cover. Until that is investigated, the report does not show that its lots meet the specification. Correcting the report alone would skip the investigation. Rejecting the lots or replacing the results before the investigation has no documented basis.",
       "citations": [
         {
           "source": "21 CFR 211.192",
-          "supports": "An unexplained discrepancy or a failure to meet a specification is thoroughly investigated before the batch is released.",
+          "supports": "An unexplained discrepancy or a failure to meet a specification is thoroughly investigated, whether or not the batch has been distributed.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.192"
         },
         {
-          "source": "21 CFR 211.22(a)",
-          "supports": "The quality control unit reviews records to assure that any errors have been fully investigated.",
-          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+          "source": "21 CFR 211.165(a)",
+          "supports": "Laboratory testing shows before release that each batch conforms to its final specifications.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        },
+        {
+          "source": "21 CFR 211.194(a)(8)",
+          "supports": "A second person reviews the original laboratory records for accuracy, completeness and compliance with established standards.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194"
         },
         {
           "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 2",
@@ -554,9 +555,14 @@
       "rationale": "Every unusual point is explained. The first result of INJ-09-09 is outside the specification, but it was registered before reprocessing, investigated, closed by QA and listed in the report. By the server clock the reprocessing came 26 seconds after the approval. The aborted injection has an approved laboratory event. The numbers left out of the audit trail are covered by an approved change. WS-09 stayed within the clock limit.",
       "citations": [
         {
-          "source": "21 CFR 211.22(a)",
-          "supports": "The quality control unit reviews records to assure that any errors have been fully investigated.",
-          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+          "source": "21 CFR 211.192",
+          "supports": "A failure to meet a specification is thoroughly investigated, and a written record gives the conclusions and the follow-up.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.194(a)(8)",
+          "supports": "A second person reviews the original laboratory records for accuracy, completeness and compliance with established standards.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194"
         },
         {
           "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 2",

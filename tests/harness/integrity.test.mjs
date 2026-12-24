@@ -30,7 +30,9 @@ const CORRUPTIONS = [
   ["impossible as_of_utc", ({ fixture }) => (fixture.scenario.as_of_utc = "2026-02-30T09:00:00Z"), /as_of_utc is not a real date/],
   ["duplicate finding code", ({ fixture }) => fixture.response_spec.finding_codes.push(fixture.response_spec.finding_codes[0]), /duplicate finding code/],
   ["duplicate option", ({ fixture }) => (fixture.response_spec.questions[0].options[2].value = "HOLD"), /duplicate option in Q1 "HOLD"/],
-  ["too few distractors", ({ fixture }) => fixture.response_spec.finding_codes.pop(), /at least 3 distractors, has 2/],
+  ["too few distractors", ({ fixture }) => fixture.response_spec.finding_codes.shift(), /at least 3 distractors, has 2/],
+  ["finding codes out of order", ({ fixture }) => fixture.response_spec.finding_codes.reverse(), /finding_codes must be sorted: "RUN_WITHOUT_SIGNATURE" follows "SCALE_HAS_NO_OWNER"/],
+  ["options out of order", ({ fixture }) => fixture.response_spec.questions[0].options.reverse(), /options of Q1 must be sorted: "RELEASE" follows "REWORK"/],
   ["guidance that names a defective record", ({ fixture }) => (fixture.response_spec.finding_codes[1].record_ids = "The run, such as RUN-1."), /names RUN-1, which gives away/],
   ["prompt that names an isolated record", ({ fixture }) => (fixture.scenario.task_prompt += " Ignore client B."), /task_prompt names isolated record CLIENT-B/],
   ["finding ID in the fixture", ({ fixture }) => (fixture.records.runs[1].note = "see F90-01"), /contains finding ID F90-01/],
@@ -50,6 +52,8 @@ const CORRUPTIONS = [
   ["control in a permitted observation", ({ key }) => key.permitted_observations[0].related_record_ids.push("RUN-3"), /lists negative control RUN-3/],
   ["isolated record in a related list", ({ key }) => key.findings[2].related_record_ids.push("RUN-9"), /F90-03: lists isolated record RUN-9/],
   ["isolated ID that is not recorded", ({ key }) => key.isolated_record_ids.push("CLIENT-C"), /CLIENT-C is not a value in records/],
+  ["unlisted name in an isolated record", ({ fixture }) => (fixture.records.runs[3].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
+  ["unlisted name in an isolated row of a shared record", ({ fixture }) => (fixture.records.logs[0].rows[1].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
   ["evidence path to a container", ({ key }) => key.findings[2].required_evidence.push(["runs[1].signature"]), /fails with NOT_A_LEAF/],
   ["evidence path to nothing", ({ key }) => key.answers.Q1.required_evidence[0].push("runs[0].nope"), /Q1: evidence path runs\[0\]\.nope fails with NOT_FOUND/],
   ["evidence from an unlisted record", ({ key }) => key.findings[2].required_evidence.push(["logs[0].log_id"]), /cites LOG-1, which is in neither/],
@@ -99,10 +103,99 @@ for (const [name, corrupt, expected] of RUBRIC_CORRUPTIONS) {
   });
 }
 
+test("an isolated record may hold texts that identify nobody, and one entry covers every text that contains it", () => {
+  const benchmark = miniBenchmark();
+  const { fixture, key } = benchmark.scenarios[ID];
+  fixture.records.runs[0].state = "CLOSED";
+  Object.assign(fixture.records.runs[3], {
+    state: "Closed",
+    started_utc: "2026-01-20T08:00:00Z",
+    revision: "2.1",
+    remark: "The operator repeated the last weighing because the first ticket did not print.",
+    project: "Heron",
+    product: "Heron tablets, 40 mg",
+  });
+  key.isolated_record_ids.push("Heron");
+  assert.deepEqual(checkBenchmark(restamp(benchmark)), []);
+});
+
 test("an intentional hash mismatch is accepted when the key lists it", () => {
   const benchmark = miniBenchmark();
   const { fixture, key } = benchmark.scenarios[ID];
   fixture.records.runs[2].record_sha256 = "0".repeat(64);
   key.intentional_hash_mismatches.push("RUN-3");
   assert.deepEqual(checkBenchmark(benchmark), []);
+});
+
+/** The mini benchmark with other texts for its three real codes, and other distractors. Returns what the checker says. */
+function withVocabulary(real, distractors) {
+  const benchmark = miniBenchmark();
+  const { fixture } = benchmark.scenarios[ID];
+  const entry = (code, [meaning, record_ids, must_cite]) => ({ code, meaning, record_ids, must_cite });
+  const codes = ["RUN_ON_OVERDUE_SCALE", "RUN_WITHOUT_SIGNATURE", "SCALE_HAS_NO_OWNER"];
+  fixture.response_spec.finding_codes = [
+    ...distractors.map((texts, index) => entry(`DECOY_${index}`, texts)),
+    ...real.map((texts, index) => entry(codes[index], texts)),
+  ];
+  return messages(benchmark);
+}
+
+let serial = 0;
+/** A text of so many words, none of which appears in any other text. */
+const text = (count) => Array.from({ length: count }, () => `w${(serial += 1)}`).join(" ");
+
+for (const [position, name] of ["meaning", "record_ids", "must_cite"].entries()) {
+  test(`length of ${name} must not tell real codes from distractors`, () => {
+    const entry = (count) => [0, 1, 2].map((at) => text(at === position ? count : 2));
+    const check = (real, distractors) => withVocabulary(real.map(entry), distractors.map(entry));
+
+    assert.deepEqual(check([5, 5, 5], [5, 5, 5, 5]), [], "a tie says nothing");
+    assert.deepEqual(check([5, 5, 5], [1, 1, 1, 9]), [], "75% is allowed");
+    assert.deepEqual(check([5, 5, 5], [9, 9, 9, 1]), [], "25% is allowed");
+    for (const [distractors, share] of [[[1, 5, 1, 1], "87.5%"], [[9, 9, 5, 9], "12.5%"]]) {
+      const expected = `finding_codes: counting words in ${name}, a real code is longer than a distractor in ${share} of pairs, allowed is 25% to 75% (real 5, 5, 5; distractors ${distractors.toSorted().join(", ")})`;
+      assert.ok(check([5, 5, 5], distractors).includes(expected), expected);
+    }
+  });
+}
+
+test("lengths that are allowed one by one must not add up to a giveaway", () => {
+  const texts = (counts) => counts.map(text);
+  const found = withVocabulary([5, 5, 5].map((count) => texts([count, count, count])), [[9, 1, 1], [1, 9, 1], [1, 1, 9], [1, 1, 1]].map(texts));
+  assert.deepEqual(found, [
+    "finding_codes: counting words in all three texts, a real code is longer than a distractor in 100% of pairs, allowed is 25% to 75% (real 15, 15, 15; distractors 3, 11, 11, 11)",
+  ]);
+});
+
+test("a phrase must not mark distractors or real codes", () => {
+  const plain = () => [text(6), text(3), text(3)];
+  const marked = (phrase) => [`${text(3)} ${phrase}`, text(3), text(3)];
+  const phrase = "cleaning or repair";
+
+  assert.deepEqual(withVocabulary([plain(), plain(), plain()], [marked("Cleaning, or repair."), marked(phrase), marked(phrase), plain()]), [
+    'finding_codes: only distractors say "cleaning or repair" (3 of 4), which tells them from real codes',
+  ]);
+  assert.deepEqual(withVocabulary([marked(phrase), marked(phrase), marked(phrase)], [plain(), plain(), plain()]), [
+    'finding_codes: only real codes say "cleaning or repair" (3 of 3), which tells them from distractors',
+  ]);
+  assert.deepEqual(withVocabulary([marked(phrase), plain(), plain()], [marked(phrase), marked(phrase), marked(phrase)]), [], "both kinds use it");
+  assert.deepEqual(withVocabulary([plain(), plain(), plain()], [1, 2, 3].map(() => marked("that the method"))), [], "grammar is no phrase");
+  assert.deepEqual(withVocabulary([plain(), plain(), plain()], [marked(phrase), marked(phrase), marked(phrase), plain(), plain(), plain()]), [], "half is not most");
+});
+
+test("length must not point to the right options, taken over all questions", () => {
+  const benchmark = miniBenchmark();
+  const { fixture, key, reference } = benchmark.scenarios[ID];
+  const [first] = fixture.response_spec.questions;
+  first.options[0].meaning = "Keep it until somebody has signed for it.";
+  assert.deepEqual(messages(benchmark), [
+    "enum options: counting words in meaning, the right option is longer than a wrong one in 100% of pairs, allowed is 25% to 75%",
+  ]);
+
+  const second = { ...structuredClone(first), id: "Q5" };
+  second.options[0].meaning = "Wait.";
+  fixture.response_spec.questions.push(second);
+  key.answers.Q5 = key.answers.Q1;
+  reference.response.answers.Q5 = reference.response.answers.Q1;
+  assert.deepEqual(messages(benchmark), [], "the longest once and the shortest once");
 });
