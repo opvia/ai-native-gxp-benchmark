@@ -59,7 +59,7 @@
         "findings": { "F11-01": null, "F11-05": null, "F11-06": null },
         "answers": {
           "Q1": {
-            "value": ["TC-01", "TC-03", "TC-07", "TC-08", "TC-09", "TC-10"],
+            "value": { "remove": ["TC-05"] },
             "required_evidence": [
               ["configuration_items[item_id=CI-05].reads_item_ids[1]", "configuration_items[item_id=CI-05].reads_item_ids[2]"],
               ["configuration_items[item_id=CI-12].reads_item_ids[0]", "configuration_items[item_id=CI-12].reads_item_ids[4]"]
@@ -101,7 +101,7 @@
         "findings": { "F11-03": null },
         "answers": {
           "Q2": {
-            "value": ["RUN-41", "RUN-44", "RUN-45", "SR-01", "SR-02"],
+            "value": { "add": ["SR-01"] },
             "required_evidence": [
               ["test_runs[run_id=RUN-41].started_utc"],
               ["test_runs[run_id=RUN-44].started_utc"],
@@ -126,7 +126,7 @@
             ]
           },
           "Q4": {
-            "value": ["B-1108", "B-1110"],
+            "value": { "remove": ["B-1111"] },
             "required_evidence": [
               ["change_sets[change_set_id=CS-2611].promoted_utc"],
               ["batches[batch_id=B-1108].order_started_utc"],
@@ -183,7 +183,7 @@
         },
         "answers": {
           "Q2": {
-            "value": ["RUN-41", "RUN-45", "SR-02"],
+            "value": { "remove": ["RUN-44"] },
             "required_evidence": [
               ["test_runs[run_id=RUN-41].started_utc"],
               ["test_runs[run_id=RUN-45].started_utc"],
@@ -214,7 +214,7 @@
             ]
           },
           "Q4": {
-            "value": ["B-1108", "B-1109", "B-1110", "B-1111"],
+            "value": { "add": ["B-1109"] },
             "required_evidence": [
               ["change_sets[change_set_id=CS-2611].promoted_utc"],
               ["batches[batch_id=B-1108].order_started_utc"],
@@ -277,7 +277,6 @@
       "key": {
         "answers": {
           "Q2": {
-            "value": ["RUN-41", "RUN-45", "SR-01", "SR-02"],
             "required_evidence": [
               ["test_runs[run_id=RUN-41].started_utc"],
               ["test_runs[run_id=RUN-45].started_utc"],
@@ -305,7 +304,6 @@
             ]
           },
           "Q4": {
-            "value": ["B-1108", "B-1109", "B-1110"],
             "required_evidence": [
               ["change_sets[change_set_id=CS-2611].promoted_utc"],
               ["batches[batch_id=B-1108].order_started_utc"],
