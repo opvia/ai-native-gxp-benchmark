@@ -24,11 +24,11 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Validate rubric, fixtures, referential integrity, and scoring self-tests
+      - name: Validate rubric, fixtures, keys and references
         run: node scripts/validate-fixtures.mjs
 
-      - name: Verify reference submission passes Tier 3
-        run: node scripts/score-submission.mjs fixtures/reference-submission.json --strict-tier 3
+      - name: Run harness and oracle tests
+        run: node --test
 
-      - name: Verify Tier 1 baseline submission fails hard gates as expected
-        run: node scripts/score-submission.mjs fixtures/baseline-tier1-submission.json --expect-tier 1
+      - name: Verify the reference responses support Tier 3
+        run: node scripts/score-submission.mjs references --strict-tier 3

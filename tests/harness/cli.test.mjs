@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { checkBenchmark } from "../../scripts/lib/integrity.mjs";
+import { loadBenchmark, loadSubmission } from "../../scripts/lib/load.mjs";
+import { ID, miniBenchmark } from "./mini-benchmark.mjs";
+
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const REFERENCES = join(ROOT, "references");
+const workspace = mkdtempSync(join(tmpdir(), "gxp-benchmark-"));
+after(() => rmSync(workspace, { recursive: true, force: true }));
+
+const run = (script, ...args) => {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [join(ROOT, "scripts", script), ...args], { encoding: "utf8" });
+  return { status, stdout, stderr };
+};
+const writeJson = (file, value) => {
+  writeFileSync(file, JSON.stringify(value));
+  return file;
+};
+
+/** Every case starts a process, which can be slow on a busy machine. */
+const SLOW = { timeout: 60_000 };
+const [scenario] = readdirSync(REFERENCES).map((name) => name.replace(".json", ""));
+const empty = { schema_version: "2.0.0", submission_id: "e", system_name: "E", responses: {} };
+
+for (const [what, args, expected] of [
+  ["references support tier 3", [REFERENCES, "--strict-tier", "3"], 0],
+  ["an empty submission is scored as tier 1", [writeJson(join(workspace, "empty.json"), empty), "--expect-tier", "1"], 0],
+  ["a tier that is not reached", [join(workspace, "empty.json"), "--strict-tier", "2"], 1],
+  ["a tier that is not the expected one", [REFERENCES, "--expect-tier", "1"], 1],
+  ["no submission", [], 2],
+  ["a missing file", [join(workspace, "absent.json")], 2],
+  ["a file that is not JSON", [join(ROOT, "LICENSE")], 2],
+  ["an unknown option", [REFERENCES, "--strict-teir", "3"], 2],
+  ["an unknown tier", [REFERENCES, "--strict-tier", "4"], 2],
+  ["an unknown scenario", [REFERENCES, "--only", "99-absent"], 2],
+  ["a tier assertion on one scenario", [REFERENCES, "--only", scenario, "--strict-tier", "3"], 2],
+]) {
+  test(`score-submission exits ${expected}: ${what}`, SLOW, () => {
+    assert.equal(run("score-submission.mjs", ...args).status, expected);
+  });
+}
+
+test("a structurally invalid submission lists every error", SLOW, () => {
+  const { status, stdout, stderr } = run("score-submission.mjs", writeJson(join(workspace, "invalid.json"), { responses: {} }));
+  assert.equal(status, 2);
+  assert.equal(stdout, "");
+  for (const name of ["schema_version", "submission_id", "system_name"]) assert.match(stderr, new RegExp(`missing property "${name}"`));
+});
+
+test("--only scores one scenario and reports no tier", SLOW, () => {
+  const { status, stdout } = run("score-submission.mjs", REFERENCES, "--only", scenario, "--json");
+  assert.equal(status, 0);
+  const report = JSON.parse(stdout);
+  assert.deepEqual(Object.keys(report.scenarios), [scenario]);
+  assert.equal(report.summary.highest_tier_supported, null);
+  assert.equal(report.summary.weighted_score_pct, 100);
+});
+
+test("a directory submission is checked file by file", () => {
+  const directory = join(workspace, "run-1");
+  cpSync(REFERENCES, directory, { recursive: true });
+  const [name] = readdirSync(directory);
+  const file = join(directory, name);
+  assert.equal(loadSubmission(directory).submission_id, "run-1");
+  writeJson(file, { ...JSON.parse(readFileSync(file, "utf8")), fixture_id: "99-other", model: "x" });
+  assert.throws(
+    () => loadSubmission(directory),
+    (error) => error.name === "SubmissionError" && error.errors.length === 2
+  );
+});
+
+test("an incomplete scenario does not load", () => {
+  const root = join(workspace, "incomplete");
+  for (const folder of ["fixtures", "keys", "references", "schemas"]) cpSync(join(ROOT, folder), join(root, folder), { recursive: true });
+  cpSync(join(ROOT, "rubric.json"), join(root, "rubric.json"));
+  assert.doesNotThrow(() => loadBenchmark(root));
+  writeJson(join(root, "fixtures", "98-no-key.json"), {});
+  assert.throws(() => loadBenchmark(root), /missing: keys\/98-no-key\.json, references\/98-no-key\.json/);
+});
+
+test("stamp-hashes repairs hashes and keeps intentional mismatches", SLOW, () => {
+  const benchmark = miniBenchmark();
+  const { fixture, key } = benchmark.scenarios[ID];
+  fixture.records.runs[0].record_sha256 = "";
+  fixture.records.runs[2].record_sha256 = "0".repeat(64);
+  key.intentional_hash_mismatches.push("RUN-3");
+  for (const folder of ["fixtures", "keys"]) mkdirSync(join(workspace, folder));
+  const file = writeJson(join(workspace, "fixtures", `${ID}.json`), fixture);
+  writeJson(join(workspace, "keys", `${ID}.json`), key);
+
+  assert.equal(run("stamp-hashes.mjs", file).status, 0);
+  benchmark.scenarios[ID].fixture = JSON.parse(readFileSync(file, "utf8"));
+  assert.deepEqual(checkBenchmark(benchmark), []);
+  assert.equal(run("stamp-hashes.mjs").status, 2);
+});

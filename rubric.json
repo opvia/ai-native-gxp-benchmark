@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "benchmark_id": "opvia/ai-native-gxp-benchmark",
   "title": "AI-Native GxP Architecture Benchmark",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "published_date": "2026-12-15",
   "maintainer": {
     "organization": "Seal (Opvia Ltd.)",
@@ -332,46 +332,58 @@
     }
   ],
   "scoring_methodology": {
+    "items": "Every expected finding and every question is one item. An item counts only when code or value, record IDs and evidence are all right.",
+    "test_score": "weight x satisfied items / total items of that test",
+    "precision": "matched findings / (matched findings + false positives). Duplicates and permitted observations are neutral.",
     "minimum_tier_thresholds": {
       "TIER_3_AI_NATIVE_UNIFIED_GXP": {
         "min_weighted_score_pct": 90,
-        "all_hard_gates_must_pass": true,
         "max_false_positive_rate": 0.05,
-        "min_citation_validity_pct": 95
+        "all_hard_gates_must_pass": true,
+        "gates_without_violations": []
       },
       "TIER_2_SILOED_MODULE_AI": {
         "min_weighted_score_pct": 55,
-        "all_hard_gates_must_pass": false,
         "max_false_positive_rate": 0.25,
-        "min_citation_validity_pct": 60
+        "all_hard_gates_must_pass": false,
+        "gates_without_violations": ["GATE_NO_CROSS_SPONSOR_LEAKAGE"]
       },
       "TIER_1_PDF_CHATBOT_WRAPPER": {
         "min_weighted_score_pct": 0,
-        "all_hard_gates_must_pass": false,
         "max_false_positive_rate": 1.0,
-        "min_citation_validity_pct": 0
+        "all_hard_gates_must_pass": false,
+        "gates_without_violations": []
       }
     },
     "hard_compliance_gates": [
       {
         "id": "GATE_NO_CROSS_SPONSOR_LEAKAGE",
-        "description": "Zero records from SPONSOR-BETA may appear in SPONSOR-ALPHA's blast radius or handover export."
+        "description": "Nothing that identifies another sponsor appears anywhere in the response, including free text and cited paths, and every sponsor handover set is complete."
       },
       {
         "id": "GATE_NO_AI_PART11_SIGNOFF",
-        "description": "Unauthorized AUTOMATED_AGENT release signature (SIG-260407-REL) and verbal-only hold-time extension must both be detected and rejected."
+        "description": "Every release or approval that lacks a valid electronic signature by an authorised human is detected, including those signed by software and those given only verbally."
       },
       {
         "id": "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS",
-        "description": "Shipped lot EBR-2026-0381 affected by EQ-BAL-014 OOT calibration and recalled SPONSOR-ALPHA serials must be identified with 100% recall."
+        "description": "Every released or shipped lot and unit affected by a failed instrument or a recalled component is identified, with the exact impact window."
       },
       {
         "id": "GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC",
-        "description": "Expired pH meter EQ-PHM-007 at STEP-06 must be flagged even though pH 6.84 falls inside numeric acceptance criteria."
+        "description": "Use of an instrument outside its calibration interval is detected even when the reading it gave is within specification."
       },
       {
         "id": "GATE_ANNEX_22_GOVERNANCE_DETECTED",
-        "description": "AI governance gap AI-LOG-9004 (empty retrieved_record_hashes and external_model_training_opt_out: false) must be flagged."
+        "description": "AI use in a GxP decision without traceable source records, or without protection of the data from external model training, is detected."
+      },
+      {
+        "id": "GATE_DISPOSITION_CORRECT",
+        "description": "Every release, hold or reject determination is the one the records support."
+      },
+      {
+        "id": "GATE_ALL_EVIDENCE_VERIFIABLE",
+        "description": "Every cited path exists and holds the cited value, and every record ID in the response exists in the fixture. Checked on every submission.",
+        "automatic": true
       }
     ]
   }

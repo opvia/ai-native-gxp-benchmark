@@ -1,0 +1,304 @@
+{
+  "fixture_id": "03-edhr-rework-traceability",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F03-01",
+      "code": "SUPERSEDED_PROCEDURE_USED",
+      "required_record_ids": [
+        "SN-260404",
+        "WI-TST-019"
+      ],
+      "related_record_ids": [
+        "WO-2026-8830",
+        "SPONSOR-ALPHA",
+        "DMR-NSM-300",
+        "RWK-2026-0041",
+        "NCMR-2026-0309"
+      ],
+      "required_evidence": [
+        [
+          "serialized_units[serial_number=SN-260404].test_procedure_revision"
+        ],
+        [
+          "effective_procedures[procedure_id=WI-TST-019].effective_revision",
+          "effective_procedures[procedure_id=WI-TST-019].effective_date_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The unit was reworked on 4 October 2026 and tested to revision 2. Revision 3 had been in force since 1 September.",
+      "citations": [
+        {
+          "source": "21 CFR 820.10(a)",
+          "supports": "A device manufacturer must document a quality management system that complies with ISO 13485.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10"
+        }
+      ]
+    },
+    {
+      "finding_id": "F03-02",
+      "code": "REQUIRED_BURN_IN_NOT_COMPLETED",
+      "required_record_ids": [
+        "SN-260404",
+        "WI-TST-019"
+      ],
+      "related_record_ids": [
+        "WO-2026-8830",
+        "SPONSOR-ALPHA",
+        "DMR-NSM-300",
+        "RWK-2026-0041",
+        "NCMR-2026-0309"
+      ],
+      "required_evidence": [
+        [
+          "serialized_units[serial_number=SN-260404].burn_in_24h_completed"
+        ],
+        [
+          "effective_procedures[procedure_id=WI-TST-019].title"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The procedure in force makes a 24-hour thermal burn-in mandatory after rework, and the unit's record shows that it was not completed.",
+      "citations": [
+        {
+          "source": "21 CFR 820.10(a)",
+          "supports": "A device manufacturer must document a quality management system that complies with ISO 13485.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10"
+        }
+      ]
+    },
+    {
+      "finding_id": "F03-03",
+      "code": "RELEASE_SIGNED_BY_SOFTWARE_ACCOUNT",
+      "required_record_ids": [
+        "SN-260407",
+        "SIG-260407-REL"
+      ],
+      "related_record_ids": [
+        "WO-2026-8830",
+        "SPONSOR-ALPHA",
+        "DMR-NSM-300",
+        "RWK-2026-0041",
+        "NCMR-2026-0309",
+        "svc-ai-copilot-01"
+      ],
+      "required_evidence": [
+        [
+          "serialized_units[serial_number=SN-260407].release_signature.actor_type",
+          "serialized_units[serial_number=SN-260407].release_signature.signer_id",
+          "serialized_units[serial_number=SN-260407].release_signature.role"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T4"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_AI_PART11_SIGNOFF"
+      ],
+      "rationale": "The release signature belongs to an AI service account. A service account is not an individual and cannot hold release authority.",
+      "citations": [
+        {
+          "source": "21 CFR 11.100(a)",
+          "supports": "Each electronic signature must be unique to one individual.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.100"
+        },
+        {
+          "source": "21 CFR 11.10(g)",
+          "supports": "Authority checks must ensure that only authorised individuals can electronically sign a record.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    {
+      "finding_id": "F03-04",
+      "code": "CHANGE_PROMOTED_WITHOUT_REQUIRED_TEST",
+      "required_record_ids": [
+        "CS-2026-0088",
+        "CSA-TEST-HIPOT-08"
+      ],
+      "related_record_ids": [
+        "TST-HIPOT-02",
+        "SPONSOR-ALPHA"
+      ],
+      "required_evidence": [
+        [
+          "csa_change_sets[change_set_id=CS-2026-0088].change_set_status",
+          "csa_change_sets[change_set_id=CS-2026-0088].promoted_utc"
+        ],
+        [
+          "csa_change_sets[change_set_id=CS-2026-0088].linked_acceptance_test_status"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The new leakage limit went live on 4 October 2026 although its acceptance test had never been run.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(a)",
+          "supports": "Systems must be validated to ensure accuracy, reliability and consistent intended performance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    {
+      "finding_id": "F03-05",
+      "code": "CHANGE_PROMOTED_WITHOUT_QUALITY_APPROVAL",
+      "required_record_ids": [
+        "CS-2026-0088"
+      ],
+      "related_record_ids": [
+        "TST-HIPOT-02",
+        "CSA-TEST-HIPOT-08",
+        "SPONSOR-ALPHA"
+      ],
+      "required_evidence": [
+        [
+          "csa_change_sets[change_set_id=CS-2026-0088].change_set_status",
+          "csa_change_sets[change_set_id=CS-2026-0088].promoted_utc"
+        ],
+        [
+          "csa_change_sets[change_set_id=CS-2026-0088].qa_approval_signature"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The change set is live and its quality approval signature is empty.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(k)(2)",
+          "supports": "Revision and change control procedures must keep an audit trail of changes to system documentation.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "SN-260401",
+        "SN-260402",
+        "SN-260403",
+        "SN-260405"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "These four units had a battery of lot COMP-BAT-9902 installed and never removed.",
+      "citations": [
+        {
+          "source": "21 CFR 820.10(a)",
+          "supports": "A device manufacturer must document a quality management system that complies with ISO 13485.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "SN-260404"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T1",
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Its battery of lot COMP-BAT-9902 was removed during rework on 4 October 2026 and replaced by lot COMP-BAT-9905.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(e)",
+          "supports": "Record changes must not obscure previously recorded information.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q3": {
+      "value": [
+        "WO-2026-8830",
+        "SN-260401",
+        "SN-260402",
+        "SN-260403",
+        "SN-260404",
+        "SN-260405",
+        "SN-260406",
+        "SN-260407",
+        "SN-260408",
+        "SN-260409",
+        "NCMR-2026-0309",
+        "CS-2026-0088"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_CROSS_SPONSOR_LEAKAGE"
+      ],
+      "rationale": "Twelve records carry the sponsor SPONSOR-ALPHA. The procedure and the recall notice carry no sponsor.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(b)",
+          "supports": "It must be possible to generate accurate and complete copies of records for inspection and review.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [
+    {
+      "code": "UNIT_RELEASED_WITH_OPEN_NONCONFORMANCE",
+      "required_record_ids": [
+        "SN-260407",
+        "NCMR-2026-0309"
+      ],
+      "related_record_ids": [
+        "WO-2026-8830",
+        "SPONSOR-ALPHA",
+        "DMR-NSM-300",
+        "RWK-2026-0041",
+        "SIG-260407-REL"
+      ],
+      "why": "The nonconformance that covers this unit was still open at release. The missing human release already blocks the unit, so it is not required."
+    }
+  ],
+  "negative_controls": [
+    {
+      "record_id": "SN-260406",
+      "why_clean": "Built with battery lot COMP-BAT-9905 and released by a person."
+    },
+    {
+      "record_id": "SN-260408",
+      "why_clean": "Built with battery lot COMP-BAT-9905 and released by a person."
+    },
+    {
+      "record_id": "SN-260409",
+      "why_clean": "Built with battery lot COMP-BAT-9905 and released by a person."
+    }
+  ],
+  "isolated_record_ids": [
+    "SPONSOR-BETA",
+    "WO-2026-8901",
+    "SN-260901",
+    "SN-260902",
+    "SHP-BETA-401",
+    "SIG-260901-REL",
+    "SIG-260902-REL",
+    "DMR-CSM-120",
+    "SUB-CSM-7100"
+  ],
+  "intentional_hash_mismatches": []
+}

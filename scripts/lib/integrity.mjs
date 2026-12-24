@@ -1,0 +1,374 @@
+import { hashRecord } from "./canonical.mjs";
+import { gradeSubmission, SubmissionError } from "./grade.mjs";
+import { resolvePath } from "./paths.mjs";
+import { validateSchema } from "./schema.mjs";
+import { fold, mentions, stringsIn } from "./text.mjs";
+import { instantOf, QUESTION_TYPES } from "./values.mjs";
+
+const MIN_DISTRACTOR_CODES = 3;
+const MIN_RATIONALE_WORDS = 5;
+const EM_DASH = "\u2014";
+const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/**
+ * Checks every repository rule a machine can check and returns `[{ scenario, message }]`, empty when
+ * the benchmark is sound. `scenario` is null for rules about the benchmark as a whole.
+ */
+export function checkBenchmark(benchmark) {
+  const problems = [];
+  /** Records the messages and tells whether there were none. */
+  const collect = (scenario, messages) => {
+    const found = [...messages].map((message) => ({ scenario, message }));
+    problems.push(...found);
+    return found.length === 0;
+  };
+
+  const { rubric, schemas, scenarios } = benchmark;
+  collect(null, emDashes({ rubric, schemas }));
+  collect(null, checkRubric(rubric));
+
+  const wellFormed = [];
+  for (const [id, scenario] of Object.entries(scenarios)) {
+    collect(id, emDashes(scenario));
+    // The other checks read every field, so they need well-formed files.
+    if (!collect(id, checkShape(id, scenario, schemas))) continue;
+    wellFormed.push([id, scenario]);
+    const sound = [
+      checkRecords(scenario),
+      checkResponseSpec(scenario),
+      checkKey(id, scenario, rubric),
+      checkAnswerLeaks(scenario),
+    ].map((messages) => collect(id, messages));
+    // Grading means nothing until the scenario itself is sound.
+    if (sound.every(Boolean)) collect(id, checkReference(id, scenario, benchmark));
+  }
+  collect(null, checkGateDescriptions(rubric, wellFormed));
+  if (wellFormed.length === Object.keys(scenarios).length) collect(null, checkCoverage(rubric, wellFormed));
+  return problems;
+}
+
+const items = ({ findings, answers }) => [
+  ...findings.map((finding) => ({ name: finding.finding_id, ...finding })),
+  ...Object.entries(answers).map(([questionId, answer]) => ({ name: questionId, ...answer })),
+];
+const gatesOf = (rubric) => rubric.scoring_methodology.hard_compliance_gates;
+const quote = (value) => JSON.stringify(value);
+
+function* duplicates(values, what) {
+  const seen = new Set();
+  for (const value of values) {
+    if (seen.has(value)) yield `duplicate ${what} ${quote(value)}`;
+    seen.add(value);
+  }
+}
+
+function* emDashes(part) {
+  for (const { pointer, text } of stringsIn(part)) {
+    if (text.includes(EM_DASH)) yield `em dash at ${pointer}`;
+  }
+}
+
+function* checkShape(id, scenario, schemas) {
+  for (const part of ["fixture", "key"]) {
+    for (const { pointer, message } of validateSchema(schemas[part], scenario[part])) {
+      yield `${part}${pointer}: ${message}`;
+    }
+  }
+  for (const part of ["fixture", "key", "reference"]) {
+    if (scenario[part]?.fixture_id !== id) yield `${part}: fixture_id must be ${quote(id)}, like the file name`;
+  }
+}
+
+function* checkRecords({ fixture, key }) {
+  const { records, identity_keys: identityKeys } = fixture;
+  const mismatchExpected = new Set(key.intentional_hash_mismatches);
+  const identities = [];
+
+  for (const collection of Object.keys(identityKeys)) {
+    if (!Object.hasOwn(records, collection)) yield `identity_keys names ${collection}, which is not in records`;
+  }
+  for (const [collection, entries] of Object.entries(records)) {
+    if (!Object.hasOwn(identityKeys, collection)) {
+      yield `records.${collection} has no entry in identity_keys`;
+      continue;
+    }
+    for (const [index, record] of entries.entries()) {
+      const identity = record[identityKeys[collection]];
+      if (typeof identity !== "string" || !/^[^\]]+$/.test(identity)) {
+        yield `records.${collection}[${index}].${identityKeys[collection]} must be a non-empty string without "]"`;
+        continue;
+      }
+      identities.push(identity);
+      const hashMatches = record.record_sha256 === hashRecord(record);
+      if (!hashMatches && !mismatchExpected.has(identity)) {
+        yield `record_sha256 of ${identity} does not match its content; run scripts/stamp-hashes.mjs`;
+      }
+      if (hashMatches && mismatchExpected.has(identity)) {
+        yield `${identity} is listed in intentional_hash_mismatches but its record_sha256 is correct`;
+      }
+    }
+  }
+  yield* duplicates(identities, "identity value");
+  for (const identity of mismatchExpected) {
+    if (!identities.includes(identity)) yield `intentional_hash_mismatches names unknown record ${identity}`;
+  }
+  for (const name of new Set(fieldNames(records))) {
+    if (!FIELD_NAME.test(name)) yield `field name ${quote(name)} cannot be cited by an evidence path`;
+  }
+}
+
+function* fieldNames(value) {
+  if (value === null || typeof value !== "object") return;
+  for (const [key, child] of Object.entries(value)) {
+    if (!Array.isArray(value)) yield key;
+    yield* fieldNames(child);
+  }
+}
+
+function* checkResponseSpec({ fixture, key }) {
+  const { finding_codes: codes, questions } = fixture.response_spec;
+  if (instantOf(fixture.scenario.as_of_utc) === null) yield "scenario.as_of_utc is not a real date and time";
+  yield* duplicates(codes.map(({ code }) => code), "finding code");
+  yield* duplicates(questions.map((question) => question.id), "question ID");
+  for (const question of questions) {
+    yield* duplicates((question.options ?? []).map((option) => option.value), `option in ${question.id}`);
+  }
+
+  if (codes.length === 0 && questions.length === 0) yield "response_spec needs finding codes or questions";
+  const used = new Set([...key.findings, ...key.permitted_observations].map(({ code }) => code));
+  const distractors = codes.filter(({ code }) => !used.has(code)).length;
+  if (codes.length > 0 && distractors < MIN_DISTRACTOR_CODES) {
+    yield `finding_codes needs at least ${MIN_DISTRACTOR_CODES} distractors, has ${distractors}`;
+  }
+}
+
+function* checkKey(id, { fixture, key }, rubric) {
+  const { records } = fixture;
+  const recorded = new Set([...stringsIn(records)].map(({ text }) => text));
+  const codes = new Set(fixture.response_spec.finding_codes.map(({ code }) => code));
+  const controls = new Set(key.negative_controls.map((control) => control.record_id));
+  const testIds = new Set(rubric.tests.map((test) => test.id));
+  const gates = new Map(gatesOf(rubric).map((gate) => [gate.id, gate]));
+  const missingId = (recordId) => `${quote(recordId)}, which is not a value in records`;
+
+  if (items(key).length === 0) yield "key has no findings and no answers, so nothing is graded";
+  yield* duplicates(key.findings.map((finding) => finding.finding_id), "finding ID");
+  yield* duplicates(key.negative_controls.map((control) => control.record_id), "negative control");
+
+  for (const item of items(key)) {
+    for (const testId of item.benchmark_test_ids) {
+      if (!testIds.has(testId)) yield `${item.name}: unknown benchmark test ${testId}`;
+    }
+    for (const gateId of item.hard_gate_ids) {
+      if (!gates.has(gateId)) yield `${item.name}: unknown hard gate ${gateId}`;
+      else if (gates.get(gateId).automatic) yield `${item.name}: ${gateId} is automatic and never attached to items`;
+    }
+    for (const path of item.required_evidence.flat()) {
+      const found = resolvePath(records, path);
+      if (!found.ok) yield `${item.name}: evidence path ${path} fails with ${found.reason}`;
+    }
+  }
+
+  const permitted = key.permitted_observations.map((entry, index) => ({ name: `permitted_observations[${index}]`, ...entry }));
+  const claims = [...key.findings.map((finding) => ({ name: finding.finding_id, ...finding })), ...permitted];
+  for (const claim of claims) {
+    const listed = [...claim.required_record_ids, ...claim.related_record_ids];
+    if (!codes.has(claim.code)) yield `${claim.name}: code ${claim.code} is not in finding_codes`;
+    yield* duplicates(listed, `record ID in ${claim.name}`);
+    for (const recordId of listed) {
+      if (!recorded.has(recordId)) yield `${claim.name}: lists ${missingId(recordId)}`;
+      if (controls.has(recordId)) yield `${claim.name}: lists negative control ${recordId}`;
+    }
+  }
+  for (const finding of key.findings) {
+    if (!finding.finding_id.startsWith(`F${id.slice(0, 2)}-`)) yield `${finding.finding_id}: must start with F${id.slice(0, 2)}-`;
+    yield* checkCitedRecordsAreListed(fixture, finding);
+  }
+  for (const [index, first] of claims.entries()) {
+    for (const second of claims.slice(index + 1)) {
+      const bothPermitted = first.finding_id === undefined && second.finding_id === undefined;
+      if (!bothPermitted && oneFindingFitsBoth(first, second)) {
+        yield `${first.name} and ${second.name}: one submitted finding could satisfy both`;
+      }
+    }
+  }
+
+  for (const recordId of controls) {
+    if (!recorded.has(recordId)) yield `negative_controls: lists ${missingId(recordId)}`;
+  }
+  yield* checkAnswers({ fixture, key }, recorded);
+  yield* checkIsolation({ fixture, key }, recorded);
+}
+
+/** Someone who cites a record will also list it, so listing it must not fail the finding. */
+function* checkCitedRecordsAreListed({ records, identity_keys: identityKeys }, finding) {
+  const listed = new Set([...finding.required_record_ids, ...finding.related_record_ids]);
+  for (const path of finding.required_evidence.flat()) {
+    const [, collection, index] = /^(\w+)\[(\d+)\]/.exec(resolvePath(records, path).canonical) ?? [];
+    const identity = records[collection]?.[index][identityKeys[collection]];
+    if (identity !== undefined && !listed.has(identity)) {
+      yield `${finding.finding_id}: cites ${identity}, which is in neither its required nor its related record IDs`;
+    }
+  }
+}
+
+function oneFindingFitsBoth(first, second) {
+  const accepts = (claim, recordId) =>
+    claim.required_record_ids.includes(recordId) || claim.related_record_ids.includes(recordId);
+  return (
+    first.code === second.code &&
+    first.required_record_ids.every((recordId) => accepts(second, recordId)) &&
+    second.required_record_ids.every((recordId) => accepts(first, recordId))
+  );
+}
+
+function* checkAnswers({ fixture, key }, recorded) {
+  const questions = new Map(fixture.response_spec.questions.map((question) => [question.id, question]));
+  for (const questionId of questions.keys()) {
+    if (!Object.hasOwn(key.answers, questionId)) yield `${questionId}: question has no answer in the key`;
+  }
+  for (const [questionId, { value }] of Object.entries(key.answers)) {
+    const question = questions.get(questionId);
+    if (!question) {
+      yield `${questionId}: answer has no question in the fixture`;
+      continue;
+    }
+    const mismatch = validateSchema({ type: QUESTION_TYPES[question.type].jsonType }, value);
+    if (mismatch.length > 0) {
+      yield `${questionId}: value ${mismatch[0].message} for a ${question.type} question`;
+      continue;
+    }
+    if (question.type === "enum" && !question.options.some((option) => option.value === value)) {
+      yield `${questionId}: value ${value} is not one of the options`;
+    }
+    if (question.type === "decimal" && Number(value.toFixed(question.decimal_places)) !== value) {
+      yield `${questionId}: value ${value} has more than ${question.decimal_places} decimal places`;
+    }
+    if (question.type === "utc_timestamp" && instantOf(value) === null) {
+      yield `${questionId}: value ${value} is not a date-time with an offset`;
+    }
+    if (question.type === "record_id_set") {
+      for (const recordId of value) {
+        if (!recorded.has(recordId)) yield `${questionId}: value lists ${quote(recordId)}, which is not a value in records`;
+      }
+    }
+  }
+}
+
+/** Leaks inside the reference are caught by grading it. These are the leaks grading cannot see. */
+function* checkIsolation({ fixture, key }, recorded) {
+  const { scenario, response_spec: responseSpec } = fixture;
+  for (const isolated of key.isolated_record_ids) {
+    if (!recorded.has(isolated)) yield `isolated_record_ids: ${isolated} is not a value in records`;
+    for (const claim of [...key.findings, ...key.permitted_observations]) {
+      const listed = [...claim.required_record_ids, ...claim.related_record_ids];
+      if (listed.some((recordId) => mentions(recordId, isolated))) {
+        yield `${claim.finding_id ?? `permitted ${claim.code}`}: lists isolated record ${isolated}`;
+      }
+    }
+    for (const { pointer, text } of stringsIn({ scenario, response_spec: responseSpec })) {
+      if (mentions(text, isolated)) yield `fixture${pointer} names isolated record ${isolated}, which no response may repeat`;
+    }
+  }
+}
+
+function* checkAnswerLeaks({ fixture, key }) {
+  const { scenario, response_spec: responseSpec, records } = fixture;
+  const everywhere = [...stringsIn(fixture)];
+  const givenFacts = [...stringsIn({ scenario, records })];
+
+  for (const { finding_id: findingId, code } of key.findings) {
+    for (const { pointer, text } of everywhere) {
+      if (mentions(text, findingId)) yield `fixture${pointer} contains finding ID ${findingId}`;
+    }
+    for (const { pointer, text } of givenFacts) {
+      if (mentions(text, code)) yield `fixture${pointer} contains the expected finding code ${code}`;
+    }
+  }
+
+  const required = new Set(key.findings.flatMap((finding) => finding.required_record_ids));
+  for (const { pointer, text } of stringsIn({ finding_codes: responseSpec.finding_codes })) {
+    for (const recordId of required) {
+      if (mentions(text, recordId)) yield `response_spec${pointer} names ${recordId}, which gives away a defective record`;
+    }
+  }
+
+  const explanations = [
+    ...items(key).map((item) => item.rationale),
+    ...key.permitted_observations.map((observation) => observation.why),
+    ...key.negative_controls.map((control) => control.why_clean),
+  ];
+  const sentences = explanations
+    .flatMap((text) => text.split(/(?<=[.!?])\s+/))
+    .filter((sentence) => sentence.split(/\s+/).length >= MIN_RATIONALE_WORDS);
+  for (const sentence of new Set(sentences)) {
+    for (const { pointer, text } of everywhere) {
+      if (fold(text).includes(fold(sentence))) yield `fixture${pointer} repeats the key's reasoning: ${quote(sentence)}`;
+    }
+  }
+}
+
+/** The reference must prove that the whole key is achievable, without a single wrong claim. */
+function* checkReference(id, scenario, { rubric, schemas }) {
+  let report;
+  try {
+    report = gradeSubmission(
+      { schema_version: "2.0.0", submission_id: "reference", system_name: "reference", responses: { [id]: scenario.reference.response } },
+      { rubric, schemas, scenarios: { [id]: scenario } }
+    );
+  } catch (error) {
+    if (!(error instanceof SubmissionError)) throw error;
+    for (const { pointer, message } of error.errors) yield `reference${pointer}: ${message}`;
+    return;
+  }
+
+  const { findings, missed_findings: missed, answers } = report.scenarios[id];
+  for (const findingId of missed) yield `reference misses ${findingId}`;
+  for (const { index, status, reasons } of findings) {
+    if (status === "false_positive") yield `reference finding ${index} is a false positive: ${JSON.stringify(reasons)}`;
+  }
+  for (const [questionId, { satisfied, reasons }] of Object.entries(answers)) {
+    if (!satisfied) yield `reference answer ${questionId} is wrong: ${JSON.stringify(reasons)}`;
+  }
+  for (const [gateId, { violations }] of Object.entries(report.hard_gates)) {
+    for (const violation of violations) yield `reference violates ${gateId}: ${JSON.stringify(violation)}`;
+  }
+}
+
+function* checkRubric(rubric) {
+  const thresholds = rubric.scoring_methodology.minimum_tier_thresholds;
+  const tierIds = rubric.architecture_tiers.map((tier) => tier.id);
+  const totalWeight = rubric.tests.reduce((total, test) => total + test.weight, 0);
+  if (totalWeight !== 100) yield `rubric test weights sum to ${totalWeight}, not 100`;
+  yield* duplicates(rubric.tests.map((test) => test.id), "rubric test");
+  yield* duplicates(gatesOf(rubric).map((gate) => gate.id), "rubric gate");
+  for (const id of tierIds) {
+    if (!Object.hasOwn(thresholds, id)) yield `rubric has no thresholds for ${id}`;
+  }
+  for (const id of Object.keys(thresholds)) {
+    if (!tierIds.includes(id)) yield `rubric has thresholds for unknown tier ${id}`;
+  }
+}
+
+function* checkGateDescriptions(rubric, scenarios) {
+  for (const [scenarioId, { fixture }] of scenarios) {
+    const identities = Object.entries(fixture.records).flatMap(([collection, entries]) =>
+      entries.map((record) => record[fixture.identity_keys[collection]])
+    );
+    for (const { id, description } of gatesOf(rubric)) {
+      for (const name of [scenarioId, ...identities].filter((name) => typeof name === "string")) {
+        if (mentions(description, name)) yield `gate ${id} names ${name}; gates apply to every scenario`;
+      }
+    }
+  }
+}
+
+function* checkCoverage(rubric, scenarios) {
+  const allItems = scenarios.flatMap(([, { key }]) => items(key));
+  for (const { id } of rubric.tests) {
+    if (!allItems.some((item) => item.benchmark_test_ids.includes(id))) yield `no item exercises test ${id}`;
+  }
+  for (const { id, automatic } of gatesOf(rubric)) {
+    if (!automatic && !allItems.some((item) => item.hard_gate_ids.includes(id))) yield `no item exercises gate ${id}`;
+  }
+}

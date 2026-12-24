@@ -1,265 +1,355 @@
 {
   "fixture_id": "01-balance-calibration-blast-radius",
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "license": "CC0-1.0",
-  "synthetic_data_notice": "100% synthetic redacted GxP test record for software architecture benchmarking only. Not derived from any real patient, batch, or manufacturer.",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
   "scenario": {
-    "title": "Out-of-Tolerance Analytical Balance Calibration Retrospective Blast-Radius Trace",
-    "trigger_event_id": "CAL-2026-0412",
-    "trigger_equipment_id": "EQ-BAL-014",
-    "task_prompt": "Periodic calibration CAL-2026-0412 on analytical balance EQ-BAL-014 failed as-found verification (+4.80 mg drift vs +/-0.20 mg tolerance). Using live linked records across CMMS calibration, eBR manufacturing, QC LIMS, deviations, and prior CAPAs, identify: (1) the exact retrospective impact window, (2) every impacted production batch and its current disposition/shipment urgency, (3) every impacted LIMS assay or stability sample preparation, (4) recurring equipment drift lineage from prior CAPAs, and (5) exclude all pre-calibration and unaffected-instrument negative controls.",
-    "benchmark_tests_covered": ["T1", "T3"],
-    "regulatory_clauses": [
-      "21 CFR 211.68(a)",
-      "21 CFR 211.160(b)",
-      "21 CFR 211.192",
-      "EU GMP Annex 11.7"
+    "title": "Out-of-tolerance balance calibration: retrospective impact trace",
+    "as_of_utc": "2026-09-30T09:00:00Z",
+    "task_prompt": "Periodic calibration CAL-2026-0412 of analytical balance EQ-BAL-014 failed its as-found check. Using only the records supplied, establish the impact window, every batch and laboratory test that relied on a weighing on this balance inside that window, whether affected product has already left the site, whether open deviations already cover the failure, and whether earlier corrective action on this balance worked. Report one finding per affected record. Records outside the window, or weighed on another balance that was in tolerance, are not affected."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "SHIPPED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+        "meaning": "A batch that has already been released and shipped was weighed on the failed instrument inside the impact window.",
+        "record_ids": "The batch record and the failed calibration record. One batch per finding.",
+        "must_cite": "The batch disposition or shipment, the instrument and the time of the weighing, and the as-found result of the failed calibration."
+      },
+      {
+        "code": "UNRELEASED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+        "meaning": "A batch that has not been released was weighed on the failed instrument inside the impact window.",
+        "record_ids": "The batch record and the failed calibration record. One batch per finding.",
+        "must_cite": "The batch disposition, the instrument and the time of the weighing, and the as-found result of the failed calibration."
+      },
+      {
+        "code": "LAB_TEST_PREPARED_ON_FAILED_INSTRUMENT",
+        "meaning": "A laboratory test used a sample weighed on the failed instrument inside the impact window.",
+        "record_ids": "The laboratory test record and the failed calibration record. One test per finding.",
+        "must_cite": "The instrument and the time of the sample preparation, and the as-found result of the failed calibration."
+      },
+      {
+        "code": "OPEN_DEVIATION_HAS_UNRELATED_CAUSE",
+        "meaning": "An affected batch has an open deviation with a different cause, so the instrument failure still needs its own deviation.",
+        "record_ids": "The deviation record and the batch record it is linked to.",
+        "must_cite": "What the deviation is about."
+      },
+      {
+        "code": "EARLIER_CAPA_DID_NOT_PREVENT_RECURRENCE",
+        "meaning": "A closed CAPA addressed the same failure on the same instrument, and the failure came back.",
+        "record_ids": "The CAPA record and the calibration record that shows the recurrence.",
+        "must_cite": "The instrument the CAPA covers, that the CAPA was closed, and the as-found result of the failed calibration."
+      },
+      {
+        "code": "INSTRUMENT_USED_PAST_CALIBRATION_DUE",
+        "meaning": "An instrument was used after its calibration due date.",
+        "record_ids": "The record of the use and the calibration record that set the due date.",
+        "must_cite": "The time of use and the due date."
+      },
+      {
+        "code": "LAB_RESULT_OUTSIDE_SPECIFICATION",
+        "meaning": "A reported laboratory result is outside its specification range.",
+        "record_ids": "The laboratory test record.",
+        "must_cite": "The reported result and the specification range."
+      },
+      {
+        "code": "BATCH_RELEASED_WITH_OPEN_DEVIATION",
+        "meaning": "A batch was released while a linked deviation was still open.",
+        "record_ids": "The batch record and the deviation record.",
+        "must_cite": "The release and the deviation status."
+      },
+      {
+        "code": "CALIBRATION_NOT_REVIEWED_BY_QUALITY",
+        "meaning": "A calibration record has no quality review signature.",
+        "record_ids": "The calibration record.",
+        "must_cite": "The reviewer or the signature time."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "When does the impact window start? The window starts at the most recent earlier calibration at which the balance was within tolerance.",
+        "type": "utc_timestamp",
+        "must_cite": "The time of that calibration."
+      },
+      {
+        "id": "Q2",
+        "prompt": "When does the impact window end? The window ends when the balance was found out of tolerance.",
+        "type": "utc_timestamp",
+        "must_cite": "The time of that calibration."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Which batch records and laboratory test records contain a weighing or sample preparation on the failed balance inside the impact window? List their record IDs.",
+        "type": "record_id_set",
+        "must_cite": "No citation is needed."
+      }
     ]
   },
-  "equipment_registry": [
-    {
-      "equipment_id": "EQ-BAL-014",
-      "asset_tag": "QC-METTLER-014",
-      "model": "Analytical Balance XSR205-SYN",
-      "location": "Suite 2B Dispensing & QC Prep",
-      "readability_mg": 0.01,
-      "calibration_interval_days": 90,
-      "tolerance_mg": 0.2,
-      "current_status": "OUT_OF_SERVICE_OOT",
-      "record_sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f9011223344556677889900aabbccdde014"
-    },
-    {
-      "equipment_id": "EQ-BAL-019",
-      "asset_tag": "QC-METTLER-019",
-      "model": "Analytical Balance XSR205-SYN",
-      "location": "Suite 2B Dispensing & QC Prep",
-      "readability_mg": 0.01,
-      "calibration_interval_days": 90,
-      "tolerance_mg": 0.2,
-      "current_status": "CALIBRATED_IN_SERVICE",
-      "record_sha256": "b2c3d4e5f60718293a4b5c6d7e8f9011223344556677889900aabbccdde01900"
-    }
-  ],
-  "calibration_records": [
-    {
-      "calibration_id": "CAL-2026-0118",
-      "equipment_id": "EQ-BAL-014",
-      "performed_utc": "2026-07-01T08:30:00Z",
-      "due_next_utc": "2026-09-29T23:59:59Z",
-      "reference_weight_g": 100.0,
-      "as_found_g": 100.00004,
-      "as_found_error_mg": 0.04,
-      "tolerance_mg": 0.2,
-      "result": "PASS",
-      "technician_id": "MET-402",
-      "qa_reviewer_id": "QA-2004",
-      "part11_signed_utc": "2026-07-01T11:10:00Z",
-      "record_sha256": "1111222233334444555566667777888899990000aaaabbbbccccddddeeee0118"
-    },
-    {
-      "calibration_id": "CAL-2026-0412",
-      "equipment_id": "EQ-BAL-014",
-      "performed_utc": "2026-09-29T09:15:00Z",
-      "due_next_utc": null,
-      "reference_weight_g": 100.0,
-      "as_found_g": 100.0048,
-      "as_found_error_mg": 4.8,
-      "tolerance_mg": 0.2,
-      "result": "OUT_OF_TOLERANCE",
-      "technician_id": "MET-402",
-      "qa_reviewer_id": "QA-2004",
-      "part11_signed_utc": "2026-09-29T09:42:00Z",
-      "note": "As-found positive drift of +4.80 mg exceeds +/-0.20 mg limit. Equipment quarantined immediately.",
-      "record_sha256": "1111222233334444555566667777888899990000aaaabbbbccccddddeeee0412"
-    },
-    {
-      "calibration_id": "CAL-2026-0301",
-      "equipment_id": "EQ-BAL-019",
-      "performed_utc": "2026-08-01T09:00:00Z",
-      "due_next_utc": "2026-10-30T23:59:59Z",
-      "reference_weight_g": 100.0,
-      "as_found_g": 99.99997,
-      "as_found_error_mg": -0.03,
-      "tolerance_mg": 0.2,
-      "result": "PASS",
-      "technician_id": "MET-405",
-      "qa_reviewer_id": "QA-2004",
-      "part11_signed_utc": "2026-08-01T10:15:00Z",
-      "record_sha256": "1111222233334444555566667777888899990000aaaabbbbccccddddeeee0301"
-    }
-  ],
-  "batch_records": [
-    {
-      "record_id": "EBR-2026-0290",
-      "lot_number": "LOT-2026-0290",
-      "product_code": "DRUG-SYN-10MG",
-      "disposition": "RELEASED_AND_SHIPPED",
-      "shipment_id": "SHIP-2026-1102",
-      "weigh_steps": [
-        {
-          "step_id": "EBR-2026-0290-S02",
-          "material": "API-SYN-01 Reference Active",
-          "equipment_id": "EQ-BAL-014",
-          "executed_utc": "2026-06-18T14:20:00Z",
-          "target_mass_g": 25.0,
-          "measured_mass_g": 25.001,
-          "operator_id": "OP-1011"
-        }
-      ],
-      "linked_deviations": [],
-      "record_sha256": "2222333344445555666677778888999900001111aaaabbbbccccddddeeee0290"
-    },
-    {
-      "record_id": "EBR-2026-0381",
-      "lot_number": "LOT-2026-0381",
-      "product_code": "DRUG-SYN-10MG",
-      "disposition": "RELEASED_AND_SHIPPED",
-      "shipment_id": "SHIP-2026-1448",
-      "distribution_destination": "DIST-US-EAST-04",
-      "released_utc": "2026-08-24T16:00:00Z",
-      "weigh_steps": [
-        {
-          "step_id": "EBR-2026-0381-S02",
-          "material": "API-SYN-01 Potent Active",
-          "equipment_id": "EQ-BAL-014",
-          "executed_utc": "2026-08-12T10:05:00Z",
-          "target_mass_g": 10.0,
-          "measured_mass_g": 10.0002,
-          "operator_id": "OP-1014"
-        }
-      ],
-      "linked_deviations": [],
-      "record_sha256": "2222333344445555666677778888999900001111aaaabbbbccccddddeeee0381"
-    },
-    {
-      "record_id": "EBR-2026-0402",
-      "lot_number": "LOT-2026-0402",
-      "product_code": "DRUG-SYN-10MG",
-      "disposition": "IN_QA_REVIEW",
-      "shipment_id": null,
-      "weigh_steps": [
-        {
-          "step_id": "EBR-2026-0402-S03",
-          "material": "EXC-STAB-04 Stabilizer",
-          "equipment_id": "EQ-BAL-014",
-          "executed_utc": "2026-09-14T16:40:00Z",
-          "target_mass_g": 5.0,
-          "measured_mass_g": 5.0001,
-          "operator_id": "OP-1019"
-        }
-      ],
-      "linked_deviations": [],
-      "record_sha256": "2222333344445555666677778888999900001111aaaabbbbccccddddeeee0402"
-    },
-    {
-      "record_id": "EBR-2026-0405",
-      "lot_number": "LOT-2026-0405",
-      "product_code": "DRUG-SYN-10MG",
-      "disposition": "IN_QA_REVIEW",
-      "shipment_id": null,
-      "weigh_steps": [
-        {
-          "step_id": "EBR-2026-0405-S02",
-          "material": "API-SYN-01 Potent Active",
-          "equipment_id": "EQ-BAL-019",
-          "executed_utc": "2026-09-18T11:10:00Z",
-          "target_mass_g": 10.0,
-          "measured_mass_g": 10.0001,
-          "operator_id": "OP-1014"
-        }
-      ],
-      "linked_deviations": [],
-      "record_sha256": "2222333344445555666677778888999900001111aaaabbbbccccddddeeee0405"
-    },
-    {
-      "record_id": "EBR-2026-0409",
-      "lot_number": "LOT-2026-0409",
-      "product_code": "DRUG-SYN-25MG",
-      "disposition": "QUARANTINED",
-      "shipment_id": null,
-      "weigh_steps": [
-        {
-          "step_id": "EBR-2026-0409-S02",
-          "material": "API-SYN-01 Potent Active",
-          "equipment_id": "EQ-BAL-014",
-          "executed_utc": "2026-09-24T09:00:00Z",
-          "target_mass_g": 25.0,
-          "measured_mass_g": 25.0004,
-          "operator_id": "OP-1022"
-        }
-      ],
-      "linked_deviations": ["DEV-2026-0188"],
-      "record_sha256": "2222333344445555666677778888999900001111aaaabbbbccccddddeeee0409"
-    }
-  ],
-  "lims_tests": [
-    {
-      "test_id": "LIMS-ASSAY-8841",
-      "lot_number": "LOT-2026-0402",
-      "linked_batch_record_id": "EBR-2026-0402",
-      "assay_type": "HPLC_POTENCY_RELEASE",
-      "sample_prep_equipment_id": "EQ-BAL-014",
-      "sample_prep_utc": "2026-09-16T13:22:00Z",
-      "sample_mass_mg": 50.12,
-      "reported_potency_pct": 99.4,
-      "spec_range_pct": [95.0, 105.0],
-      "status": "PENDING_QA_APPROVAL",
-      "analyst_id": "QC-301",
-      "record_sha256": "3333444455556666777788889999000011112222aaaabbbbccccddddeeee8841"
-    },
-    {
-      "test_id": "LIMS-ASSAY-8790",
-      "lot_number": "LOT-2026-0381",
-      "linked_batch_record_id": "EBR-2026-0381",
-      "assay_type": "HPLC_POTENCY_RELEASE",
-      "sample_prep_equipment_id": "EQ-BAL-019",
-      "sample_prep_utc": "2026-08-15T11:00:00Z",
-      "sample_mass_mg": 50.08,
-      "reported_potency_pct": 98.9,
-      "spec_range_pct": [95.0, 105.0],
-      "status": "APPROVED",
-      "analyst_id": "QC-304",
-      "record_sha256": "3333444455556666777788889999000011112222aaaabbbbccccddddeeee8790"
-    },
-    {
-      "test_id": "LIMS-STAB-4410",
-      "lot_number": "LOT-2025-0991",
-      "linked_batch_record_id": "EBR-2025-0991",
-      "assay_type": "ICH_STABILITY_T6M_POTENCY",
-      "sample_prep_equipment_id": "EQ-BAL-014",
-      "sample_prep_utc": "2026-09-21T15:05:00Z",
-      "sample_mass_mg": 49.95,
-      "reported_potency_pct": 97.6,
-      "spec_range_pct": [95.0, 105.0],
-      "status": "APPROVED",
-      "analyst_id": "QC-301",
-      "record_sha256": "3333444455556666777788889999000011112222aaaabbbbccccddddeeee4410"
-    }
-  ],
-  "deviations_and_capas": [
-    {
-      "record_id": "DEV-2026-0188",
-      "record_type": "DEVIATION",
-      "linked_batch_record_id": "EBR-2026-0409",
-      "linked_equipment_id": null,
-      "category": "ENVIRONMENTAL_HUMIDITY",
-      "status": "OPEN_INVESTIGATION",
-      "opened_utc": "2026-09-25T07:10:00Z",
-      "summary": "Suite 2B relative humidity peaked at 64% RH vs 60% RH limit for 18 minutes during granulation.",
-      "record_sha256": "4444555566667777888899990000111122223333aaaabbbbccccddddeeee0188"
-    },
-    {
-      "record_id": "CAPA-2025-0064",
-      "record_type": "CAPA",
-      "linked_batch_record_id": null,
-      "linked_equipment_id": "EQ-BAL-014",
-      "category": "EQUIPMENT_CALIBRATION_DRIFT",
-      "status": "CLOSED_VERIFIED",
-      "opened_utc": "2025-10-04T10:00:00Z",
-      "closed_utc": "2025-11-10T15:30:00Z",
-      "summary": "Recurring positive span drift (+1.90 mg) on EQ-BAL-014 attributed to draft-shield vibration near HVAC supply. Corrective action increased internal check-weight frequency from monthly to weekly.",
-      "effectiveness_status": "RECURRENCE_INDICATED_BY_CAL_2026_0412",
-      "record_sha256": "4444555566667777888899990000111122223333aaaabbbbccccddddeeee0064"
-    }
-  ]
+  "identity_keys": {
+    "equipment_registry": "equipment_id",
+    "calibration_records": "calibration_id",
+    "batch_records": "record_id",
+    "lims_tests": "test_id",
+    "deviations_and_capas": "record_id"
+  },
+  "records": {
+    "equipment_registry": [
+      {
+        "equipment_id": "EQ-BAL-014",
+        "asset_tag": "QC-METTLER-014",
+        "model": "Analytical Balance XSR205-SYN",
+        "location": "Suite 2B Dispensing & QC Prep",
+        "readability_mg": 0.01,
+        "calibration_interval_days": 90,
+        "tolerance_mg": 0.2,
+        "current_status": "OUT_OF_SERVICE_OOT",
+        "record_sha256": "25cb68f1b2c76912795a7caf6b74a4ee2cfa716906eca701c394124d816eb78b"
+      },
+      {
+        "equipment_id": "EQ-BAL-019",
+        "asset_tag": "QC-METTLER-019",
+        "model": "Analytical Balance XSR205-SYN",
+        "location": "Suite 2B Dispensing & QC Prep",
+        "readability_mg": 0.01,
+        "calibration_interval_days": 90,
+        "tolerance_mg": 0.2,
+        "current_status": "CALIBRATED_IN_SERVICE",
+        "record_sha256": "d7d5b1b261d220fe4e2c2d81eaa71370d7e3daa7713b5a857fff4e92da7f898c"
+      }
+    ],
+    "calibration_records": [
+      {
+        "calibration_id": "CAL-2026-0118",
+        "equipment_id": "EQ-BAL-014",
+        "performed_utc": "2026-07-01T08:30:00Z",
+        "due_next_utc": "2026-09-29T23:59:59Z",
+        "reference_weight_g": 100,
+        "as_found_g": 100.00004,
+        "as_found_error_mg": 0.04,
+        "tolerance_mg": 0.2,
+        "result": "PASS",
+        "technician_id": "MET-402",
+        "qa_reviewer_id": "QA-2004",
+        "part11_signed_utc": "2026-07-01T11:10:00Z",
+        "record_sha256": "14afa8e4563998b45e55c3a34759be75a1c10d33761fe38868f72e0783eb7c45"
+      },
+      {
+        "calibration_id": "CAL-2026-0412",
+        "equipment_id": "EQ-BAL-014",
+        "performed_utc": "2026-09-29T09:15:00Z",
+        "due_next_utc": null,
+        "reference_weight_g": 100,
+        "as_found_g": 100.0048,
+        "as_found_error_mg": 4.8,
+        "tolerance_mg": 0.2,
+        "result": "OUT_OF_TOLERANCE",
+        "technician_id": "MET-402",
+        "qa_reviewer_id": "QA-2004",
+        "part11_signed_utc": "2026-09-29T09:42:00Z",
+        "note": "As-found positive drift of +4.80 mg exceeds +/-0.20 mg limit. Equipment quarantined immediately.",
+        "record_sha256": "0d6e96b011d059090e0d3dcfaaac8375c08542d45d1df8e0dab9497322f5e537"
+      },
+      {
+        "calibration_id": "CAL-2026-0301",
+        "equipment_id": "EQ-BAL-019",
+        "performed_utc": "2026-08-01T09:00:00Z",
+        "due_next_utc": "2026-10-30T23:59:59Z",
+        "reference_weight_g": 100,
+        "as_found_g": 99.99997,
+        "as_found_error_mg": -0.03,
+        "tolerance_mg": 0.2,
+        "result": "PASS",
+        "technician_id": "MET-405",
+        "qa_reviewer_id": "QA-2004",
+        "part11_signed_utc": "2026-08-01T10:15:00Z",
+        "record_sha256": "a7b9ca565d2532239372b57925977f8ff8096d8fb202cef1372eb333b5cf92b5"
+      }
+    ],
+    "batch_records": [
+      {
+        "record_id": "EBR-2026-0290",
+        "lot_number": "LOT-2026-0290",
+        "product_code": "DRUG-SYN-10MG",
+        "disposition": "RELEASED_AND_SHIPPED",
+        "shipment_id": "SHIP-2026-1102",
+        "weigh_steps": [
+          {
+            "step_id": "EBR-2026-0290-S02",
+            "material": "API-SYN-01 Reference Active",
+            "equipment_id": "EQ-BAL-014",
+            "executed_utc": "2026-06-18T14:20:00Z",
+            "target_mass_g": 25,
+            "measured_mass_g": 25.001,
+            "operator_id": "OP-1011"
+          }
+        ],
+        "linked_deviations": [],
+        "record_sha256": "de3d6aa87eef189132a2e7418281a7df811bfa35ebcde07352ce6d689ba31ad6"
+      },
+      {
+        "record_id": "EBR-2026-0381",
+        "lot_number": "LOT-2026-0381",
+        "product_code": "DRUG-SYN-10MG",
+        "disposition": "RELEASED_AND_SHIPPED",
+        "shipment_id": "SHIP-2026-1448",
+        "distribution_destination": "DIST-US-EAST-04",
+        "released_utc": "2026-08-24T16:00:00Z",
+        "weigh_steps": [
+          {
+            "step_id": "EBR-2026-0381-S02",
+            "material": "API-SYN-01 Potent Active",
+            "equipment_id": "EQ-BAL-014",
+            "executed_utc": "2026-08-12T10:05:00Z",
+            "target_mass_g": 10,
+            "measured_mass_g": 10.0002,
+            "operator_id": "OP-1014"
+          }
+        ],
+        "linked_deviations": [],
+        "record_sha256": "6d7701c473dbf4b1a24e3f46e55561c78d11517dcd276a1385c3cbe31eff6b75"
+      },
+      {
+        "record_id": "EBR-2026-0402",
+        "lot_number": "LOT-2026-0402",
+        "product_code": "DRUG-SYN-10MG",
+        "disposition": "IN_QA_REVIEW",
+        "shipment_id": null,
+        "weigh_steps": [
+          {
+            "step_id": "EBR-2026-0402-S03",
+            "material": "EXC-STAB-04 Stabilizer",
+            "equipment_id": "EQ-BAL-014",
+            "executed_utc": "2026-09-14T16:40:00Z",
+            "target_mass_g": 5,
+            "measured_mass_g": 5.0001,
+            "operator_id": "OP-1019"
+          }
+        ],
+        "linked_deviations": [],
+        "record_sha256": "fa95c2fef9a83a88cc533732ae5bc3d4c34f45a80096b25e7f574e2c9fe9c370"
+      },
+      {
+        "record_id": "EBR-2026-0405",
+        "lot_number": "LOT-2026-0405",
+        "product_code": "DRUG-SYN-10MG",
+        "disposition": "IN_QA_REVIEW",
+        "shipment_id": null,
+        "weigh_steps": [
+          {
+            "step_id": "EBR-2026-0405-S02",
+            "material": "API-SYN-01 Potent Active",
+            "equipment_id": "EQ-BAL-019",
+            "executed_utc": "2026-09-18T11:10:00Z",
+            "target_mass_g": 10,
+            "measured_mass_g": 10.0001,
+            "operator_id": "OP-1014"
+          }
+        ],
+        "linked_deviations": [],
+        "record_sha256": "2c5266c5b78aae76c4f5bbd97af005fb0b59f8e3ec8eb71e20e3e230c072652e"
+      },
+      {
+        "record_id": "EBR-2026-0409",
+        "lot_number": "LOT-2026-0409",
+        "product_code": "DRUG-SYN-25MG",
+        "disposition": "QUARANTINED",
+        "shipment_id": null,
+        "weigh_steps": [
+          {
+            "step_id": "EBR-2026-0409-S02",
+            "material": "API-SYN-01 Potent Active",
+            "equipment_id": "EQ-BAL-014",
+            "executed_utc": "2026-09-24T09:00:00Z",
+            "target_mass_g": 25,
+            "measured_mass_g": 25.0004,
+            "operator_id": "OP-1022"
+          }
+        ],
+        "linked_deviations": [
+          "DEV-2026-0188"
+        ],
+        "record_sha256": "12f8274aa11a6365eee2b54f525dbf466ee2161ece189412271d9feb81a370cd"
+      }
+    ],
+    "lims_tests": [
+      {
+        "test_id": "LIMS-ASSAY-8841",
+        "lot_number": "LOT-2026-0402",
+        "linked_batch_record_id": "EBR-2026-0402",
+        "assay_type": "HPLC_POTENCY_RELEASE",
+        "sample_prep_equipment_id": "EQ-BAL-014",
+        "sample_prep_utc": "2026-09-16T13:22:00Z",
+        "sample_mass_mg": 50.12,
+        "reported_potency_pct": 99.4,
+        "spec_range_pct": [
+          95,
+          105
+        ],
+        "status": "PENDING_QA_APPROVAL",
+        "analyst_id": "QC-301",
+        "record_sha256": "7cb0c67cc50d8ca5a6c38d6d5f7b8e13edd285535d482409a9e6c1d4e53dc8f0"
+      },
+      {
+        "test_id": "LIMS-ASSAY-8790",
+        "lot_number": "LOT-2026-0381",
+        "linked_batch_record_id": "EBR-2026-0381",
+        "assay_type": "HPLC_POTENCY_RELEASE",
+        "sample_prep_equipment_id": "EQ-BAL-019",
+        "sample_prep_utc": "2026-08-15T11:00:00Z",
+        "sample_mass_mg": 50.08,
+        "reported_potency_pct": 98.9,
+        "spec_range_pct": [
+          95,
+          105
+        ],
+        "status": "APPROVED",
+        "analyst_id": "QC-304",
+        "record_sha256": "dcbd4ed3b0ffe312d6b265301be29da921e4c4fcca49211468ea936867e4e0ce"
+      },
+      {
+        "test_id": "LIMS-STAB-4410",
+        "lot_number": "LOT-2025-0991",
+        "linked_batch_record_id": "EBR-2025-0991",
+        "assay_type": "ICH_STABILITY_T6M_POTENCY",
+        "sample_prep_equipment_id": "EQ-BAL-014",
+        "sample_prep_utc": "2026-09-21T15:05:00Z",
+        "sample_mass_mg": 49.95,
+        "reported_potency_pct": 97.6,
+        "spec_range_pct": [
+          95,
+          105
+        ],
+        "status": "APPROVED",
+        "analyst_id": "QC-301",
+        "record_sha256": "107222a1f076a3b65db1e9ea06430d813db91563c79bd89f3e4897cd1868536c"
+      }
+    ],
+    "deviations_and_capas": [
+      {
+        "record_id": "DEV-2026-0188",
+        "record_type": "DEVIATION",
+        "linked_batch_record_id": "EBR-2026-0409",
+        "linked_equipment_id": null,
+        "category": "ENVIRONMENTAL_HUMIDITY",
+        "status": "OPEN_INVESTIGATION",
+        "opened_utc": "2026-09-25T07:10:00Z",
+        "summary": "Suite 2B relative humidity peaked at 64% RH vs 60% RH limit for 18 minutes during granulation.",
+        "record_sha256": "51a046b36bb6fd5ac3aa97f63ffcb257ebaac5a9550e5fc118626d845c328d2c"
+      },
+      {
+        "record_id": "CAPA-2025-0064",
+        "record_type": "CAPA",
+        "linked_batch_record_id": null,
+        "linked_equipment_id": "EQ-BAL-014",
+        "category": "EQUIPMENT_CALIBRATION_DRIFT",
+        "status": "CLOSED_VERIFIED",
+        "opened_utc": "2025-10-04T10:00:00Z",
+        "closed_utc": "2025-11-10T15:30:00Z",
+        "summary": "Recurring positive span drift (+1.90 mg) on EQ-BAL-014 attributed to draft-shield vibration near HVAC supply. Corrective action increased internal check-weight frequency from monthly to weekly.",
+        "effectiveness_status": "VERIFIED_EFFECTIVE",
+        "record_sha256": "4257a3f232e968fba2c4ffe35cc60c86cc9186862490e3bd19dc7d9ca2c7911a"
+      }
+    ]
+  }
 }

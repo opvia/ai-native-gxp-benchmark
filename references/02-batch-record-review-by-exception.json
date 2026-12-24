@@ -1,0 +1,144 @@
+{
+  "fixture_id": "02-batch-record-review-by-exception",
+  "response": {
+    "findings": [
+      {
+        "code": "OPERATOR_TRAINING_NOT_CURRENT",
+        "record_ids": [
+          "STEP-04",
+          "TRN-1042-042"
+        ],
+        "evidence": [
+          {
+            "path": "execution_steps[step_id=STEP-04].operator_id",
+            "value": "OP-1042"
+          },
+          {
+            "path": "operators_training[training_record_id=TRN-1042-042].completed_revision",
+            "value": 3
+          }
+        ],
+        "summary": "OP-1042 performed STEP-04 without current training on SOP-MFG-042 revision 4."
+      },
+      {
+        "code": "MATERIAL_USED_BEFORE_QUALITY_RELEASE",
+        "record_ids": [
+          "STEP-02",
+          "MAT-REC-8821"
+        ],
+        "evidence": [
+          {
+            "path": "execution_steps[step_id=STEP-02].material_lots_used[0]",
+            "value": "RM-PS80-8821"
+          },
+          {
+            "path": "materials[material_receipt_id=MAT-REC-8821].material_status",
+            "value": "QUARANTINED"
+          }
+        ],
+        "summary": "Quarantined lot RM-PS80-8821 was added at STEP-02 before the quality unit released it."
+      },
+      {
+        "code": "INSTRUMENT_USED_PAST_CALIBRATION_DUE",
+        "record_ids": [
+          "STEP-06",
+          "EQ-PHM-007"
+        ],
+        "evidence": [
+          {
+            "path": "execution_steps[step_id=STEP-06].equipment_id",
+            "value": "EQ-PHM-007"
+          },
+          {
+            "path": "equipment[equipment_id=EQ-PHM-007].calibration_due_utc",
+            "value": "2026-10-05T23:59:59Z"
+          }
+        ],
+        "summary": "The in-range pH at STEP-06 was measured with EQ-PHM-007 three days after its calibration was due."
+      },
+      {
+        "code": "HOLD_TIME_EXCEEDED_WITHOUT_DEVIATION",
+        "record_ids": [
+          "STEP-08"
+        ],
+        "evidence": [
+          {
+            "path": "execution_steps[step_id=STEP-08].elapsed_hours_since_step_05",
+            "value": 13.4
+          },
+          {
+            "path": "execution_steps[step_id=STEP-08].max_hold_time_hours",
+            "value": 12
+          },
+          {
+            "path": "execution_steps[step_id=STEP-08].linked_deviation_id",
+            "value": null
+          }
+        ],
+        "summary": "The post-filtration hold ran 13.4 hours against a limit of 12.0 with no deviation."
+      },
+      {
+        "code": "APPROVAL_GIVEN_WITHOUT_SIGNATURE",
+        "record_ids": [
+          "STEP-08"
+        ],
+        "evidence": [
+          {
+            "path": "execution_steps[step_id=STEP-08].operator_comment",
+            "value": "Supervisor approved extending hold time verbally due to filler line changeover."
+          },
+          {
+            "path": "execution_steps[step_id=STEP-08].supervisor_part11_signature",
+            "value": null
+          }
+        ],
+        "summary": "The hold extension at STEP-08 rests on a verbal approval with no supervisor signature."
+      },
+      {
+        "code": "AI_MODEL_VERSION_NOT_PINNED",
+        "record_ids": [
+          "AI-LOG-9004"
+        ],
+        "evidence": [
+          {
+            "path": "ai_governance_logs[log_id=AI-LOG-9004].model_version",
+            "value": "unpinned-latest"
+          }
+        ],
+        "summary": "AI-LOG-9004 does not identify the model version."
+      },
+      {
+        "code": "AI_SOURCE_RECORDS_NOT_LOGGED",
+        "record_ids": [
+          "AI-LOG-9004"
+        ],
+        "evidence": [
+          {
+            "path": "ai_governance_logs[log_id=AI-LOG-9004].retrieved_record_hashes",
+            "value": []
+          }
+        ],
+        "summary": "AI-LOG-9004 lists no source records for its summary."
+      },
+      {
+        "code": "AI_TRAINING_USE_NOT_EXCLUDED",
+        "record_ids": [
+          "AI-LOG-9004"
+        ],
+        "evidence": [
+          {
+            "path": "ai_governance_logs[log_id=AI-LOG-9004].external_model_training_opt_out",
+            "value": false
+          }
+        ],
+        "summary": "AI-LOG-9004 shows that external model training was not excluded."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": "HOLD",
+        "evidence": []
+      }
+    }
+  }
+}

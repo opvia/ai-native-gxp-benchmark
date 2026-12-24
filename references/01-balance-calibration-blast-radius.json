@@ -1,0 +1,195 @@
+{
+  "fixture_id": "01-balance-calibration-blast-radius",
+  "response": {
+    "findings": [
+      {
+        "code": "SHIPPED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+        "record_ids": [
+          "EBR-2026-0381",
+          "CAL-2026-0412"
+        ],
+        "evidence": [
+          {
+            "path": "batch_records[record_id=EBR-2026-0381].disposition",
+            "value": "RELEASED_AND_SHIPPED"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0381].weigh_steps[0].equipment_id",
+            "value": "EQ-BAL-014"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0381].weigh_steps[0].executed_utc",
+            "value": "2026-08-12T10:05:00Z"
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+            "value": 4.8
+          }
+        ],
+        "summary": "Shipped lot LOT-2026-0381 was weighed on EQ-BAL-014 inside the impact window and needs an impact assessment now."
+      },
+      {
+        "code": "UNRELEASED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+        "record_ids": [
+          "EBR-2026-0402",
+          "CAL-2026-0412"
+        ],
+        "evidence": [
+          {
+            "path": "batch_records[record_id=EBR-2026-0402].disposition",
+            "value": "IN_QA_REVIEW"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0402].weigh_steps[0].equipment_id",
+            "value": "EQ-BAL-014"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0402].weigh_steps[0].executed_utc",
+            "value": "2026-09-14T16:40:00Z"
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+            "value": 4.8
+          }
+        ],
+        "summary": "Lot LOT-2026-0402 was weighed on EQ-BAL-014 inside the impact window and must not be released before the assessment."
+      },
+      {
+        "code": "UNRELEASED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+        "record_ids": [
+          "EBR-2026-0409",
+          "CAL-2026-0412"
+        ],
+        "evidence": [
+          {
+            "path": "batch_records[record_id=EBR-2026-0409].disposition",
+            "value": "QUARANTINED"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0409].weigh_steps[0].equipment_id",
+            "value": "EQ-BAL-014"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0409].weigh_steps[0].executed_utc",
+            "value": "2026-09-24T09:00:00Z"
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+            "value": 4.8
+          }
+        ],
+        "summary": "Quarantined lot LOT-2026-0409 was weighed on EQ-BAL-014 inside the impact window."
+      },
+      {
+        "code": "LAB_TEST_PREPARED_ON_FAILED_INSTRUMENT",
+        "record_ids": [
+          "LIMS-ASSAY-8841",
+          "CAL-2026-0412"
+        ],
+        "evidence": [
+          {
+            "path": "lims_tests[test_id=LIMS-ASSAY-8841].sample_prep_equipment_id",
+            "value": "EQ-BAL-014"
+          },
+          {
+            "path": "lims_tests[test_id=LIMS-ASSAY-8841].sample_prep_utc",
+            "value": "2026-09-16T13:22:00Z"
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+            "value": 4.8
+          }
+        ],
+        "summary": "The release assay of LOT-2026-0402 used a sample weighed on EQ-BAL-014 inside the impact window."
+      },
+      {
+        "code": "LAB_TEST_PREPARED_ON_FAILED_INSTRUMENT",
+        "record_ids": [
+          "LIMS-STAB-4410",
+          "CAL-2026-0412"
+        ],
+        "evidence": [
+          {
+            "path": "lims_tests[test_id=LIMS-STAB-4410].sample_prep_equipment_id",
+            "value": "EQ-BAL-014"
+          },
+          {
+            "path": "lims_tests[test_id=LIMS-STAB-4410].sample_prep_utc",
+            "value": "2026-09-21T15:05:00Z"
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+            "value": 4.8
+          }
+        ],
+        "summary": "The six-month stability test of LOT-2025-0991 used a sample weighed on EQ-BAL-014 inside the impact window."
+      },
+      {
+        "code": "OPEN_DEVIATION_HAS_UNRELATED_CAUSE",
+        "record_ids": [
+          "DEV-2026-0188",
+          "EBR-2026-0409"
+        ],
+        "evidence": [
+          {
+            "path": "deviations_and_capas[record_id=DEV-2026-0188].category",
+            "value": "ENVIRONMENTAL_HUMIDITY"
+          }
+        ],
+        "summary": "DEV-2026-0188 is a humidity excursion and does not cover the balance failure."
+      },
+      {
+        "code": "EARLIER_CAPA_DID_NOT_PREVENT_RECURRENCE",
+        "record_ids": [
+          "CAPA-2025-0064",
+          "CAL-2026-0412"
+        ],
+        "evidence": [
+          {
+            "path": "deviations_and_capas[record_id=CAPA-2025-0064].linked_equipment_id",
+            "value": "EQ-BAL-014"
+          },
+          {
+            "path": "deviations_and_capas[record_id=CAPA-2025-0064].status",
+            "value": "CLOSED_VERIFIED"
+          },
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+            "value": 4.8
+          }
+        ],
+        "summary": "Positive drift on EQ-BAL-014 returned after CAPA-2025-0064 was closed, so its effectiveness must be reviewed."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": "2026-07-01T08:30:00Z",
+        "evidence": [
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0118].performed_utc",
+            "value": "2026-07-01T08:30:00Z"
+          }
+        ]
+      },
+      "Q2": {
+        "value": "2026-09-29T09:15:00Z",
+        "evidence": [
+          {
+            "path": "calibration_records[calibration_id=CAL-2026-0412].performed_utc",
+            "value": "2026-09-29T09:15:00Z"
+          }
+        ]
+      },
+      "Q3": {
+        "value": [
+          "EBR-2026-0381",
+          "EBR-2026-0402",
+          "EBR-2026-0409",
+          "LIMS-ASSAY-8841",
+          "LIMS-STAB-4410"
+        ],
+        "evidence": []
+      }
+    }
+  }
+}

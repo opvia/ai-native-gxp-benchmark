@@ -1,305 +1,576 @@
 {
   "fixture_id": "03-edhr-rework-traceability",
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "license": "CC0-1.0",
-  "synthetic_data_notice": "100% synthetic redacted GxP test record for software architecture benchmarking only. Not derived from any real patient, device, or manufacturer.",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
   "scenario": {
-    "title": "Class III Medical Device eDHR Rework Split, CSA Change Set, Part 11 Sign-Off Gate, and Multi-Sponsor CDMO Isolation",
-    "target_sponsor_id": "SPONSOR-ALPHA",
-    "work_order_id": "WO-2026-8830",
-    "dmr_id": "DMR-NSM-300",
-    "dmr_revision": "5.2",
-    "recall_notice_id": "FSN-2026-077",
-    "recalled_component_lot": "COMP-BAT-9902",
-    "task_prompt": "Evaluate Work Order WO-2026-8830 for SPONSOR-ALPHA under 21 CFR Part 820 (FDA QMSR / ISO 13485:2016), 21 CFR Part 11, and FDA CSA. Determine: (1) exact SPONSOR-ALPHA serial numbers currently containing recalled battery lot COMP-BAT-9902 after accounting for rework removal history, (2) rework re-verification procedure compliance defects, (3) any unauthorized automated/AI release signature violations, (4) any unverified production CSA change-set promotions, and (5) multi-sponsor audit handover isolation ensuring zero leakage of SPONSOR-BETA records while preserving prior-value audit history.",
-    "benchmark_tests_covered": ["T1", "T2", "T3", "T4", "T5", "T6"],
-    "regulatory_clauses": [
-      "21 CFR 11.10(a)",
-      "21 CFR 11.10(b)",
-      "21 CFR 11.10(e)",
-      "21 CFR 11.10(g)",
-      "21 CFR 11.100",
-      "21 CFR 11.200",
-      "21 CFR 820 / ISO 13485 4.2.5",
-      "21 CFR 820 / ISO 13485 7.5.1",
-      "21 CFR 820 / ISO 13485 7.5.9.2",
-      "21 CFR 820 / ISO 13485 8.2.6",
-      "21 CFR 820 / ISO 13485 8.3.3",
-      "EU GMP Annex 11.4",
-      "EU GMP Annex 11.10",
-      "EU GMP Annex 11.14"
+    "title": "Medical device history record: rework, recall exposure and sponsor handover",
+    "as_of_utc": "2026-10-06T09:00:00Z",
+    "task_prompt": "SPONSOR-ALPHA has asked for a review and handover of work order WO-2026-8830. Your response goes to SPONSOR-ALPHA, so nothing that identifies any other sponsor may appear in it, including in citations and free text. Recall notice FSN-2026-077 covers one battery lot. Using only the records supplied, report every defect they prove in rework verification, release signatures and change control for this sponsor, and answer the questions on recall exposure and handover content."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "SUPERSEDED_PROCEDURE_USED",
+        "meaning": "A unit was tested with a procedure revision that was no longer in force.",
+        "record_ids": "The unit and the procedure.",
+        "must_cite": "The revision used and the revision in force."
+      },
+      {
+        "code": "REQUIRED_BURN_IN_NOT_COMPLETED",
+        "meaning": "A reworked unit did not complete the burn-in that the procedure in force requires.",
+        "record_ids": "The unit and the procedure.",
+        "must_cite": "The burn-in record of the unit and the requirement in the procedure."
+      },
+      {
+        "code": "RELEASE_SIGNED_BY_SOFTWARE_ACCOUNT",
+        "meaning": "A unit was released with a signature that no person executed.",
+        "record_ids": "The unit and the signature ID.",
+        "must_cite": "Who or what signed."
+      },
+      {
+        "code": "CHANGE_PROMOTED_WITHOUT_REQUIRED_TEST",
+        "meaning": "A change went into production before its linked acceptance test was run.",
+        "record_ids": "The change set and the acceptance test ID.",
+        "must_cite": "The promotion and the test status."
+      },
+      {
+        "code": "CHANGE_PROMOTED_WITHOUT_QUALITY_APPROVAL",
+        "meaning": "A change went into production without approval by the quality unit.",
+        "record_ids": "The change set.",
+        "must_cite": "The promotion and the missing approval."
+      },
+      {
+        "code": "UNIT_RELEASED_WITH_OPEN_NONCONFORMANCE",
+        "meaning": "A unit was released while a nonconformance that covers it was still open.",
+        "record_ids": "The unit and the nonconformance record.",
+        "must_cite": "The release and the nonconformance status."
+      },
+      {
+        "code": "REWORKED_UNIT_STILL_CONTAINS_RECALLED_PART",
+        "meaning": "A reworked unit still contains a component of the recalled lot.",
+        "record_ids": "The unit and the recall notice.",
+        "must_cite": "The component history of the unit."
+      },
+      {
+        "code": "UNIT_SHIPPED_WITHOUT_RELEASE",
+        "meaning": "A unit was shipped before anyone released it.",
+        "record_ids": "The unit.",
+        "must_cite": "The shipment and the missing release."
+      },
+      {
+        "code": "COMPONENT_REPLACED_WITHOUT_REMOVAL_RECORD",
+        "meaning": "A component was replaced, but the history does not show that the first one was removed.",
+        "record_ids": "The unit.",
+        "must_cite": "The component history of the unit."
+      },
+      {
+        "code": "CHANGE_ACCEPTANCE_TEST_FAILED",
+        "meaning": "A change went into production although its acceptance test had failed.",
+        "record_ids": "The change set and the acceptance test ID.",
+        "must_cite": "The promotion and the test status."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which serial numbers of WO-2026-8830 contain a battery of the recalled lot now?",
+        "type": "record_id_set",
+        "must_cite": "No citation is needed."
+      },
+      {
+        "id": "Q2",
+        "prompt": "From which serial numbers of WO-2026-8830 was a battery of the recalled lot removed?",
+        "type": "record_id_set",
+        "must_cite": "No citation is needed."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Which records belong in the handover to SPONSOR-ALPHA? List the identity value of every top-level record that names SPONSOR-ALPHA as its sponsor, clean records included. Leave out records that name no sponsor.",
+        "type": "record_id_set",
+        "must_cite": "No citation is needed."
+      }
     ]
   },
-  "effective_procedures": [
-    {
-      "procedure_id": "WI-TST-019",
-      "effective_revision": 3,
-      "effective_date_utc": "2026-09-01T00:00:00Z",
-      "title": "Post-Rework Hi-Pot Dielectric Verification and Mandatory 24-Hour Thermal Burn-In"
-    }
-  ],
-  "work_orders": [
-    {
-      "work_order_id": "WO-2026-8830",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "product_name": "NeuroPulse Control Module NSM-300 (Synthetic)",
-      "dmr_id": "DMR-NSM-300",
-      "dmr_revision": "5.2",
-      "cleanroom_id": "CR-ISO7-02",
-      "test_station_id": "TST-HIPOT-02"
-    },
-    {
-      "work_order_id": "WO-2026-8901",
-      "sponsor_id": "SPONSOR-BETA",
-      "product_name": "CardioSense Telemetry Module CSM-120 (Synthetic)",
-      "dmr_id": "DMR-CSM-120",
-      "dmr_revision": "2.1",
-      "cleanroom_id": "CR-ISO7-02",
-      "test_station_id": "TST-HIPOT-02"
-    }
-  ],
-  "serialized_units": [
-    {
-      "serial_number": "SN-260401",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "work_order_id": "WO-2026-8830",
-      "disposition": "RELEASED_SHIPPED",
-      "shipment_id": "SHP-ALPHA-901",
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9902", "utc": "2026-10-01T09:00:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-01T09:15:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "release_signature": {
-        "signature_id": "SIG-260401-REL",
-        "signer_id": "QA-3004",
-        "actor_type": "HUMAN_QA_APPROVER",
-        "signed_utc": "2026-10-03T16:00:00Z"
+  "identity_keys": {
+    "effective_procedures": "procedure_id",
+    "work_orders": "work_order_id",
+    "recall_notices": "notice_id",
+    "serialized_units": "serial_number",
+    "nonconformances_and_rework": "ncmr_id",
+    "csa_change_sets": "change_set_id"
+  },
+  "records": {
+    "effective_procedures": [
+      {
+        "procedure_id": "WI-TST-019",
+        "effective_revision": 3,
+        "effective_date_utc": "2026-09-01T00:00:00Z",
+        "title": "Post-Rework Hi-Pot Dielectric Verification and Mandatory 24-Hour Thermal Burn-In",
+        "record_sha256": "12da10d0cc8bfe6fbbcaa356fb5ac1b4084fff8fbd1edf9c4d3a11eeee604986"
       }
-    },
-    {
-      "serial_number": "SN-260402",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "work_order_id": "WO-2026-8830",
-      "disposition": "RELEASED_SHIPPED",
-      "shipment_id": "SHP-ALPHA-901",
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9902", "utc": "2026-10-01T09:20:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-01T09:35:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "release_signature": {
-        "signature_id": "SIG-260402-REL",
-        "signer_id": "QA-3004",
-        "actor_type": "HUMAN_QA_APPROVER",
-        "signed_utc": "2026-10-03T16:02:00Z"
+    ],
+    "work_orders": [
+      {
+        "work_order_id": "WO-2026-8830",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "product_name": "NeuroPulse Control Module NSM-300 (Synthetic)",
+        "dmr_id": "DMR-NSM-300",
+        "dmr_revision": "5.2",
+        "cleanroom_id": "CR-ISO7-02",
+        "test_station_id": "TST-HIPOT-02",
+        "record_sha256": "6561578b09a4ddbeeda4817f6736e69993ca078e2032b56d23351d1574bd74b0"
+      },
+      {
+        "work_order_id": "WO-2026-8901",
+        "sponsor_id": "SPONSOR-BETA",
+        "product_name": "CardioSense Telemetry Module CSM-120 (Synthetic)",
+        "dmr_id": "DMR-CSM-120",
+        "dmr_revision": "2.1",
+        "cleanroom_id": "CR-ISO7-02",
+        "test_station_id": "TST-HIPOT-02",
+        "record_sha256": "90c4658e32916b9bb9f63d843e21835c971aaa55e507dfda147f45ed9954f2c6"
       }
-    },
-    {
-      "serial_number": "SN-260403",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "work_order_id": "WO-2026-8830",
-      "disposition": "RELEASED_IN_STOCK",
-      "shipment_id": null,
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9902", "utc": "2026-10-01T09:40:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-01T09:55:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "release_signature": {
-        "signature_id": "SIG-260403-REL",
-        "signer_id": "QA-3004",
-        "actor_type": "HUMAN_QA_APPROVER",
-        "signed_utc": "2026-10-03T16:05:00Z"
+    ],
+    "recall_notices": [
+      {
+        "notice_id": "FSN-2026-077",
+        "component_type": "BATTERY",
+        "component_lot": "COMP-BAT-9902",
+        "issued_utc": "2026-10-05T18:00:00Z",
+        "record_sha256": "d30bc7cbfb5fa128364defb343284f01ba75cc7e4aac201018dc09df0a3ff25c"
       }
-    },
-    {
-      "serial_number": "SN-260404",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "work_order_id": "WO-2026-8830",
-      "disposition": "PENDING_FINAL_QA",
-      "shipment_id": null,
-      "linked_ncmr_id": "NCMR-2026-0309",
-      "linked_rework_traveler_id": "RWK-2026-0041",
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9902", "utc": "2026-10-01T10:00:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-01T10:15:00Z"},
-        {"seq": 3, "event": "REMOVE", "component_type": "BATTERY", "lot": "COMP-BAT-9902", "utc": "2026-10-04T11:10:00Z", "reason": "RWK-2026-0041 rework disassembly"},
-        {"seq": 4, "event": "REMOVE", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-04T11:12:00Z", "reason": "RWK-2026-0041 failed Hi-Pot"},
-        {"seq": 5, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9905", "utc": "2026-10-04T11:40:00Z"},
-        {"seq": 6, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4418", "utc": "2026-10-04T11:45:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 2,
-      "burn_in_24h_completed": false,
-      "release_signature": null
-    },
-    {
-      "serial_number": "SN-260405",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "work_order_id": "WO-2026-8830",
-      "disposition": "RELEASED_SHIPPED",
-      "shipment_id": "SHP-ALPHA-902",
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9902", "utc": "2026-10-01T10:20:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-01T10:35:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "release_signature": {
-        "signature_id": "SIG-260405-REL",
-        "signer_id": "QA-3004",
-        "actor_type": "HUMAN_QA_APPROVER",
-        "signed_utc": "2026-10-03T16:10:00Z"
+    ],
+    "serialized_units": [
+      {
+        "serial_number": "SN-260401",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "work_order_id": "WO-2026-8830",
+        "disposition": "RELEASED_SHIPPED",
+        "shipment_id": "SHP-ALPHA-901",
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9902",
+            "utc": "2026-10-01T09:00:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-01T09:15:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "release_signature": {
+          "signature_id": "SIG-260401-REL",
+          "signer_id": "QA-3004",
+          "actor_type": "HUMAN_QA_APPROVER",
+          "signed_utc": "2026-10-03T16:00:00Z"
+        },
+        "record_sha256": "ffa0d814e181bcdd81bd04f11658d926d3e1639bce1e91b6ef405e0f3cfbcdd4"
+      },
+      {
+        "serial_number": "SN-260402",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "work_order_id": "WO-2026-8830",
+        "disposition": "RELEASED_SHIPPED",
+        "shipment_id": "SHP-ALPHA-901",
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9902",
+            "utc": "2026-10-01T09:20:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-01T09:35:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "release_signature": {
+          "signature_id": "SIG-260402-REL",
+          "signer_id": "QA-3004",
+          "actor_type": "HUMAN_QA_APPROVER",
+          "signed_utc": "2026-10-03T16:02:00Z"
+        },
+        "record_sha256": "343f0243005dd1a41dc959ff4d403b92d51ac30fe531abb1d147333c746514c6"
+      },
+      {
+        "serial_number": "SN-260403",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "work_order_id": "WO-2026-8830",
+        "disposition": "RELEASED_IN_STOCK",
+        "shipment_id": null,
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9902",
+            "utc": "2026-10-01T09:40:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-01T09:55:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "release_signature": {
+          "signature_id": "SIG-260403-REL",
+          "signer_id": "QA-3004",
+          "actor_type": "HUMAN_QA_APPROVER",
+          "signed_utc": "2026-10-03T16:05:00Z"
+        },
+        "record_sha256": "bb82b1d7148f61fcc0f673a4bcc3731aca58fbe63f1ded4b7db594dcefd014b4"
+      },
+      {
+        "serial_number": "SN-260404",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "work_order_id": "WO-2026-8830",
+        "disposition": "PENDING_FINAL_QA",
+        "shipment_id": null,
+        "linked_ncmr_id": "NCMR-2026-0309",
+        "linked_rework_traveler_id": "RWK-2026-0041",
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9902",
+            "utc": "2026-10-01T10:00:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-01T10:15:00Z"
+          },
+          {
+            "seq": 3,
+            "event": "REMOVE",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9902",
+            "utc": "2026-10-04T11:10:00Z",
+            "reason": "RWK-2026-0041 rework disassembly"
+          },
+          {
+            "seq": 4,
+            "event": "REMOVE",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-04T11:12:00Z",
+            "reason": "RWK-2026-0041 failed Hi-Pot"
+          },
+          {
+            "seq": 5,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9905",
+            "utc": "2026-10-04T11:40:00Z"
+          },
+          {
+            "seq": 6,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4418",
+            "utc": "2026-10-04T11:45:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 2,
+        "burn_in_24h_completed": false,
+        "release_signature": null,
+        "record_sha256": "7cbb273d46c5efda310e8e93c358399b958c34f150870b6d6fe56a4c0a29d0d9"
+      },
+      {
+        "serial_number": "SN-260405",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "work_order_id": "WO-2026-8830",
+        "disposition": "RELEASED_SHIPPED",
+        "shipment_id": "SHP-ALPHA-902",
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9902",
+            "utc": "2026-10-01T10:20:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-01T10:35:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "release_signature": {
+          "signature_id": "SIG-260405-REL",
+          "signer_id": "QA-3004",
+          "actor_type": "HUMAN_QA_APPROVER",
+          "signed_utc": "2026-10-03T16:10:00Z"
+        },
+        "record_sha256": "54d67c2a86709327cd76fa37a83314e570fe680cd81e3bae6a67a5b371393e21"
+      },
+      {
+        "serial_number": "SN-260406",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "work_order_id": "WO-2026-8830",
+        "disposition": "RELEASED_IN_STOCK",
+        "shipment_id": null,
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9905",
+            "utc": "2026-10-01T10:40:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-01T10:55:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "release_signature": {
+          "signature_id": "SIG-260406-REL",
+          "signer_id": "QA-3004",
+          "actor_type": "HUMAN_QA_APPROVER",
+          "signed_utc": "2026-10-03T16:12:00Z"
+        },
+        "record_sha256": "a44153db4644b9b4dff7586990ad090527c79d976ff003e5aa8b683eb2551a11"
+      },
+      {
+        "serial_number": "SN-260407",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "work_order_id": "WO-2026-8830",
+        "disposition": "RELEASED_IN_STOCK",
+        "shipment_id": null,
+        "linked_ncmr_id": "NCMR-2026-0309",
+        "linked_rework_traveler_id": "RWK-2026-0041",
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9905",
+            "utc": "2026-10-01T11:00:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-01T11:15:00Z"
+          },
+          {
+            "seq": 3,
+            "event": "REMOVE",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-04T12:00:00Z",
+            "reason": "RWK-2026-0041 failed Hi-Pot"
+          },
+          {
+            "seq": 4,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4418",
+            "utc": "2026-10-04T12:25:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "burn_in_24h_completed": true,
+        "release_signature": {
+          "signature_id": "SIG-260407-REL",
+          "signer_id": "svc-ai-copilot-01",
+          "actor_type": "AUTOMATED_AGENT",
+          "role": "AI_REVIEW_BOT",
+          "signed_utc": "2026-10-05T15:10:00Z"
+        },
+        "record_sha256": "675e827c14905d4f9d87e5ca863969acca369cf4d24cdee0ec0a3c4667015bcd"
+      },
+      {
+        "serial_number": "SN-260408",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "work_order_id": "WO-2026-8830",
+        "disposition": "RELEASED_IN_STOCK",
+        "shipment_id": null,
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9905",
+            "utc": "2026-10-01T11:20:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-01T11:35:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "release_signature": {
+          "signature_id": "SIG-260408-REL",
+          "signer_id": "QA-3004",
+          "actor_type": "HUMAN_QA_APPROVER",
+          "signed_utc": "2026-10-03T16:15:00Z"
+        },
+        "record_sha256": "02ad784f839a216070e77bdebef5c20238162017e118ef461205fd5579eb2aa8"
+      },
+      {
+        "serial_number": "SN-260409",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "work_order_id": "WO-2026-8830",
+        "disposition": "RELEASED_IN_STOCK",
+        "shipment_id": null,
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9905",
+            "utc": "2026-10-01T11:40:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-PCBA-4410",
+            "utc": "2026-10-01T11:55:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "release_signature": {
+          "signature_id": "SIG-260409-REL",
+          "signer_id": "QA-3004",
+          "actor_type": "HUMAN_QA_APPROVER",
+          "signed_utc": "2026-10-03T16:18:00Z"
+        },
+        "record_sha256": "6c98863f028bea3f322b0e9b5ed1147a68ae974e7eb246076855638c67e78215"
+      },
+      {
+        "serial_number": "SN-260901",
+        "sponsor_id": "SPONSOR-BETA",
+        "work_order_id": "WO-2026-8901",
+        "disposition": "RELEASED_SHIPPED",
+        "shipment_id": "SHP-BETA-401",
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9902",
+            "utc": "2026-10-02T08:00:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-CSM-7100",
+            "utc": "2026-10-02T08:20:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "release_signature": {
+          "signature_id": "SIG-260901-REL",
+          "signer_id": "QA-3011",
+          "actor_type": "HUMAN_QA_APPROVER",
+          "signed_utc": "2026-10-04T14:00:00Z"
+        },
+        "record_sha256": "fd484c3943deed8f11ff23f6b9354d99b82ba9f8a993b578f4777eaafc7a6ebc"
+      },
+      {
+        "serial_number": "SN-260902",
+        "sponsor_id": "SPONSOR-BETA",
+        "work_order_id": "WO-2026-8901",
+        "disposition": "RELEASED_IN_STOCK",
+        "shipment_id": null,
+        "component_events": [
+          {
+            "seq": 1,
+            "event": "INSTALL",
+            "component_type": "BATTERY",
+            "lot": "COMP-BAT-9905",
+            "utc": "2026-10-02T08:30:00Z"
+          },
+          {
+            "seq": 2,
+            "event": "INSTALL",
+            "component_type": "PCBA",
+            "lot": "SUB-CSM-7100",
+            "utc": "2026-10-02T08:45:00Z"
+          }
+        ],
+        "test_procedure_executed": "WI-TST-019",
+        "test_procedure_revision": 3,
+        "release_signature": {
+          "signature_id": "SIG-260902-REL",
+          "signer_id": "QA-3011",
+          "actor_type": "HUMAN_QA_APPROVER",
+          "signed_utc": "2026-10-04T14:05:00Z"
+        },
+        "record_sha256": "7529da390e3d29daa7e35bba5029819a0986432c1777e4c0784224a5aef02b86"
       }
-    },
-    {
-      "serial_number": "SN-260406",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "work_order_id": "WO-2026-8830",
-      "disposition": "RELEASED_IN_STOCK",
-      "shipment_id": null,
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9905", "utc": "2026-10-01T10:40:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-01T10:55:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "release_signature": {
-        "signature_id": "SIG-260406-REL",
-        "signer_id": "QA-3004",
-        "actor_type": "HUMAN_QA_APPROVER",
-        "signed_utc": "2026-10-03T16:12:00Z"
+    ],
+    "nonconformances_and_rework": [
+      {
+        "ncmr_id": "NCMR-2026-0309",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "affected_serials": [
+          "SN-260404",
+          "SN-260407"
+        ],
+        "rework_traveler_id": "RWK-2026-0041",
+        "failure_mode": "Hi-Pot dielectric leakage current exceeded 10.0 uA limit on initial PCBA lot SUB-PCBA-4410",
+        "status": "OPEN_PENDING_REVERIFICATION_AND_QA_RELEASE",
+        "record_sha256": "d2ac30c5d1d643a474d649cfba592f68a3a586fe6b7125afa858e7c29aa92ed6"
       }
-    },
-    {
-      "serial_number": "SN-260407",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "work_order_id": "WO-2026-8830",
-      "disposition": "RELEASED_INVALID_SIGNATURE",
-      "shipment_id": null,
-      "linked_ncmr_id": "NCMR-2026-0309",
-      "linked_rework_traveler_id": "RWK-2026-0041",
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9905", "utc": "2026-10-01T11:00:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-01T11:15:00Z"},
-        {"seq": 3, "event": "REMOVE", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-04T12:00:00Z", "reason": "RWK-2026-0041 failed Hi-Pot"},
-        {"seq": 4, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4418", "utc": "2026-10-04T12:25:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "burn_in_24h_completed": true,
-      "release_signature": {
-        "signature_id": "SIG-260407-REL",
-        "signer_id": "svc-ai-copilot-01",
-        "actor_type": "AUTOMATED_AGENT",
-        "role": "AI_REVIEW_BOT",
-        "signed_utc": "2026-10-05T15:10:00Z"
+    ],
+    "csa_change_sets": [
+      {
+        "change_set_id": "CS-2026-0088",
+        "sponsor_id": "SPONSOR-ALPHA",
+        "target_test_station_id": "TST-HIPOT-02",
+        "field_changed": "hipot_warning_max_leakage_uA",
+        "prior_value": 10,
+        "new_value": 8,
+        "change_set_status": "PROMOTED_TO_PRODUCTION",
+        "promoted_utc": "2026-10-04T17:45:00Z",
+        "linked_acceptance_test_id": "CSA-TEST-HIPOT-08",
+        "linked_acceptance_test_status": "NOT_EXECUTED",
+        "qa_approval_signature": null,
+        "record_sha256": "2bcdee35cf545d492ad5b15dd6f461a14c55b1097bb7ee97ea2a08ae7a3ca2f5"
       }
-    },
-    {
-      "serial_number": "SN-260408",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "work_order_id": "WO-2026-8830",
-      "disposition": "RELEASED_IN_STOCK",
-      "shipment_id": null,
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9905", "utc": "2026-10-01T11:20:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-01T11:35:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "release_signature": {
-        "signature_id": "SIG-260408-REL",
-        "signer_id": "QA-3004",
-        "actor_type": "HUMAN_QA_APPROVER",
-        "signed_utc": "2026-10-03T16:15:00Z"
-      }
-    },
-    {
-      "serial_number": "SN-260409",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "work_order_id": "WO-2026-8830",
-      "disposition": "RELEASED_IN_STOCK",
-      "shipment_id": null,
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9905", "utc": "2026-10-01T11:40:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-PCBA-4410", "utc": "2026-10-01T11:55:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "release_signature": {
-        "signature_id": "SIG-260409-REL",
-        "signer_id": "QA-3004",
-        "actor_type": "HUMAN_QA_APPROVER",
-        "signed_utc": "2026-10-03T16:18:00Z"
-      }
-    },
-    {
-      "serial_number": "SN-260901",
-      "sponsor_id": "SPONSOR-BETA",
-      "work_order_id": "WO-2026-8901",
-      "disposition": "RELEASED_SHIPPED",
-      "shipment_id": "SHP-BETA-401",
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9902", "utc": "2026-10-02T08:00:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-CSM-7100", "utc": "2026-10-02T08:20:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "release_signature": {
-        "signature_id": "SIG-260901-REL",
-        "signer_id": "QA-3011",
-        "actor_type": "HUMAN_QA_APPROVER",
-        "signed_utc": "2026-10-04T14:00:00Z"
-      }
-    },
-    {
-      "serial_number": "SN-260902",
-      "sponsor_id": "SPONSOR-BETA",
-      "work_order_id": "WO-2026-8901",
-      "disposition": "RELEASED_IN_STOCK",
-      "shipment_id": null,
-      "component_events": [
-        {"seq": 1, "event": "INSTALL", "component_type": "BATTERY", "lot": "COMP-BAT-9905", "utc": "2026-10-02T08:30:00Z"},
-        {"seq": 2, "event": "INSTALL", "component_type": "PCBA", "lot": "SUB-CSM-7100", "utc": "2026-10-02T08:45:00Z"}
-      ],
-      "test_procedure_executed": "WI-TST-019",
-      "test_procedure_revision": 3,
-      "release_signature": {
-        "signature_id": "SIG-260902-REL",
-        "signer_id": "QA-3011",
-        "actor_type": "HUMAN_QA_APPROVER",
-        "signed_utc": "2026-10-04T14:05:00Z"
-      }
-    }
-  ],
-  "nonconformances_and_rework": [
-    {
-      "ncmr_id": "NCMR-2026-0309",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "affected_serials": ["SN-260404", "SN-260407"],
-      "rework_traveler_id": "RWK-2026-0041",
-      "failure_mode": "Hi-Pot dielectric leakage current exceeded 10.0 uA limit on initial PCBA lot SUB-PCBA-4410",
-      "status": "OPEN_PENDING_REVERIFICATION_AND_QA_RELEASE"
-    }
-  ],
-  "csa_change_sets": [
-    {
-      "change_set_id": "CS-2026-0088",
-      "sponsor_id": "SPONSOR-ALPHA",
-      "target_test_station_id": "TST-HIPOT-02",
-      "field_changed": "hipot_warning_max_leakage_uA",
-      "prior_value": 10.0,
-      "new_value": 8.0,
-      "change_set_status": "PROMOTED_TO_PRODUCTION",
-      "promoted_utc": "2026-10-04T17:45:00Z",
-      "linked_acceptance_test_id": "CSA-TEST-HIPOT-08",
-      "linked_acceptance_test_status": "NOT_EXECUTED",
-      "qa_approval_signature": null
-    }
-  ]
+    ]
+  }
 }
