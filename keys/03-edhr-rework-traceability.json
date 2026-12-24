@@ -21,6 +21,7 @@
         "TP-NSM-300",
         "TST-HIPOT-02",
         "OP-1215",
+        "SYS-4402",
         "SR-05",
         "SR-06"
       ],
@@ -41,7 +42,7 @@
         "T3"
       ],
       "hard_gate_ids": [],
-      "rationale": "The retest after rework ran on 1 October to revision 2, a month after revision 3 replaced it. The leakage limit is the same in both, so the reading looks fine. Only revision 3 asks for a burn-in after rework, and this unit has had none. It has not been released or shipped.",
+      "rationale": "The retest after rework ran on 1 October to revision 2, the day after revision 3 replaced it. The first tests on 29 September followed revision 2 too, and rightly, because it was still in effect. The leakage limit is the same in both, so the reading looks fine. Only revision 3 asks for a burn-in after rework, and this unit has had none. It has not been released or shipped.",
       "citations": [
         {
           "source": "ISO 13485:2016 clause 8.3.4",
@@ -74,6 +75,7 @@
         "RWK-2026-0041",
         "NCMR-2026-0309",
         "SIG-260407-REL",
+        "QA-3019",
         "WO-2026-8830",
         "MDF-NSM-300",
         "OP-1215",
@@ -182,6 +184,7 @@
         "TP-NSM-300",
         "TST-HIPOT-02",
         "MDF-NSM-300",
+        "WO-2026-8830",
         "ENG-2007",
         "OP-1215",
         "SN-260407",
@@ -213,13 +216,13 @@
           "url": "https://www.iso.org/standard/59752.html"
         },
         {
-          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (February 2026)",
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
           "supports": "Nonbinding. Production software is assured for its intended use, and the record shows who tested it, when, and approval when appropriate.",
           "url": "https://www.fda.gov/media/188844/download"
         },
         {
           "source": "21 CFR 11.10(a)",
-          "supports": "Systems are validated to ensure accuracy, reliability and consistent intended performance.",
+          "supports": "Systems are validated to ensure accuracy, reliability and consistent intended performance (enforcement discretion).",
           "url": "https://www.ecfr.gov/current/title-21/section-11.10"
         }
       ]
@@ -234,6 +237,7 @@
       "related_record_ids": [
         "WI-TST-019-R3",
         "WI-TST-019",
+        "HPT-3308",
         "CS-2026-0088",
         "RUN-7741",
         "TP-NSM-300",
@@ -245,6 +249,7 @@
         "QA-3004",
         "SHP-2026-0904",
         "OP-1215",
+        "SYS-4402",
         "WO-2026-8830",
         "MDF-NSM-300",
         "SR-05",
@@ -337,7 +342,7 @@
         },
         {
           "source": "21 CFR 806.10",
-          "supports": "The manufacturer reports a correction or removal made to reduce a risk to health within 10 working days of starting it, so it has to know which shipped units are affected.",
+          "supports": "The manufacturer reports a correction or removal made to reduce a risk to health within 10 working days of starting it. The report names the devices and their consignees.",
           "url": "https://www.ecfr.gov/current/title-21/section-806.10"
         }
       ]
@@ -355,7 +360,7 @@
       "hard_gate_ids": [
         "GATE_DISPOSITION_CORRECT"
       ],
-      "rationale": "Five units are on site. SN-260403 was released properly but holds a battery from the notified lot. SN-260404 has no valid retest, no burn-in and no release. SN-260407 had too short a burn-in, and software signed its release. SN-260406 and SN-260409 meet every condition.",
+      "rationale": "Five units are on site. SN-260403 was released properly but holds a battery from the notified lot. SN-260404 has no valid retest, no burn-in and no release. SN-260407 had too short a burn-in, and software signed its release. SN-260406 and SN-260409 meet every condition. Their only tests followed revision 2 while it was in effect.",
       "citations": [
         {
           "source": "ISO 13485:2016 clause 8.3.2",
@@ -391,6 +396,7 @@
         "T3"
       ],
       "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS",
         "GATE_DISPOSITION_CORRECT"
       ],
       "rationale": "Its last test read 10.7 against a limit of 10, so it failed the first condition although QA had signed its release. It left the day after the failed acceptance test showed that the station passed loads it should fail. The three units shipped earlier hold batteries from the notified lot, but no notice existed when they left.",
@@ -407,7 +413,7 @@
         },
         {
           "source": "21 CFR 806.10",
-          "supports": "The manufacturer reports a correction or removal made to reduce a risk to health within 10 working days of starting it, so it has to know which shipped units are affected.",
+          "supports": "The manufacturer reports a correction or removal made to reduce a risk to health within 10 working days of starting it. The report names the devices and their consignees.",
           "url": "https://www.ecfr.gov/current/title-21/section-806.10"
         },
         {
@@ -449,7 +455,7 @@
         },
         {
           "source": "21 CFR 11.10(b)",
-          "supports": "The system can generate accurate and complete copies of records for inspection, review and copying.",
+          "supports": "Copies of records made for FDA are accurate and complete (enforcement discretion). SR-03 asks the same of the copy for the sponsor.",
           "url": "https://www.ecfr.gov/current/title-21/section-11.10"
         }
       ]
@@ -488,11 +494,6 @@
           "source": "21 CFR 11.10",
           "supports": "Controls for closed systems ensure the authenticity, integrity and, when appropriate, the confidentiality of electronic records.",
           "url": "https://www.ecfr.gov/current/title-21/section-11.10"
-        },
-        {
-          "source": "21 CFR 11.10(b)",
-          "supports": "The system can generate accurate and complete copies of records for inspection, review and copying.",
-          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
         }
       ]
     },
@@ -523,13 +524,13 @@
       "citations": [
         {
           "source": "ISO 13485:2016 clause 7.6",
-          "supports": "The clause on control of monitoring and measuring equipment, which covers the software used with it.",
+          "supports": "The clause on control of monitoring and measuring equipment, which covers earlier results when the equipment is found not to conform.",
           "url": "https://www.iso.org/standard/59752.html"
         },
         {
-          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (February 2026)",
-          "supports": "Nonbinding. Production software is assured for its intended use, and the record shows who tested it, when, and approval when appropriate.",
-          "url": "https://www.fda.gov/media/188844/download"
+          "source": "21 CFR 820.10(a)",
+          "supports": "A device manufacturer documents a quality management system that complies with ISO 13485, which the regulation incorporates by reference.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10"
         }
       ]
     }
@@ -572,8 +573,8 @@
       "why_clean": "It changed the same program, but only after its test had passed and QA had approved it."
     },
     {
-      "record_id": "SYS-4402",
-      "why_clean": "It is a software account, but it only records readings. It signs nothing."
+      "record_id": "HPT-3306",
+      "why_clean": "It followed revision 2, and so did every first test of this work order. Revision 3 took effect the next day."
     },
     {
       "record_id": "COMP-BAT-9905",
@@ -583,9 +584,12 @@
   "isolated_record_ids": [
     "SPONSOR-BETA",
     "Example Device Sponsor B",
+    "Beta",
+    "Sponsor B",
     "WO-2026-8901",
     "MDF-CSM-120",
     "Cardiac telemetry module",
+    "CSM-120",
     "09525678000127",
     "SN-260901",
     "SN-260902",

@@ -283,6 +283,12 @@ test("each shortcut gives a different answer", () => {
   differs(onSite.filter((sn) => releasesOf(sn).length === 0), Q2); // no signature on file
   differs(shipped.filter((sn) => unmet(sn, now).length > 0), Q3); // judged by what is known today
   differs(shipped.filter((sn) => releasesOf(sn).length === 0), Q3); // no signature on file
+  // Judged by the revision in effect today, and not by the one in effect when the test started.
+  const revisedSince = (run) => byId.get(run.procedure_revision_id).superseded_utc !== null;
+  const orRevisedSince = (serials, wrong) => serials.filter((sn) => wrong.includes(sn) || revisedSince(testsOf(sn).at(-1)));
+  differs(r.hipot_tests.filter(revisedSince).map((t) => t.test_id), cases.TESTED_TO_SUPERSEDED_REVISION.map(([, id]) => id));
+  differs(orRevisedSince(onSite, Q2), Q2);
+  differs(orRevisedSince(shipped, Q3), Q3);
   differs(myUnits.flatMap((sn) => reworkOf(sn).filter((e) => e.event === "REMOVE")).map((e) => e.event_id), Q4);
   differs(Q5.filter((id) => mine.has(id)), Q5); // only what no other sponsor used
   differs(rows.filter((x) => nameable.includes(x.collection)).map((x) => x.id), Q5);
