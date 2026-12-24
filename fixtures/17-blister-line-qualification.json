@@ -6,10 +6,16 @@
   "scenario": {
     "title": "Blister line qualification and the lots packed on it",
     "as_of_utc": "2026-10-05T09:00:00Z",
-    "task_prompt": "You are the QA reviewer. Blister packaging machine BL-04 was qualified this year and has packed lots since. Before the next campaign, review its qualification file, the work done on it since then, and the lots packed on it. Decide what the qualification evidence supports, whether each lot was packed within it, and what may happen to product today. The extract holds every OQ test of a machine setting, every PQ run, every test instrument used, every part replaced, every change request for BL-04, every lot packed on it and every shipment of those lots. Treat design qualification, all other OQ tests and all other packaging steps as complete and correct."
+    "task_prompt": "You are the QA reviewer. Blister packaging machine BL-04 was qualified this year and has packed lots since. Before the next campaign, review its qualification file, the work done on it since then, the master packaging record and the lots packed. Decide what the qualification evidence supports, whether each lot was packed within it, and what may happen to product today. The extract holds every OQ test of a machine setting, every PQ run, every test instrument used, every part replaced, every change request for BL-04, every revision of the master packaging record, every lot packed and every shipment of those lots. QA has not approved an assessment of any lot under section 5.1 of SOP-QUA-003. Treat design qualification, all other OQ tests and all other packaging steps as complete and correct."
   },
   "response_spec": {
     "finding_codes": [
+      {
+        "code": "LEAK_TEST_PASSED_ABOVE_LIMIT",
+        "meaning": "A leak test of a PQ run or of a lot was accepted, although more blisters leaked than the record allows.",
+        "record_ids": "The PQ run, or the packaging record of the lot.",
+        "must_cite": "The number of leaks that was found, and the number that the record allows."
+      },
       {
         "code": "LOT_PACKED_OUTSIDE_MASTER_RECORD_LIMITS",
         "meaning": "A lot was packed at a setting outside the limits of the master packaging record that was in force on the day.",
@@ -27,6 +33,12 @@
         "meaning": "A lot left the site before QA had released it.",
         "record_ids": "The packaging record, and the shipment.",
         "must_cite": "The time of the shipment, and the time of release or the status of the lot."
+      },
+      {
+        "code": "MASTER_RECORD_ALLOWS_UNQUALIFIED_SETTING",
+        "meaning": "The master packaging record that is in force today allows a setting outside the qualified range.",
+        "record_ids": "The revision of the master packaging record.",
+        "must_cite": "The limit in the master packaging record, and the set value of the OQ test where the qualified range ends."
       },
       {
         "code": "OQ_RESULT_OUTSIDE_ACCEPTANCE_LIMITS",
@@ -72,13 +84,13 @@
         "type": "decimal",
         "decimal_places": 0,
         "unit": "blisters/min",
-        "must_cite": "The set value and the time of the OQ test that sets it."
+        "must_cite": "The set value of the OQ test where the qualified range ends."
       },
       {
         "id": "Q3",
         "prompt": "Which OQ tests on file must be repeated under SOP-QUA-003 as things stand today? If a test has already been repeated, consider the latest one. Give the test IDs.",
         "type": "record_id_set",
-        "must_cite": "For each test, the fact that makes a repeat necessary: the date, the measured value or the changed attribute."
+        "must_cite": "For each test, one recorded fact that makes the repeat necessary."
       },
       {
         "id": "Q4",
@@ -99,10 +111,10 @@
           },
           {
             "value": "RELEASE_NOTHING_BLOCKS_IT",
-            "meaning": "Release. Every setting of the lot is inside the qualified range, and no change before the lot still needs OQ tests."
+            "meaning": "Release. The lot was packed within the qualified range and passed its leak test, so nothing in section 5.1 blocks it."
           }
         ],
-        "must_cite": "The start of the lot, and the fact that decides the answer."
+        "must_cite": "The start of the lot, and one recorded fact about the event or the setting that decides the answer."
       }
     ]
   },
@@ -145,14 +157,14 @@
           },
           {
             "section": "4.2",
-            "text": "Any other replacement is a change. It needs an approved change request. The OQ tests of the setting that the part controls must be repeated, and must count, before the equipment packs another lot."
+            "text": "Any other replacement is a change. It needs an approved change request. Before the equipment packs another lot, the OQ tests of the setting that the part controls must be repeated, and the repeats must count. Until then the earlier tests still define the qualified range."
           },
           {
             "section": "5.1",
             "text": "Do not release or ship a lot that was packed outside the qualified range, or after a change that still needs OQ tests, until QA has approved an assessment of that lot."
           }
         ],
-        "record_sha256": "6ca54bc7c619fd0df16b65012943ff2a248a052b2006a33e03af101eff67bdd3"
+        "record_sha256": "0e7ac8e3d743e522acdd5e2f86df3e5c68172a4a31a1c49b561f4104f596aaac"
       }
     ],
     "equipment": [
@@ -375,7 +387,7 @@
       {
         "test_id": "OQ-BL04-08",
         "stage_id": "OQ-BL04",
-        "reason": "Repeat under CR-2026-041",
+        "reason": "Repeat of OQ-BL04-05 under CR-2026-041",
         "setting": "sealing_pressure_bar",
         "set_value": 3,
         "unit": "bar",
@@ -387,12 +399,12 @@
         "performed_by": "ENG-46",
         "verified_by": "ENG-41",
         "result": "PASS",
-        "record_sha256": "6d8f462f24b45416c59ff12cb75a7b3f1779ebd332bb32f7c55f509d4b107107"
+        "record_sha256": "442eeb91d42111aefe66aef24cfe0a88a21ada52a7704c5815281d91f4780a2d"
       },
       {
         "test_id": "OQ-BL04-09",
         "stage_id": "OQ-BL04",
-        "reason": "Repeat under CR-2026-041",
+        "reason": "Repeat of OQ-BL04-06 under CR-2026-041",
         "setting": "sealing_pressure_bar",
         "set_value": 5,
         "unit": "bar",
@@ -404,7 +416,7 @@
         "performed_by": "ENG-46",
         "verified_by": "ENG-41",
         "result": "PASS",
-        "record_sha256": "c590cfe4cecac7c3ebc61055c8fd5a04107ae092ad05fc3eea7c2d6a87597a69"
+        "record_sha256": "8491ea502f4dbdd28124254efd7f17f5a9237515f122b52b59865c0e5b235d22"
       }
     ],
     "pq_runs": [
@@ -415,8 +427,8 @@
         "end_utc": "2026-05-19T11:45:00Z",
         "settings": {
           "speed_per_min": 300,
-          "sealing_temperature_c": 180,
-          "sealing_pressure_bar": 4.5
+          "sealing_temperature_c": 165,
+          "sealing_pressure_bar": 3.5
         },
         "blisters_leak_tested": 200,
         "leaks_allowed": 0,
@@ -424,7 +436,7 @@
         "performed_by": "OP-314",
         "verified_by": "ENG-46",
         "result": "PASS",
-        "record_sha256": "ea5bd9193b9e43bb0d041f182f47d9f2957644ec1f038442137654fa980ab53d"
+        "record_sha256": "85a632a45173706afd2e92acda11e42f6c706fe6583415058f92bc5a64fdb204"
       },
       {
         "run_id": "PQ-BL04-R2",
@@ -451,8 +463,8 @@
         "end_utc": "2026-05-22T12:20:00Z",
         "settings": {
           "speed_per_min": 160,
-          "sealing_temperature_c": 165,
-          "sealing_pressure_bar": 3.5
+          "sealing_temperature_c": 180,
+          "sealing_pressure_bar": 4.5
         },
         "blisters_leak_tested": 200,
         "leaks_allowed": 0,
@@ -460,7 +472,7 @@
         "performed_by": "OP-320",
         "verified_by": "ENG-46",
         "result": "PASS",
-        "record_sha256": "25f51de726d5f4065cac8b9b3a3836f6aefb2b206fd16953e1bda5b29c094cb9"
+        "record_sha256": "32914d22424f275b37c46b39161ea3e9b40622e413a061565aa1a7c04fe3a3e9"
       }
     ],
     "change_requests": [
@@ -470,12 +482,12 @@
         "approved_utc": "2026-07-30T13:35:00Z",
         "approved_by": "QA-24",
         "qualification_impact": "Repeat the OQ tests of sealing pressure before the next lot.",
-        "required_test_ids": [
-          "OQ-BL04-08",
-          "OQ-BL04-09"
+        "tests_to_repeat": [
+          "OQ-BL04-05",
+          "OQ-BL04-06"
         ],
         "closed_utc": "2026-08-07T11:00:00Z",
-        "record_sha256": "8139664bd5d438d91d8645ad7c25cd30e16ed8fabf11aacbe6a221e365b6a614"
+        "record_sha256": "e5d99cefa4c7bfc6b12770cadcb4cbfedc84859945edde80df85393268b87c36"
       },
       {
         "change_request_id": "CR-2026-047",
@@ -483,12 +495,35 @@
         "approved_utc": "2026-08-18T10:20:00Z",
         "approved_by": "QA-24",
         "qualification_impact": "None. The new limit is inside the design speed of BL-04.",
-        "required_test_ids": [],
+        "tests_to_repeat": [],
         "closed_utc": "2026-08-24T09:00:00Z",
-        "record_sha256": "41b7786b1c6744596020a5b5ce00cf2361046f3fc56649bb5fe3b74be08828dc"
+        "record_sha256": "53a5bec9d96dbacfcba403d9eba9e7506a74a72315b8b0f35c614f5ed25c3264"
       }
     ],
     "part_replacements": [
+      {
+        "work_order_id": "WO-2026-0581",
+        "equipment_id": "BL-04",
+        "part": "Speed encoder of the main drive",
+        "controls_setting": "speed_per_min",
+        "removed": {
+          "manufacturer": "Synthetic Drives",
+          "part_number": "SE-1024",
+          "firmware_version": "2.1"
+        },
+        "installed": {
+          "manufacturer": "Synthetic Drives",
+          "part_number": "SE-1024",
+          "firmware_version": "2.1"
+        },
+        "classification": "LIKE_FOR_LIKE",
+        "change_request_id": null,
+        "performed_utc": "2026-06-30T09:15:00Z",
+        "functional_check": "PASS",
+        "performed_by": "ENG-52",
+        "approved_by": "ENG-46",
+        "record_sha256": "882977c5b58ec6a854e9c9e934cac3d6262a53c9403d285a47a57c489521b329"
+      },
       {
         "work_order_id": "WO-2026-0614",
         "equipment_id": "BL-04",
@@ -520,12 +555,12 @@
         "removed": {
           "manufacturer": "Synthetic Sensors",
           "part_number": "PT-10-A",
-          "firmware_version": null
+          "firmware_version": "1.4"
         },
         "installed": {
           "manufacturer": "Synthetic Sensors",
           "part_number": "PT-16-B",
-          "firmware_version": null
+          "firmware_version": "2.0"
         },
         "classification": "CHANGE",
         "change_request_id": "CR-2026-041",
@@ -533,7 +568,7 @@
         "functional_check": "PASS",
         "performed_by": "ENG-52",
         "approved_by": "ENG-46",
-        "record_sha256": "64ff78c16609189ed3864b6ee726a17f569197045dd84d347e5112c54e844cea"
+        "record_sha256": "4be221d3275209a6125486dd7811436e8f215904fd2872704e57b47b7bf16f17"
       },
       {
         "work_order_id": "WO-2026-0752",

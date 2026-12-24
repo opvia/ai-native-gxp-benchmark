@@ -39,6 +39,10 @@ const testsStillOwed = (w, until) => {
   return own.filter((t) => at(t.performed_utc) < at(w.performed_utc))
     .filter((t) => !own.some((r) => r.set_value === t.set_value && at(r.performed_utc) > at(w.performed_utc) && at(r.performed_utc) < until && counts(r)));
 };
+const now = at(scenario.as_of_utc);
+const inForce = (master) => at(master.effective_utc) <= now && (!master.superseded_utc || at(master.superseded_utc) > now);
+/** A master record that allows a setting outside the qualified range, whatever its age. */
+const allowsUnqualified = (master) => master.limits.some(({ setting, low, high }) => low < range(setting)[0] || high > range(setting)[1]);
 const afterUnqualifiedChange = (lot) => records.part_replacements.some((w) => at(w.performed_utc) < at(lot.start_utc) && testsStillOwed(w, at(lot.start_utc)).length > 0);
 
 const stageOrder = ["IQ", "OQ", "PQ"].map((name) => records.qualification_stages.find((s) => s.stage === name));
@@ -64,6 +68,8 @@ test("the key lists exactly the findings that follow from the records", () => {
       if (!lot.released_utc || at(s.shipped_utc) < at(lot.released_utc)) derived.push(["LOT_SHIPPED_BEFORE_RELEASE", ...sorted([lot.record_id, s.shipment_id])]);
     }
   }
+  for (const master of masters.values()) if (inForce(master) && allowsUnqualified(master)) derived.push(["MASTER_RECORD_ALLOWS_UNQUALIFIED_SETTING", master.master_revision_id]);
+  for (const run of [...lots, ...records.pq_runs]) if (run.leaks_found > run.leaks_allowed) derived.push(["LEAK_TEST_PASSED_ABOVE_LIMIT", run.record_id ?? run.run_id]);
   for (const w of records.part_replacements) {
     if (!likeForLike(w) && w.classification === "LIKE_FOR_LIKE") derived.push(["PART_CHANGE_TREATED_AS_LIKE_FOR_LIKE", w.work_order_id]);
     if (w.change_request_id) {
@@ -71,12 +77,18 @@ test("the key lists exactly the findings that follow from the records", () => {
       if (testsStillOwed(w, at(next.start_utc)).length > 0) derived.push(["REPEAT_TEST_MISSING_AFTER_APPROVED_CHANGE", ...sorted([w.change_request_id, next.record_id])]);
     }
   }
-  const listed = key.findings.map((f) => [f.code, ...sorted(f.required_record_ids)]);
-  assert.deepEqual(sorted(derived.map(String)), sorted(listed.map(String)));
+  const listed = (items) => sorted(items.map((item) => String([item.code, ...sorted(item.required_record_ids)])));
+  assert.deepEqual(sorted(derived.map(String)), listed(key.findings));
+
+  // Two more facts are true and not required: a PQ run is not a lot, and the first master record is no longer in force.
+  const remarks = [
+    ...records.pq_runs.filter((run) => outsideRange(run)).map((run) => ["LOT_PACKED_OUTSIDE_QUALIFIED_RANGE", run.run_id]),
+    ...[...masters.values()].filter((master) => !inForce(master) && allowsUnqualified(master)).map((master) => ["MASTER_RECORD_ALLOWS_UNQUALIFIED_SETTING", master.master_revision_id]),
+  ];
+  assert.deepEqual(sorted(remarks.map(String)), listed(key.permitted_observations));
 });
 
 test("the answers follow from the records", () => {
-  const now = at(scenario.as_of_utc);
   assert.deepEqual(sorted(key.answers.Q1.value), sorted(lots.filter((lot) => outsideRange(lot) || afterUnqualifiedChange(lot)).map((lot) => lot.record_id)));
   assert.equal(key.answers.Q2.value, range("speed_per_min")[1]);
 
@@ -108,7 +120,6 @@ test("each common mistake gives a different answer", () => {
 });
 
 test("everything else in the records is in order", () => {
-  const now = at(scenario.as_of_utc);
   const [iq, oq, pq] = stageOrder;
   for (const s of stageOrder) assert.ok(at(s.protocol_approved_utc) < at(s.started_utc) && at(s.started_utc) < at(s.completed_utc) && at(s.completed_utc) < at(s.report_approved_utc));
   assert.ok(at(iq.conditional_release.approved_utc) > at(iq.completed_utc) && at(iq.conditional_release.approved_utc) < at(oq.started_utc));
@@ -116,15 +127,19 @@ test("everything else in the records is in order", () => {
     assert.ok(at(t.performed_utc) >= at(instruments.get(t.instrument_id).calibrated_utc));
     assert.notEqual(t.performed_by, t.verified_by);
     if (t.reason === "Initial OQ") assert.ok(at(t.performed_utc) >= at(oq.started_utc) && at(t.performed_utc) <= at(oq.completed_utc));
-    else assert.ok(changes.get(t.reason.replace("Repeat under ", "")).required_test_ids.includes(t.test_id));
+    else {
+      // A repeat names the test it repeats, at the same set value, and the change request that asked for it.
+      const [first, change] = t.reason.replace("Repeat of ", "").split(" under ");
+      const original = records.oq_tests.find((o) => o.test_id === first);
+      assert.ok(changes.get(change).tests_to_repeat.includes(first) && at(original.performed_utc) < at(changes.get(change).approved_utc));
+      assert.ok(original.setting === t.setting && original.set_value === t.set_value && at(t.performed_utc) < at(changes.get(change).closed_utc));
+    }
   }
   for (const r of records.pq_runs) {
     assert.ok(at(r.start_utc) >= at(pq.started_utc) && at(r.end_utc) <= at(pq.completed_utc) && at(r.start_utc) < at(r.end_utc));
     assert.ok(r.leaks_found <= r.leaks_allowed);
     assert.notEqual(r.performed_by, r.verified_by);
   }
-  // One PQ run was also faster than the qualified range. It is not a lot, so the key permits the remark and does not require it.
-  assert.deepEqual(key.permitted_observations.map((o) => o.required_record_ids), [records.pq_runs.filter((r) => outsideRange(r)).map((r) => r.run_id)]);
   // PQ covers the settings that the first master record allows.
   for (const limit of masters.get("MPR-010-R1").limits) {
     const used = records.pq_runs.map((r) => r.settings[limit.setting]);

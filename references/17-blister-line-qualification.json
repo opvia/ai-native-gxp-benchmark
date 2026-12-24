@@ -100,6 +100,23 @@
           }
         ],
         "summary": "Controller firmware changed from 3.2 to 4.0 without a change request or repeat tests."
+      },
+      {
+        "code": "MASTER_RECORD_ALLOWS_UNQUALIFIED_SETTING",
+        "record_ids": [
+          "MPR-010-R2"
+        ],
+        "evidence": [
+          {
+            "path": "master_packaging_records[master_revision_id=MPR-010-R2].limits[setting=speed_per_min].high",
+            "value": 330
+          },
+          {
+            "path": "oq_tests[test_id=OQ-BL04-02].set_value",
+            "value": 200
+          }
+        ],
+        "summary": "The master record in force allows 330 blisters/min. The highest speed with a test that counts is 200."
       }
     ],
     "answers": {
@@ -138,10 +155,6 @@
           {
             "path": "oq_tests[test_id=OQ-BL04-02].set_value",
             "value": 200
-          },
-          {
-            "path": "oq_tests[test_id=OQ-BL04-02].performed_utc",
-            "value": "2026-05-05T09:10:00Z"
           }
         ]
       },
