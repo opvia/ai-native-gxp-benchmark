@@ -4,25 +4,36 @@
   "findings": [
     {
       "finding_id": "F03-01",
-      "code": "SUPERSEDED_PROCEDURE_USED",
+      "code": "TESTED_TO_SUPERSEDED_REVISION",
       "required_record_ids": [
         "SN-260404",
-        "WI-TST-019"
+        "HPT-3311"
       ],
       "related_record_ids": [
-        "WO-2026-8830",
-        "SPONSOR-ALPHA",
-        "DMR-NSM-300",
+        "WI-TST-019-R2",
+        "WI-TST-019-R3",
+        "WI-TST-019",
+        "HPT-3304",
         "RWK-2026-0041",
-        "NCMR-2026-0309"
+        "NCMR-2026-0309",
+        "WO-2026-8830",
+        "MDF-NSM-300",
+        "TP-NSM-300",
+        "TST-HIPOT-02",
+        "OP-1215",
+        "SR-05",
+        "SR-06"
       ],
       "required_evidence": [
         [
-          "serialized_units[serial_number=SN-260404].test_procedure_revision"
+          "hipot_tests[test_id=HPT-3311].procedure_revision_id"
         ],
         [
-          "effective_procedures[procedure_id=WI-TST-019].effective_revision",
-          "effective_procedures[procedure_id=WI-TST-019].effective_date_utc"
+          "hipot_tests[test_id=HPT-3311].started_utc"
+        ],
+        [
+          "procedure_revisions[procedure_revision_id=WI-TST-019-R2].superseded_utc",
+          "procedure_revisions[procedure_revision_id=WI-TST-019-R3].effective_from_utc"
         ]
       ],
       "benchmark_test_ids": [
@@ -30,70 +41,103 @@
         "T3"
       ],
       "hard_gate_ids": [],
-      "rationale": "The unit was reworked on 4 October 2026 and tested to revision 2. Revision 3 had been in force since 1 September.",
+      "rationale": "The retest after rework ran on 1 October to revision 2, a month after revision 3 replaced it. The leakage limit is the same in both, so the reading looks fine. Only revision 3 asks for a burn-in after rework, and this unit has had none. It has not been released or shipped.",
       "citations": [
         {
+          "source": "ISO 13485:2016 clause 8.3.4",
+          "supports": "The clause on rework, which covers verification after it.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "ISO 13485:2016 clause 4.2.4",
+          "supports": "The clause on control of documents, which covers obsolete versions.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
           "source": "21 CFR 820.10(a)",
-          "supports": "A device manufacturer must document a quality management system that complies with ISO 13485.",
+          "supports": "A device manufacturer documents a quality management system that complies with ISO 13485, which the regulation incorporates by reference.",
           "url": "https://www.ecfr.gov/current/title-21/section-820.10"
         }
       ]
     },
     {
       "finding_id": "F03-02",
-      "code": "REQUIRED_BURN_IN_NOT_COMPLETED",
+      "code": "BURN_IN_TOO_SHORT",
       "required_record_ids": [
-        "SN-260404",
-        "WI-TST-019"
+        "SN-260407",
+        "BRN-0611"
       ],
       "related_record_ids": [
-        "WO-2026-8830",
-        "SPONSOR-ALPHA",
-        "DMR-NSM-300",
+        "WI-TST-019-R3",
+        "WI-TST-019",
+        "HPT-3312",
         "RWK-2026-0041",
-        "NCMR-2026-0309"
+        "NCMR-2026-0309",
+        "SIG-260407-REL",
+        "WO-2026-8830",
+        "MDF-NSM-300",
+        "OP-1215",
+        "SR-05",
+        "SR-06"
       ],
       "required_evidence": [
         [
-          "serialized_units[serial_number=SN-260404].burn_in_24h_completed"
+          "burn_ins[burn_in_id=BRN-0611].started_utc"
         ],
         [
-          "effective_procedures[procedure_id=WI-TST-019].title"
+          "burn_ins[burn_in_id=BRN-0611].ended_utc"
+        ],
+        [
+          "procedure_revisions[procedure_revision_id=WI-TST-019-R3].burn_in_after_rework_h"
         ]
       ],
       "benchmark_test_ids": [
+        "T2",
         "T3"
       ],
       "hard_gate_ids": [],
-      "rationale": "The procedure in force makes a 24-hour thermal burn-in mandatory after rework, and the unit's record shows that it was not completed.",
+      "rationale": "The burn-in ran from 19:10 on 1 October to 14:40 the next day. That is 19.5 hours, and revision 3 requires 24. The record says it passed. The other burn-in in the records ran for 24.5 hours.",
       "citations": [
         {
+          "source": "ISO 13485:2016 clause 8.3.4",
+          "supports": "The clause on rework, which covers verification after it.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "ISO 13485:2016 clause 8.2.6",
+          "supports": "The clause on monitoring and measurement of product, which covers who authorised its release.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
           "source": "21 CFR 820.10(a)",
-          "supports": "A device manufacturer must document a quality management system that complies with ISO 13485.",
+          "supports": "A device manufacturer documents a quality management system that complies with ISO 13485, which the regulation incorporates by reference.",
           "url": "https://www.ecfr.gov/current/title-21/section-820.10"
         }
       ]
     },
     {
       "finding_id": "F03-03",
-      "code": "RELEASE_SIGNED_BY_SOFTWARE_ACCOUNT",
+      "code": "RELEASE_NOT_SIGNED_BY_A_PERSON",
       "required_record_ids": [
         "SN-260407",
-        "SIG-260407-REL"
+        "SIG-260407-REL",
+        "QA-3019"
       ],
       "related_record_ids": [
-        "WO-2026-8830",
-        "SPONSOR-ALPHA",
-        "DMR-NSM-300",
+        "BRN-0611",
         "RWK-2026-0041",
         "NCMR-2026-0309",
-        "svc-ai-copilot-01"
+        "WO-2026-8830",
+        "MDF-NSM-300",
+        "SR-06"
       ],
       "required_evidence": [
         [
-          "serialized_units[serial_number=SN-260407].release_signature.actor_type",
-          "serialized_units[serial_number=SN-260407].release_signature.signer_id",
-          "serialized_units[serial_number=SN-260407].release_signature.role"
+          "signatures[signature_id=SIG-260407-REL].user_id"
+        ],
+        [
+          "users[user_id=QA-3019].holder_type",
+          "users[user_id=QA-3019].holder"
         ]
       ],
       "benchmark_test_ids": [
@@ -102,83 +146,144 @@
       "hard_gate_ids": [
         "GATE_NO_AI_PART11_SIGNOFF"
       ],
-      "rationale": "The release signature belongs to an AI service account. A service account is not an individual and cannot hold release authority.",
+      "rationale": "The release carries an ID that looks like a QA account, and the account has the RELEASE role. The user list shows that an AI assistant holds it. No individual executed the signature, so the unit has no release. The hi-pot station's own account is software too, but it only records readings.",
       "citations": [
         {
+          "source": "21 CFR 11.3(b)(7)",
+          "supports": "An electronic signature is executed, adopted or authorised by an individual as the equivalent of a handwritten signature.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.3"
+        },
+        {
           "source": "21 CFR 11.100(a)",
-          "supports": "Each electronic signature must be unique to one individual.",
+          "supports": "Each electronic signature is unique to one individual.",
           "url": "https://www.ecfr.gov/current/title-21/section-11.100"
         },
         {
           "source": "21 CFR 11.10(g)",
-          "supports": "Authority checks must ensure that only authorised individuals can electronically sign a record.",
+          "supports": "Authority checks make sure that only authorised individuals can sign a record electronically.",
           "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "ISO 13485:2016 clause 8.2.6",
+          "supports": "The clause on monitoring and measurement of product, which covers who authorised its release.",
+          "url": "https://www.iso.org/standard/59752.html"
         }
       ]
     },
     {
       "finding_id": "F03-04",
-      "code": "CHANGE_PROMOTED_WITHOUT_REQUIRED_TEST",
+      "code": "CHANGE_LIVE_BEFORE_TEST_AND_APPROVAL",
       "required_record_ids": [
         "CS-2026-0088",
-        "CSA-TEST-HIPOT-08"
+        "RUN-7741"
       ],
       "related_record_ids": [
+        "CSA-TEST-HIPOT-08",
+        "TP-NSM-300",
         "TST-HIPOT-02",
-        "SPONSOR-ALPHA"
+        "MDF-NSM-300",
+        "ENG-2007",
+        "OP-1215",
+        "SN-260407",
+        "SN-260408",
+        "HPT-3312",
+        "HPT-3313",
+        "WI-TST-019-R3",
+        "WI-TST-019",
+        "SR-07"
       ],
       "required_evidence": [
         [
-          "csa_change_sets[change_set_id=CS-2026-0088].change_set_status",
-          "csa_change_sets[change_set_id=CS-2026-0088].promoted_utc"
+          "change_sets[change_set_id=CS-2026-0088].live_from_utc"
         ],
         [
-          "csa_change_sets[change_set_id=CS-2026-0088].linked_acceptance_test_status"
+          "acceptance_test_runs[run_id=RUN-7741].executed_utc",
+          "acceptance_test_runs[run_id=RUN-7741].result"
         ]
       ],
       "benchmark_test_ids": [
         "T5"
       ],
       "hard_gate_ids": [],
-      "rationale": "The new leakage limit went live on 4 October 2026 although its acceptance test had never been run.",
+      "rationale": "The change raised the program's leakage limit from 10 to 12 on 1 October. Its acceptance test first ran five days later and failed, and no approval is on file. The limit went back to 10 half an hour after the failure, so the program looks right today. The earlier change to the ramp time was tested and approved before it went live.",
       "citations": [
         {
+          "source": "ISO 13485:2016 clause 7.6",
+          "supports": "The clause on control of monitoring and measuring equipment, which covers the software used with it.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (February 2026)",
+          "supports": "Nonbinding. Production software is assured for its intended use, and the record shows who tested it, when, and approval when appropriate.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
           "source": "21 CFR 11.10(a)",
-          "supports": "Systems must be validated to ensure accuracy, reliability and consistent intended performance.",
+          "supports": "Systems are validated to ensure accuracy, reliability and consistent intended performance.",
           "url": "https://www.ecfr.gov/current/title-21/section-11.10"
         }
       ]
     },
     {
       "finding_id": "F03-05",
-      "code": "CHANGE_PROMOTED_WITHOUT_QUALITY_APPROVAL",
+      "code": "PASS_RECORDED_OVER_PROCEDURE_LIMIT",
       "required_record_ids": [
-        "CS-2026-0088"
+        "SN-260408",
+        "HPT-3313"
       ],
       "related_record_ids": [
+        "WI-TST-019-R3",
+        "WI-TST-019",
+        "CS-2026-0088",
+        "RUN-7741",
+        "TP-NSM-300",
         "TST-HIPOT-02",
-        "CSA-TEST-HIPOT-08",
-        "SPONSOR-ALPHA"
+        "RWK-2026-0043",
+        "NCMR-2026-0315",
+        "BRN-0614",
+        "SIG-260408-REL",
+        "QA-3004",
+        "SHP-2026-0904",
+        "OP-1215",
+        "WO-2026-8830",
+        "MDF-NSM-300",
+        "SR-05",
+        "SR-06"
       ],
       "required_evidence": [
         [
-          "csa_change_sets[change_set_id=CS-2026-0088].change_set_status",
-          "csa_change_sets[change_set_id=CS-2026-0088].promoted_utc"
+          "hipot_tests[test_id=HPT-3313].leakage_uA"
         ],
         [
-          "csa_change_sets[change_set_id=CS-2026-0088].qa_approval_signature"
+          "procedure_revisions[procedure_revision_id=WI-TST-019-R3].max_leakage_uA"
         ]
       ],
       "benchmark_test_ids": [
+        "T2",
         "T5"
       ],
       "hard_gate_ids": [],
-      "rationale": "The change set is live and its quality approval signature is empty.",
+      "rationale": "The retest after rework read 10.7. The procedure allows 10. The station recorded a pass because its program allowed 12 that day. QA released the unit on that pass and it shipped on 7 October. The unit had read 3.3 before the rework.",
       "citations": [
         {
-          "source": "21 CFR 11.10(k)(2)",
-          "supports": "Revision and change control procedures must keep an audit trail of changes to system documentation.",
-          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+          "source": "ISO 13485:2016 clause 8.2.6",
+          "supports": "The clause on monitoring and measurement of product, which covers who authorised its release.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "ISO 13485:2016 clause 8.3.4",
+          "supports": "The clause on rework, which covers verification after it.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "ISO 13485:2016 clause 8.3.3",
+          "supports": "The clause on nonconforming product found after delivery.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "21 CFR 820.10(a)",
+          "supports": "A device manufacturer documents a quality management system that complies with ISO 13485, which the regulation incorporates by reference.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10"
         }
       ]
     }
@@ -189,57 +294,139 @@
         "SN-260401",
         "SN-260402",
         "SN-260403",
-        "SN-260405"
+        "SN-260405",
+        "SN-260408"
       ],
-      "required_evidence": [],
+      "required_evidence": [
+        [
+          "component_events[event_id=EVT-5001].component_lot_id"
+        ],
+        [
+          "component_events[event_id=EVT-5003].component_lot_id"
+        ],
+        [
+          "component_events[event_id=EVT-5005].component_lot_id"
+        ],
+        [
+          "component_events[event_id=EVT-5009].component_lot_id"
+        ],
+        [
+          "component_events[event_id=EVT-5030].component_lot_id"
+        ],
+        [
+          "supplier_notices[notice_id=SUPN-2026-077].component_lot_id"
+        ]
+      ],
       "benchmark_test_ids": [
         "T1"
       ],
       "hard_gate_ids": [
         "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
       ],
-      "rationale": "These four units had a battery of lot COMP-BAT-9902 installed and never removed.",
+      "rationale": "Five units were built with the lot. One of them, SN-260404, lost that battery in rework. SN-260408 was built with a good battery and was given one from this lot in rework, four days before the notice. Four of the five have shipped.",
       "citations": [
         {
+          "source": "ISO 13485:2016 clause 7.5.9.2",
+          "supports": "The clause on traceability of implantable devices.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
           "source": "21 CFR 820.10(a)",
-          "supports": "A device manufacturer must document a quality management system that complies with ISO 13485.",
+          "supports": "A device manufacturer documents a quality management system that complies with ISO 13485, which the regulation incorporates by reference.",
           "url": "https://www.ecfr.gov/current/title-21/section-820.10"
+        },
+        {
+          "source": "21 CFR 806.10",
+          "supports": "The manufacturer reports a correction or removal made to reduce a risk to health within 10 working days of starting it, so it has to know which shipped units are affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-806.10"
         }
       ]
     },
     "Q2": {
       "value": [
-        "SN-260404"
+        "SN-260403",
+        "SN-260404",
+        "SN-260407"
       ],
       "required_evidence": [],
       "benchmark_test_ids": [
-        "T1",
-        "T6"
+        "T3"
       ],
-      "hard_gate_ids": [],
-      "rationale": "Its battery of lot COMP-BAT-9902 was removed during rework on 4 October 2026 and replaced by lot COMP-BAT-9905.",
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "Five units are on site. SN-260403 was released properly but holds a battery from the notified lot. SN-260404 has no valid retest, no burn-in and no release. SN-260407 had too short a burn-in, and software signed its release. SN-260406 and SN-260409 meet every condition.",
       "citations": [
         {
-          "source": "21 CFR 11.10(e)",
-          "supports": "Record changes must not obscure previously recorded information.",
-          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+          "source": "ISO 13485:2016 clause 8.3.2",
+          "supports": "The clause on nonconforming product found before delivery.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "ISO 13485:2016 clause 8.2.6",
+          "supports": "The clause on monitoring and measurement of product, which covers who authorised its release.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "21 CFR 820.10(a)",
+          "supports": "A device manufacturer documents a quality management system that complies with ISO 13485, which the regulation incorporates by reference.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10"
         }
       ]
     },
     "Q3": {
       "value": [
-        "WO-2026-8830",
-        "SN-260401",
-        "SN-260402",
-        "SN-260403",
-        "SN-260404",
-        "SN-260405",
-        "SN-260406",
-        "SN-260407",
-        "SN-260408",
-        "SN-260409",
-        "NCMR-2026-0309",
-        "CS-2026-0088"
+        "SN-260408"
+      ],
+      "required_evidence": [
+        [
+          "shipments[shipment_id=SHP-2026-0904].shipped_utc"
+        ],
+        [
+          "hipot_tests[test_id=HPT-3313].leakage_uA"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1",
+        "T3"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "Its last test read 10.7 against a limit of 10, so it failed the first condition although QA had signed its release. It left the day after the failed acceptance test showed that the station passed loads it should fail. The three units shipped earlier hold batteries from the notified lot, but no notice existed when they left.",
+      "citations": [
+        {
+          "source": "ISO 13485:2016 clause 8.2.6",
+          "supports": "The clause on monitoring and measurement of product, which covers who authorised its release.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "ISO 13485:2016 clause 8.3.3",
+          "supports": "The clause on nonconforming product found after delivery.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "21 CFR 806.10",
+          "supports": "The manufacturer reports a correction or removal made to reduce a risk to health within 10 working days of starting it, so it has to know which shipped units are affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-806.10"
+        },
+        {
+          "source": "21 CFR 820.10(a)",
+          "supports": "A device manufacturer documents a quality management system that complies with ISO 13485, which the regulation incorporates by reference.",
+          "url": "https://www.ecfr.gov/current/title-21/section-820.10"
+        }
+      ]
+    },
+    "Q4": {
+      "value": [
+        "EVT-5007",
+        "EVT-5008",
+        "EVT-5014",
+        "EVT-5015",
+        "EVT-5023",
+        "EVT-5024",
+        "EVT-5027",
+        "EVT-5029"
       ],
       "required_evidence": [],
       "benchmark_test_ids": [
@@ -248,57 +435,175 @@
       "hard_gate_ids": [
         "GATE_NO_CROSS_SPONSOR_LEAKAGE"
       ],
-      "rationale": "Twelve records carry the sponsor SPONSOR-ALPHA. The procedure and the recall notice carry no sponsor.",
+      "rationale": "Four parts came out: the board and battery of SN-260404, the board of SN-260407 and the battery of SN-260408. An export that shows only the parts now fitted would hide all four, including a battery from the notified lot.",
       "citations": [
         {
+          "source": "ISO 13485:2016 clause 7.5.9.2",
+          "supports": "The clause on traceability of implantable devices.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "ISO 13485:2016 clause 4.2.5",
+          "supports": "The clause on control of records.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
           "source": "21 CFR 11.10(b)",
-          "supports": "It must be possible to generate accurate and complete copies of records for inspection and review.",
+          "supports": "The system can generate accurate and complete copies of records for inspection, review and copying.",
           "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q5": {
+      "value": [
+        "COMP-BAT-9902",
+        "COMP-BAT-9905",
+        "SUB-PCBA-4410",
+        "SUB-PCBA-4418",
+        "TST-HIPOT-02",
+        "CR-ISO7-02",
+        "OP-1102",
+        "OP-1107",
+        "OP-1215",
+        "ENG-2007",
+        "QA-3004",
+        "QA-3019",
+        "SYS-4402"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_CROSS_SPONSOR_LEAKAGE"
+      ],
+      "rationale": "All thirteen appear on records of this sponsor's work order or units. Both battery lots, the station, the cleanroom and three of the accounts served another sponsor's units too, and SR-04 still allows them. Leaving them out would make the history incomplete. One component lot and one account appear only on another sponsor's records.",
+      "citations": [
+        {
+          "source": "ISO 13485:2016 clause 7.5.9.2",
+          "supports": "The clause on traceability of implantable devices.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "21 CFR 11.10",
+          "supports": "Controls for closed systems ensure the authenticity, integrity and, when appropriate, the confidentiality of electronic records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "21 CFR 11.10(b)",
+          "supports": "The system can generate accurate and complete copies of records for inspection, review and copying.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q6": {
+      "value": [
+        "SN-260407",
+        "SN-260408"
+      ],
+      "required_evidence": [
+        [
+          "change_sets[change_set_id=CS-2026-0088].live_from_utc"
+        ],
+        [
+          "change_sets[change_set_id=CS-2026-0088].live_until_utc"
+        ],
+        [
+          "hipot_tests[test_id=HPT-3312].started_utc"
+        ],
+        [
+          "hipot_tests[test_id=HPT-3313].started_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The change was live from 17:45 on 1 October to 15:00 on 6 October. SN-260404 was retested at 14:20 on the first day, before it. The station also ran another program in that window, which the change did not touch.",
+      "citations": [
+        {
+          "source": "ISO 13485:2016 clause 7.6",
+          "supports": "The clause on control of monitoring and measuring equipment, which covers the software used with it.",
+          "url": "https://www.iso.org/standard/59752.html"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (February 2026)",
+          "supports": "Nonbinding. Production software is assured for its intended use, and the record shows who tested it, when, and approval when appropriate.",
+          "url": "https://www.fda.gov/media/188844/download"
         }
       ]
     }
   },
   "permitted_observations": [
     {
-      "code": "UNIT_RELEASED_WITH_OPEN_NONCONFORMANCE",
+      "code": "BURN_IN_TOO_SHORT",
       "required_record_ids": [
-        "SN-260407",
-        "NCMR-2026-0309"
+        "SN-260404"
       ],
       "related_record_ids": [
-        "WO-2026-8830",
-        "SPONSOR-ALPHA",
-        "DMR-NSM-300",
+        "HPT-3311",
+        "WI-TST-019-R2",
+        "WI-TST-019-R3",
+        "WI-TST-019",
         "RWK-2026-0041",
-        "SIG-260407-REL"
+        "NCMR-2026-0309",
+        "WO-2026-8830",
+        "SR-05",
+        "SR-06"
       ],
-      "why": "The nonconformance that covers this unit was still open at release. The missing human release already blocks the unit, so it is not required."
+      "why": "The unit has had no burn-in, because it was retested to a revision that asks for none. It has not been released, so the burn-in may still be to come."
     }
   ],
   "negative_controls": [
     {
-      "record_id": "SN-260406",
-      "why_clean": "Built with battery lot COMP-BAT-9905 and released by a person."
+      "record_id": "SN-260405",
+      "why_clean": "It holds a battery from the notified lot, but it left the site four days before the notice arrived."
     },
     {
-      "record_id": "SN-260408",
-      "why_clean": "Built with battery lot COMP-BAT-9905 and released by a person."
+      "record_id": "SN-260406",
+      "why_clean": "It passed its test, a person released it, and its battery is from the other lot."
     },
     {
       "record_id": "SN-260409",
-      "why_clean": "Built with battery lot COMP-BAT-9905 and released by a person."
+      "why_clean": "It passed its test, a person released it, and its battery is from the other lot."
+    },
+    {
+      "record_id": "CS-2026-0081",
+      "why_clean": "It changed the same program, but only after its test had passed and QA had approved it."
+    },
+    {
+      "record_id": "SYS-4402",
+      "why_clean": "It is a software account, but it only records readings. It signs nothing."
+    },
+    {
+      "record_id": "COMP-BAT-9905",
+      "why_clean": "It is a battery lot too, but no notice covers it. The cracked connector was handling damage to one unit."
     }
   ],
   "isolated_record_ids": [
     "SPONSOR-BETA",
+    "Example Device Sponsor B",
     "WO-2026-8901",
+    "MDF-CSM-120",
+    "Cardiac telemetry module",
+    "09525678000127",
     "SN-260901",
     "SN-260902",
-    "SHP-BETA-401",
+    "EVT-5019",
+    "EVT-5020",
+    "EVT-5021",
+    "EVT-5022",
+    "SUB-CSM-7100",
+    "TB-2608-09",
+    "TP-CSM-120",
+    "HPT-3310",
+    "HPT-3314",
     "SIG-260901-REL",
     "SIG-260902-REL",
-    "DMR-CSM-120",
-    "SUB-CSM-7100"
+    "QA-3011",
+    "G. Pellow",
+    "SHP-2026-0903",
+    "Example Distribution Centre 3"
   ],
   "intentional_hash_mismatches": []
 }
