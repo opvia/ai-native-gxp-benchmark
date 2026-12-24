@@ -87,12 +87,17 @@
           "description": "By finding ID: null removes the finding, fields replace those of a published finding, and a new ID needs every field.",
           "type": "object",
           "propertyNames": { "pattern": "^F[0-9]{2}-[0-9]{2}$" },
-          "additionalProperties": { "type": ["object", "null"], "minProperties": 1, "propertyNames": { "$ref": "#/$defs/finding_field" } }
+          "additionalProperties": {
+            "type": ["object", "null"],
+            "minProperties": 1,
+            "propertyNames": { "$ref": "#/$defs/finding_field" },
+            "additionalProperties": { "$ref": "#/$defs/field" }
+          }
         },
         "answers": {
           "description": "By question ID: the fields that change.",
           "type": "object",
-          "additionalProperties": { "type": "object", "minProperties": 1 }
+          "additionalProperties": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/field" } }
         },
         "negative_controls": {
           "description": "By record ID: null removes the control, a text adds it and says why the record is clean.",
@@ -100,14 +105,20 @@
           "additionalProperties": { "type": ["string", "null"], "minLength": 1 }
         },
         "permitted_observations": { "description": "The whole list, if it changes.", "type": "array", "items": { "type": "object" } },
-        "isolated_record_ids": {
-          "description": "The entries to add and to take out.",
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": false,
-          "properties": { "add": { "$ref": "#/$defs/ids" }, "remove": { "$ref": "#/$defs/ids" } }
-        }
+        "isolated_record_ids": { "$ref": "#/$defs/list_patch" }
       }
+    },
+    "field": {
+      "description": "What the field holds from now on. For a list of IDs, naming what is added and removed is enough.",
+      "if": { "type": "object" },
+      "then": { "$ref": "#/$defs/list_patch" }
+    },
+    "list_patch": {
+      "description": "What to add to a list of the key and what to take out. What several flips say about one list adds up.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": { "add": { "$ref": "#/$defs/ids" }, "remove": { "$ref": "#/$defs/ids" } }
     },
     "finding_field": {
       "description": "The finding ID is the name of the entry, so it is not a field.",
