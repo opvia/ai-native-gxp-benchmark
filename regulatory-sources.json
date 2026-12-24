@@ -486,6 +486,20 @@
       "how_verified": "The text of the part was downloaded from the eCFR and each cited paragraph was read.",
       "clauses": [
         {
+          "citation": "21 CFR 314.70(a)(2)",
+          "paraphrase": "The effects of a manufacturing change must be assessed before product made with it is distributed.",
+          "quote": "The NDA holder must assess the effects of the change before distributing a drug product made with a manufacturing change.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 314.70(a)(3)",
+          "paraphrase": "Where a regulation or a guidance provides for a less burdensome way to notify FDA of a change, the applicant must use it.",
+          "quote": "in accordance with a regulation or guidance that provides for a less burdensome notification of the change",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70",
+          "verified_from": "official_text"
+        },
+        {
           "citation": "21 CFR 314.70(b)(2)(i)",
           "paraphrase": "A change in the formulation, or in the specifications of the approved application, is a major change, unless paragraph (c) or (d) describes it.",
           "quote": "changes in the qualitative or quantitative formulation of the drug product, including inactive ingredients, or in the specifications provided in the approved NDA",
@@ -858,6 +872,33 @@
           "citation": "FDA guidance, Changes to an Approved NDA or ANDA (Rev. 1, April 2004), section XI.C.1",
           "paraphrase": "An extension of the expiration dating period goes in the annual report, if it rests on full shelf life data on production batches under a protocol approved in the application.",
           "quote": "An extension of an expiration dating period based on full shelf life data on production batches obtained under a protocol approved in the application",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-changes-annual-reports",
+      "title": "CMC Postapproval Manufacturing Changes To Be Documented in Annual Reports",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "guidance",
+      "legal_weight": "Not binding. It states FDA's current thinking.",
+      "applies_to": "Holders of approved new drug applications and abbreviated ones, except for positron emission tomography drugs.",
+      "version": "Final, March 2014. Docket FDA-2010-D-0283.",
+      "url": "https://www.fda.gov/media/79182/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cmc-postapproval-manufacturing-changes-be-documented-annual-reports",
+      "checked_on": "2026-12-24",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, CMC Postapproval Manufacturing Changes To Be Documented in Annual Reports (March 2014), section III",
+          "paraphrase": "The listed changes fit an annual report if the applicant's own evaluation shows a minimal potential to harm product quality. The guidance does not make this a requirement under 21 CFR 314.70(a)(3).",
+          "quote": "rather than to establish a requirement to document these changes in annual reports pursuant to 21 CFR 314.70(a)(3)",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, CMC Postapproval Manufacturing Changes To Be Documented in Annual Reports (March 2014), Appendix A, 4.1",
+          "paraphrase": "A new test in the specification of an excipient is a change for the annual report, if it has a minimal potential to harm product quality.",
+          "quote": "Addition of a new test to the specification for an excipient",
           "verified_from": "official_text"
         }
       ]
@@ -1406,6 +1447,12 @@
           "citation": "EU GMP Annex 15 (2015), 3.11(ii)",
           "paraphrase": "Operational qualification should include tests that confirm the upper and lower operating limits, worst case conditions, or both.",
           "quote": "Tests to confirm upper and lower operating limits",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 15 (2015), 3.13",
+          "paraphrase": "Performance qualification should normally follow the successful completion of installation and operational qualification. In some cases it may be done together with operational qualification or process validation.",
+          "quote": "PQ should normally follow the successful completion of IQ and OQ.",
           "verified_from": "official_text"
         },
         {
