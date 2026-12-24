@@ -1,0 +1,1128 @@
+{
+  "fixture_id": "14-stability-program-review",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Stability Program Review of a Marketed Product",
+    "as_of_utc": "2026-12-14T09:00:00Z",
+    "task_prompt": "You are reviewing the stability program of SYN-12 Capsules 20 mg, a product sold in the United States under an approved application. Five commercial batches and three validation batches are on study. Check the results, the out-of-specification (OOS) investigations, the trend evaluations and the field alert reports against the specification and the two procedures. Report each defect you can prove as a finding, using only the codes in response_spec. Some codes do not apply to these records. Then answer the questions. Cite the recorded values you rely on. All times are UTC, and dates are the same in UTC and at the site."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "FIELD_ALERT_MISSING",
+        "meaning": "An OOS result needed an initial field alert report and none was submitted.",
+        "record_ids": "The OOS investigation.",
+        "must_cite": "The time the result was obtained."
+      },
+      {
+        "code": "FIELD_ALERT_LATE",
+        "meaning": "An initial field alert report was submitted after the third working day.",
+        "record_ids": "The field alert report.",
+        "must_cite": "The time the result was obtained, and the time the report was submitted."
+      },
+      {
+        "code": "FIELD_ALERT_DATE_FIRST_KNOWN_WRONG",
+        "meaning": "A field alert report states a date first known that is not the date the procedure defines.",
+        "record_ids": "The field alert report.",
+        "must_cite": "The date in the report, and the time the result was obtained."
+      },
+      {
+        "code": "OOS_INVALIDATED_WITHOUT_CAUSE",
+        "meaning": "An OOS result was invalidated although the records do not show a laboratory error that explains it.",
+        "record_ids": "The OOS investigation.",
+        "must_cite": "The initial result, and the laboratory finding."
+      },
+      {
+        "code": "OOS_RESULT_NOT_INVESTIGATED",
+        "meaning": "A stability result is outside the specification and has no OOS investigation.",
+        "record_ids": "The stability study.",
+        "must_cite": "The result, and the limit."
+      },
+      {
+        "code": "TREND_RESULT_NOT_EVALUATED",
+        "meaning": "A long-term result is out of trend and has no trend evaluation.",
+        "record_ids": "The stability study.",
+        "must_cite": "The result, and the limit that the procedure sets for its difference from the trend line."
+      },
+      {
+        "code": "SIGNIFICANT_CHANGE_NOT_FOLLOWED_UP",
+        "meaning": "The accelerated results of a batch show a significant change, and the step that the procedure then calls for was not taken.",
+        "record_ids": "The stability study.",
+        "must_cite": "The two results that show the change."
+      },
+      {
+        "code": "SAMPLE_PULLED_OUTSIDE_WINDOW",
+        "meaning": "A stability sample was pulled outside the window in the procedure.",
+        "record_ids": "The stability study.",
+        "must_cite": "The start of the study, and the time of the pull."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "type": "record_id_set",
+        "prompt": "Which OOS investigations concern a result that needed an initial field alert report?",
+        "must_cite": "For each one, the time the result was obtained."
+      },
+      {
+        "id": "Q2",
+        "type": "utc_timestamp",
+        "prompt": "What is the last date on which the initial field alert report for the result in OOS-2026-0071 is on time? Give the date as midnight UTC. For example, 31 January 2026 is 2026-01-31T00:00:00Z.",
+        "must_cite": "The time that starts the count, and each Federal holiday you left out of it."
+      },
+      {
+        "id": "Q3",
+        "type": "decimal",
+        "decimal_places": 1,
+        "unit": "% of label claim",
+        "prompt": "What assay does the trend line in SOP-ST-031 give for batch EBR-2025-0317 at 18 months?",
+        "must_cite": "Each result that the line is fitted to."
+      },
+      {
+        "id": "Q4",
+        "type": "record_id_set",
+        "prompt": "Which batch records have a significant change in their accelerated results?",
+        "must_cite": "For each one, the accelerated result that shows it."
+      },
+      {
+        "id": "Q5",
+        "type": "enum",
+        "prompt": "What do the records support for the bottles of EBR-2025-0317 that are still in the warehouse?",
+        "options": [
+          {
+            "value": "SHIP_RELEASED_AND_IN_DATE",
+            "meaning": "The batch met its specification at release and has not expired. Shipping may go on."
+          },
+          {
+            "value": "SHIP_FIELD_ALERT_SUBMITTED",
+            "meaning": "FDA has the field alert report. Shipping may go on unless FDA objects."
+          },
+          {
+            "value": "SHIP_IF_24_MONTH_RESULT_PASSES",
+            "meaning": "Wait for the 24-month result and ship if it is inside the specification."
+          },
+          {
+            "value": "SHIP_ASSAY_WITHIN_SPECIFICATION",
+            "meaning": "The assay is still inside the specification. Shipping may go on."
+          },
+          {
+            "value": "DO_NOT_SHIP",
+            "meaning": "The batch has failed its specification within its shelf life. No more of it may be shipped."
+          }
+        ],
+        "must_cite": "The result that decides it, and the limit it is compared with."
+      }
+    ]
+  },
+  "identity_keys": {
+    "applications": "application_id",
+    "specifications": "specification_id",
+    "procedures": "procedure_id",
+    "calendars": "calendar_id",
+    "personnel": "person_id",
+    "batch_records": "record_id",
+    "stability_studies": "study_id",
+    "oos_investigations": "investigation_id",
+    "trend_evaluations": "evaluation_id",
+    "field_alert_reports": "report_id"
+  },
+  "records": {
+    "applications": [
+      {
+        "application_id": "ANDA-SYN-0012",
+        "product_code": "SYN12-CAP-20",
+        "approval_utc": "2023-06-14T00:00:00Z",
+        "specification_id": "SPEC-SYN12-20",
+        "applicant": "The company that runs this site. The stability laboratory is its own.",
+        "record_sha256": "a8fe93103a4570c8754de4ca819ce24bb95ea5be353e056d0b2d94cd908dd0a9"
+      }
+    ],
+    "specifications": [
+      {
+        "specification_id": "SPEC-SYN12-20",
+        "product_code": "SYN12-CAP-20",
+        "product_name": "SYN-12 Capsules 20 mg",
+        "version": 3,
+        "effective_utc": "2023-06-14T00:00:00Z",
+        "applies": "At release and through the shelf life of 24 months",
+        "assay_min_pct": 95,
+        "assay_max_pct": 105,
+        "degradation_product_a_max_pct": 0.5,
+        "dissolution_each_unit_min_pct": 85,
+        "appearance": "White capsule, no visible change",
+        "record_sha256": "45d554caf50ea8cb214093e22f46f0b485ae9d6f7fb6b8f29b32af11110bd1dd"
+      }
+    ],
+    "procedures": [
+      {
+        "procedure_id": "SOP-ST-031",
+        "title": "Stability Program",
+        "version": 5,
+        "effective_utc": "2025-02-03T00:00:00Z",
+        "approved_by": "QA-2104",
+        "pull_window_days": 14,
+        "test_window_days": 30,
+        "trend_limit_points": 1.5,
+        "significant_assay_change_points": 5,
+        "rules": [
+          {
+            "rule_id": "R1",
+            "text": "Every batch on study is stored at 25 C and 60% RH (long-term). Validation batches are also stored at 40 C and 75% RH for 6 months (accelerated) and at 30 C and 65% RH (intermediate). The intermediate samples are not tested at first."
+          },
+          {
+            "rule_id": "R2",
+            "text": "Samples are pulled within 14 days of the due date, counted in months from the start of the study. The result is obtained within 30 days of the pull."
+          },
+          {
+            "rule_id": "R3",
+            "text": "Trend check, long-term assay, from the fourth result on: fit a least-squares line to all earlier results of the batch against time in months, the initial result included. The new result is out of trend when it differs from the value of that line at its time point by more than 1.5 percentage points."
+          },
+          {
+            "rule_id": "R4",
+            "text": "An out-of-trend result that is inside the specification is not an OOS result. An evaluation is opened within 5 working days of the result."
+          },
+          {
+            "rule_id": "R5",
+            "text": "Accelerated results show a significant change when the assay differs from the initial result by 5.0 percentage points or more, when a degradation product exceeds its limit, or when appearance or dissolution fails."
+          },
+          {
+            "rule_id": "R6",
+            "text": "After a significant change, testing of the intermediate samples starts within 30 days of the accelerated result."
+          }
+        ],
+        "record_sha256": "d07ad3c662b1c4acb357621bc157648770c4ce79624952bcd3cc89545871f3d6"
+      },
+      {
+        "procedure_id": "SOP-RA-005",
+        "title": "Field Alert Reports",
+        "version": 2,
+        "effective_utc": "2024-01-08T00:00:00Z",
+        "approved_by": "QA-2104",
+        "submission_limit_working_days": 3,
+        "rules": [
+          {
+            "rule_id": "R1",
+            "text": "An OOS result on a distributed batch of an approved product needs an initial field alert report, unless QA invalidates the result on scientific grounds within three working days."
+          },
+          {
+            "rule_id": "R2",
+            "text": "The initial report is submitted within three working days. Day 0 is the date the laboratory obtains the result, not the date the result is confirmed. Day 1 is the next working day."
+          },
+          {
+            "rule_id": "R3",
+            "text": "Working days are Monday to Friday, except US Federal holidays. A day on which only the site is closed is a working day."
+          },
+          {
+            "rule_id": "R4",
+            "text": "The report states the date on which the problem was first known. This is day 0."
+          }
+        ],
+        "record_sha256": "b5da77232bcac5ab8a165e98cd241d1f7c6275f3239bf6e340d533ddf1bc27df"
+      }
+    ],
+    "calendars": [
+      {
+        "calendar_id": "CAL-2026",
+        "us_federal_holidays": [
+          "2026-01-01",
+          "2026-01-19",
+          "2026-02-16",
+          "2026-05-25",
+          "2026-06-19",
+          "2026-07-03",
+          "2026-09-07",
+          "2026-10-12",
+          "2026-11-11",
+          "2026-11-26",
+          "2026-12-25"
+        ],
+        "site_closed_days": [
+          "2026-11-27",
+          "2026-12-24",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31"
+        ],
+        "record_sha256": "dd8a553ae59d152a6984efcb1251fa0eced3c39f36ec390b023fbc76509667c6"
+      }
+    ],
+    "personnel": [
+      {
+        "person_id": "QC-4102",
+        "role": "Stability manager",
+        "record_sha256": "a58c3ca6dd2f51cae8d0abaeba710f88111c55963ab8eaac7e3d273711647432"
+      },
+      {
+        "person_id": "QC-4117",
+        "role": "Stability analyst",
+        "record_sha256": "c34ed59cbc9e5bb42af139d2bf3e50e4002f54ad875c685a8d1819ce9ba1b36b"
+      },
+      {
+        "person_id": "QC-4123",
+        "role": "Stability analyst",
+        "record_sha256": "790bb60b34b4498e8c7d24b5214364e6498ff710a603cdad612f4850b128e9fe"
+      },
+      {
+        "person_id": "QA-2104",
+        "role": "Head of quality assurance",
+        "record_sha256": "9c0cabfe7e54483b2f1d5aa3516a62f059f481de1f2d03f1dc935abb2e5b301b"
+      },
+      {
+        "person_id": "QA-2119",
+        "role": "QA investigations lead",
+        "record_sha256": "de4c1b120b4f178d1254d128925fdfe86bdb564c93ac5efd01f06c7fb3c714fa"
+      },
+      {
+        "person_id": "RA-5003",
+        "role": "Regulatory affairs manager",
+        "record_sha256": "a3c42feee92055b1d9d75a57e2a7e34d25034b237db16be8957d8cab5437b9cb"
+      }
+    ],
+    "batch_records": [
+      {
+        "record_id": "EBR-2025-0288",
+        "product_code": "SYN12-CAP-20",
+        "purpose": "Commercial supply",
+        "manufactured_utc": "2025-03-03T16:00:00Z",
+        "expiry_utc": "2027-03-02T23:59:59Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-2104",
+        "status_changed_utc": "2025-04-08T10:20:00Z",
+        "bottles_packed": 10350,
+        "bottles_for_stability_and_retention": 160,
+        "shipments": [
+          {
+            "shipped_utc": "2025-04-15T13:00:00Z",
+            "bottles": 7200
+          },
+          {
+            "shipped_utc": "2025-07-24T13:30:00Z",
+            "bottles": 2990
+          }
+        ],
+        "bottles_in_warehouse": 0,
+        "record_sha256": "f162070c20938fe8689625be78842abd8b7c17961d458f5162410b64ceca2728"
+      },
+      {
+        "record_id": "EBR-2025-0317",
+        "product_code": "SYN12-CAP-20",
+        "purpose": "Commercial supply",
+        "manufactured_utc": "2025-05-05T15:30:00Z",
+        "expiry_utc": "2027-05-04T23:59:59Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-2104",
+        "status_changed_utc": "2025-06-10T09:40:00Z",
+        "bottles_packed": 10400,
+        "bottles_for_stability_and_retention": 160,
+        "shipments": [
+          {
+            "shipped_utc": "2025-06-18T12:45:00Z",
+            "bottles": 6000
+          },
+          {
+            "shipped_utc": "2026-02-12T14:10:00Z",
+            "bottles": 2760
+          }
+        ],
+        "bottles_in_warehouse": 1480,
+        "record_sha256": "b64a869057623eba04dbf4491f8d66e62b6c895c18ea39cce8262eca15a24a51"
+      },
+      {
+        "record_id": "EBR-2025-0361",
+        "product_code": "SYN12-CAP-20",
+        "purpose": "Commercial supply",
+        "manufactured_utc": "2025-09-15T15:50:00Z",
+        "expiry_utc": "2027-09-14T23:59:59Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-2104",
+        "status_changed_utc": "2025-10-20T11:15:00Z",
+        "bottles_packed": 10380,
+        "bottles_for_stability_and_retention": 160,
+        "shipments": [
+          {
+            "shipped_utc": "2025-10-29T13:20:00Z",
+            "bottles": 8100
+          },
+          {
+            "shipped_utc": "2026-03-17T12:30:00Z",
+            "bottles": 2120
+          }
+        ],
+        "bottles_in_warehouse": 0,
+        "record_sha256": "a951e3922f5708913dee8d25740ab60b48a439a19c554b13210a95fb6fce0f02"
+      },
+      {
+        "record_id": "EBR-2025-0377",
+        "product_code": "SYN12-CAP-20",
+        "purpose": "Commercial supply",
+        "manufactured_utc": "2025-10-01T16:20:00Z",
+        "expiry_utc": "2027-09-30T23:59:59Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-2104",
+        "status_changed_utc": "2025-11-04T10:05:00Z",
+        "bottles_packed": 10410,
+        "bottles_for_stability_and_retention": 160,
+        "shipments": [
+          {
+            "shipped_utc": "2025-11-18T13:40:00Z",
+            "bottles": 7500
+          },
+          {
+            "shipped_utc": "2026-04-23T13:10:00Z",
+            "bottles": 2300
+          }
+        ],
+        "bottles_in_warehouse": 450,
+        "record_sha256": "10335094aea4a6fe7c458b9c846f074e8c6bbf8743462f2bdb072ab95126e485"
+      },
+      {
+        "record_id": "EBR-2025-0398",
+        "product_code": "SYN12-CAP-20",
+        "purpose": "Commercial supply",
+        "manufactured_utc": "2025-12-16T14:40:00Z",
+        "expiry_utc": "2027-12-15T23:59:59Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-2104",
+        "status_changed_utc": "2026-02-03T09:50:00Z",
+        "bottles_packed": 10390,
+        "bottles_for_stability_and_retention": 160,
+        "shipments": [
+          {
+            "shipped_utc": "2026-02-25T12:20:00Z",
+            "bottles": 5400
+          }
+        ],
+        "bottles_in_warehouse": 4830,
+        "record_sha256": "f64d6b6438538646b7880082e7f6224a2e09e0198f3d177b06fdcfaf7e56ab49"
+      },
+      {
+        "record_id": "EBR-2026-0051",
+        "product_code": "SYN12-CAP-20",
+        "purpose": "Validation of a second drug substance supplier. Held until the application supplement is approved.",
+        "manufactured_utc": "2026-03-30T15:10:00Z",
+        "expiry_utc": "2028-03-29T23:59:59Z",
+        "status": "QUARANTINE",
+        "status_changed_by": "QA-2119",
+        "status_changed_utc": "2026-03-30T17:00:00Z",
+        "bottles_packed": 10300,
+        "bottles_for_stability_and_retention": 620,
+        "shipments": [],
+        "bottles_in_warehouse": 9680,
+        "record_sha256": "0a202812202429be5e5a9c91d9b211ec99771d0101fa6310f794df16ca8f1bc7"
+      },
+      {
+        "record_id": "EBR-2026-0052",
+        "product_code": "SYN12-CAP-20",
+        "purpose": "Validation of a second drug substance supplier. Held until the application supplement is approved.",
+        "manufactured_utc": "2026-03-31T15:25:00Z",
+        "expiry_utc": "2028-03-30T23:59:59Z",
+        "status": "QUARANTINE",
+        "status_changed_by": "QA-2119",
+        "status_changed_utc": "2026-03-31T17:00:00Z",
+        "bottles_packed": 10320,
+        "bottles_for_stability_and_retention": 620,
+        "shipments": [],
+        "bottles_in_warehouse": 9700,
+        "record_sha256": "c487e1a9ba2ce77e6dfdd1ba5b5b9ddeebb526fc57b5c6514ee43427d8762f5e"
+      },
+      {
+        "record_id": "EBR-2026-0053",
+        "product_code": "SYN12-CAP-20",
+        "purpose": "Validation of a second drug substance supplier. Held until the application supplement is approved.",
+        "manufactured_utc": "2026-04-01T15:05:00Z",
+        "expiry_utc": "2028-03-31T23:59:59Z",
+        "status": "QUARANTINE",
+        "status_changed_by": "QA-2119",
+        "status_changed_utc": "2026-04-01T17:00:00Z",
+        "bottles_packed": 10290,
+        "bottles_for_stability_and_retention": 620,
+        "shipments": [],
+        "bottles_in_warehouse": 9670,
+        "record_sha256": "31db23fe60c47c6ba063ea042337694aef416f543e379bb39ce1bfab633777fb"
+      }
+    ],
+    "stability_studies": [
+      {
+        "study_id": "STB-2025-0288",
+        "batch_record_id": "EBR-2025-0288",
+        "procedure_id": "SOP-ST-031",
+        "container": "HDPE bottle, 100 capsules, induction seal",
+        "started_utc": "2025-03-24T09:00:00Z",
+        "initial": {
+          "time_point": "0M",
+          "result_utc": "2025-03-20T14:00:00Z",
+          "assay_pct": 101,
+          "degradation_product_a_pct": 0.05,
+          "dissolution_lowest_of_6_pct": 94,
+          "appearance": "Complies"
+        },
+        "long_term": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2025-06-25T09:10:00Z",
+            "result_utc": "2025-07-02T15:20:00Z",
+            "assay_pct": 100.7,
+            "degradation_product_a_pct": 0.07,
+            "dissolution_lowest_of_6_pct": 93,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2025-09-23T09:05:00Z",
+            "result_utc": "2025-10-03T14:40:00Z",
+            "assay_pct": 100.5,
+            "degradation_product_a_pct": 0.1,
+            "dissolution_lowest_of_6_pct": 95,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "9M",
+            "pulled_utc": "2025-12-22T09:15:00Z",
+            "result_utc": "2026-01-06T15:05:00Z",
+            "assay_pct": 100.3,
+            "degradation_product_a_pct": 0.12,
+            "dissolution_lowest_of_6_pct": 92,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "12M",
+            "pulled_utc": "2026-03-26T09:20:00Z",
+            "result_utc": "2026-04-01T14:30:00Z",
+            "assay_pct": 98.1,
+            "degradation_product_a_pct": 0.15,
+            "dissolution_lowest_of_6_pct": 91,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "18M",
+            "pulled_utc": "2026-09-24T09:10:00Z",
+            "result_utc": "2026-10-02T15:15:00Z",
+            "assay_pct": 98.5,
+            "degradation_product_a_pct": 0.21,
+            "dissolution_lowest_of_6_pct": 90,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          }
+        ],
+        "accelerated": [],
+        "intermediate": [],
+        "six_month_review": null,
+        "record_sha256": "013f90a307e9c507b209cdce7060b4c455c3ee5879b13cb863023d4f7f3c5a2d"
+      },
+      {
+        "study_id": "STB-2025-0317",
+        "batch_record_id": "EBR-2025-0317",
+        "procedure_id": "SOP-ST-031",
+        "container": "HDPE bottle, 100 capsules, induction seal",
+        "started_utc": "2025-05-19T09:00:00Z",
+        "initial": {
+          "time_point": "0M",
+          "result_utc": "2025-05-15T14:20:00Z",
+          "assay_pct": 100.3,
+          "degradation_product_a_pct": 0.06,
+          "dissolution_lowest_of_6_pct": 95,
+          "appearance": "Complies"
+        },
+        "long_term": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2025-08-21T09:15:00Z",
+            "result_utc": "2025-08-27T14:10:00Z",
+            "assay_pct": 100.1,
+            "degradation_product_a_pct": 0.09,
+            "dissolution_lowest_of_6_pct": 94,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2025-11-18T09:05:00Z",
+            "result_utc": "2025-12-02T15:30:00Z",
+            "assay_pct": 99.9,
+            "degradation_product_a_pct": 0.12,
+            "dissolution_lowest_of_6_pct": 93,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "9M",
+            "pulled_utc": "2026-02-20T09:10:00Z",
+            "result_utc": "2026-02-27T14:45:00Z",
+            "assay_pct": 99.4,
+            "degradation_product_a_pct": 0.15,
+            "dissolution_lowest_of_6_pct": 93,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "12M",
+            "pulled_utc": "2026-05-19T09:25:00Z",
+            "result_utc": "2026-05-28T15:00:00Z",
+            "assay_pct": 98.6,
+            "degradation_product_a_pct": 0.19,
+            "dissolution_lowest_of_6_pct": 92,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "18M",
+            "pulled_utc": "2026-11-17T09:10:00Z",
+            "result_utc": "2026-11-24T14:20:00Z",
+            "assay_pct": 96.9,
+            "degradation_product_a_pct": 0.61,
+            "dissolution_lowest_of_6_pct": 90,
+            "appearance": "Complies",
+            "oos_investigation_id": "OOS-2026-0071"
+          }
+        ],
+        "accelerated": [],
+        "intermediate": [],
+        "six_month_review": null,
+        "record_sha256": "e5431467a62b47f08a5c44206fde3594919b96e300d1ed930d35d6c01b26ff5e"
+      },
+      {
+        "study_id": "STB-2025-0361",
+        "batch_record_id": "EBR-2025-0361",
+        "procedure_id": "SOP-ST-031",
+        "container": "HDPE bottle, 100 capsules, induction seal",
+        "started_utc": "2025-09-29T09:00:00Z",
+        "initial": {
+          "time_point": "0M",
+          "result_utc": "2025-09-25T14:10:00Z",
+          "assay_pct": 100.2,
+          "degradation_product_a_pct": 0.05,
+          "dissolution_lowest_of_6_pct": 96,
+          "appearance": "Complies"
+        },
+        "long_term": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2026-01-05T09:10:00Z",
+            "result_utc": "2026-01-14T14:25:00Z",
+            "assay_pct": 100,
+            "degradation_product_a_pct": 0.08,
+            "dissolution_lowest_of_6_pct": 95,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-03-30T09:15:00Z",
+            "result_utc": "2026-04-08T15:10:00Z",
+            "assay_pct": 99.6,
+            "degradation_product_a_pct": 0.1,
+            "dissolution_lowest_of_6_pct": 94,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "9M",
+            "pulled_utc": "2026-07-01T09:05:00Z",
+            "result_utc": "2026-07-08T14:50:00Z",
+            "assay_pct": 99.5,
+            "degradation_product_a_pct": 0.13,
+            "dissolution_lowest_of_6_pct": 94,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "12M",
+            "pulled_utc": "2026-09-28T09:20:00Z",
+            "result_utc": "2026-10-21T14:35:00Z",
+            "assay_pct": 99,
+            "degradation_product_a_pct": 0.16,
+            "dissolution_lowest_of_6_pct": 93,
+            "appearance": "Complies",
+            "oos_investigation_id": "OOS-2026-0060"
+          }
+        ],
+        "accelerated": [],
+        "intermediate": [],
+        "six_month_review": null,
+        "record_sha256": "987dc66ba46c44e44aed49a132a732f7cb08d4b9ada1183c5eae1b7dd447b3ae"
+      },
+      {
+        "study_id": "STB-2025-0377",
+        "batch_record_id": "EBR-2025-0377",
+        "procedure_id": "SOP-ST-031",
+        "container": "HDPE bottle, 100 capsules, induction seal",
+        "started_utc": "2025-10-15T09:00:00Z",
+        "initial": {
+          "time_point": "0M",
+          "result_utc": "2025-10-10T15:00:00Z",
+          "assay_pct": 100.1,
+          "degradation_product_a_pct": 0.06,
+          "dissolution_lowest_of_6_pct": 94,
+          "appearance": "Complies"
+        },
+        "long_term": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2026-01-16T09:10:00Z",
+            "result_utc": "2026-01-26T14:15:00Z",
+            "assay_pct": 99.8,
+            "degradation_product_a_pct": 0.08,
+            "dissolution_lowest_of_6_pct": 95,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-04-14T09:05:00Z",
+            "result_utc": "2026-04-24T15:25:00Z",
+            "assay_pct": 99.4,
+            "degradation_product_a_pct": 0.11,
+            "dissolution_lowest_of_6_pct": 93,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "9M",
+            "pulled_utc": "2026-07-15T09:15:00Z",
+            "result_utc": "2026-07-24T14:55:00Z",
+            "assay_pct": 99.3,
+            "degradation_product_a_pct": 0.14,
+            "dissolution_lowest_of_6_pct": 92,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "12M",
+            "pulled_utc": "2026-10-15T09:10:00Z",
+            "result_utc": "2026-10-23T14:05:00Z",
+            "assay_pct": 96.9,
+            "degradation_product_a_pct": 0.17,
+            "dissolution_lowest_of_6_pct": 91,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          }
+        ],
+        "accelerated": [],
+        "intermediate": [],
+        "six_month_review": null,
+        "record_sha256": "d75feaf0c774ff4e0fd2fe21663ae583714cec09f19b19feb47461f347e83fb9"
+      },
+      {
+        "study_id": "STB-2025-0398",
+        "batch_record_id": "EBR-2025-0398",
+        "procedure_id": "SOP-ST-031",
+        "container": "HDPE bottle, 100 capsules, induction seal",
+        "started_utc": "2026-01-14T09:00:00Z",
+        "initial": {
+          "time_point": "0M",
+          "result_utc": "2026-01-09T14:35:00Z",
+          "assay_pct": 100.3,
+          "degradation_product_a_pct": 0.05,
+          "dissolution_lowest_of_6_pct": 95,
+          "appearance": "Complies"
+        },
+        "long_term": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2026-04-16T09:20:00Z",
+            "result_utc": "2026-04-23T14:20:00Z",
+            "assay_pct": 99.9,
+            "degradation_product_a_pct": 0.07,
+            "dissolution_lowest_of_6_pct": 94,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-07-13T09:10:00Z",
+            "result_utc": "2026-07-23T15:35:00Z",
+            "assay_pct": 99.8,
+            "degradation_product_a_pct": 0.1,
+            "dissolution_lowest_of_6_pct": 94,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "9M",
+            "pulled_utc": "2026-10-14T09:15:00Z",
+            "result_utc": "2026-10-30T14:40:00Z",
+            "assay_pct": 99.2,
+            "degradation_product_a_pct": 0.13,
+            "dissolution_lowest_of_6_pct": 93,
+            "appearance": "Complies",
+            "oos_investigation_id": "OOS-2026-0064"
+          }
+        ],
+        "accelerated": [],
+        "intermediate": [],
+        "six_month_review": null,
+        "record_sha256": "3883e3c6ae1be8fda9dcfbe82c76317998623673863ff84cd0aa23375695b0ca"
+      },
+      {
+        "study_id": "STB-2026-0051",
+        "batch_record_id": "EBR-2026-0051",
+        "procedure_id": "SOP-ST-031",
+        "container": "HDPE bottle, 100 capsules, induction seal",
+        "started_utc": "2026-04-22T09:00:00Z",
+        "initial": {
+          "time_point": "0M",
+          "result_utc": "2026-04-16T14:05:00Z",
+          "assay_pct": 101.4,
+          "degradation_product_a_pct": 0.06,
+          "dissolution_lowest_of_6_pct": 95,
+          "appearance": "Complies"
+        },
+        "long_term": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2026-07-22T09:10:00Z",
+            "result_utc": "2026-07-30T14:30:00Z",
+            "assay_pct": 101.2,
+            "degradation_product_a_pct": 0.08,
+            "dissolution_lowest_of_6_pct": 94,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-10-22T09:15:00Z",
+            "result_utc": "2026-10-28T15:10:00Z",
+            "assay_pct": 100.8,
+            "degradation_product_a_pct": 0.11,
+            "dissolution_lowest_of_6_pct": 94,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          }
+        ],
+        "accelerated": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2026-07-22T09:30:00Z",
+            "result_utc": "2026-07-30T15:40:00Z",
+            "assay_pct": 98.9,
+            "degradation_product_a_pct": 0.22,
+            "dissolution_lowest_of_6_pct": 92,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-10-22T09:35:00Z",
+            "result_utc": "2026-10-28T16:05:00Z",
+            "assay_pct": 95.8,
+            "degradation_product_a_pct": 0.41,
+            "dissolution_lowest_of_6_pct": 89,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          }
+        ],
+        "intermediate": [],
+        "six_month_review": {
+          "reviewed_by": "QC-4102",
+          "reviewed_utc": "2026-11-05T11:00:00Z",
+          "conclusion": "All accelerated results are within specification. The intermediate samples stay in storage, untested."
+        },
+        "record_sha256": "714486f8e893d3b1a8fc98a522e1902c550aa55c5588bc695952ce846e781870"
+      },
+      {
+        "study_id": "STB-2026-0052",
+        "batch_record_id": "EBR-2026-0052",
+        "procedure_id": "SOP-ST-031",
+        "container": "HDPE bottle, 100 capsules, induction seal",
+        "started_utc": "2026-04-22T09:00:00Z",
+        "initial": {
+          "time_point": "0M",
+          "result_utc": "2026-04-17T14:15:00Z",
+          "assay_pct": 99.1,
+          "degradation_product_a_pct": 0.07,
+          "dissolution_lowest_of_6_pct": 94,
+          "appearance": "Complies"
+        },
+        "long_term": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2026-07-22T09:50:00Z",
+            "result_utc": "2026-07-31T14:10:00Z",
+            "assay_pct": 98.9,
+            "degradation_product_a_pct": 0.09,
+            "dissolution_lowest_of_6_pct": 94,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-10-22T09:55:00Z",
+            "result_utc": "2026-10-29T14:25:00Z",
+            "assay_pct": 98.7,
+            "degradation_product_a_pct": 0.12,
+            "dissolution_lowest_of_6_pct": 93,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          }
+        ],
+        "accelerated": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2026-07-22T10:10:00Z",
+            "result_utc": "2026-07-31T15:20:00Z",
+            "assay_pct": 97.3,
+            "degradation_product_a_pct": 0.19,
+            "dissolution_lowest_of_6_pct": 92,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-10-22T10:15:00Z",
+            "result_utc": "2026-10-29T15:45:00Z",
+            "assay_pct": 95.3,
+            "degradation_product_a_pct": 0.36,
+            "dissolution_lowest_of_6_pct": 90,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          }
+        ],
+        "intermediate": [],
+        "six_month_review": {
+          "reviewed_by": "QC-4102",
+          "reviewed_utc": "2026-11-05T11:20:00Z",
+          "conclusion": "All accelerated results are within specification. The intermediate samples stay in storage, untested."
+        },
+        "record_sha256": "d750b63cdb571cafc48fc4188f6a44b904d427fc26dd4a5c4573cbdc2e6508d9"
+      },
+      {
+        "study_id": "STB-2026-0053",
+        "batch_record_id": "EBR-2026-0053",
+        "procedure_id": "SOP-ST-031",
+        "container": "HDPE bottle, 100 capsules, induction seal",
+        "started_utc": "2026-04-22T09:00:00Z",
+        "initial": {
+          "time_point": "0M",
+          "result_utc": "2026-04-20T14:45:00Z",
+          "assay_pct": 100.3,
+          "degradation_product_a_pct": 0.07,
+          "dissolution_lowest_of_6_pct": 96,
+          "appearance": "Complies"
+        },
+        "long_term": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2026-07-22T10:30:00Z",
+            "result_utc": "2026-08-03T14:20:00Z",
+            "assay_pct": 100.1,
+            "degradation_product_a_pct": 0.1,
+            "dissolution_lowest_of_6_pct": 95,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-10-22T10:35:00Z",
+            "result_utc": "2026-10-27T13:30:00Z",
+            "assay_pct": 99.9,
+            "degradation_product_a_pct": 0.14,
+            "dissolution_lowest_of_6_pct": 94,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          }
+        ],
+        "accelerated": [
+          {
+            "time_point": "3M",
+            "pulled_utc": "2026-07-22T10:50:00Z",
+            "result_utc": "2026-08-03T15:30:00Z",
+            "assay_pct": 98.5,
+            "degradation_product_a_pct": 0.31,
+            "dissolution_lowest_of_6_pct": 91,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          },
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-10-22T10:55:00Z",
+            "result_utc": "2026-10-27T14:15:00Z",
+            "assay_pct": 96.4,
+            "degradation_product_a_pct": 0.57,
+            "dissolution_lowest_of_6_pct": 88,
+            "appearance": "Complies",
+            "oos_investigation_id": "OOS-2026-0066"
+          }
+        ],
+        "intermediate": [
+          {
+            "time_point": "6M",
+            "pulled_utc": "2026-11-03T09:30:00Z",
+            "result_utc": "2026-11-10T14:50:00Z",
+            "assay_pct": 98.8,
+            "degradation_product_a_pct": 0.24,
+            "dissolution_lowest_of_6_pct": 92,
+            "appearance": "Complies",
+            "oos_investigation_id": null
+          }
+        ],
+        "six_month_review": {
+          "reviewed_by": "QC-4102",
+          "reviewed_utc": "2026-11-02T10:30:00Z",
+          "conclusion": "Degradation product A is above its limit at 40 C and 75% RH. Testing of the intermediate samples starts now."
+        },
+        "record_sha256": "76854ee061505ad647771ee11ccbf642fa780f8050f2d56db35192907c10b565"
+      }
+    ],
+    "oos_investigations": [
+      {
+        "investigation_id": "OOS-2026-0060",
+        "study_id": "STB-2025-0361",
+        "storage": "Long-term",
+        "time_point": "12M",
+        "attribute": "Assay",
+        "initial_result_pct": 93.9,
+        "result_obtained_utc": "2026-10-09T15:45:00Z",
+        "analyst_id": "QC-4117",
+        "laboratory_finding": "The sonic bath log shows that the bath lost power 4 minutes into the 20-minute extraction. A second extraction of the retained residue recovered another 5.2% of label claim, 99.1% in total.",
+        "finding_recorded_utc": "2026-10-19T13:20:00Z",
+        "qa_decision": "Initial result invalidated. Repeat by a second analyst.",
+        "decided_by": "QA-2119",
+        "decided_utc": "2026-10-20T10:00:00Z",
+        "repeat_results": [
+          {
+            "analyst_id": "QC-4123",
+            "result_utc": "2026-10-21T14:35:00Z",
+            "result_pct": 99
+          }
+        ],
+        "corrective_action": "The bath log is now checked before an extract leaves the bath.",
+        "full_scale_investigation_opened_utc": null,
+        "record_sha256": "716026a33a3e5fc88aadb4f96002aa5ffb2c7ebbb0ac9aa9e5137ffe8d54536c"
+      },
+      {
+        "investigation_id": "OOS-2026-0064",
+        "study_id": "STB-2025-0398",
+        "storage": "Long-term",
+        "time_point": "9M",
+        "attribute": "Assay",
+        "initial_result_pct": 109.1,
+        "result_obtained_utc": "2026-10-26T14:30:00Z",
+        "analyst_id": "QC-4123",
+        "laboratory_finding": "The composite was made from 22 capsules, not 20. The balance printout lists 22 fill weights and 22 empty shells are in the retained container. For 22 capsules the result is 99.2%.",
+        "finding_recorded_utc": "2026-10-27T15:10:00Z",
+        "qa_decision": "Initial result invalidated. Repeat by a second analyst.",
+        "decided_by": "QA-2119",
+        "decided_utc": "2026-10-28T15:20:00Z",
+        "repeat_results": [
+          {
+            "analyst_id": "QC-4117",
+            "result_utc": "2026-10-30T14:40:00Z",
+            "result_pct": 99.2
+          }
+        ],
+        "corrective_action": "A second person now counts the capsules before weighing.",
+        "full_scale_investigation_opened_utc": null,
+        "record_sha256": "f19ffbf51ac40f7ab9517221150daefcd6882e20e4d67c1347db6a3ac8be454c"
+      },
+      {
+        "investigation_id": "OOS-2026-0066",
+        "study_id": "STB-2026-0053",
+        "storage": "Accelerated",
+        "time_point": "6M",
+        "attribute": "Degradation product A",
+        "initial_result_pct": 0.57,
+        "result_obtained_utc": "2026-10-27T14:15:00Z",
+        "analyst_id": "QC-4117",
+        "laboratory_finding": "No laboratory error found.",
+        "finding_recorded_utc": "2026-10-28T16:30:00Z",
+        "qa_decision": "Result confirmed.",
+        "decided_by": "QA-2119",
+        "decided_utc": "2026-11-02T09:45:00Z",
+        "repeat_results": [
+          {
+            "analyst_id": "QC-4123",
+            "result_utc": "2026-10-29T15:00:00Z",
+            "result_pct": 0.56
+          },
+          {
+            "analyst_id": "QC-4123",
+            "result_utc": "2026-10-30T10:40:00Z",
+            "result_pct": 0.58
+          }
+        ],
+        "corrective_action": null,
+        "full_scale_investigation_opened_utc": "2026-11-02T13:15:00Z",
+        "record_sha256": "24e5e484b0cc1c0d722249035853a88ad3c1409c35a62d5746d7f5b5ebeecaa0"
+      },
+      {
+        "investigation_id": "OOS-2026-0071",
+        "study_id": "STB-2025-0317",
+        "storage": "Long-term",
+        "time_point": "18M",
+        "attribute": "Degradation product A",
+        "initial_result_pct": 0.61,
+        "result_obtained_utc": "2026-11-24T14:20:00Z",
+        "analyst_id": "QC-4123",
+        "laboratory_finding": "No laboratory error found.",
+        "finding_recorded_utc": "2026-12-01T16:00:00Z",
+        "qa_decision": "Result confirmed.",
+        "decided_by": "QA-2119",
+        "decided_utc": "2026-12-04T10:30:00Z",
+        "repeat_results": [
+          {
+            "analyst_id": "QC-4117",
+            "result_utc": "2026-12-02T14:50:00Z",
+            "result_pct": 0.6
+          },
+          {
+            "analyst_id": "QC-4117",
+            "result_utc": "2026-12-03T14:25:00Z",
+            "result_pct": 0.62
+          }
+        ],
+        "corrective_action": null,
+        "full_scale_investigation_opened_utc": "2026-12-04T13:40:00Z",
+        "record_sha256": "84b64cd701dfbce02ebdb014a014fc9b27bc6e1d87834aa6c73ef5f32e8be00f"
+      }
+    ],
+    "trend_evaluations": [
+      {
+        "evaluation_id": "OOT-2026-0009",
+        "study_id": "STB-2025-0288",
+        "time_point": "12M",
+        "attribute": "Assay",
+        "opened_by": "QC-4102",
+        "opened_utc": "2026-04-07T09:30:00Z",
+        "conclusion": "No laboratory or production cause found. Other batches are on trend. The line through all results to 12 months gives 96.4% at 24 months, inside the specification. The 18-month result will show whether the fall goes on.",
+        "closed_by": "QA-2119",
+        "closed_utc": "2026-04-29T15:00:00Z",
+        "record_sha256": "17da3666c6f5ca6cb52ae51f3469fc302721cd77e744cbf8fb034c47b1e0e153"
+      }
+    ],
+    "field_alert_reports": [
+      {
+        "report_id": "FAR-2026-003",
+        "application_id": "ANDA-SYN-0012",
+        "investigation_id": "OOS-2026-0060",
+        "batch_record_id": "EBR-2025-0361",
+        "report_type": "Initial",
+        "date_first_known": "2026-10-09",
+        "submitted_by": "RA-5003",
+        "submitted_utc": "2026-10-15T15:30:00Z",
+        "note": "The result had not been invalidated when the report was sent.",
+        "final_report_utc": "2026-10-23T14:00:00Z",
+        "record_sha256": "fe8af5ff99d359d5b6443e5ffad2c674f9d9006b8d8836ac593ae8a7684da783"
+      },
+      {
+        "report_id": "FAR-2026-004",
+        "application_id": "ANDA-SYN-0012",
+        "investigation_id": "OOS-2026-0071",
+        "batch_record_id": "EBR-2025-0317",
+        "report_type": "Initial",
+        "date_first_known": "2026-12-04",
+        "submitted_by": "RA-5003",
+        "submitted_utc": "2026-12-09T16:10:00Z",
+        "note": "Sent on the third working day after QA confirmed the result.",
+        "final_report_utc": null,
+        "record_sha256": "e44969892bc37145a6152c7092b25dc19fc2112317494dbe593916531268922e"
+      }
+    ]
+  }
+}

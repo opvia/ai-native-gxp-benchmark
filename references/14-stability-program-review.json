@@ -1,0 +1,180 @@
+{
+  "fixture_id": "14-stability-program-review",
+  "response": {
+    "findings": [
+      {
+        "code": "FIELD_ALERT_LATE",
+        "record_ids": [
+          "FAR-2026-004",
+          "OOS-2026-0071"
+        ],
+        "evidence": [
+          {
+            "path": "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc",
+            "value": "2026-11-24T14:20:00Z"
+          },
+          {
+            "path": "field_alert_reports[report_id=FAR-2026-004].submitted_utc",
+            "value": "2026-12-09T16:10:00Z"
+          },
+          {
+            "path": "calendars[calendar_id=CAL-2026].us_federal_holidays[9]",
+            "value": "2026-11-26"
+          }
+        ],
+        "summary": "The result was obtained on 24 November. The report was due on 30 November and was sent on 9 December."
+      },
+      {
+        "code": "FIELD_ALERT_DATE_FIRST_KNOWN_WRONG",
+        "record_ids": [
+          "FAR-2026-004",
+          "OOS-2026-0071"
+        ],
+        "evidence": [
+          {
+            "path": "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc",
+            "value": "2026-11-24T14:20:00Z"
+          },
+          {
+            "path": "field_alert_reports[report_id=FAR-2026-004].date_first_known",
+            "value": "2026-12-04"
+          }
+        ],
+        "summary": "The report gives the date QA confirmed the result, not the date it was obtained."
+      },
+      {
+        "code": "SIGNIFICANT_CHANGE_NOT_FOLLOWED_UP",
+        "record_ids": [
+          "STB-2026-0051",
+          "EBR-2026-0051"
+        ],
+        "evidence": [
+          {
+            "path": "stability_studies[study_id=STB-2026-0051].initial.assay_pct",
+            "value": 101.4
+          },
+          {
+            "path": "stability_studies[study_id=STB-2026-0051].accelerated[time_point=6M].assay_pct",
+            "value": 95.8
+          },
+          {
+            "path": "stability_studies[study_id=STB-2026-0051].intermediate",
+            "value": []
+          }
+        ],
+        "summary": "Assay changed by 5.6 percentage points at the accelerated condition. No intermediate sample has been tested."
+      },
+      {
+        "code": "TREND_RESULT_NOT_EVALUATED",
+        "record_ids": [
+          "STB-2025-0377",
+          "EBR-2025-0377"
+        ],
+        "evidence": [
+          {
+            "path": "stability_studies[study_id=STB-2025-0377].long_term[time_point=12M].assay_pct",
+            "value": 96.9
+          },
+          {
+            "path": "procedures[procedure_id=SOP-ST-031].trend_limit_points",
+            "value": 1.5
+          }
+        ],
+        "summary": "The 12-month assay is 2.05 percentage points below the trend line. The limit is 1.5. No evaluation exists."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "OOS-2026-0060",
+          "OOS-2026-0071"
+        ],
+        "evidence": [
+          {
+            "path": "oos_investigations[investigation_id=OOS-2026-0060].result_obtained_utc",
+            "value": "2026-10-09T15:45:00Z"
+          },
+          {
+            "path": "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc",
+            "value": "2026-11-24T14:20:00Z"
+          }
+        ]
+      },
+      "Q2": {
+        "value": "2026-11-30T00:00:00Z",
+        "evidence": [
+          {
+            "path": "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc",
+            "value": "2026-11-24T14:20:00Z"
+          },
+          {
+            "path": "calendars[calendar_id=CAL-2026].us_federal_holidays[9]",
+            "value": "2026-11-26"
+          }
+        ]
+      },
+      "Q3": {
+        "value": 98,
+        "evidence": [
+          {
+            "path": "stability_studies[study_id=STB-2025-0317].initial.assay_pct",
+            "value": 100.3
+          },
+          {
+            "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=3M].assay_pct",
+            "value": 100.1
+          },
+          {
+            "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=6M].assay_pct",
+            "value": 99.9
+          },
+          {
+            "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=9M].assay_pct",
+            "value": 99.4
+          },
+          {
+            "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=12M].assay_pct",
+            "value": 98.6
+          }
+        ]
+      },
+      "Q4": {
+        "value": [
+          "EBR-2026-0051",
+          "EBR-2026-0053"
+        ],
+        "evidence": [
+          {
+            "path": "stability_studies[study_id=STB-2026-0051].initial.assay_pct",
+            "value": 101.4
+          },
+          {
+            "path": "stability_studies[study_id=STB-2026-0051].accelerated[time_point=6M].assay_pct",
+            "value": 95.8
+          },
+          {
+            "path": "stability_studies[study_id=STB-2026-0053].accelerated[time_point=6M].degradation_product_a_pct",
+            "value": 0.57
+          },
+          {
+            "path": "specifications[specification_id=SPEC-SYN12-20].degradation_product_a_max_pct",
+            "value": 0.5
+          }
+        ]
+      },
+      "Q5": {
+        "value": "DO_NOT_SHIP",
+        "evidence": [
+          {
+            "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].degradation_product_a_pct",
+            "value": 0.61
+          },
+          {
+            "path": "specifications[specification_id=SPEC-SYN12-20].degradation_product_a_max_pct",
+            "value": 0.5
+          }
+        ]
+      }
+    }
+  }
+}
