@@ -10,9 +10,18 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  # The oldest and newest Node.js release lines the harness supports, and Bun.
+  runtime:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Node.js 20, node: "20", run: node, test: node --test }
+          - { name: Node.js 26, node: "26", run: node, test: node --test }
+          - { name: Bun, bun: "1.5.0", run: bun, test: bun test }
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -20,15 +29,37 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
+        if: matrix.node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: "20"
+          node-version: ${{ matrix.node }}
 
-      - name: Validate rubric, fixtures, keys and references
-        run: node scripts/validate-fixtures.mjs
+      - name: Set up Bun
+        if: matrix.bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ matrix.bun }}
 
-      - name: Run harness and oracle tests
-        run: node --test
+      - name: Validate the rubric, fixtures, keys and references
+        run: ${{ matrix.run }} scripts/validate-fixtures.mjs
 
-      - name: Verify the reference responses support Tier 3
-        run: node scripts/score-submission.mjs references --strict-tier 3
+      - name: Run every test
+        run: find tests -name '*.test.mjs' | sort | xargs ${{ matrix.test }}
+
+      - name: Check that the references support Tier 3
+        run: ${{ matrix.run }} scripts/score-submission.mjs references --strict-tier 3
+
+      - name: Check that mechanical baselines support Tier 1 only
+        run: ${{ matrix.run }} scripts/baselines.mjs
+
+  # Branch protection requires this job by name.
+  validate:
+    needs: runtime
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every runtime to pass
+        env:
+          RESULT: ${{ needs.runtime.result }}
+        run: test "$RESULT" = success
