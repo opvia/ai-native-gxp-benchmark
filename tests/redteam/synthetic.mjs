@@ -127,9 +127,9 @@ const values = {
 };
 
 const cite = (...names) => names.map((name) => ({ path: paths[name], value: values[name] }));
-const citations = [
-  { source: "Red-team test data", supports: "Not a regulatory claim.", url: "https://example.com/red-team" },
-];
+/** The key cites this source only. The harness adds it to the registry. */
+export const syntheticSource = { url: "https://example.com/red-team", clauses: [{ citation: "Red-team test data" }] };
+const citations = [{ source: "Red-team test data", supports: "Not a regulatory claim.", url: syntheticSource.url }];
 
 const fixture = {
   fixture_id: SYNTHETIC_ID,

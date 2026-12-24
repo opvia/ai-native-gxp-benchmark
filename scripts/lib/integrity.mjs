@@ -28,9 +28,10 @@ export function checkBenchmark(benchmark) {
     return found.length === 0;
   };
 
-  const { rubric, schemas, scenarios } = benchmark;
-  collect(null, emDashes({ rubric, schemas }));
+  const { rubric, registry, schemas, scenarios } = benchmark;
+  collect(null, emDashes({ rubric, registry, schemas }));
   collect(null, checkRubric(rubric));
+  collect(null, checkCitations(rubric.tests.map((test) => ({ name: test.id, ...test })), registry));
 
   const wellFormed = [];
   for (const [id, scenario] of Object.entries(scenarios)) {
@@ -38,6 +39,7 @@ export function checkBenchmark(benchmark) {
     // The other checks read every field, so they need well-formed files.
     if (!collect(id, checkShape(id, scenario, schemas))) continue;
     wellFormed.push([id, scenario]);
+    collect(id, checkCitations(items(scenario.key), registry));
     const sound = [
       checkRecords(scenario),
       checkResponseSpec(scenario),
@@ -474,6 +476,19 @@ function* checkReference(id, scenario, { rubric, schemas }) {
   }
   for (const [gateId, { violations }] of Object.entries(report.hard_gates)) {
     for (const violation of violations) yield `reference violates ${gateId}: ${JSON.stringify(violation)}`;
+  }
+}
+
+/** A reader looks a citation up in regulatory-sources.json, so the name and the link must be the same there. */
+function* checkCitations(citing, { sources }) {
+  const links = new Map(sources.flatMap(({ url, clauses }) => clauses.map((clause) => [clause.citation, clause.url ?? url])));
+  for (const { name, citations } of citing) {
+    for (const { source, url } of citations) {
+      if (!links.has(source)) yield `${name}: cites ${quote(source)}, which regulatory-sources.json does not list`;
+      else if (url !== undefined && url !== links.get(source)) {
+        yield `${name}: links ${quote(source)} to ${url}, but regulatory-sources.json links it to ${links.get(source)}`;
+      }
+    }
   }
 }
 

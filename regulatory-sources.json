@@ -1,7 +1,7 @@
 {
   "title": "Regulatory sources of the AI-Native GxP Benchmark",
   "how_to_read": [
-    "This file lists the laws, standards and guidance that rubric.json and the files in keys/ cite or mention, and what each cited clause says.",
+    "This file lists the laws, standards and guidance that rubric.json and the files in keys/ and flips/ cite or mention, and what each cited clause says.",
     "Search for the text of a citation to find its clause.",
     "The paraphrases are ours and are not legal advice. The official text at the link prevails.",
     "Each status is as of the date in checked_on. Before you rely on one, look it up again at status_url, or at url when there is no status_url."
@@ -204,6 +204,20 @@
           "verified_from": "official_text"
         },
         {
+          "citation": "21 CFR 211.67(a)",
+          "paraphrase": "Equipment must be cleaned and maintained at appropriate intervals, to prevent malfunctions or contamination that would alter the quality of the drug product.",
+          "quote": "cleaned, maintained, and, as appropriate for the nature of the drug, sanitized and/or sterilized at appropriate intervals to prevent malfunctions or contamination",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.67",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.67(b)(2)",
+          "paraphrase": "The written procedures for cleaning and maintaining equipment must include the maintenance and cleaning schedules.",
+          "quote": "Maintenance and cleaning schedules, including, where appropriate, sanitizing schedules",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.67",
+          "verified_from": "official_text"
+        },
+        {
           "citation": "21 CFR 211.68(a)",
           "paraphrase": "Equipment must be routinely calibrated, inspected or checked under a written program, and records of this must be kept.",
           "quote": "routinely calibrated, inspected, or checked according to a written program designed to assure proper performance",
@@ -222,6 +236,13 @@
           "paraphrase": "Each lot of components must be withheld from use until the quality control unit releases it.",
           "quote": "withheld from use until the lot has been sampled, tested, or examined, as appropriate, and released for use by the quality control unit",
           "url": "https://www.ecfr.gov/current/title-21/section-211.84",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.94(d)",
+          "paraphrase": "Containers and closures need written standards and test methods and, where indicated, written methods of cleaning and sterilising them. These must be followed.",
+          "quote": "methods of cleaning, sterilizing, and processing to remove pyrogenic properties shall be written and followed for drug product containers and closures",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.94",
           "verified_from": "official_text"
         },
         {
@@ -303,6 +324,13 @@
           "verified_from": "official_text"
         },
         {
+          "citation": "21 CFR 211.165(e)",
+          "paraphrase": "The accuracy, sensitivity, specificity and reproducibility of test methods must be established and documented.",
+          "quote": "The accuracy, sensitivity, specificity, and reproducibility of test methods employed by the firm shall be established and documented.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165",
+          "verified_from": "official_text"
+        },
+        {
           "citation": "21 CFR 211.165(f)",
           "paraphrase": "Drug products that do not meet their specifications must be rejected. Reprocessing may be performed.",
           "quote": "Drug products failing to meet established standards or specifications and any other relevant quality control criteria shall be rejected.",
@@ -321,6 +349,13 @@
           "paraphrase": "The stability program must include reliable, meaningful and specific test methods.",
           "quote": "Reliable, meaningful, and specific test methods",
           "url": "https://www.ecfr.gov/current/title-21/section-211.166",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 211.180(a)",
+          "paraphrase": "Batch records must be kept for at least 1 year after the batch expires. For some OTC drugs without an expiration date, it is 3 years after distribution.",
+          "quote": "shall be retained for at least 1 year after the expiration date of the batch",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.180",
           "verified_from": "official_text"
         },
         {
@@ -444,12 +479,54 @@
       "issuing_body": "US Food and Drug Administration (FDA)",
       "status": "in_force",
       "legal_weight": "Binding US regulation.",
-      "applies_to": "Holders of approved new drug applications and, through 21 CFR 314.98, of abbreviated ones.",
+      "applies_to": "Holders of approved new drug applications. 21 CFR 314.97 and 314.98 extend sections 314.70 and 314.81 to abbreviated ones.",
       "version": "Text of the eCFR as of 22 December 2026.",
       "url": "https://www.ecfr.gov/current/title-21/part-314",
       "checked_on": "2026-12-23",
       "how_verified": "The text of the part was downloaded from the eCFR and each cited paragraph was read.",
       "clauses": [
+        {
+          "citation": "21 CFR 314.70(b)(2)(i)",
+          "paraphrase": "A change in the formulation, or in the specifications of the approved application, is a major change, unless paragraph (c) or (d) describes it.",
+          "quote": "changes in the qualitative or quantitative formulation of the drug product, including inactive ingredients, or in the specifications provided in the approved NDA",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 314.70(b)(2)(iii)",
+          "paraphrase": "A change that may affect sterility assurance, such as a change in how a component is sterilised, is a major change.",
+          "quote": "Changes that may affect drug substance or drug product sterility assurance, such as changes in drug substance, drug product, or component sterilization method(s)",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 314.70(b)(3)",
+          "paraphrase": "FDA must approve the supplement for a major change before product made with the change is distributed.",
+          "quote": "The applicant must obtain approval of a supplement from FDA prior to distribution of a drug product made using a change under paragraph (b)",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 314.70(c)(4)",
+          "paraphrase": "For a moderate change, distribution may begin no earlier than 30 days after FDA receives the supplement, except as paragraph (c)(6) provides.",
+          "quote": "distribution of the drug product made using the change may begin not less than 30 days after receipt of the supplement by FDA",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 314.70(c)(6)(i)",
+          "paraphrase": "For an addition to a specification, or a change in methods or controls, that gives increased assurance of quality, distribution may begin when FDA receives the supplement.",
+          "quote": "Addition to a specification or changes in the methods or controls to provide increased assurance",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "21 CFR 314.70(d)(2)(vi)",
+          "paraphrase": "Extending the expiration dating period goes in the annual report, if it rests on full shelf life data on production batches under a protocol approved in the application.",
+          "quote": "An extension of an expiration dating period based upon full shelf life data on production batches obtained from a protocol approved in the NDA",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.70",
+          "verified_from": "official_text"
+        },
         {
           "citation": "21 CFR 314.81(b)(1)",
           "paraphrase": "The applicant must send FDA a field alert report within 3 working days of receiving certain information about a distributed product.",
@@ -664,6 +741,12 @@
           "verified_from": "official_text"
         },
         {
+          "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III.A",
+          "paraphrase": "A system that does not meet the method's system suitability requirements should not be used. If reference standards show that a system is not working properly, the data from that period should be identified and not used.",
+          "quote": "Certain analytical methods have system suitability requirements, and systems not meeting these requirements should not be used.",
+          "verified_from": "official_text"
+        },
+        {
           "citation": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III.B",
           "paraphrase": "The supervisor should check the raw data, the calculations, the instruments and the reference standards behind an OOS result.",
           "quote": "Verify that the calculations used to convert raw data values into a final test result are scientifically sound, appropriate, and correct",
@@ -736,6 +819,66 @@
           "citation": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 4f",
           "paraphrase": "The date first known is the date the information was received, not the date the problem was confirmed.",
           "quote": "it is the date you received information of the kinds outlined in § 314.81(b)(1)",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-changes-approved-application",
+      "title": "Changes to an Approved NDA or ANDA",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "guidance",
+      "legal_weight": "Not binding, with one exception. The guidance says that it has binding effect where it adjusts the reporting categories of section 506A of the Federal Food, Drug, and Cosmetic Act and 21 CFR 314.70.",
+      "applies_to": "Holders of approved new drug applications and abbreviated ones, except for specified biotechnology and synthetic biological products.",
+      "version": "Final, revision 1, April 2004. Docket FDA-1999-D-0049.",
+      "url": "https://www.fda.gov/media/71846/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/changes-approved-nda-or-anda",
+      "checked_on": "2026-12-24",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, Changes to an Approved NDA or ANDA (Rev. 1, April 2004), section VIII.B.1",
+          "paraphrase": "Relaxing an acceptance criterion is a major change that needs a prior approval supplement, unless the guidance provides otherwise.",
+          "quote": "Relaxing an acceptance criterion except as otherwise provided for in this guidance",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Changes to an Approved NDA or ANDA (Rev. 1, April 2004), section VIII.C.2.a",
+          "paraphrase": "An addition to a specification that gives increased assurance of quality, such as a new test with its procedure and acceptance criterion, goes in a supplement for changes being effected.",
+          "quote": "adding a new test and associated analytical procedure and acceptance criterion",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Changes to an Approved NDA or ANDA (Rev. 1, April 2004), section XI.B.1",
+          "paraphrase": "Shortening the expiration dating period to increase assurance needs a supplement for changes being effected in 30 days. Extending it again needs the same.",
+          "quote": "Extension of an expiration date that has previously been reduced under this provision should be submitted in a changes-being-effected-in-30-days supplement",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "FDA guidance, Changes to an Approved NDA or ANDA (Rev. 1, April 2004), section XI.C.1",
+          "paraphrase": "An extension of the expiration dating period goes in the annual report, if it rests on full shelf life data on production batches under a protocol approved in the application.",
+          "quote": "An extension of an expiration dating period based on full shelf life data on production batches obtained under a protocol approved in the application",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "fda-glass-vials-stoppers",
+      "title": "Container Closure System and Component Changes: Glass Vials and Stoppers",
+      "issuing_body": "US Food and Drug Administration (FDA)",
+      "status": "guidance",
+      "legal_weight": "Not binding. It states FDA's current thinking.",
+      "applies_to": "Holders of approved applications for sterile injectable products in glass vials with stoppers.",
+      "version": "Final, July 2024. Docket FDA-2017-D-6821.",
+      "url": "https://www.fda.gov/media/167925/download",
+      "status_url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/container-closure-system-and-component-changes-glass-vials-and-stoppers",
+      "checked_on": "2026-12-24",
+      "how_verified": "FDA's document was downloaded and the cited passages were read. The status was read on FDA's guidance page.",
+      "clauses": [
+        {
+          "citation": "FDA guidance, Container Closure System and Component Changes: Glass Vials and Stoppers (July 2024), Table E",
+          "paraphrase": "For new and abbreviated applications, a change in the method of sterilising stoppers calls for a prior approval supplement.",
+          "quote": "Changing the method of stopper sterilization (e.g., from moist heat to irradiation)",
           "verified_from": "official_text"
         }
       ]
@@ -1016,6 +1159,12 @@
       "note": "A revision went to consultation in July 2025 and is still a draft.",
       "clauses": [
         {
+          "citation": "EU GMP Chapter 4, 4.11",
+          "paraphrase": "Batch documentation must be kept for one year after the batch expires or at least five years after the Qualified Person certified it, whichever is longer. Investigational medicinal products have their own period.",
+          "quote": "one year after expiry of the batch to which it relates or at least five years after certification of the batch by the Qualified Person",
+          "verified_from": "official_text"
+        },
+        {
           "citation": "EU GMP Chapter 4, 4.20",
           "paraphrase": "The batch processing record should name the operators, materials and major equipment, and hold signed authorisation for any deviation from the processing instructions.",
           "quote": "signed authorisation for any deviation from the Manufacturing Formula and Processing Instructions",
@@ -1165,10 +1314,28 @@
           "verified_from": "official_text"
         },
         {
+          "citation": "EU GMP Annex 11 (2011), clause 4.8",
+          "paraphrase": "When data move to another format or system, validation should check that their value and meaning stay the same.",
+          "quote": "validation should include checks that data are not altered in value and/or meaning during this migration process",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 6",
+          "paraphrase": "Critical data entered by hand should get an additional check on their accuracy, by a second operator or by validated electronic means.",
+          "quote": "For critical data entered manually, there should be an additional check on the accuracy of the data.",
+          "verified_from": "official_text"
+        },
+        {
           "citation": "EU GMP Annex 11 (2011), clause 7",
           "paraphrase": "Stored data should be protected against damage, stay accessible, readable and accurate, and be backed up.",
           "quote": "Data should be secured by both physical and electronic means against damage.",
           "note": "Version 1 of this benchmark cited clause 7 for traceability, which it does not cover.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 11 (2011), clause 7.2",
+          "paraphrase": "Relevant data should be backed up regularly. Whether the backup is accurate and can be restored should be checked during validation and monitored periodically.",
+          "quote": "the ability to restore the data should be checked during validation and monitored periodically",
           "verified_from": "official_text"
         },
         {
@@ -1205,6 +1372,58 @@
           "citation": "EU GMP Annex 11 (2011), clause 15",
           "paraphrase": "A system used to certify and release batches should allow only Qualified Persons to do so, and identify and record them, using an electronic signature.",
           "quote": "should allow only Qualified Persons to certify the release of the batches",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "eu-gmp-annex-15",
+      "title": "EU GMP Guide, Annex 15, Qualification and Validation",
+      "issuing_body": "European Commission",
+      "status": "in_force",
+      "legal_weight": "Guideline for interpreting EU GMP law. Not itself a law.",
+      "applies_to": "Facilities, equipment, utilities and processes used to make medicinal products for human use. Optional for active substances.",
+      "version": "30 March 2015, in operation since 1 October 2015.",
+      "url": "https://health.ec.europa.eu/document/download/7c6c5b3c-4902-46ea-b7ab-7608682fb68d_en?filename=2015-10_annex15.pdf",
+      "status_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "checked_on": "2026-12-23",
+      "how_verified": "The document was downloaded from the Commission's website and the cited clauses were read. The status was read on the Commission's page for EudraLex Volume 4.",
+      "note": "A revision is planned. The PIC/S website says that a joint concept paper with EMA was open for comments from 9 February to 9 April 2026.",
+      "clauses": [
+        {
+          "citation": "EU GMP Annex 15 (2015), 1.8",
+          "paraphrase": "Qualification and validation work should include appropriate checks on the integrity of the data.",
+          "quote": "Appropriate checks should be incorporated into qualification and validation work to ensure the integrity of all data obtained.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 15 (2015), 2.10",
+          "paraphrase": "The next stage of qualification should start only after a formal release. A conditional approval is possible, if a documented assessment finds no significant impact on the next activity.",
+          "quote": "A formal release for the next stage in the qualification and validation process should be authorised by the relevant responsible personnel",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 15 (2015), 3.11(ii)",
+          "paraphrase": "Operational qualification should include tests that confirm the upper and lower operating limits, worst case conditions, or both.",
+          "quote": "Tests to confirm upper and lower operating limits",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 15 (2015), 7.2",
+          "paraphrase": "Equipment for primary packing should be qualified at the minimum and maximum of its critical process parameters, such as temperature, machine speed and sealing pressure.",
+          "quote": "should be carried out at the minimum and maximum operating ranges defined for the critical process parameters such as temperature, machine speed and sealing pressure",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 15 (2015), 11.4",
+          "paraphrase": "Quality risk management should be used to work out what a planned change could affect, such as quality, validation and regulatory status, and to plan any requalification.",
+          "quote": "Quality risk management should be used to evaluate planned changes to determine the potential impact on product quality",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "EU GMP Annex 15 (2015), glossary, Change Control",
+          "paraphrase": "Change control is a formal system in which qualified representatives of the disciplines concerned review changes, proposed or made, that might affect the validated status.",
+          "quote": "qualified representatives of appropriate disciplines review proposed or actual changes that might affect the validated status of facilities, systems, equipment or processes",
           "verified_from": "official_text"
         }
       ]
@@ -1331,6 +1550,12 @@
       "how_verified": "The document was downloaded from the PIC/S website and the cited items were read. It is not quoted, because PIC/S does not allow commercial reproduction.",
       "clauses": [
         {
+          "citation": "PIC/S guidance PI 041-1 (July 2021), section 9.4, item 2",
+          "paraphrase": "Moving data from one system to another should be controlled, follow documented protocols, and include a check that all the data were moved.",
+          "note": "The guide gives this among the items to be checked, not as an expectation.",
+          "verified_from": "official_text"
+        },
+        {
           "citation": "PIC/S guidance PI 041-1 (July 2021), section 9.5, item 2",
           "paraphrase": "The system clock should be synchronised with connected systems, and only authorised personnel should have access to clocks.",
           "verified_from": "official_text"
@@ -1348,6 +1573,40 @@
         {
           "citation": "PIC/S guidance PI 041-1 (July 2021), section 9.7, item 2",
           "paraphrase": "Manual integration and reprocessing of laboratory results should be done in an approved and controlled manner, and the original data kept.",
+          "verified_from": "official_text"
+        }
+      ]
+    },
+    {
+      "id": "mhra-data-integrity",
+      "title": "'GXP' Data Integrity Guidance and Definitions",
+      "issuing_body": "UK Medicines and Healthcare products Regulatory Agency (MHRA)",
+      "status": "guidance",
+      "legal_weight": "Guidance, not law. Section 2.5 calls it MHRA's position on data integrity and the minimum expectation for compliance.",
+      "applies_to": "UK industry and public bodies that MHRA regulates. Section 2.4 says that it does not extend to medical devices.",
+      "version": "Revision 1, March 2018.",
+      "url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "status_url": "https://www.gov.uk/government/publications/guidance-on-gxp-data-integrity",
+      "checked_on": "2026-12-24",
+      "how_verified": "The document was downloaded from GOV.UK and the cited sections were read. The status was read on its GOV.UK page.",
+      "clauses": [
+        {
+          "citation": "MHRA guidance, GxP Data Integrity Guidance and Definitions (March 2018), section 6.8",
+          "paraphrase": "Data migration may change the format of data, but not their content or meaning. The procedure should be designed and validated so that data integrity is maintained.",
+          "quote": "This may include changing the format of data, but not the content or meaning.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "MHRA guidance, GxP Data Integrity Guidance and Definitions (March 2018), section 6.11.2",
+          "paraphrase": "A true copy is verified to hold the same information as the original, with its context, content and structure. Data stay dynamic where that is critical. A second person or a validated system should verify manual transcriptions.",
+          "quote": "Data must be retained in a dynamic form where this is critical to its integrity or later verification.",
+          "note": "A static record is accepted where it can be justified that it maintains the integrity of the original data.",
+          "verified_from": "official_text"
+        },
+        {
+          "citation": "MHRA guidance, GxP Data Integrity Guidance and Definitions (March 2018), section 6.17.2",
+          "paraphrase": "Backup and recovery should be validated and tested periodically, and each backup should be verified.",
+          "quote": "Backup and recovery processes should be validated and periodically tested.",
           "verified_from": "official_text"
         }
       ]

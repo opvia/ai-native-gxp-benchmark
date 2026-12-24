@@ -269,6 +269,7 @@ for (const [name, corrupt, message] of [
   ["answer that never changes", ({ flips: [, b] }) => delete b.key.answers, /^flips: none of them changes the answer to Q1; .* say why in fixed_answers/],
   ["reason for an answer that does change", ({ file }) => (file.fixed_answers = { Q1: "x" }), /^flips: fixed_answers lists Q1, but a flip changes it/],
   ["reason for an unknown question", ({ file }) => (file.fixed_answers = { Q9: "x" }), /^flips: fixed_answers lists Q9, which is not asked/],
+  ["citation that the registry does not list", ({ flips: [, , c] }) => (c.key.findings["F90-04"].citations[0].source = "Another rule"), /^with 90-C: F90-04: cites "Another rule", which regulatory-sources\.json does not list/],
   ["version that breaks a rule of the benchmark", ({ flips: [, , c] }) => (c.key.findings["F90-04"].required_record_ids = ["RUN-3"]), /^with 90-C: F90-04: lists negative control RUN-3/],
   ["changed finding that the published answer still fits", ({ flips: [a] }) => (a.key.findings["F90-02"] = { required_record_ids: ["RUN-2"], related_record_ids: ["SCALE-1", "OP-7", "CLIENT-A"] }), /^with 90-A: F90-02: has changed, but a finding of the published reference still fits it/],
   ["right options that are always the longest", ({ flips: [, b] }) => (b.key.answers.Q1.value = "REWORK"), /^with some choice of flips: enum options: .* longer than a wrong one in 100% of pairs/],

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"));
@@ -56,12 +56,22 @@ test("a citation of a draft says that it is one", () => {
   }
 });
 
-test("the rubric cites listed clauses only, and rests no test on a draft", () => {
-  const listed = new Map(clauses.map((clause) => [clause.citation, clause.source.status]));
-  for (const { id, citations } of read("rubric.json").tests) {
-    for (const { source } of citations) {
-      assert.ok(listed.has(source), `${id} cites ${source}, which regulatory-sources.json does not list`);
-      assert.notEqual(listed.get(source), "draft", `${id} cites the draft ${source}`);
+/** Every list of citations in a file, at any depth. */
+const citationLists = (value) =>
+  value === null || typeof value !== "object"
+    ? []
+    : Object.entries(value).flatMap(([name, child]) => (name === "citations" ? [child] : citationLists(child)));
+
+test("no test in the rubric cites a draft, and no item in a key or a flip rests on drafts alone", () => {
+  const drafts = new Set(clauses.filter(({ source }) => source.status === "draft").map(({ citation }) => citation));
+  const isDraft = ({ source }) => drafts.has(source);
+  for (const { id, citations } of read("rubric.json").tests) assert.ok(!citations.some(isDraft), `${id} cites a draft`);
+  for (const folder of ["keys", "flips"]) {
+    for (const name of readdirSync(new URL(`../${folder}/`, import.meta.url))) {
+      for (const citations of citationLists(read(`${folder}/${name}`))) {
+        const onDraftsAlone = citations.length > 0 && citations.every(isDraft);
+        assert.ok(!onDraftsAlone, `${folder}/${name} has an item that rests on ${citations.map(({ source }) => source).join(", ")} alone`);
+      }
     }
   }
 });

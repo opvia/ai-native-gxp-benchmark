@@ -38,7 +38,7 @@ const MARK_LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so a mark never spell
  * What gets another name is decided from the fixture alone. Using the key for that would show a
  * reader of the variant which records matter.
  */
-export function makeVariant({ rubric, schemas, scenarios }, seed, flipIds) {
+export function makeVariant({ rubric, registry, schemas, scenarios }, seed, flipIds) {
   const known = Object.values(scenarios).flatMap((scenario) => flipsOf(scenario));
   const unknown = (flipIds ?? []).filter((id) => !known.includes(id));
   if (unknown.length > 0) throw new Error(`Unknown flip ${unknown.join(", ")}. Known: ${known.join(", ") || "none"}`);
@@ -50,7 +50,7 @@ export function makeVariant({ rubric, schemas, scenarios }, seed, flipIds) {
     const { key, ...rest } = applyFlips(scenario, applied);
     return varyScenario({ ...rest, key: { ...key, applied_flips: applied } }, random);
   };
-  return { rubric: { ...rubric, version: `${rubric.version}+variant` }, schemas, scenarios: mapValues(scenarios, vary) };
+  return { rubric: { ...rubric, version: `${rubric.version}+variant` }, registry, schemas, scenarios: mapValues(scenarios, vary) };
 }
 
 const flipsOf = ({ flips }) => (flips?.flips ?? []).map((flip) => flip.flip_id);

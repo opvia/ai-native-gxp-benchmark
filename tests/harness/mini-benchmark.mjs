@@ -8,7 +8,7 @@ export const ID = "90-mini";
 
 /** A small sound benchmark, independent of the real scenarios, so their content can change freely. */
 export function miniBenchmark() {
-  return { rubric: rubric(), schemas, scenarios: { [ID]: { fixture: fixture(), key: key(), reference: reference() } } };
+  return { rubric: rubric(), registry: registry(), schemas, scenarios: { [ID]: { fixture: fixture(), key: key(), reference: reference() } } };
 }
 
 /** A submission that answers the mini benchmark completely and correctly. */
@@ -37,8 +37,8 @@ const rubric = () => ({
     { tier: 3, id: "THREE" },
   ],
   tests: [
-    { id: "T1", weight: 60 },
-    { id: "T2", weight: 40 },
+    { id: "T1", weight: 60, citations: [{ source: "Test rule", supports: "A requirement." }] },
+    { id: "T2", weight: 40, citations: [] },
   ],
   scoring_methodology: {
     minimum_tier_thresholds: {
@@ -52,6 +52,16 @@ const rubric = () => ({
       { id: "GATE_ALL_EVIDENCE_VERIFIABLE", description: "Everything cited exists.", automatic: true },
     ],
   },
+});
+
+const registry = () => ({
+  sources: [
+    {
+      title: "Test rule",
+      url: "https://example.com/",
+      clauses: [{ citation: "Test rule" }, { citation: "Test rule, clause 2", url: "https://example.com/clause-2" }],
+    },
+  ],
 });
 
 const stamp = (record) => ({ ...record, record_sha256: hashRecord(record) });

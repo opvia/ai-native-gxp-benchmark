@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { gradeSubmission, SubmissionError } from "../../scripts/lib/grade.mjs";
 import { loadBenchmark } from "../../scripts/lib/load.mjs";
 import { modelGrade } from "./model.mjs";
-import { SYNTHETIC_ID, syntheticScenario } from "./synthetic.mjs";
+import { SYNTHETIC_ID, syntheticScenario, syntheticSource } from "./synthetic.mjs";
 
 export { gradeSubmission, SubmissionError, SYNTHETIC_ID };
 
@@ -20,6 +20,7 @@ export const published = loadBenchmark();
 /** The published scenarios plus the synthetic one. */
 export const benchmark = {
   ...published,
+  registry: { sources: [...published.registry.sources, syntheticSource] },
   scenarios: { ...published.scenarios, [SYNTHETIC_ID]: syntheticScenario() },
 };
 

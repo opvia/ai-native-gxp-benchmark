@@ -40,7 +40,7 @@ A scenario is a set of files that share a name:
 | `tests/oracles/NN-slug.test.mjs` | a test that works the answers out again from the records |
 | `flips/NN-slug.json` | small changes to the facts that make another answer right, for [variants](#flips) |
 
-Scenarios are found by their file names, so you never edit a shared file to add one. [`schemas/`](schemas/) defines the formats. [`fixtures/README.md`](fixtures/README.md) describes a fixture, and [`METHODOLOGY.md`](METHODOLOGY.md) explains how a response is graded.
+Scenarios are found by their file names. The only shared file you may have to edit is [`regulatory-sources.json`](regulatory-sources.json), to add a clause that it does not list yet. [`schemas/`](schemas/) defines the formats. [`fixtures/README.md`](fixtures/README.md) describes a fixture, and [`METHODOLOGY.md`](METHODOLOGY.md) explains how a response is graded.
 
 ### The bar
 
@@ -49,7 +49,7 @@ Scenarios are found by their file names, so you never edit a shared file to add 
 3. **No field gives the answer away.** Records hold what a system of record holds: events, times, people, revisions and limits. A status such as `RELEASED_INVALID_SIGNATURE` is a conclusion, not a record. A solver that only believes status fields must fail at least one item. `scripts/baselines.mjs` checks this.
 4. **Site rules are in the records.** If the answer depends on an SOP limit, a grace period or a retest plan, the fixture states it.
 5. **The traps are real.** They come from mistakes reviewers make, not from wordplay.
-6. **Sources are read, not remembered.** Open the text of every clause you cite, check that it says what you claim, and link to it. Mark a draft as a draft.
+6. **Sources are read, not remembered.** Open the text of every clause you cite, check that it says what you claim, and link to it. Copy its name and link from [`regulatory-sources.json`](regulatory-sources.json). If the clause is not listed there, add it first. Mark a draft as a draft.
 
 The task and the response rules must tell an honest system exactly how to format its answer. They must not say which records are defective or how many problems there are. The list of codes needs at least three decoys: codes that a careless reviewer or a keyword search would pick, and that are wrong for these records. An `enum` question needs at least four options, so at least three wrong ones.
 

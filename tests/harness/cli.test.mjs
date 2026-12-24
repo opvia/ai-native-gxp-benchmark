@@ -77,8 +77,9 @@ test("a directory submission is checked file by file", () => {
 
 test("an incomplete scenario does not load", () => {
   const root = join(workspace, "incomplete");
-  for (const folder of ["fixtures", "keys", "references", "schemas"]) cpSync(join(ROOT, folder), join(root, folder), { recursive: true });
-  cpSync(join(ROOT, "rubric.json"), join(root, "rubric.json"));
+  for (const name of ["fixtures", "keys", "references", "schemas", "rubric.json", "regulatory-sources.json"]) {
+    cpSync(join(ROOT, name), join(root, name), { recursive: true });
+  }
   assert.doesNotThrow(() => loadBenchmark(root));
   writeJson(join(root, "fixtures", "98-no-key.json"), {});
   assert.throws(() => loadBenchmark(root), /missing: keys\/98-no-key\.json, references\/98-no-key\.json/);
