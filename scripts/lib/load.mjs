@@ -51,6 +51,7 @@ export function loadBenchmark(rootDir = REPOSITORY) {
   const schemaDir = join(rootDir, "schemas");
   return {
     rubric: readJson(join(rootDir, "rubric.json")),
+    registry: readJson(join(rootDir, "regulatory-sources.json")),
     schemas: Object.fromEntries(
       namesIn(schemaDir, ".schema.json").map((name) => [name, readJson(join(schemaDir, `${name}.schema.json`))])
     ),

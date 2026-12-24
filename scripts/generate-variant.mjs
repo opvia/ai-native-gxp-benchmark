@@ -63,8 +63,9 @@ function requireSound(benchmark, only, what) {
   if (problem) throw new Error(`${what} is not sound. ${problem.scenario ?? "benchmark"}: ${problem.message}`);
 }
 
-function* filesOf({ rubric, schemas, scenarios }) {
+function* filesOf({ rubric, registry, schemas, scenarios }) {
   yield ["rubric.json", rubric];
+  yield ["regulatory-sources.json", registry];
   for (const [name, schema] of Object.entries(schemas)) yield [`schemas/${name}.schema.json`, schema];
   for (const [id, { fixture, key, reference }] of Object.entries(scenarios)) {
     yield [`fixtures/${id}.json`, fixture];
