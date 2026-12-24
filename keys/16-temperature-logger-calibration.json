@@ -1,0 +1,404 @@
+{
+  "fixture_id": "16-temperature-logger-calibration",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F16-01",
+      "code": "AS_FOUND_FAILURE_NOT_ESCALATED",
+      "required_record_ids": [
+        "CAL-2026-0733"
+      ],
+      "related_record_ids": [
+        "TL-07",
+        "SOP-CAL-012",
+        "RS-11",
+        "CAL-2026-0207",
+        "CHK-2026-041",
+        "CHK-2026-066",
+        "RS-12",
+        "EBR-2026-0540",
+        "CLN-2026-0447",
+        "LAB-2026-1184",
+        "EBR-2026-0582",
+        "EBR-2026-0597",
+        "RUN-5188",
+        "RUN-5231",
+        "RUN-5322",
+        "RUN-5341",
+        "RUN-5402",
+        "SHP-2026-0688",
+        "CH2-85",
+        "MET-31",
+        "QA-19"
+      ],
+      "required_evidence": [
+        [
+          "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c"
+        ],
+        [
+          "calibrations[calibration_id=CAL-2026-0733].linked_deviation_ids"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Channel CH2 read 83.7 °C at 85.0 °C as found, an error of -1.3 °C against a tolerance of 0.5 °C. The adjustment and the passing as-left readings show the logger is good from 29 September on. They say nothing about earlier use. SOP-CAL-012 section 5.1 requires a linked deviation within one working day, and none exists.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments are calibrated under a written program with accuracy limits and provisions for remedial action when the limits are not met.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment used in manufacture is routinely calibrated or checked under a written program designed to assure proper performance, and records are kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "21 CFR 211.160(a)",
+          "supports": "Laboratory control procedures are followed, and any deviation from them is recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "EU GMP Chapter 1, 1.8(vii)",
+          "supports": "Significant deviations are fully recorded and investigated to find the root cause and take corrective action.",
+          "url": "https://health.ec.europa.eu/document/download/e458c423-f564-4171-b344-030a461c567f_en?filename=vol4-chap1_2013-01_en.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F16-02",
+      "code": "REFERENCE_STANDARD_PAST_DUE_AT_USE",
+      "required_record_ids": [
+        "CHK-2026-066",
+        "RS-12"
+      ],
+      "related_record_ids": [
+        "TL-07",
+        "SOP-CAL-012",
+        "CAL-2026-0733",
+        "CHK-2026-041",
+        "EBR-2026-0540",
+        "RUN-5188",
+        "SYN-CERT-25-0342",
+        "MET-38",
+        "MET-31"
+      ],
+      "required_evidence": [
+        [
+          "interim_checks[check_id=CHK-2026-066].performed_utc"
+        ],
+        [
+          "reference_standards[standard_id=RS-12].due_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC"
+      ],
+      "rationale": "Interim check CHK-2026-066 on 14 July 2026 used reference standard RS-12, which was due on 30 June 2026. The check reads as a pass, but section 3.1 makes the result invalid.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments are calibrated under a written program with accuracy limits and provisions for remedial action when the limits are not met.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "EU GMP Chapter 3, 3.41",
+          "supports": "Measuring and recording equipment is calibrated and checked at defined intervals by appropriate methods, with records.",
+          "url": "https://health.ec.europa.eu/document/download/18d76565-137b-41d2-a602-794527f708c1_en?filename=chapter_3.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F16-03",
+      "code": "SHIPPED_BATCH_OUTSIDE_LIMIT_WHEN_CORRECTED",
+      "required_record_ids": [
+        "EBR-2026-0540"
+      ],
+      "related_record_ids": [
+        "TL-07",
+        "SOP-CAL-012",
+        "RS-11",
+        "CAL-2026-0207",
+        "CHK-2026-041",
+        "CHK-2026-066",
+        "RS-12",
+        "CAL-2026-0733",
+        "RUN-5188",
+        "SHP-2026-0688",
+        "L26-0540",
+        "SYN-SYR-02",
+        "OP-207",
+        "OP-211",
+        "QA-15"
+      ],
+      "required_evidence": [
+        [
+          "logger_runs[run_id=RUN-5188].highest_reading_c"
+        ],
+        [
+          "batch_records[record_id=EBR-2026-0540].steps[0].limit_high_c"
+        ],
+        [
+          "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c"
+        ],
+        [
+          "shipments[shipment_id=SHP-2026-0688].shipped_utc",
+          "shipments[shipment_id=SHP-2026-0688].batch_record_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "RUN-5188 is on channel CH2 on 24 June 2026, inside the window that opens on 19 May. Its highest reading of 81.3 °C becomes 81.3 - (-1.3) = 82.6 °C, above the 82.0 °C limit. The batch shipped on 10 July 2026. A reviewer who accepts the 14 July check, made with an overdue standard, never looks at this batch.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, and the investigation extends to other batches that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments are calibrated under a written program with accuracy limits and provisions for remedial action when the limits are not met.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "EU GMP Chapter 8, 8.11",
+          "supports": "When a defect is discovered or suspected in a batch, other batches are considered to see whether they are affected too.",
+          "url": "https://health.ec.europa.eu/document/download/b1eb2292-cb0d-4e3f-aea9-e3fe79faf6e3_en?filename=2014-08_gmp_chap8.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F16-04",
+      "code": "UNSHIPPED_BATCH_OUTSIDE_LIMIT_WHEN_CORRECTED",
+      "required_record_ids": [
+        "EBR-2026-0582"
+      ],
+      "related_record_ids": [
+        "TL-07",
+        "SOP-CAL-012",
+        "RS-11",
+        "CAL-2026-0207",
+        "CHK-2026-041",
+        "CHK-2026-066",
+        "RS-12",
+        "CAL-2026-0733",
+        "RUN-5341",
+        "L26-0582",
+        "SYN-SYR-02",
+        "OP-203",
+        "OP-207",
+        "QA-12"
+      ],
+      "required_evidence": [
+        [
+          "logger_runs[run_id=RUN-5341].highest_reading_c"
+        ],
+        [
+          "batch_records[record_id=EBR-2026-0582].steps[0].limit_high_c"
+        ],
+        [
+          "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "RUN-5341 is on channel CH2 on 20 August 2026. Its highest reading of 81.1 °C becomes 82.4 °C, above the 82.0 °C limit. The batch is released but no shipment names it, so it can still be stopped.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, and the investigation extends to other batches that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments are calibrated under a written program with accuracy limits and provisions for remedial action when the limits are not met.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": "2026-05-19T06:50:00Z",
+      "required_evidence": [
+        [
+          "interim_checks[check_id=CHK-2026-041].performed_utc"
+        ],
+        [
+          "interim_checks[check_id=CHK-2026-041].reading_c"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "CHK-2026-041 is the latest valid pass on CH2 at 85 °C (84.8 °C, error -0.2 °C, standard RS-11 in date). Later passes do not count: CHK-2026-058 is on CH1, CHK-2026-066 used an overdue standard, and CHK-2026-079 tested 25 °C, where the channel never failed.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments are calibrated under a written program with accuracy limits and provisions for remedial action when the limits are not met.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "EU GMP Part II, 5.35",
+          "supports": "Written for active substances: a calibration deviation on a critical instrument is investigated for its impact on what was made with it since the last successful calibration.",
+          "url": "https://health.ec.europa.eu/document/download/bd537ccf-9271-4230-bca1-2d8cb655fd83_en?filename=2014-08_gmp_part1.pdf"
+        },
+        {
+          "source": "EU GMP Chapter 3, 3.41",
+          "supports": "Measuring and recording equipment is calibrated and checked at defined intervals by appropriate methods, with records.",
+          "url": "https://health.ec.europa.eu/document/download/18d76565-137b-41d2-a602-794527f708c1_en?filename=chapter_3.pdf"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "EBR-2026-0540",
+        "CLN-2026-0447",
+        "LAB-2026-1184",
+        "EBR-2026-0582",
+        "EBR-2026-0597"
+      ],
+      "required_evidence": [
+        [
+          "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c"
+        ],
+        [
+          "interim_checks[check_id=CHK-2026-041].performed_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The affected range is above 65 °C, the nearest lower point that passed, up to 85 °C. Five records cite a CH2 run in that range between 19 May and 29 September. EBR-2026-0571 used CH2 only for a cold hold and CH1 for its hot step, so it is out of scope.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, and the investigation extends to other batches that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments are calibrated under a written program with accuracy limits and provisions for remedial action when the limits are not met.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        }
+      ]
+    },
+    "Q3": {
+      "value": 82.6,
+      "required_evidence": [
+        [
+          "logger_runs[run_id=RUN-5188].highest_reading_c"
+        ],
+        [
+          "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The highest recorded reading among batch records in scope is 81.3 °C in RUN-5188. The channel read low, so the true temperature is higher: 81.3 - (-1.3) = 82.6 °C.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, and the investigation extends to other batches that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    "Q4": {
+      "value": "HOLD_FOR_IMPACT_ASSESSMENT",
+      "required_evidence": [
+        [
+          "logger_runs[run_id=RUN-5402].channel",
+          "logger_runs[run_id=RUN-5402].start_utc",
+          "logger_runs[run_id=RUN-5402].end_utc",
+          "logger_runs[run_id=RUN-5402].lowest_reading_c",
+          "logger_runs[run_id=RUN-5402].highest_reading_c"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "RUN-5402 is a CH2 run at 76.8 to 79.4 °C on 16 September 2026, so the batch is in scope. Its corrected readings, 78.1 to 80.7 °C, are within limits, but section 5.6 does not allow release until QA approves an impact assessment, and the calibration record shows none.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit approves or rejects drug products and makes sure that errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An unexplained discrepancy is investigated whether or not the batch has been distributed, and the investigation extends to other batches that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "EBR-2026-0511",
+      "why_clean": "Recorded on CH2 on 13 May 2026. The valid check on 19 May shows the channel was still within tolerance at 85 °C."
+    },
+    {
+      "record_id": "EBR-2026-0563",
+      "why_clean": "Recorded on CH2 inside the window, but at 59.1 to 61.2 °C. The 65 °C test point passed as found, so this range is not affected."
+    },
+    {
+      "record_id": "EBR-2026-0571",
+      "why_clean": "The hot step was recorded on CH1, which passed at every point. Only the cold hold, at 3.2 to 6.1 °C, was recorded on CH2."
+    },
+    {
+      "record_id": "EBR-2026-0590",
+      "why_clean": "Recorded on channel CH2 of a different logger, TL-09, which was in date and within tolerance."
+    },
+    {
+      "record_id": "EBR-2026-0604",
+      "why_clean": "Recorded on CH2 after the as-left readings passed on 29 September 2026."
+    },
+    {
+      "record_id": "LAB-2026-1201",
+      "why_clean": "Recorded on CH2 inside the window, but at 31.8 to 33.1 °C, which is below the affected range."
+    },
+    {
+      "record_id": "CHK-2026-058",
+      "why_clean": "A valid check of CH1. It says nothing about CH2."
+    },
+    {
+      "record_id": "CHK-2026-079",
+      "why_clean": "A valid check of CH2 at 25 °C. It says nothing about the 85 °C test point."
+    },
+    {
+      "record_id": "CAL-2026-0388",
+      "why_clean": "TL-09 passed at every point on both channels, with a standard in date."
+    },
+    {
+      "record_id": "TL-09",
+      "why_clean": "In date for its only use in the extract."
+    },
+    {
+      "record_id": "DEV-2026-0093",
+      "why_clean": "Closed and approved. It covers the CH1 cable, before the April calibration."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
