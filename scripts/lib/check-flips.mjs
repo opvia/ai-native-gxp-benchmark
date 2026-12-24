@@ -1,5 +1,5 @@
 import { canonicalJson } from "./canonical.mjs";
-import { applyFlips, combinationsOf, patchesOf, patchList } from "./flips.mjs";
+import { applyFlips, combinationsOf, isListPatch, patchesOf, patchKey } from "./flips.mjs";
 import { fitsFinding } from "./grade.mjs";
 import { checkBenchmark, checkOptionLengths, countLonger, optionLengths } from "./integrity.mjs";
 import { mapValues } from "./map.mjs";
@@ -63,15 +63,18 @@ function* checkPatches({ fixture, key, flips }) {
   for (const patch of patches) {
     const name = nameOf(patch);
     for (const id of patch.flip_ids) if (!ids.includes(id)) yield `${name}: there is no flip ${id}`;
-    for (const message of checkRecordPatch(fixture, patch.records ?? {})) yield `${name}: ${message}`;
     const parts = patches.filter((other) => other !== patch && isPartOf(other.flip_ids, patch.flip_ids));
+    for (const message of checkRecordPatch(fixture, patch.records ?? {}, parts)) yield `${name}: ${message}`;
     for (const message of checkKeyPatch(key, patch.key ?? {}, parts)) yield `${name}: ${message}`;
   }
   for (const message of checkSelectors([key])) yield `key: ${message}`;
 }
 
-function* checkRecordPatch({ records, identity_keys: identityKeys }, { change = [], add = {}, remove = [] }) {
-  const identities = new Set(Object.entries(records).flatMap(([name, entries]) => entries.map((record) => record[identityKeys[name]])));
+/** `parts` are the patches that apply whenever this one does. A `together` entry may take back what they add. */
+function* checkRecordPatch({ records, identity_keys: identityKeys }, { change = [], add = {}, remove = [] }, parts) {
+  const idsIn = (collections) => Object.entries(collections).flatMap(([name, entries]) => entries.map((record) => record[identityKeys[name]]));
+  const published = idsIn(records);
+  const addedBefore = parts.flatMap((other) => idsIn(other.records?.add ?? {}));
   for (const { path, from, to } of change) {
     const { ok, reason, value, place } = locate(records, path);
     if (!ok) yield `path ${path} fails with ${reason}`;
@@ -90,18 +93,17 @@ function* checkRecordPatch({ records, identity_keys: identityKeys }, { change = 
     const forms = new Set(records[collection].map(formOf));
     for (const record of added) {
       const id = record[identityKeys[collection]];
-      if (identities.has(id)) yield `adds ${id}, which exists`;
+      if (published.includes(id) || (addedBefore.includes(id) && !remove.includes(id))) yield `adds ${id}, which exists`;
       if (Object.hasOwn(record, "record_sha256")) yield `leave out record_sha256 of ${id}, which is computed`;
       else if (!forms.has(formOf(record))) yield `${id} must have the fields of the other ${collection}, in the same order, or it stands out`;
     }
   }
-  for (const id of remove) if (!identities.has(id)) yield `removes ${id}, which is not a record`;
+  for (const id of remove) if (![...published, ...addedBefore].includes(id)) yield `removes ${id}, which is not a record`;
 }
 
 const formOf = (record) => Object.keys(record).filter((name) => name !== "record_sha256").join();
 const selectsByPosition = (path) => /^\w+\[\d+\]/.test(path);
 
-/** `parts` are the patches of single flips that a `together` entry builds on. */
 function* checkKeyPatch(key, patch, parts) {
   const known = {
     findings: key.findings.map((finding) => finding.finding_id),
@@ -115,34 +117,53 @@ function* checkKeyPatch(key, patch, parts) {
   }
   for (const id of Object.keys(patch.answers ?? {})) if (!Object.hasOwn(key.answers, id)) yield `answers ${id}, which is not asked`;
 
-  const isolated = parts.reduce((list, other) => patchList(list, other.key?.isolated_record_ids), key.isolated_record_ids);
-  const { add = [], remove = [] } = patch.isolated_record_ids ?? {};
-  for (const id of add) if (isolated.includes(id)) yield `adds ${id}, which is in isolated_record_ids of the key`;
-  for (const id of remove) if (!isolated.includes(id)) yield `removes ${id}, which is not in isolated_record_ids of the key`;
+  const before = parts.reduce(patchKey, key);
+  const itemsBefore = { ...Object.fromEntries(before.findings.map((finding) => [finding.finding_id, finding])), ...before.answers };
+  yield* checkListPatch(before.isolated_record_ids, patch.isolated_record_ids ?? {}, "isolated_record_ids of the key");
+  for (const [id, item] of Object.entries({ ...patch.findings, ...patch.answers })) {
+    for (const [field, value] of Object.entries(item ?? {})) {
+      if (isListPatch(value)) yield* checkListPatch(itemsBefore[id]?.[field], value, `${field} of ${id}`);
+    }
+  }
   yield* checkSelectors([patch]);
+}
+
+function* checkListPatch(list, { add = [], remove = [] }, name) {
+  if (!Array.isArray(list)) {
+    yield `there is no list in ${name} to add to or remove from`;
+    return;
+  }
+  for (const id of add) if (list.includes(id)) yield `adds ${id}, which is in ${name}`;
+  for (const id of remove) if (!list.includes(id)) yield `removes ${id}, which is not in ${name}`;
 }
 
 function* checkSelectors(keys) {
   const items = keys.flatMap(({ findings = {}, answers = {} }) => [...Object.values(findings), ...Object.values(answers)]);
-  for (const path of items.flatMap((item) => (item?.required_evidence ?? []).flat())) {
+  const evidence = items.map((item) => item?.required_evidence ?? []).filter(Array.isArray);
+  for (const path of evidence.flat(2)) {
     if (selectsByPosition(path)) yield `path ${path} must select the record by its ID, because flips may move records`;
   }
 }
 
-/** Where a patch writes, as lists of names. One place touches another if either contains the other. */
+/**
+ * Where a patch writes, as lists of names. One place touches another if either contains the other. What patches
+ * add to a list and remove from it adds up, so each of them has a place of its own inside the list.
+ */
 function placesOf({ records, identity_keys: identityKeys }, patch) {
-  const placeOfRecord = (id) =>
-    Object.entries(records).flatMap(([name, entries]) => entries.flatMap((record, index) => (record[identityKeys[name]] === id ? [name, index] : [])));
+  const placesOfRecord = (id) =>
+    Object.entries(records).flatMap(([name, entries]) => entries.flatMap((record, index) => (record[identityKeys[name]] === id ? [[name, index]] : [])));
   const keyPlaces = Object.entries(patch.key ?? {}).flatMap(([part, entries]) => {
-    if (part === "isolated_record_ids") return []; // what several flips say about it adds up
+    if (part === "isolated_record_ids") return [[part, nameOf(patch)]];
     if (part === "permitted_observations") return [[part]];
     return Object.entries(entries).flatMap(([id, change]) =>
-      change === null || typeof change === "string" ? [[part, id]] : Object.keys(change).map((field) => [part, id, field])
+      change === null || typeof change === "string"
+        ? [[part, id]]
+        : Object.entries(change).map(([field, value]) => [part, id, field, ...(isListPatch(value) ? [nameOf(patch)] : [])])
     );
   });
   return [
     ...(patch.records?.change ?? []).map(({ path }) => ["records", ...locate(records, path).place]),
-    ...(patch.records?.remove ?? []).map((id) => ["records", ...placeOfRecord(id)]),
+    ...(patch.records?.remove ?? []).flatMap(placesOfRecord).map((place) => ["records", ...place]),
     ...keyPlaces.map((place) => ["key", ...place]),
   ];
 }
@@ -157,9 +178,10 @@ function* checkOverlaps({ fixture, flips }) {
       const both = [...new Set([...first.flip_ids, ...second.flip_ids])];
       const settled = patches.filter((patch) => patch.flip_ids.length === both.length && isPartOf(both, patch.flip_ids)).flatMap((patch) => patch.places);
       for (const place of first.places) {
-        const disputed = second.places.some((other) => touches(place, other));
+        const disputed = second.places.find((other) => touches(place, other));
         if (disputed && !settled.some((other) => touches(place, other))) {
-          yield `${nameOf(first)} and ${nameOf(second)} both change ${place.join("/")}: say in "together" what holds for ${both.join(" with ")}`;
+          const wider = disputed.length < place.length ? disputed : place;
+          yield `${nameOf(first)} and ${nameOf(second)} both change ${wider.join("/")}: say in "together" what holds for ${both.join(" with ")}`;
         }
       }
     }
