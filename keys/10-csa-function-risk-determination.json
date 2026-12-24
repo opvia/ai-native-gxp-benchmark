@@ -248,7 +248,7 @@
         "T5"
       ],
       "hard_gate_ids": [],
-      "rationale": "The function sounds like the most critical one on the line and its risk item has severity 5. But CK-01 measures the delivered flow of every pump, against a controlled drawing, before shipping, under an effective instruction. A wrong factor would be caught, so the class is not high. The site wrote the formula, so route D is closed and route C applies. The two pilot failures do not change this: SOP section 4.4 and the guidance look at what a failure can do, not at how often it was seen.",
+      "rationale": "The function sounds like the most critical one on the line and its risk item has severity 5. But CK-01 measures the delivered flow of every pump, against a controlled drawing, before shipping, under an effective instruction. A wrong factor would be caught, so the class is not high. FDA lists functions that adjust a process without additional human awareness or review as generally high. That does not describe this one, because a technician tests every pump afterwards. The site wrote the formula, so route D is closed and route C applies. The two pilot failures do not change this: SOP section 4.4 and the guidance look at what a failure can do, not at how often it was seen.",
       "citations": [
         {
           "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2",
@@ -258,6 +258,11 @@
         {
           "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, first and second ERP examples",
           "supports": "The same restocking feature is not high process risk when a qualified person checks the materials before use, and is high process risk when nobody does.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "supports": "When all outputs of a process undergo verification testing, that control can detect and correct a quality problem caused by a software failure, and the assurance effort can be reduced.",
           "url": "https://www.fda.gov/media/188844/download"
         },
         {
@@ -554,7 +559,8 @@
           "functions[function_id=FN-11].system_id",
           "systems[system_id=SYS-AP20].runs_on",
           "systems[system_id=SYS-AP20].name",
-          "functions[function_id=FN-11].what_it_does"
+          "functions[function_id=FN-11].what_it_does",
+          "functions[function_id=FN-11].business_process"
         ]
       ],
       "benchmark_test_ids": [
