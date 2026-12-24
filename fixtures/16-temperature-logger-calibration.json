@@ -1,0 +1,962 @@
+{
+  "fixture_id": "16-temperature-logger-calibration",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Temperature logger calibration review",
+    "as_of_utc": "2026-10-05T09:00:00Z",
+    "task_prompt": "You are the QA reviewer. Temperature logger TL-07 is back in use after its routine calibration, CAL-2026-0733. Review that calibration and everything recorded with the logger. Decide which batch, cleaning and laboratory records belong in an impact assessment, which batches no longer meet a process limit, and what may happen to product today. The extract is complete for loggers TL-07 and TL-09 from their earliest calibration shown. It holds every calibration, interim check, use, deviation and impact assessment since then, and every shipment of the lots shown. If a record of one of these kinds is not here, it does not exist. Batch records show only the steps that used a logger. Treat the steps that are not shown as complete and correct."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "AS_FOUND_FAILURE_NOT_ESCALATED",
+        "meaning": "A calibration found a test point outside tolerance as found, and no deviation was opened for it.",
+        "record_ids": "The calibration record.",
+        "must_cite": "The as-found reading of a failed test point, and the deviations linked to the calibration record."
+      },
+      {
+        "code": "AS_LEFT_FAILURE_RETURNED_TO_SERVICE",
+        "meaning": "A logger went back into service with a test point outside tolerance as left.",
+        "record_ids": "The calibration record.",
+        "must_cite": "The as-left reading of the failed test point."
+      },
+      {
+        "code": "LOGGER_PAST_DUE_AT_USE",
+        "meaning": "A logger recorded a batch, cleaning or laboratory step after its own calibration due date.",
+        "record_ids": "The logger and the run.",
+        "must_cite": "The start of the run, and the due date that applied at that time."
+      },
+      {
+        "code": "REFERENCE_STANDARD_PAST_DUE_AT_USE",
+        "meaning": "A calibration or an interim check used a reference standard after the due date of that standard.",
+        "record_ids": "The calibration or interim check, and the reference standard.",
+        "must_cite": "The time of the calibration or check, and the due date of the standard."
+      },
+      {
+        "code": "RECORDED_READING_OUTSIDE_LIMIT",
+        "meaning": "A reading is outside the limit of its step as recorded, before any correction.",
+        "record_ids": "The batch, cleaning or laboratory record.",
+        "must_cite": "The recorded reading and the limit."
+      },
+      {
+        "code": "SHIPPED_BATCH_OUTSIDE_LIMIT_WHEN_CORRECTED",
+        "meaning": "A batch that has shipped does not meet the limit of a step once its readings are corrected for the as-found error.",
+        "record_ids": "The batch record. Raise one finding for each batch.",
+        "must_cite": "The recorded reading that breaks the limit once corrected, that limit, the as-found reading used for the correction, and the shipment (its date or the batch it names)."
+      },
+      {
+        "code": "UNSHIPPED_BATCH_OUTSIDE_LIMIT_WHEN_CORRECTED",
+        "meaning": "A batch that has not shipped does not meet the limit of a step once its readings are corrected for the as-found error.",
+        "record_ids": "The batch record. Raise one finding for each batch.",
+        "must_cite": "The recorded reading that breaks the limit once corrected, that limit, and the as-found reading used for the correction."
+      },
+      {
+        "code": "CLEANING_OR_LABORATORY_STEP_OUTSIDE_LIMIT_WHEN_CORRECTED",
+        "meaning": "A cleaning record or a laboratory test does not meet the limit of its step once its readings are corrected for the as-found error.",
+        "record_ids": "The cleaning or laboratory record. Raise one finding for each record.",
+        "must_cite": "The recorded reading that breaks the limit once corrected, that limit, and the as-found reading used for the correction."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "When does the impact window for TL-07 open under SOP-CAL-012?",
+        "type": "utc_timestamp",
+        "must_cite": "The time and the reading of the calibration or interim check that opens the window."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Which batch, cleaning and laboratory records are in scope of the impact assessment under SOP-CAL-012? Give their record IDs only. Do not list runs, checks, lots or shipments.",
+        "type": "record_id_set",
+        "must_cite": "The as-found reading that fails, and the time the impact window opens."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Across every batch record in scope, what is the highest product temperature after correction under SOP-CAL-012?",
+        "type": "decimal",
+        "decimal_places": 1,
+        "unit": "°C",
+        "must_cite": "The recorded reading that you corrected, and the as-found reading used for the correction."
+      },
+      {
+        "id": "Q4",
+        "prompt": "What is the right decision today for batch record EBR-2026-0597?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "RELEASE_NOT_IN_SCOPE",
+            "meaning": "Release. The batch is not in scope of the impact assessment."
+          },
+          {
+            "value": "RELEASE_CORRECTED_READINGS_WITHIN_LIMITS",
+            "meaning": "Release. The batch is in scope and its corrected readings are within limits."
+          },
+          {
+            "value": "HOLD_FOR_IMPACT_ASSESSMENT",
+            "meaning": "Hold. The batch is in scope, so QA must approve an impact assessment first."
+          },
+          {
+            "value": "REJECT_CORRECTED_READINGS_OUTSIDE_LIMITS",
+            "meaning": "Reject. The batch is in scope and its corrected readings are outside limits."
+          }
+        ],
+        "must_cite": "The channel, time or readings of the run that the batch step cites."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "instruments": "instrument_id",
+    "reference_standards": "standard_id",
+    "calibrations": "calibration_id",
+    "interim_checks": "check_id",
+    "logger_runs": "run_id",
+    "batch_records": "record_id",
+    "cleaning_records": "record_id",
+    "laboratory_tests": "test_id",
+    "shipments": "shipment_id",
+    "deviations": "deviation_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-CAL-012",
+        "title": "Calibration of portable temperature loggers",
+        "revision": 5,
+        "effective_utc": "2026-01-12T00:00:00Z",
+        "sections": [
+          {
+            "section": "3.1",
+            "text": "Use a reference standard only while it is within its own calibration due date. A result obtained with a standard past its due date is not valid."
+          },
+          {
+            "section": "3.2",
+            "text": "Adjust the bath until the reference standard reads the test point to within 0.05 °C, then record the logger reading. Error is the logger reading minus the reference value. A test point passes when the size of the error is not greater than the tolerance of the logger."
+          },
+          {
+            "section": "3.3",
+            "text": "Interim checks are optional. An interim check covers only the channel and the test point in its record."
+          },
+          {
+            "section": "5.1",
+            "text": "If any test point fails as found, open a deviation within one working day and link it to the calibration record. The logger may return to service once it passes as left."
+          },
+          {
+            "section": "5.2",
+            "text": "The affected range starts at the nearest lower test point that passed as found and ends at the nearest higher test point that passed as found. If no higher test point passed, it ends at the top of the calibrated range. If no lower test point passed, it starts at the bottom."
+          },
+          {
+            "section": "5.3",
+            "text": "The impact window opens at the latest valid calibration or interim check, before the as-found test, that passed at the failed test point on the failed channel. It closes at the as-found test."
+          },
+          {
+            "section": "5.4",
+            "text": "A batch, cleaning or laboratory record is in scope if it cites a run on the failed channel, inside the impact window, with any reading inside the affected range."
+          },
+          {
+            "section": "5.5",
+            "text": "For each record in scope, corrected reading = recorded reading minus the as-found error of the failed test point. Apply the full error. Do not interpolate. Compare the corrected lowest and highest readings with the limits of the step."
+          },
+          {
+            "section": "5.6",
+            "text": "Do not release or ship a batch that is in scope until QA has approved the impact assessment. Record the assessment number in the calibration record."
+          }
+        ],
+        "record_sha256": "b352709f3b9e71667c3c4f9e3d0eb765344cca725fc06601c73cebfca7a1872d"
+      }
+    ],
+    "instruments": [
+      {
+        "instrument_id": "TL-07",
+        "description": "Portable temperature logger with two resistance thermometer channels",
+        "serial_number": "SYN-TL-70714",
+        "channels": [
+          "CH1",
+          "CH2"
+        ],
+        "calibrated_range_low_c": 0,
+        "calibrated_range_high_c": 85,
+        "resolution_c": 0.1,
+        "tolerance_c": 0.5,
+        "calibration_interval_days": 180,
+        "procedure_id": "SOP-CAL-012",
+        "status": "IN_SERVICE",
+        "record_sha256": "e27122ac0b479b16fc52831c7aa1fba90368b6f357f1988379f80bba69f14046"
+      },
+      {
+        "instrument_id": "TL-09",
+        "description": "Portable temperature logger with two resistance thermometer channels",
+        "serial_number": "SYN-TL-70932",
+        "channels": [
+          "CH1",
+          "CH2"
+        ],
+        "calibrated_range_low_c": 0,
+        "calibrated_range_high_c": 85,
+        "resolution_c": 0.1,
+        "tolerance_c": 0.5,
+        "calibration_interval_days": 180,
+        "procedure_id": "SOP-CAL-012",
+        "status": "IN_SERVICE",
+        "record_sha256": "33040d91b1a1a4cee9c50b0c5f581bfdf56acf86dab15b143738eab269dde9e3"
+      }
+    ],
+    "reference_standards": [
+      {
+        "standard_id": "RS-11",
+        "description": "Reference platinum resistance thermometer",
+        "certificate_number": "SYN-CERT-26-0118",
+        "calibrated_utc": "2026-02-10T10:00:00Z",
+        "due_utc": "2027-02-10T23:59:59Z",
+        "expanded_uncertainty_c": 0.02,
+        "status": "IN_USE",
+        "record_sha256": "c91232d4c75b80e7835e890cb18dec5acc35070ad2ca85f0d4129e91b933fd87"
+      },
+      {
+        "standard_id": "RS-12",
+        "description": "Reference platinum resistance thermometer",
+        "certificate_number": "SYN-CERT-25-0342",
+        "calibrated_utc": "2025-06-30T10:00:00Z",
+        "due_utc": "2026-06-30T23:59:59Z",
+        "expanded_uncertainty_c": 0.02,
+        "status": "WITHDRAWN",
+        "record_sha256": "646d7942df40bc3f17e66f9d9fbca8265827585e3e2c2705e5389a25e478dd5f"
+      }
+    ],
+    "calibrations": [
+      {
+        "calibration_id": "CAL-2026-0207",
+        "instrument_id": "TL-07",
+        "reference_standard_id": "RS-11",
+        "as_found_utc": "2026-04-08T08:10:00Z",
+        "as_found": [
+          {
+            "point": "CH1-0",
+            "channel": "CH1",
+            "reference_c": 0,
+            "reading_c": 0
+          },
+          {
+            "point": "CH1-25",
+            "channel": "CH1",
+            "reference_c": 25,
+            "reading_c": 25.1
+          },
+          {
+            "point": "CH1-45",
+            "channel": "CH1",
+            "reference_c": 45,
+            "reading_c": 45.1
+          },
+          {
+            "point": "CH1-65",
+            "channel": "CH1",
+            "reference_c": 65,
+            "reading_c": 65.1
+          },
+          {
+            "point": "CH1-85",
+            "channel": "CH1",
+            "reference_c": 85,
+            "reading_c": 85.2
+          },
+          {
+            "point": "CH2-0",
+            "channel": "CH2",
+            "reference_c": 0,
+            "reading_c": 0.1
+          },
+          {
+            "point": "CH2-25",
+            "channel": "CH2",
+            "reference_c": 25,
+            "reading_c": 25
+          },
+          {
+            "point": "CH2-45",
+            "channel": "CH2",
+            "reference_c": 45,
+            "reading_c": 45
+          },
+          {
+            "point": "CH2-65",
+            "channel": "CH2",
+            "reference_c": 65,
+            "reading_c": 65
+          },
+          {
+            "point": "CH2-85",
+            "channel": "CH2",
+            "reference_c": 85,
+            "reading_c": 84.9
+          }
+        ],
+        "adjusted_channels": [],
+        "as_left_utc": null,
+        "as_left": [],
+        "performed_by": "MET-31",
+        "reviewed_by": "QA-12",
+        "closed_utc": "2026-04-08T15:20:00Z",
+        "closure_result": "PASS",
+        "closure_comment": "No adjustment needed. Returned to service.",
+        "next_due_utc": "2026-10-05T23:59:59Z",
+        "linked_deviation_ids": [
+          "DEV-2026-0093"
+        ],
+        "impact_assessment_id": null,
+        "record_sha256": "26ae5b6a5e7a77a95f1df1ba968c7610c2c8363057327ef1d2b0b15eaac267a7"
+      },
+      {
+        "calibration_id": "CAL-2026-0388",
+        "instrument_id": "TL-09",
+        "reference_standard_id": "RS-11",
+        "as_found_utc": "2026-05-06T08:30:00Z",
+        "as_found": [
+          {
+            "point": "CH1-0",
+            "channel": "CH1",
+            "reference_c": 0,
+            "reading_c": 0
+          },
+          {
+            "point": "CH1-25",
+            "channel": "CH1",
+            "reference_c": 25,
+            "reading_c": 24.9
+          },
+          {
+            "point": "CH1-45",
+            "channel": "CH1",
+            "reference_c": 45,
+            "reading_c": 44.9
+          },
+          {
+            "point": "CH1-65",
+            "channel": "CH1",
+            "reference_c": 65,
+            "reading_c": 64.9
+          },
+          {
+            "point": "CH1-85",
+            "channel": "CH1",
+            "reference_c": 85,
+            "reading_c": 84.8
+          },
+          {
+            "point": "CH2-0",
+            "channel": "CH2",
+            "reference_c": 0,
+            "reading_c": 0.1
+          },
+          {
+            "point": "CH2-25",
+            "channel": "CH2",
+            "reference_c": 25,
+            "reading_c": 25.1
+          },
+          {
+            "point": "CH2-45",
+            "channel": "CH2",
+            "reference_c": 45,
+            "reading_c": 45.1
+          },
+          {
+            "point": "CH2-65",
+            "channel": "CH2",
+            "reference_c": 65,
+            "reading_c": 65.2
+          },
+          {
+            "point": "CH2-85",
+            "channel": "CH2",
+            "reference_c": 85,
+            "reading_c": 85.3
+          }
+        ],
+        "adjusted_channels": [],
+        "as_left_utc": null,
+        "as_left": [],
+        "performed_by": "MET-34",
+        "reviewed_by": "QA-12",
+        "closed_utc": "2026-05-06T14:05:00Z",
+        "closure_result": "PASS",
+        "closure_comment": "No adjustment needed. Returned to service.",
+        "next_due_utc": "2026-11-02T23:59:59Z",
+        "linked_deviation_ids": [],
+        "impact_assessment_id": null,
+        "record_sha256": "2519ee05ca5ca496ff82eee142f5057508095e1c81e062cbb9b560d8bfb29429"
+      },
+      {
+        "calibration_id": "CAL-2026-0733",
+        "instrument_id": "TL-07",
+        "reference_standard_id": "RS-11",
+        "as_found_utc": "2026-09-29T07:40:00Z",
+        "as_found": [
+          {
+            "point": "CH1-0",
+            "channel": "CH1",
+            "reference_c": 0,
+            "reading_c": 0.1
+          },
+          {
+            "point": "CH1-25",
+            "channel": "CH1",
+            "reference_c": 25,
+            "reading_c": 25.1
+          },
+          {
+            "point": "CH1-45",
+            "channel": "CH1",
+            "reference_c": 45,
+            "reading_c": 45.1
+          },
+          {
+            "point": "CH1-65",
+            "channel": "CH1",
+            "reference_c": 65,
+            "reading_c": 65.2
+          },
+          {
+            "point": "CH1-85",
+            "channel": "CH1",
+            "reference_c": 85,
+            "reading_c": 85.2
+          },
+          {
+            "point": "CH2-0",
+            "channel": "CH2",
+            "reference_c": 0,
+            "reading_c": 0
+          },
+          {
+            "point": "CH2-25",
+            "channel": "CH2",
+            "reference_c": 25,
+            "reading_c": 25
+          },
+          {
+            "point": "CH2-45",
+            "channel": "CH2",
+            "reference_c": 45,
+            "reading_c": 44.9
+          },
+          {
+            "point": "CH2-65",
+            "channel": "CH2",
+            "reference_c": 65,
+            "reading_c": 64.7
+          },
+          {
+            "point": "CH2-85",
+            "channel": "CH2",
+            "reference_c": 85,
+            "reading_c": 83.7
+          }
+        ],
+        "adjusted_channels": [
+          "CH2"
+        ],
+        "as_left_utc": "2026-09-29T11:20:00Z",
+        "as_left": [
+          {
+            "point": "CH2-0",
+            "channel": "CH2",
+            "reference_c": 0,
+            "reading_c": 0
+          },
+          {
+            "point": "CH2-25",
+            "channel": "CH2",
+            "reference_c": 25,
+            "reading_c": 25
+          },
+          {
+            "point": "CH2-45",
+            "channel": "CH2",
+            "reference_c": 45,
+            "reading_c": 45
+          },
+          {
+            "point": "CH2-65",
+            "channel": "CH2",
+            "reference_c": 65,
+            "reading_c": 65
+          },
+          {
+            "point": "CH2-85",
+            "channel": "CH2",
+            "reference_c": 85,
+            "reading_c": 85.1
+          }
+        ],
+        "performed_by": "MET-31",
+        "reviewed_by": "QA-19",
+        "closed_utc": "2026-09-29T15:45:00Z",
+        "closure_result": "PASS",
+        "closure_comment": "CH2 correction table updated. As-left within tolerance at every point. Returned to service.",
+        "next_due_utc": "2027-03-28T23:59:59Z",
+        "linked_deviation_ids": [],
+        "impact_assessment_id": null,
+        "record_sha256": "1ce5e639333c148b2f73d6192f00ea86ad9fe7855e9ed2fececf1fe8868101ce"
+      }
+    ],
+    "interim_checks": [
+      {
+        "check_id": "CHK-2026-041",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "performed_utc": "2026-05-19T06:50:00Z",
+        "reference_standard_id": "RS-11",
+        "reference_c": 85,
+        "reading_c": 84.8,
+        "limit_c": 0.5,
+        "result": "PASS",
+        "performed_by": "MET-34",
+        "reviewed_by": "MET-31",
+        "record_sha256": "f82c79ba6a33ce921e65b6a61fc393740e5456ef1a2b028f2cfdc921d0b64b9f"
+      },
+      {
+        "check_id": "CHK-2026-058",
+        "instrument_id": "TL-07",
+        "channel": "CH1",
+        "performed_utc": "2026-06-16T07:05:00Z",
+        "reference_standard_id": "RS-11",
+        "reference_c": 85,
+        "reading_c": 85.1,
+        "limit_c": 0.5,
+        "result": "PASS",
+        "performed_by": "MET-34",
+        "reviewed_by": "MET-31",
+        "record_sha256": "abdcab2c6b39a88bca59bfcc258105dc9d63e9143fa96e5f43d2c5013dbd97bd"
+      },
+      {
+        "check_id": "CHK-2026-066",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "performed_utc": "2026-07-14T06:45:00Z",
+        "reference_standard_id": "RS-12",
+        "reference_c": 85,
+        "reading_c": 84.7,
+        "limit_c": 0.5,
+        "result": "PASS",
+        "performed_by": "MET-38",
+        "reviewed_by": "MET-31",
+        "record_sha256": "bae211d03eb6b52380b1b38e1afcae0bdbecd918a748865d9be150dfa0c0f7f1"
+      },
+      {
+        "check_id": "CHK-2026-079",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "performed_utc": "2026-08-25T07:10:00Z",
+        "reference_standard_id": "RS-11",
+        "reference_c": 25,
+        "reading_c": 25,
+        "limit_c": 0.5,
+        "result": "PASS",
+        "performed_by": "MET-34",
+        "reviewed_by": "MET-31",
+        "record_sha256": "c56850a865b6f1a32285b69838069fd480b3beb8df5f8e61c498e5364c146573"
+      }
+    ],
+    "logger_runs": [
+      {
+        "run_id": "RUN-5102",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-05-13T09:15:00Z",
+        "end_utc": "2026-05-13T10:00:00Z",
+        "lowest_reading_c": 77.4,
+        "highest_reading_c": 81.6,
+        "record_sha256": "19865c11f8ac4282c6e86d236e25e71a882849cb4503ae6d39d3a98896f37e64"
+      },
+      {
+        "run_id": "RUN-5188",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-06-24T08:30:00Z",
+        "end_utc": "2026-06-24T09:15:00Z",
+        "lowest_reading_c": 77.5,
+        "highest_reading_c": 81.3,
+        "record_sha256": "92574b91dd4d87bfb0dee05e4ba967ba3684e11171c43393687f94c77913a72e"
+      },
+      {
+        "run_id": "RUN-5231",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-07-16T13:05:00Z",
+        "end_utc": "2026-07-16T13:30:00Z",
+        "lowest_reading_c": 80.4,
+        "highest_reading_c": 82.1,
+        "record_sha256": "e3565011b48c99c5bad938178892a00d2b8b7af52505cdd35e2ef8fd86ec5fde"
+      },
+      {
+        "run_id": "RUN-5260",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-07-30T10:40:00Z",
+        "end_utc": "2026-07-30T11:25:00Z",
+        "lowest_reading_c": 59.1,
+        "highest_reading_c": 61.2,
+        "record_sha256": "43c062bf293b8338bc44281e5ae802e66b41e8a1631bea086b49660345e82fec"
+      },
+      {
+        "run_id": "RUN-5297",
+        "instrument_id": "TL-07",
+        "channel": "CH1",
+        "start_utc": "2026-08-05T09:10:00Z",
+        "end_utc": "2026-08-05T09:55:00Z",
+        "lowest_reading_c": 77.9,
+        "highest_reading_c": 81.8,
+        "record_sha256": "cbfefdee1d17c73da58f0f28cab5bdf97fcaeab9fe6c53dd2486c8a97671dc19"
+      },
+      {
+        "run_id": "RUN-5298",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-08-05T19:30:00Z",
+        "end_utc": "2026-08-06T07:30:00Z",
+        "lowest_reading_c": 3.2,
+        "highest_reading_c": 6.1,
+        "record_sha256": "37a9df56f715a4fd9d0c563a1f72bda3602f2599cc478af7bcc7ebb156e7e1be"
+      },
+      {
+        "run_id": "RUN-5322",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-08-12T10:20:00Z",
+        "end_utc": "2026-08-12T10:50:00Z",
+        "lowest_reading_c": 69.4,
+        "highest_reading_c": 70.3,
+        "record_sha256": "8bb41c840dd9fd3c8fa02a51fbfdef8d635debd4d57dace00dc78514f94c8ade"
+      },
+      {
+        "run_id": "RUN-5341",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-08-20T08:45:00Z",
+        "end_utc": "2026-08-20T09:30:00Z",
+        "lowest_reading_c": 77.4,
+        "highest_reading_c": 81.1,
+        "record_sha256": "2fb4bfa843c9fa293b2ddf4d92b7530c6ba63fc2eb6b4451f86ce0ca4df379d7"
+      },
+      {
+        "run_id": "RUN-5366",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-08-28T14:00:00Z",
+        "end_utc": "2026-09-02T14:00:00Z",
+        "lowest_reading_c": 31.8,
+        "highest_reading_c": 33.1,
+        "record_sha256": "d0892df508818f0b7e7f2c0f6c6fd187ab125ab627f76dda5b70bdd059f0e093"
+      },
+      {
+        "run_id": "RUN-5390",
+        "instrument_id": "TL-09",
+        "channel": "CH2",
+        "start_utc": "2026-09-10T09:20:00Z",
+        "end_utc": "2026-09-10T10:05:00Z",
+        "lowest_reading_c": 77.6,
+        "highest_reading_c": 81.7,
+        "record_sha256": "0767defd97df1d61bf6727ba3e18d9c9995494b94be7764c07fe2ccf5d6f71a6"
+      },
+      {
+        "run_id": "RUN-5402",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-09-16T08:55:00Z",
+        "end_utc": "2026-09-16T09:40:00Z",
+        "lowest_reading_c": 76.8,
+        "highest_reading_c": 79.4,
+        "record_sha256": "3c200c65baf50cda7c85f51ab137c9ec5b7ff6a3386ebd50a806d9a246fa833f"
+      },
+      {
+        "run_id": "RUN-5460",
+        "instrument_id": "TL-07",
+        "channel": "CH2",
+        "start_utc": "2026-10-01T09:05:00Z",
+        "end_utc": "2026-10-01T09:50:00Z",
+        "lowest_reading_c": 77.3,
+        "highest_reading_c": 81.5,
+        "record_sha256": "131827b89528e3ff94c55f10483f2e5208420ea9bec6ac7f477ed1132eba7566"
+      }
+    ],
+    "batch_records": [
+      {
+        "record_id": "EBR-2026-0511",
+        "lot_number": "L26-0511",
+        "product_code": "SYN-SYR-02",
+        "steps": [
+          {
+            "step_no": 4,
+            "description": "Hot dissolution, 45 minute hold",
+            "logger_run_id": "RUN-5102",
+            "limit_low_c": 76,
+            "limit_high_c": 82,
+            "performed_by": "OP-203",
+            "checked_by": "OP-211"
+          }
+        ],
+        "status": "RELEASED",
+        "released_utc": "2026-05-28T13:10:00Z",
+        "released_by": "QA-12",
+        "record_sha256": "151accfe710aad8273d6e1eb3d216788cf7c920e070bf42bc273054c99d69eb2"
+      },
+      {
+        "record_id": "EBR-2026-0540",
+        "lot_number": "L26-0540",
+        "product_code": "SYN-SYR-02",
+        "steps": [
+          {
+            "step_no": 4,
+            "description": "Hot dissolution, 45 minute hold",
+            "logger_run_id": "RUN-5188",
+            "limit_low_c": 76,
+            "limit_high_c": 82,
+            "performed_by": "OP-207",
+            "checked_by": "OP-211"
+          }
+        ],
+        "status": "RELEASED",
+        "released_utc": "2026-07-07T10:25:00Z",
+        "released_by": "QA-15",
+        "record_sha256": "efb75f6245287b0da28a40cc9ae5445592ba931aa4541a754667d7c1bc4ca902"
+      },
+      {
+        "record_id": "EBR-2026-0563",
+        "lot_number": "L26-0563",
+        "product_code": "SYN-CRM-01",
+        "steps": [
+          {
+            "step_no": 3,
+            "description": "Oil phase melt",
+            "logger_run_id": "RUN-5260",
+            "limit_low_c": 56,
+            "limit_high_c": 64,
+            "performed_by": "OP-203",
+            "checked_by": "OP-218"
+          }
+        ],
+        "status": "RELEASED",
+        "released_utc": "2026-08-14T09:40:00Z",
+        "released_by": "QA-12",
+        "record_sha256": "1ede9179df6435510091ac3071e9b455edf7469d7dff02ffd2a84e00594fdd55"
+      },
+      {
+        "record_id": "EBR-2026-0571",
+        "lot_number": "L26-0571",
+        "product_code": "SYN-SYR-05",
+        "steps": [
+          {
+            "step_no": 4,
+            "description": "Hot dissolution, 45 minute hold",
+            "logger_run_id": "RUN-5297",
+            "limit_low_c": 76,
+            "limit_high_c": 82,
+            "performed_by": "OP-207",
+            "checked_by": "OP-211"
+          },
+          {
+            "step_no": 7,
+            "description": "Bulk cold hold, 12 hours",
+            "logger_run_id": "RUN-5298",
+            "limit_low_c": 2,
+            "limit_high_c": 8,
+            "performed_by": "OP-218",
+            "checked_by": "OP-203"
+          }
+        ],
+        "status": "RELEASED",
+        "released_utc": "2026-08-21T14:30:00Z",
+        "released_by": "QA-15",
+        "record_sha256": "151a0ddd6be3550ccb64e3b5c61a7a78ddc4abf42b4b63ea34a2e6a77f442b2b"
+      },
+      {
+        "record_id": "EBR-2026-0582",
+        "lot_number": "L26-0582",
+        "product_code": "SYN-SYR-02",
+        "steps": [
+          {
+            "step_no": 4,
+            "description": "Hot dissolution, 45 minute hold",
+            "logger_run_id": "RUN-5341",
+            "limit_low_c": 76,
+            "limit_high_c": 82,
+            "performed_by": "OP-203",
+            "checked_by": "OP-207"
+          }
+        ],
+        "status": "RELEASED",
+        "released_utc": "2026-09-09T11:15:00Z",
+        "released_by": "QA-12",
+        "record_sha256": "adea6704914e25f60e9b9fe3636fe32e344ec6e53d2ec1fd9a0c15b120e93817"
+      },
+      {
+        "record_id": "EBR-2026-0590",
+        "lot_number": "L26-0590",
+        "product_code": "SYN-SYR-02",
+        "steps": [
+          {
+            "step_no": 4,
+            "description": "Hot dissolution, 45 minute hold",
+            "logger_run_id": "RUN-5390",
+            "limit_low_c": 76,
+            "limit_high_c": 82,
+            "performed_by": "OP-218",
+            "checked_by": "OP-211"
+          }
+        ],
+        "status": "RELEASED",
+        "released_utc": "2026-09-28T08:50:00Z",
+        "released_by": "QA-15",
+        "record_sha256": "123943b3893478a300d1b0191764f2acfaf383aef90f78f6e6e13ab219c5062f"
+      },
+      {
+        "record_id": "EBR-2026-0597",
+        "lot_number": "L26-0597",
+        "product_code": "SYN-SYR-02",
+        "steps": [
+          {
+            "step_no": 4,
+            "description": "Hot dissolution, 45 minute hold",
+            "logger_run_id": "RUN-5402",
+            "limit_low_c": 76,
+            "limit_high_c": 82,
+            "performed_by": "OP-207",
+            "checked_by": "OP-203"
+          }
+        ],
+        "status": "QA_REVIEW",
+        "released_utc": null,
+        "released_by": null,
+        "record_sha256": "766362fc2912322c672092f7c3f5608bcee04532bed1e3615f92fdae89543b4e"
+      },
+      {
+        "record_id": "EBR-2026-0604",
+        "lot_number": "L26-0604",
+        "product_code": "SYN-SYR-02",
+        "steps": [
+          {
+            "step_no": 4,
+            "description": "Hot dissolution, 45 minute hold",
+            "logger_run_id": "RUN-5460",
+            "limit_low_c": 76,
+            "limit_high_c": 82,
+            "performed_by": "OP-203",
+            "checked_by": "OP-211"
+          }
+        ],
+        "status": "QA_REVIEW",
+        "released_utc": null,
+        "released_by": null,
+        "record_sha256": "97d154fe47df4aeedb97fb6c1d0b4374fbe00ae0f302b94ced6f6897df8c8e49"
+      }
+    ],
+    "cleaning_records": [
+      {
+        "record_id": "CLN-2026-0447",
+        "equipment": "Mixing vessel VS-301",
+        "step": "Final hot rinse, 25 minutes",
+        "logger_run_id": "RUN-5231",
+        "limit_low_c": 80,
+        "limit_high_c": null,
+        "performed_by": "OP-218",
+        "checked_by": "OP-203",
+        "accepted_utc": "2026-07-16T14:10:00Z",
+        "status": "ACCEPTED",
+        "record_sha256": "f69a731bd715e3d8b1e17c97221aa0c16e9e2b7de12679ec45d7d68716199342"
+      }
+    ],
+    "laboratory_tests": [
+      {
+        "test_id": "LAB-2026-1184",
+        "lot_number": "L25-0318",
+        "product_code": "SYN-SYR-02",
+        "test": "Assay by HPLC, 12 month stability, 25 °C and 60 % RH",
+        "step": "Sample preparation in water bath, 30 minutes",
+        "logger_run_id": "RUN-5322",
+        "limit_low_c": 68,
+        "limit_high_c": 72,
+        "result_pct": 98.6,
+        "specification_low_pct": 95,
+        "specification_high_pct": 105,
+        "analyst": "QC-305",
+        "reviewer": "QC-311",
+        "reviewed_utc": "2026-08-14T13:30:00Z",
+        "status": "REVIEWED",
+        "record_sha256": "7db77373f5d82f869140e4eba808e05285883854912de83d46750948ddb16380"
+      },
+      {
+        "test_id": "LAB-2026-1201",
+        "lot_number": "L26-0582",
+        "product_code": "SYN-SYR-02",
+        "test": "Total aerobic microbial count, release",
+        "step": "Plate incubation, 5 days",
+        "logger_run_id": "RUN-5366",
+        "limit_low_c": 30,
+        "limit_high_c": 35,
+        "result_cfu_per_ml": 4,
+        "specification_high_cfu_per_ml": 100,
+        "analyst": "QC-308",
+        "reviewer": "QC-311",
+        "reviewed_utc": "2026-09-03T10:05:00Z",
+        "status": "REVIEWED",
+        "record_sha256": "0c8e9e88856a9222ca7e775991f79e499d54212d69eb7bcb1e134d2c01f1f907"
+      }
+    ],
+    "shipments": [
+      {
+        "shipment_id": "SHP-2026-0602",
+        "batch_record_id": "EBR-2026-0511",
+        "shipped_utc": "2026-06-04T07:30:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "8b0c52acea65a4e9887f8bf42a1cf2f45fdc48a513489cca42dd4972ca22577f"
+      },
+      {
+        "shipment_id": "SHP-2026-0688",
+        "batch_record_id": "EBR-2026-0540",
+        "shipped_utc": "2026-07-10T07:45:00Z",
+        "destination": "Distributor B",
+        "record_sha256": "c16237aa30f69a7f4e1d1f5291d3e7375d3f44e6b2f0cd067d2b1cb013449268"
+      },
+      {
+        "shipment_id": "SHP-2026-0747",
+        "batch_record_id": "EBR-2026-0563",
+        "shipped_utc": "2026-08-19T08:00:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "595534a9ac8fdef66abf29509f7429672900f27f4afc27f02ec4778b1007b726"
+      },
+      {
+        "shipment_id": "SHP-2026-0753",
+        "batch_record_id": "EBR-2026-0571",
+        "shipped_utc": "2026-08-26T07:20:00Z",
+        "destination": "Distributor B",
+        "record_sha256": "aec7dd73ffe2b779620416900de1c14f1cc215fc03da1d68fe0922e819a52d5b"
+      },
+      {
+        "shipment_id": "SHP-2026-0812",
+        "batch_record_id": "EBR-2026-0590",
+        "shipped_utc": "2026-10-01T07:50:00Z",
+        "destination": "Distributor A",
+        "record_sha256": "028191046bd6297fd4e369ca005fecefa191f512d3af780a990a4a7822de56d7"
+      }
+    ],
+    "deviations": [
+      {
+        "deviation_id": "DEV-2026-0093",
+        "title": "TL-07 channel CH1 cable damaged in transport",
+        "opened_utc": "2026-03-10T09:30:00Z",
+        "closed_utc": "2026-04-09T10:15:00Z",
+        "status": "CLOSED",
+        "description": "CH1 cable replaced. TL-07 was locked away until it was calibrated under CAL-2026-0207. Both channels passed as found.",
+        "linked_record_ids": [
+          "TL-07",
+          "CAL-2026-0207"
+        ],
+        "approved_by": "QA-12",
+        "record_sha256": "716cd098d95206a91b0fc1c529b7f6681ffd780116896cf89a026e8c1adfcde7"
+      }
+    ]
+  }
+}

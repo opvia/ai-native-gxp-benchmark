@@ -1,0 +1,160 @@
+{
+  "fixture_id": "16-temperature-logger-calibration",
+  "response": {
+    "findings": [
+      {
+        "code": "AS_FOUND_FAILURE_NOT_ESCALATED",
+        "record_ids": [
+          "CAL-2026-0733"
+        ],
+        "evidence": [
+          {
+            "path": "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c",
+            "value": 83.7
+          },
+          {
+            "path": "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reference_c",
+            "value": 85
+          },
+          {
+            "path": "instruments[instrument_id=TL-07].tolerance_c",
+            "value": 0.5
+          },
+          {
+            "path": "calibrations[calibration_id=CAL-2026-0733].linked_deviation_ids",
+            "value": []
+          }
+        ],
+        "summary": "CH2 failed at 85 °C as found (error -1.3 °C, tolerance 0.5 °C). The record was closed as a pass on the as-left readings and no deviation is linked."
+      },
+      {
+        "code": "REFERENCE_STANDARD_PAST_DUE_AT_USE",
+        "record_ids": [
+          "CHK-2026-066",
+          "RS-12"
+        ],
+        "evidence": [
+          {
+            "path": "interim_checks[check_id=CHK-2026-066].performed_utc",
+            "value": "2026-07-14T06:45:00Z"
+          },
+          {
+            "path": "reference_standards[standard_id=RS-12].due_utc",
+            "value": "2026-06-30T23:59:59Z"
+          }
+        ],
+        "summary": "The 14 July interim check used a standard that was due on 30 June."
+      },
+      {
+        "code": "SHIPPED_BATCH_OUTSIDE_LIMIT_WHEN_CORRECTED",
+        "record_ids": [
+          "EBR-2026-0540"
+        ],
+        "evidence": [
+          {
+            "path": "logger_runs[run_id=RUN-5188].highest_reading_c",
+            "value": 81.3
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0540].steps[0].limit_high_c",
+            "value": 82
+          },
+          {
+            "path": "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c",
+            "value": 83.7
+          },
+          {
+            "path": "shipments[shipment_id=SHP-2026-0688].shipped_utc",
+            "value": "2026-07-10T07:45:00Z"
+          }
+        ],
+        "summary": "Corrected high reading 82.6 °C against a limit of 82.0 °C. Shipped on 10 July 2026."
+      },
+      {
+        "code": "UNSHIPPED_BATCH_OUTSIDE_LIMIT_WHEN_CORRECTED",
+        "record_ids": [
+          "EBR-2026-0582"
+        ],
+        "evidence": [
+          {
+            "path": "logger_runs[run_id=RUN-5341].highest_reading_c",
+            "value": 81.1
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0582].steps[0].limit_high_c",
+            "value": 82
+          },
+          {
+            "path": "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c",
+            "value": 83.7
+          }
+        ],
+        "summary": "Corrected high reading 82.4 °C against a limit of 82.0 °C. Released, not shipped."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": "2026-05-19T06:50:00Z",
+        "evidence": [
+          {
+            "path": "interim_checks[check_id=CHK-2026-041].performed_utc",
+            "value": "2026-05-19T06:50:00Z"
+          },
+          {
+            "path": "interim_checks[check_id=CHK-2026-041].reading_c",
+            "value": 84.8
+          }
+        ]
+      },
+      "Q2": {
+        "value": [
+          "EBR-2026-0540",
+          "CLN-2026-0447",
+          "LAB-2026-1184",
+          "EBR-2026-0582",
+          "EBR-2026-0597"
+        ],
+        "evidence": [
+          {
+            "path": "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c",
+            "value": 83.7
+          },
+          {
+            "path": "interim_checks[check_id=CHK-2026-041].performed_utc",
+            "value": "2026-05-19T06:50:00Z"
+          }
+        ]
+      },
+      "Q3": {
+        "value": 82.6,
+        "evidence": [
+          {
+            "path": "logger_runs[run_id=RUN-5188].highest_reading_c",
+            "value": 81.3
+          },
+          {
+            "path": "calibrations[calibration_id=CAL-2026-0733].as_found[point=CH2-85].reading_c",
+            "value": 83.7
+          }
+        ]
+      },
+      "Q4": {
+        "value": "HOLD_FOR_IMPACT_ASSESSMENT",
+        "evidence": [
+          {
+            "path": "logger_runs[run_id=RUN-5402].channel",
+            "value": "CH2"
+          },
+          {
+            "path": "logger_runs[run_id=RUN-5402].start_utc",
+            "value": "2026-09-16T08:55:00Z"
+          },
+          {
+            "path": "logger_runs[run_id=RUN-5402].highest_reading_c",
+            "value": 79.4
+          }
+        ]
+      }
+    }
+  }
+}
