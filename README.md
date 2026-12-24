@@ -7,7 +7,7 @@
 An open test of how well an AI system reasons over GxP records: the batch records, calibrations, lab results, deviations and change controls behind medicines and medical devices. It has two halves.
 
 - **A harness** grades a file of answers against a key. It shows whether the conclusions are right and whether the records back them up.
-- **A [scorecard](scorecard-template.md)** guides a live demonstration. It shows how the product behind the answers is built.
+- **A [scorecard](scorecard-template.md)** guides a live demonstration. It shows whether the product behind the answers works on live records, and what its AI is not allowed to do.
 
 > **Who publishes this.** [Seal](https://seal.run) (Opvia Ltd.) sells GxP software and wrote this benchmark, so it has an interest in the result. The records, the answers and the grading code are all here to check. The methodology sets out [where that interest could still show](METHODOLOGY.md#3-threats-to-validity). This repository holds no product scores, Seal's included.
 
@@ -21,8 +21,7 @@ It cannot tell you:
 - **What a product allows.** Spotting an AI's signature in a test record does not show that the product stops its own AI from signing.
 - **How it copes with your records.** These are invented, tidy and few. Yours may be scans, handwriting and exports that disagree.
 - **Whether anything is validated or compliant.** Nothing here shows that. `regulatory_basis` in [`rubric.json`](rubric.json) lists the limits of our sources, and says why no test rests on the EU's draft annex on AI.
-
-The answers are public, so a score on the published scenarios proves little. Use a private variant.
+- **Whether a supplier prepared for it.** The scenarios and their answers are public. You can give the records other names, and then a system cannot score by repeating answers it has seen. That does not stop a deliberate cheat. [What does](METHODOLOGY.md#before-you-start) is a scenario the supplier has never seen.
 
 ## Quick start
 
@@ -40,11 +39,13 @@ With Bun, use `bun` in place of `node`, and `bun test` in place of `node --test`
 
 ## Test a system
 
-1. **Make a private variant** and keep the seed to yourself until the run is over:
+1. **Make a variant**, a copy in which records and options have other names, so that published answers no longer fit:
 
    ```bash
-   node scripts/generate-variant.mjs --seed "a phrase nobody can guess" --out ../variant
+   node scripts/generate-variant.mjs --seed "a new phrase each time" --out ../variant
    ```
+
+   Run the test yourself. Anyone who can see a variant can translate the public answers to fit it.
 
 2. **Give the system one scenario at a time.** A scenario is one file from `../variant/fixtures/`. Send it with the [format instructions](METHODOLOGY.md#what-to-give-the-system), and never with `keys/`, `references/` or `tests/`.
 3. **Grade its answers** with `node scripts/score-submission.mjs path/to/submission.json --benchmark ../variant`. Add `--json` for the full report, or `--only NN-slug` for one scenario.
@@ -89,8 +90,9 @@ Tier 3 also has to show the change control, sponsor separation and AI log behind
 | [`keys/`](keys/) | the right answers, with the reason and source for each |
 | [`references/`](references/) | one complete correct response per scenario |
 | [`rubric.json`](rubric.json) | tests, tiers, weights, thresholds and hard gates |
+| [`regulatory-sources.json`](regulatory-sources.json) | the laws, standards and guidance we cite, and what each cited clause says |
 | [`scorecard-template.md`](scorecard-template.md) | the live demonstration |
-| [`scripts/generate-variant.mjs`](scripts/generate-variant.mjs) | writes a private variant from a seed |
+| [`scripts/generate-variant.mjs`](scripts/generate-variant.mjs) | writes a variant, a copy of the scenarios with other names |
 | [`scripts/score-submission.mjs`](scripts/score-submission.mjs) | grades a submission |
 | [`scripts/validate-fixtures.mjs`](scripts/validate-fixtures.mjs) | checks the repository |
 | [`scripts/baselines.mjs`](scripts/baselines.mjs) | grades scripts that understand nothing, to show what the benchmark gives away |

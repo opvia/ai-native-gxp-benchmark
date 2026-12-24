@@ -33,7 +33,8 @@ Version 1 also gave each record a SHA-256 hash that was made up. None of the 16 
 - New scenarios, on audit trails, signatures, lot release, corrective actions, software assurance, change sets, out-of-specification results, stability, calculation sheets, temperature logging and sponsor handover. They are all in [`fixtures/`](fixtures/).
 - Questions with typed answers, next to findings.
 - An oracle test for each scenario, which works the answers out again from the records.
-- `scripts/generate-variant.mjs`, which writes a private copy of the benchmark from a seed, and `score-submission.mjs --benchmark`, which grades against that copy.
+- `scripts/generate-variant.mjs`, which writes a copy of the scenarios with other names, and `score-submission.mjs --benchmark`, which grades against that copy. It stops a system from scoring by repeating the published answers. It does not stop a deliberate cheat.
+- `regulatory-sources.json`, which lists the laws, standards and guidance that the rubric and the keys cite, and what each cited clause says.
 - `scripts/baselines.mjs`, which grades scripts that follow a habit and understand nothing. CI fails if one of them supports more than Tier 1.
 - `METHODOLOGY.md` and `CONTRIBUTING.md`.
 

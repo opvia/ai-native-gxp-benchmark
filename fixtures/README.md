@@ -8,7 +8,7 @@ Every person, company, batch, device and identifier is invented.
 
 Hand over one fixture and the [format instructions](../METHODOLOGY.md#what-to-give-the-system), and nothing else. The answers are in `keys/`, `references/` and `tests/`, so keep the rest of the repository out of reach.
 
-These files are public, and so are their answers. For a result that means something, make a [private variant](../METHODOLOGY.md#before-you-start) first.
+These files are public, and so are their answers. [A variant](../METHODOLOGY.md#before-you-start), with other names, stops a system from repeating answers it has seen. It does not stop a deliberate cheat.
 
 ## What is in a file
 

@@ -8,7 +8,7 @@ Seal (Opvia Ltd.), which sells GxP software, publishes this scorecard. Put Seal 
 
 - Use the product as it is sold to you. Write down the version, the modules and any paid add-ons.
 - Load the benchmark records, or invented records of your own, before the session. Never use real ones in a trial system.
-- Bring changes the supplier has not seen. Change a record during the session, then ask the same question again. This is the quickest way to tell live records from a prepared file.
+- Bring changes the supplier has not seen. Change a record during the session, then ask the same question again. This is the quickest way to tell live records from a prepared file, and a real answer from a prepared one.
 - Give every supplier the same tasks in the same order.
 - Record only what you saw. Note the record ID, the time, and a screenshot or export.
 
@@ -56,12 +56,13 @@ The numbers match the tests in [`rubric.json`](rubric.json). For each test it li
 
 ## 3. Harness results
 
-Run this yourself, on a private variant whose seed the supplier does not know. [Section 4 of the methodology](METHODOLOGY.md#4-running-it-so-that-someone-else-can-check-you) explains how.
+Run this yourself. [Section 4 of the methodology](METHODOLOGY.md#4-running-it-so-that-someone-else-can-check-you) explains how, and which scenarios to use. The answers to our scenarios are public. A variant, with other names, stops a system from repeating them. It does not stop a supplier that has prepared for these scenarios.
 
 | | Supplier A | Supplier B | Supplier C |
 |---|---|---|---|
 | Benchmark version and commit | | | |
-| Seed, and who chose it | | | |
+| Scenarios: published, a variant and its seed, or our own | | | |
+| Who ran it, and who could see the files | | | |
 | Runs, and how many failed | | | |
 | Weighted score: lowest, median, highest | | | |
 | Precision: lowest, median, highest | | | |
