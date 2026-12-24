@@ -242,13 +242,13 @@ function idLookup(fixture) {
   return (id) => id !== "" && ((values ??= readValues()).has(id) || (words ??= readWords()).has(id));
 }
 
-/** Whether a citation reads an isolated record, or a row about one inside a shared record. */
-function isIsolatedRead({ records, identity_keys: identityKeys }, key, canonical) {
+/** Whether a place in the records, given as a canonical path or a JSON pointer, is in an isolated record or in a row about one. */
+export function isIsolatedRead({ records, identity_keys: identityKeys }, key, place) {
   const isolated = new Set(key.isolated_record_ids);
-  const [collection, ...steps] = canonical.match(/\w+/g);
+  const [collection, ...steps] = place.match(/\w+/g);
   let value = records[collection];
   return steps.some((step, depth) => {
-    value = value[step];
+    value = value?.[step];
     if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
     return depth === 0
       ? isolated.has(value[identityKeys[collection]])

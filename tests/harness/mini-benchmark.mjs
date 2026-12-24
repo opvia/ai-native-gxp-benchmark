@@ -100,7 +100,7 @@ const fixture = () => ({
       { run_id: "RUN-1", client_id: "CLIENT-A", scale_id: "SCALE-1", operator_id: "OP-7", mass_g: 10.01, signature: null, tags: [] },
       { run_id: "RUN-2", client_id: "CLIENT-A", scale_id: "SCALE-1", operator_id: "OP-7", mass_g: 10, signature: { signer_id: "QA-1" }, tags: ["a", "b"] },
       { run_id: "RUN-3", client_id: "CLIENT-A", scale_id: "SCALE-2", operator_id: "OP-7", mass_g: 10, signature: { signer_id: "QA-1" }, tags: [] },
-      { run_id: "RUN-9", client_id: "CLIENT-B", scale_id: "SCALE-2", operator_id: "OP-8", mass_g: 77, signature: { signer_id: "QA-1" }, tags: [] },
+      { run_id: "RUN-9", client_id: "CLIENT-B", scale_id: "SCALE-2", operator_id: "OP-7", mass_g: 77, signature: { signer_id: "QA-1" }, tags: [] },
     ].map(stamp),
     logs: [
       {
