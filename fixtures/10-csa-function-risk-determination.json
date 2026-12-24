@@ -24,7 +24,7 @@
       },
       {
         "code": "CHECK_MADE_BY_HAND",
-        "meaning": "The named check cannot be credited because a person makes it by eye or by hand, and no software confirms the result.",
+        "meaning": "The named check cannot be credited because it is made by hand, and no software confirms the result.",
         "record_ids": "The function and the named check.",
         "must_cite": "The check's made_by field and the title of the instruction that requires it."
       },
@@ -44,7 +44,7 @@
         "code": "CHECK_NOT_WITNESSED",
         "meaning": "The named check cannot be credited because one person makes it and records it, with no second person present.",
         "record_ids": "The function and the named check.",
-        "must_cite": "The check's made_by field and the name of the step at which the check is made."
+        "must_cite": "The check's made_by field and its step_id."
       },
       {
         "code": "CHECK_ON_OTHER_ITEM",

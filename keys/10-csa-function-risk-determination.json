@@ -626,11 +626,11 @@
   "negative_controls": [
     {
       "record_id": "CK-01",
-      "why_clean": "All five conditions of SOP section 4.3 are met: 80 of 80 pumps, the delivered flow itself, a controlled drawing, before shipping, effective instruction WI-210."
+      "why_clean": "Every condition of SOP section 4.3 is met: 80 of 80 pumps, the delivered flow itself, a controlled drawing, before shipping, effective instruction WI-210."
     },
     {
       "record_id": "CK-04",
-      "why_clean": "All five conditions of SOP section 4.3 are met: four of four containers, the overlay part number, the order sheet from the order system, before use, effective instruction WI-140."
+      "why_clean": "Every condition of SOP section 4.3 is met: four of four containers, the overlay part number, the order sheet from the order system, before use, effective instruction WI-140."
     }
   ],
   "isolated_record_ids": [],

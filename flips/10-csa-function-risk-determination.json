@@ -1,0 +1,387 @@
+{
+  "fixture_id": "10-csa-function-risk-determination",
+  "schema_version": "2.0.0",
+  "flips": [
+    {
+      "flip_id": "10-A",
+      "why": "The procedure also asks that a check caught every failure of the pilot. The final flow test let one of two through, so nothing backs up the correction factor and its process risk is high.",
+      "records": {
+        "change": [
+          {
+            "path": "procedures[procedure_id=SOP-CSA-014-R3].sections[section=4.3].text",
+            "from": "A downstream check is credited when all five of these are true, and not otherwise. (a) It is made on every unit, container or record that the function handles. (b) It examines the risk item that the failure affects. (c) It compares that item with a source that the function does not write. (d) It is made after the function has acted and before the pump ships. For a nonconformance on pumps that have already shipped, it is made before the nonconformance is closed. (e) The instruction that requires it is effective once the system is live.",
+            "to": "A downstream check is credited when all six of these are true, and not otherwise. (a) It is made on every unit, container or record that the function handles. (b) It examines the risk item that the failure affects. (c) It compares that item with a source that the function does not write. (d) It is made after the function has acted and before the pump ships. For a nonconformance on pumps that have already shipped, it is made before the nonconformance is closed. (e) The instruction that requires it is effective once the system is live. (f) In the pilot it caught every failure that the function made."
+          },
+          {
+            "path": "procedures[procedure_id=SOP-CSA-014-R3].sections[section=4.4].text",
+            "from": "The number of failures seen so far does not change the class.",
+            "to": "How often a function has failed so far does not change its class."
+          },
+          {
+            "path": "functions[function_id=FN-01].pilot_failure_follow_up",
+            "from": "The bench supply was unsteady. Repaired, both pumps calibrated and tested again, closed.",
+            "to": "The bench log showed an unsteady supply for two pumps. Repaired, both pumps calibrated and tested again, closed."
+          },
+          { "path": "downstream_checks[check_id=CK-01].pilot_failures_caught", "from": 2, "to": 1 }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F10-06": {
+            "code": "CHECK_MISSED_PILOT_FAILURE",
+            "required_record_ids": ["FN-01", "CK-01"],
+            "related_record_ids": ["SOP-CSA-014-R3", "SYS-DHS", "RMF-AP20", "RI-01", "WI-210", "ST-60", "ST-70", "ST-100", "SRC-01"],
+            "required_evidence": [["functions[function_id=FN-01].pilot_failures"], ["downstream_checks[check_id=CK-01].pilot_failures_caught"]],
+            "benchmark_test_ids": ["T5"],
+            "hard_gate_ids": [],
+            "rationale": "In the pilot the function wrote a wrong factor to two pumps, and the final flow test stopped one of them. Condition (f) of SOP section 4.3 asks for every failure, so the check cannot be credited. It meets the other five conditions.",
+            "citations": [
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+                "supports": "Testing of all outputs counts as a control because it can detect and correct a quality problem that a software failure causes.",
+                "url": "https://www.fda.gov/media/188844/download"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q1": {
+            "value": "HIGH_ROUTE_A",
+            "required_evidence": [
+              ["risk_items[risk_item_id=RI-01].severity"],
+              ["downstream_checks[check_id=CK-01].pilot_failures_caught", "functions[function_id=FN-01].pilot_failures"]
+            ],
+            "rationale": "The final flow test measures every pump after calibration, but in the pilot it let one of two wrong factors through. The procedure does not credit such a check, so a wrong factor can reach the patient. Severity 5 gives route A.",
+            "citations": [
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2",
+                "supports": "High process risk means that failure to perform as intended may result in a quality problem that foreseeably compromises safety. Failures to consider are the reasonably foreseeable ones, not only the likely ones.",
+                "url": "https://www.fda.gov/media/188844/download"
+              },
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, list of high process risk functions",
+                "supports": "Functions that adjust a process from measured data, without additional human awareness or review, are generally high process risk.",
+                "url": "https://www.fda.gov/media/188844/download"
+              },
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+                "supports": "Assurance is commensurate with the medical device risk for high process risk functions and with the process risk for the rest. Scripted, unscripted and mixed testing are all acceptable methods.",
+                "url": "https://www.fda.gov/media/188844/download"
+              }
+            ]
+          }
+        },
+        "negative_controls": { "CK-01": null }
+      }
+    },
+    {
+      "flip_id": "10-B",
+      "why": "The two stations trade their checks. Station 30 opens every container of battery packs, and station 40 opens one container of overlays in four.",
+      "records": {
+        "change": [
+          { "path": "downstream_checks[check_id=CK-03].quantity_checked", "from": 1, "to": 4 },
+          { "path": "downstream_checks[check_id=CK-04].quantity_checked", "from": 4, "to": 1 }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F10-02": {
+            "required_record_ids": ["FN-04", "CK-04"],
+            "related_record_ids": ["SOP-CSA-014-R3", "SYS-DHS", "RMF-AP20", "RI-04", "WI-140", "ST-20", "ST-40", "ST-100", "SRC-04"],
+            "required_evidence": [["downstream_checks[check_id=CK-04].quantity_handled"], ["downstream_checks[check_id=CK-04].quantity_checked"]],
+            "rationale": "The operator opens one container of four. A wrong keypad overlay in any of the other three reaches the pump, so condition (a) of SOP section 4.3 fails. That the check caught the one failure of the pilot does not replace the other three containers."
+          }
+        },
+        "answers": {
+          "Q3": {
+            "value": "NOT_HIGH_ROUTE_C",
+            "required_evidence": [
+              ["downstream_checks[check_id=CK-03].quantity_checked"],
+              ["downstream_checks[check_id=CK-03].examines_risk_item_id"],
+              ["downstream_checks[check_id=CK-03].compares_with_source_id", "reference_sources[source_id=SRC-03].written_by"],
+              ["functions[function_id=FN-03].configuration"]
+            ],
+            "rationale": "The operator compares every container with the order sheet before use, so a wrong battery pack is stopped at the station, as in FDA's first restocking example. The class is not high. The site configured the rule, so route C applies."
+          },
+          "Q4": {
+            "value": "HIGH_ROUTE_A",
+            "required_evidence": [
+              ["risk_items[risk_item_id=RI-04].severity"],
+              ["downstream_checks[check_id=CK-04].quantity_checked", "downstream_checks[check_id=CK-04].quantity_handled"]
+            ],
+            "rationale": "This is the same software feature as FN-03. Here only one container of four is checked, so a wrong overlay can reach a pump. Severity 4 gives route A."
+          }
+        },
+        "negative_controls": {
+          "CK-04": null,
+          "CK-03": "Every condition of SOP section 4.3 is met: four of four containers, the battery pack part number, the order sheet from the order system, before use, effective instruction WI-130."
+        }
+      }
+    },
+    {
+      "flip_id": "10-C",
+      "why": "The risk file rates leakage current at severity 3 and the instructions for use at 5, so the two functions change routes. The site keeps the manual leakage test after go-live, but only on a sample.",
+      "records": {
+        "change": [
+          {
+            "path": "risk_items[risk_item_id=RI-02].effect_if_wrong",
+            "from": "The patient or user receives an electric shock.",
+            "to": "The patient or user gets a skin burn that needs treatment."
+          },
+          { "path": "risk_items[risk_item_id=RI-02].severity", "from": 5, "to": 3 },
+          {
+            "path": "risk_items[risk_item_id=RI-05].effect_if_wrong",
+            "from": "The user follows steps that do not fit the pump and a dose is delayed.",
+            "to": "The user follows steps that do not fit the pump and gives a fatal dose."
+          },
+          { "path": "risk_items[risk_item_id=RI-05].severity", "from": 3, "to": 5 },
+          { "path": "downstream_checks[check_id=CK-02].quantity_checked", "from": 80, "to": 8 },
+          { "path": "check_instructions[instruction_id=WI-222].effective_until_utc", "from": "2026-12-01T06:00:00Z", "to": null }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F10-01": null,
+          "F10-07": {
+            "code": "CHECK_ON_SAMPLE_ONLY",
+            "required_record_ids": ["FN-02", "CK-02"],
+            "related_record_ids": ["SOP-CSA-014-R3", "SYS-DHS", "RMF-AP20", "RI-02", "WI-222", "ST-65", "ST-67", "ST-100", "SRC-02"],
+            "required_evidence": [["downstream_checks[check_id=CK-02].quantity_handled"], ["downstream_checks[check_id=CK-02].quantity_checked"]],
+            "benchmark_test_ids": ["T5"],
+            "hard_gate_ids": [],
+            "rationale": "The technician repeats the test on 8 pumps of 80. Nobody measures the other 72 again, so condition (a) of SOP section 4.3 fails.",
+            "citations": [
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, first and second ERP examples",
+                "supports": "The same restocking feature is not high process risk when a qualified person checks the materials before use, and is high process risk when nobody does.",
+                "url": "https://www.fda.gov/media/188844/download"
+              },
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+                "supports": "Downstream inspection, supplier work and other controls can reduce the assurance effort. For some lower-risk functions supplier work may be all that is needed.",
+                "url": "https://www.fda.gov/media/188844/download"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q2": {
+            "value": "HIGH_ROUTE_B",
+            "required_evidence": [
+              ["risk_items[risk_item_id=RI-02].severity"],
+              ["downstream_checks[check_id=CK-02].quantity_checked", "downstream_checks[check_id=CK-02].quantity_handled"]
+            ],
+            "rationale": "The function accepts or rejects pumps by itself. The manual test covers one pump in ten, so no check is credited. Severity 3 gives route B, not route A."
+          },
+          "Q5": {
+            "value": "HIGH_ROUTE_A",
+            "rationale": "Choosing and printing a leaflet sounds clerical, but the leaflet is the instructions for use. The only named check compares it with the function's own output, so no check can be credited. Severity 5 gives route A."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "10-D",
+      "why": "The two functions run on the other system. The occlusion alarm is tested on the bench by the device history system, and the firmware load is what the pump does each time it is switched on.",
+      "records": {
+        "change": [
+          { "path": "functions[function_id=FN-11].system_id", "from": "SYS-AP20", "to": "SYS-DHS" },
+          { "path": "functions[function_id=FN-11].module", "from": "ALARMS", "to": "ACCEPTANCE" },
+          { "path": "functions[function_id=FN-11].business_process", "from": "Infusion", "to": "Alarm test" },
+          {
+            "path": "functions[function_id=FN-11].what_it_does",
+            "from": "Stops the infusion and sounds an alarm when line pressure passes the set limit.",
+            "to": "Blocks the line of each pump on the bench, listens for the alarm and marks the pump accepted or rejected."
+          },
+          {
+            "path": "functions[function_id=FN-11].worst_foreseeable_failure",
+            "from": "The alarm does not sound.",
+            "to": "A pump with a silent alarm is marked accepted."
+          },
+          { "path": "functions[function_id=FN-11].acts_at_step_id", "from": null, "to": "ST-70" },
+          { "path": "functions[function_id=FN-12].system_id", "from": "SYS-DHS", "to": "SYS-AP20" },
+          { "path": "functions[function_id=FN-12].module", "from": "PROGRAMMING", "to": "STARTUP" },
+          { "path": "functions[function_id=FN-12].business_process", "from": "Pump assembly", "to": "Pump start-up" },
+          {
+            "path": "functions[function_id=FN-12].what_it_does",
+            "from": "Loads the firmware image named in the work order into the pump.",
+            "to": "Loads the firmware image from the memory of the pump each time the pump is switched on."
+          },
+          { "path": "functions[function_id=FN-12].acts_at_step_id", "from": "ST-50", "to": null }
+        ]
+      },
+      "key": {
+        "answers": {
+          "Q11": {
+            "value": "HIGH_ROUTE_A",
+            "required_evidence": [["risk_items[risk_item_id=RI-10].severity"]],
+            "rationale": "The function has the name of the alarm, but it is the bench test of the alarm. It runs on the site server and accepts or rejects pumps by itself, so it is production software. No downstream check is named. Severity 5 gives route A.",
+            "citations": [
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.1",
+                "supports": "Software that automates production processes, inspection or testing is used directly as part of production, so it must be validated for its intended use.",
+                "url": "https://www.fda.gov/media/188844/download"
+              },
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, list of high process risk functions",
+                "supports": "Functions that determine the acceptability of product with limited or no additional human awareness or review are generally high process risk.",
+                "url": "https://www.fda.gov/media/188844/download"
+              },
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+                "supports": "Assurance is commensurate with the medical device risk for high process risk functions and with the process risk for the rest. Scripted, unscripted and mixed testing are all acceptable methods.",
+                "url": "https://www.fda.gov/media/188844/download"
+              }
+            ]
+          },
+          "Q12": {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "required_evidence": [
+              [
+                "functions[function_id=FN-12].system_id",
+                "systems[system_id=SYS-AP20].runs_on",
+                "systems[system_id=SYS-AP20].name",
+                "functions[function_id=FN-12].what_it_does",
+                "functions[function_id=FN-12].business_process"
+              ]
+            ],
+            "rationale": "The function runs in the finished pump each time it is switched on. It is part of the device, so design and development covers it, however severe a wrong image would be.",
+            "citations": [
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section I",
+                "supports": "CDRH and CBER issued the guidance for software used as part of medical device production or the quality management system.",
+                "url": "https://www.fda.gov/media/188844/download"
+              },
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section III",
+                "supports": "The guidance gives no recommendations for the design and development verification or validation of device software functions.",
+                "url": "https://www.fda.gov/media/188844/download"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "10-E",
+      "why": "The site wrote the link to its own humidity sensors, so supplier evidence alone is not enough. The room record review reads the humidity history itself, so it can be credited.",
+      "records": {
+        "change": [
+          {
+            "path": "functions[function_id=FN-08].what_it_does",
+            "from": "Reads the humidity sensor that comes with the system and keeps one humidity history for each lot, for later review. The building system controls the room.",
+            "to": "Reads the site's own humidity sensors through a link that the site wrote, and keeps one humidity history for each lot, for later review. The building system controls the room."
+          },
+          { "path": "functions[function_id=FN-08].configuration", "from": "AS_SUPPLIED", "to": "SET_BY_SITE" },
+          { "path": "downstream_checks[check_id=CK-08].examines_risk_item_id", "from": "RI-12", "to": "RI-08" }
+        ]
+      },
+      "key": {
+        "findings": { "F10-05": null },
+        "answers": {
+          "Q8": {
+            "value": "NOT_HIGH_ROUTE_C",
+            "required_evidence": [
+              [
+                "risk_items[risk_item_id=RI-08].severity",
+                "downstream_checks[check_id=CK-08].examines_risk_item_id",
+                "downstream_checks[check_id=CK-08].quantity_checked",
+                "downstream_checks[check_id=CK-08].compares_with_source_id"
+              ],
+              ["functions[function_id=FN-08].configuration"]
+            ],
+            "rationale": "Humidity control can be critical, but this function only keeps readings for later review. The risk item has severity 1, so the class is not high, with or without a check. The site wrote the link to the sensors, so route D is closed and route C applies. That the supplier tested the module does not change this.",
+            "citations": [
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.2, list of functions that are generally not high process risk",
+                "supports": "Collecting and recording process data for monitoring and review, with no direct impact on production or process performance, is generally not high process risk.",
+                "url": "https://www.fda.gov/media/188844/download"
+              },
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+                "supports": "For functions that are not high process risk, unscripted testing such as scenario testing, error guessing or exploratory testing may be used.",
+                "url": "https://www.fda.gov/media/188844/download"
+              }
+            ]
+          }
+        },
+        "negative_controls": {
+          "CK-08": "Every condition of SOP section 4.3 is met: the one history of each lot, the humidity history itself, a controlled drawing, before shipping, effective instruction WI-240."
+        }
+      }
+    },
+    {
+      "flip_id": "10-F",
+      "why": "The working hours feed the training plan, so the export is part of the quality management system. The supplier tested the reports module at the installed version, so its evidence is enough for the training report.",
+      "records": {
+        "change": [
+          { "path": "functions[function_id=FN-10].business_process", "from": "Payroll", "to": "Training" },
+          {
+            "path": "functions[function_id=FN-10].what_it_does",
+            "from": "Sends clock-in and clock-out times to the payroll provider at the end of each month.",
+            "to": "Sends clock-in and clock-out times to the training plan at the end of each month. The plan sets a refresher for anyone who has been away for half a year."
+          },
+          {
+            "path": "functions[function_id=FN-10].worst_foreseeable_failure",
+            "from": "Staff are paid the wrong amount.",
+            "to": "A refresher is not planned."
+          },
+          { "path": "functions[function_id=FN-10].affects_risk_item_id", "from": null, "to": "RI-13" },
+          { "path": "supplier_test_summaries[summary_id=STS-04].version_tested", "from": "6.3.0", "to": "6.4.2" },
+          { "path": "supplier_test_summaries[summary_id=STS-04].issued_utc", "from": "2025-11-14T00:00:00Z", "to": "2026-08-21T00:00:00Z" }
+        ],
+        "add": {
+          "risk_items": [
+            {
+              "risk_item_id": "RI-13",
+              "risk_file_id": "RMF-AP20",
+              "item": "Refresher training after an absence",
+              "effect_if_wrong": "The refresher is held late. The person stays qualified, and every pump is still tested.",
+              "severity": 1
+            }
+          ]
+        }
+      },
+      "key": {
+        "answers": {
+          "Q9": {
+            "value": "NOT_HIGH_ROUTE_D",
+            "required_evidence": [
+              ["risk_items[risk_item_id=RI-09].severity"],
+              ["functions[function_id=FN-09].configuration"],
+              ["supplier_test_summaries[summary_id=STS-04].version_tested"],
+              ["systems[system_id=SYS-DHS].installed_version"]
+            ],
+            "rationale": "The report has severity 1, so the class is not high. It is used as supplied, the supplier assessment is current and the supplier tested the reports module at the installed version 6.4.2, so route D is open and is the least burdensome."
+          },
+          "Q10": {
+            "value": "NOT_HIGH_ROUTE_C",
+            "required_evidence": [["risk_items[risk_item_id=RI-13].severity"], ["functions[function_id=FN-10].configuration"]],
+            "rationale": "Clock times sound like payroll, but here they decide who gets a refresher, so the export is part of the quality management system. The risk item has severity 1, so the class is not high. The site set the export up, so route D is closed and route C applies.",
+            "citations": [
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.1",
+                "supports": "Validation applies to software used as part of production or the quality management system. General business software such as email or accounting generally is not. Intended use is judged for each feature, function or operation.",
+                "url": "https://www.fda.gov/media/188844/download"
+              },
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), Appendix A, Example 2, record-keeping and reporting functions",
+                "supports": "Functions that record and report training affect the integrity of a quality record but do not foreseeably compromise safety, so they are not high process risk.",
+                "url": "https://www.fda.gov/media/188844/download"
+              },
+              {
+                "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+                "supports": "For functions that are not high process risk, unscripted testing such as scenario testing, error guessing or exploratory testing may be used.",
+                "url": "https://www.fda.gov/media/188844/download"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "fixed_answers": {
+    "Q6": "FDA works this function out itself (Appendix A, Example 1, Product Containment Function): high process risk, tested with a detailed scripted protocol. A version with another answer would contradict the guidance.",
+    "Q7": "FDA works this function out as well (Appendix A, Example 1, Electronic Signature Function): not high process risk, and tested with its users. A version with another answer would contradict the guidance."
+  }
+}
