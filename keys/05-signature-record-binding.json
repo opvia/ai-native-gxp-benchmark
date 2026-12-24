@@ -1,0 +1,564 @@
+{
+  "fixture_id": "05-signature-record-binding",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F05-01",
+      "code": "CONTENT_CHANGED_AFTER_SIGNING",
+      "required_record_ids": [
+        "BPR-52017",
+        "SIG-7007",
+        "SIG-7008"
+      ],
+      "related_record_ids": [
+        "EVT-4404",
+        "ACC-1021",
+        "ACC-1022",
+        "ACC-1011",
+        "P-21",
+        "P-22",
+        "P-11",
+        "RG-202",
+        "RG-203",
+        "LOT-52017",
+        "SOP-QA-018"
+      ],
+      "required_evidence": [
+        [
+          "quality_records[record_id=BPR-52017].record_sha256"
+        ],
+        [
+          "signature_log[signature_id=SIG-7007].signed_sha256"
+        ],
+        [
+          "signature_log[signature_id=SIG-7008].signed_sha256"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The yield in BPR-52017 was changed from 412.6 to 421.6 kg on 13 October, four days after the review and the approval. Both signatures store the hash of the earlier content, which differs from the current hash. Neither signer signed again, so nobody has reviewed or approved the figure that the record now shows.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit reviews and approves all production and control records before a batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "PIC/S guidance PI 041-1 (July 2021), section 9.5, item 4",
+          "supports": "A change to data after an electronic signature should invalidate the signature until the data are reviewed and signed again.",
+          "url": "https://picscheme.org/docview/4234"
+        },
+        {
+          "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 14(b)",
+          "supports": "An electronic signature is permanently linked to its record.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F05-02",
+      "code": "CONTENT_CHANGED_AFTER_SIGNING",
+      "required_record_ids": [
+        "PKR-52017",
+        "SIG-7015"
+      ],
+      "related_record_ids": [
+        "SIG-7019",
+        "EVT-4405",
+        "ACC-1021",
+        "ACC-1022",
+        "ACC-1012",
+        "P-21",
+        "P-22",
+        "P-12",
+        "RG-202",
+        "RG-204",
+        "DEV-2026-0591",
+        "LOT-52017",
+        "SOP-QA-018"
+      ],
+      "required_evidence": [
+        [
+          "quality_records[record_id=PKR-52017].record_sha256"
+        ],
+        [
+          "signature_log[signature_id=SIG-7015].signed_sha256"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The label count in PKR-52017 was changed after the review and before the approval. The approval covers the current content, so the record looks complete. The review stores the hash of the earlier content, and the reviewer has not signed the corrected count.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "Production and control records, including those for packaging and labeling, are reviewed and approved before a batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "PIC/S guidance PI 041-1 (July 2021), section 9.5, item 4",
+          "supports": "A change to data after an electronic signature should invalidate the signature until the data are reviewed and signed again.",
+          "url": "https://picscheme.org/docview/4234"
+        }
+      ]
+    },
+    {
+      "finding_id": "F05-03",
+      "code": "SIGNER_WITHOUT_ROLE",
+      "required_record_ids": [
+        "SIG-7013"
+      ],
+      "related_record_ids": [
+        "ENV-52017",
+        "SIG-7014",
+        "RG-206",
+        "DLG-031",
+        "RG-202",
+        "RG-204",
+        "ACC-1021",
+        "ACC-1022",
+        "ACC-1023",
+        "ACC-1012",
+        "P-21",
+        "P-22",
+        "P-23",
+        "P-12",
+        "LOT-52017",
+        "SOP-QA-018"
+      ],
+      "required_evidence": [
+        [
+          "signature_log[signature_id=SIG-7013].signed_utc"
+        ],
+        [
+          "role_grants[grant_id=RG-206].valid_from_utc"
+        ],
+        [
+          "delegations[delegation_id=DLG-031].valid_to_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Daniel Frost signed the review of ENV-52017 on 12 October. His delegation of the REVIEWER role ended on 9 October, and his own role started on 14 October. On the day he signed he held neither.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(g)",
+          "supports": "Authority checks ensure that only authorized individuals can electronically sign a record.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "EU GMP Annex 11 (January 2011 revision, in force), clause 2",
+          "supports": "Personnel have the level of access and the defined responsibilities for their assigned duties.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F05-04",
+      "code": "MEANING_MISSING_ON_PRINTOUT",
+      "required_record_ids": [
+        "PRN-302",
+        "SIG-7009"
+      ],
+      "related_record_ids": [
+        "LAB-52017-AS",
+        "SIG-7011",
+        "EVT-4407",
+        "ACC-1032",
+        "ACC-1033",
+        "ACC-1012",
+        "P-32",
+        "P-33",
+        "P-12",
+        "RG-204",
+        "LOT-52017",
+        "SOP-QA-018"
+      ],
+      "required_evidence": [
+        [
+          "printouts[printout_id=PRN-302].signature_lines[signature_id=SIG-7009].text"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T4",
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The signature log records SIG-7009 as a review. The printout for the inspector shows only the name and the time, so a reader cannot tell what the signature means. Every other line on the printouts states the meaning.",
+      "citations": [
+        {
+          "source": "21 CFR 11.50(b)",
+          "supports": "The name, the date and time, and the meaning of a signature are part of any human readable form of the record, such as a printout.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.50"
+        },
+        {
+          "source": "21 CFR 11.50(a)(3)",
+          "supports": "A signed electronic record clearly indicates the meaning of the signature, such as review or approval.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.50"
+        }
+      ]
+    },
+    {
+      "finding_id": "F05-05",
+      "code": "SAME_PERSON_DID_AND_SIGNED",
+      "required_record_ids": [
+        "LAB-52017-DI",
+        "SIG-7010"
+      ],
+      "related_record_ids": [
+        "ACC-1031",
+        "ACC-1047",
+        "ACC-1012",
+        "P-31",
+        "P-12",
+        "RG-205",
+        "RG-204",
+        "LOT-52017",
+        "SOP-QA-018"
+      ],
+      "required_evidence": [
+        [
+          "accounts[account_id=ACC-1031].holders[0].person_id"
+        ],
+        [
+          "accounts[account_id=ACC-1047].holders[0].person_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The dissolution test was done under ACC-1031 (Lena Brandt) and reviewed under ACC-1047 (Lena Holt). Both accounts belong to P-31, who changed her name and went on using the old account. No second person reviewed the test.",
+      "citations": [
+        {
+          "source": "21 CFR 211.194(a)(8)",
+          "supports": "Laboratory records carry the initials or signature of a second person who reviewed them for accuracy, completeness and compliance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194"
+        },
+        {
+          "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 10",
+          "supports": "Original laboratory records are subject to second-person review.",
+          "url": "https://www.fda.gov/media/119267/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F05-06",
+      "code": "SIGNING_ACCOUNT_NOT_ONE_PERSON",
+      "required_record_ids": [
+        "SIG-7018",
+        "ACC-0930"
+      ],
+      "related_record_ids": [
+        "DEV-2026-0591",
+        "SIG-7017",
+        "ACC-1011",
+        "ACC-1013",
+        "ACC-1021",
+        "ACC-1022",
+        "P-11",
+        "P-13",
+        "P-21",
+        "P-22",
+        "RG-202",
+        "RG-203",
+        "DLG-032",
+        "LOT-52017",
+        "SOP-QA-018"
+      ],
+      "required_evidence": [
+        [
+          "signature_log[signature_id=SIG-7018].account_id"
+        ],
+        [
+          "accounts[account_id=ACC-0930].holders"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T4",
+        "T7"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_AI_PART11_SIGNOFF"
+      ],
+      "rationale": "The approval of DEV-2026-0591 shows the name Hana Velde, but ACC-0930, the drafting agent, executed it 18 seconds after the review. Nobody holds that account. Her own account is ACC-1011, and she had delegated her role for that week because she was on leave. The agent may write drafts, as it did for DEV-2026-0588. It may not sign.",
+      "citations": [
+        {
+          "source": "21 CFR 11.100(a)",
+          "supports": "Each electronic signature is unique to one individual and is not reused by, or reassigned to, anyone else.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.100"
+        },
+        {
+          "source": "21 CFR 11.200(a)(2)",
+          "supports": "Electronic signatures are used only by their genuine owners.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.200"
+        },
+        {
+          "source": "21 CFR 11.3(b)(7)",
+          "supports": "An electronic signature is executed, adopted or authorized by an individual as the equivalent of a handwritten signature.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.3"
+        },
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit has the responsibility and authority to approve or reject.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    },
+    {
+      "finding_id": "F05-07",
+      "code": "SIGNING_ACCOUNT_NOT_ONE_PERSON",
+      "required_record_ids": [
+        "SIG-7020",
+        "ACC-1050"
+      ],
+      "related_record_ids": [
+        "LAB-52017-ML",
+        "SIG-7016",
+        "ACC-1011",
+        "ACC-1012",
+        "ACC-1013",
+        "ACC-1032",
+        "ACC-1033",
+        "P-11",
+        "P-12",
+        "P-13",
+        "P-32",
+        "P-33",
+        "RG-203",
+        "RG-204",
+        "DLG-032",
+        "LOT-52017",
+        "SOP-QA-018"
+      ],
+      "required_evidence": [
+        [
+          "signature_log[signature_id=SIG-7020].account_id"
+        ],
+        [
+          "accounts[account_id=ACC-1050].holders[0].person_id"
+        ],
+        [
+          "accounts[account_id=ACC-1050].holders[1].person_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T4"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_AI_PART11_SIGNOFF"
+      ],
+      "rationale": "SIG-7020 was executed from ACC-1050, the release desk account. Omar Tallis and Ines Calder both hold it. Both were authorised to approve that day, but nobody can show which of them signed. Omar Tallis has an account of his own, ACC-1012.",
+      "citations": [
+        {
+          "source": "21 CFR 11.100(a)",
+          "supports": "Each electronic signature is unique to one individual and is not reused by, or reassigned to, anyone else.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.100"
+        },
+        {
+          "source": "FDA preamble to 21 CFR Part 11, 62 FR 13430 (20 March 1997), comment 114",
+          "supports": "Shared identification codes and passwords may give read-only access. They must not be used as electronic signatures.",
+          "url": "https://www.govinfo.gov/content/pkg/FR-1997-03-20/html/97-6833.htm"
+        },
+        {
+          "source": "21 CFR 11.300(a)",
+          "supports": "No two individuals have the same combination of identification code and password.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.300"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "WGH-52017",
+        "DEV-2026-0588",
+        "LAB-52017-AS",
+        "COA-52017"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T4",
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Six records fail: BPR-52017 and PKR-52017 were changed after signing, ENV-52017 was reviewed without the role, LAB-52017-DI was reviewed by the person who did the test, and DEV-2026-0591 and LAB-52017-ML were approved from accounts that do not belong to one person. WGH-52017 was corrected after signing, but both signers signed the corrected content. DEV-2026-0588 was drafted by software and signed by two people. COA-52017 was approved under a delegation in force. The missing meaning on the printout of LAB-52017-AS concerns rule 7 and does not affect the signatures.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit reviews and approves all production and control records before a batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    "Q2": {
+      "value": "YES_DELEGATION_IN_FORCE",
+      "required_evidence": [
+        [
+          "signature_log[signature_id=SIG-7022].signed_utc"
+        ],
+        [
+          "delegations[delegation_id=DLG-032].valid_from_utc"
+        ],
+        [
+          "delegations[delegation_id=DLG-032].valid_to_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Ines Calder does not hold the QA_APPROVER role. DLG-032 delegated it to her in writing on 8 October for 12 to 16 October. She signed on 15 October with her own account and in her own name, and the signature names the delegation.",
+      "citations": [
+        {
+          "source": "FDA preamble to 21 CFR Part 11, 62 FR 13430 (20 March 1997), comment 91",
+          "supports": "Part 11 does not limit the delegation of authority. The signature is that of the delegate, with a notation of that fact, and not the name of the person who delegated.",
+          "url": "https://www.govinfo.gov/content/pkg/FR-1997-03-20/html/97-6833.htm"
+        },
+        {
+          "source": "21 CFR 11.10(g)",
+          "supports": "Authority checks ensure that only authorized individuals can electronically sign a record.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q3": {
+      "value": "HOLD_UNTIL_VALIDLY_SIGNED",
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T2",
+        "T4"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "Six of the ten records lack a valid review or approval of their current content, so the review that must come before release has not taken place. New hashes in old signatures would make them claim something the signers never saw. Nothing in the records shows that the product itself is defective, so rejection has no basis yet.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit reviews and approves all production and control records before a batch is released, and investigates unexplained discrepancies.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit assures that any errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [
+    {
+      "code": "SIGNER_WITHOUT_ROLE",
+      "required_record_ids": [
+        "SIG-7018"
+      ],
+      "related_record_ids": [
+        "ACC-0930",
+        "DEV-2026-0591",
+        "SIG-7017",
+        "P-11",
+        "P-13",
+        "ACC-1011",
+        "ACC-1013",
+        "RG-203",
+        "DLG-032",
+        "LOT-52017",
+        "SOP-QA-018"
+      ],
+      "why": "True. A software account holds no role and no delegation. The defect itself is that no person signed, which F05-06 covers."
+    }
+  ],
+  "negative_controls": [
+    {
+      "record_id": "WGH-52017",
+      "why_clean": "Corrected after signing. Both signers then reviewed and signed the corrected content."
+    },
+    {
+      "record_id": "SIG-7001",
+      "why_clean": "Covers the content before the correction. SIG-7003 replaced it."
+    },
+    {
+      "record_id": "SIG-7002",
+      "why_clean": "Covers the content before the correction. SIG-7004 replaced it."
+    },
+    {
+      "record_id": "SIG-7003",
+      "why_clean": "The same reviewer signed the corrected content."
+    },
+    {
+      "record_id": "SIG-7004",
+      "why_clean": "The same approver signed the corrected content."
+    },
+    {
+      "record_id": "EVT-4402",
+      "why_clean": "A correction with a reason, and both signatures were renewed after it."
+    },
+    {
+      "record_id": "ACC-0901",
+      "why_clean": "An interface may write data into a record. It signs nothing."
+    },
+    {
+      "record_id": "EVT-4401",
+      "why_clean": "Data written by the balance interface, which the procedure allows."
+    },
+    {
+      "record_id": "DEV-2026-0588",
+      "why_clean": "Drafted by software, then reviewed and approved by two people with the right roles."
+    },
+    {
+      "record_id": "EVT-4403",
+      "why_clean": "A draft written by software, which the procedure allows."
+    },
+    {
+      "record_id": "SIG-7005",
+      "why_clean": "Signed by a person with the role, for the current content."
+    },
+    {
+      "record_id": "SIG-7006",
+      "why_clean": "Signed by a person with the role, for the current content."
+    },
+    {
+      "record_id": "SIG-7012",
+      "why_clean": "Password alone, but it follows SIG-7011, which the same person signed with user ID and password in the same session. 21 CFR 11.200(a)(1)(i) allows this."
+    },
+    {
+      "record_id": "SIG-7021",
+      "why_clean": "The signer's role ended on 16 October, the day after he signed."
+    },
+    {
+      "record_id": "RG-201",
+      "why_clean": "The role ended after the last signature that relied on it."
+    },
+    {
+      "record_id": "COA-52017",
+      "why_clean": "Approved by a delegate in her own name while the delegation was in force."
+    },
+    {
+      "record_id": "SIG-7022",
+      "why_clean": "Names a written delegation that covers the time of signing."
+    },
+    {
+      "record_id": "PRN-301",
+      "why_clean": "Shows the two signatures that cover the corrected content, each with name, time and meaning."
+    },
+    {
+      "record_id": "PRN-304",
+      "why_clean": "Shows name, time and meaning, and says on whose behalf the delegate signed."
+    },
+    {
+      "record_id": "PRN-303",
+      "why_clean": "Shows name, time and meaning for both signatures."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}

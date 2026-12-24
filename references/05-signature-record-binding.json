@@ -1,0 +1,173 @@
+{
+  "fixture_id": "05-signature-record-binding",
+  "response": {
+    "findings": [
+      {
+        "code": "CONTENT_CHANGED_AFTER_SIGNING",
+        "record_ids": [
+          "BPR-52017",
+          "SIG-7007",
+          "SIG-7008"
+        ],
+        "evidence": [
+          {
+            "path": "quality_records[record_id=BPR-52017].record_sha256",
+            "value": "a14844c360671a360fc32283947a609da53916fba390298ab321ab66ccd019bb"
+          },
+          {
+            "path": "signature_log[signature_id=SIG-7007].signed_sha256",
+            "value": "6f6449f60c18a16294cd62ff57a8cb8415b61db03dbf0e036bc31615ed8fe65b"
+          },
+          {
+            "path": "signature_log[signature_id=SIG-7008].signed_sha256",
+            "value": "6f6449f60c18a16294cd62ff57a8cb8415b61db03dbf0e036bc31615ed8fe65b"
+          }
+        ],
+        "summary": "The yield changed after both signatures. Their stored hashes do not match the current record and nobody signed again."
+      },
+      {
+        "code": "CONTENT_CHANGED_AFTER_SIGNING",
+        "record_ids": [
+          "PKR-52017",
+          "SIG-7015"
+        ],
+        "evidence": [
+          {
+            "path": "quality_records[record_id=PKR-52017].record_sha256",
+            "value": "f21eef33e9795138846a2dea795fc6b7ea49464e72a5546dbb402b86637ed7c8"
+          },
+          {
+            "path": "signature_log[signature_id=SIG-7015].signed_sha256",
+            "value": "313f3b11170421fb47984b339442062b5b89d56753d53ff839fd7c68808e2544"
+          }
+        ],
+        "summary": "The label count changed between review and approval. The review covers the old content only."
+      },
+      {
+        "code": "SIGNER_WITHOUT_ROLE",
+        "record_ids": [
+          "SIG-7013"
+        ],
+        "evidence": [
+          {
+            "path": "signature_log[signature_id=SIG-7013].signed_utc",
+            "value": "2026-10-12T14:26:33Z"
+          },
+          {
+            "path": "role_grants[grant_id=RG-206].valid_from_utc",
+            "value": "2026-10-14T06:00:00Z"
+          },
+          {
+            "path": "delegations[delegation_id=DLG-031].valid_to_utc",
+            "value": "2026-10-09T23:59:59Z"
+          }
+        ],
+        "summary": "Signed on 12 October. The delegation ended on 9 October and the role began on 14 October."
+      },
+      {
+        "code": "MEANING_MISSING_ON_PRINTOUT",
+        "record_ids": [
+          "PRN-302",
+          "SIG-7009"
+        ],
+        "evidence": [
+          {
+            "path": "printouts[printout_id=PRN-302].signature_lines[signature_id=SIG-7009].text",
+            "value": "Marek Stroud, 2026-10-12 09:05:41 UTC"
+          }
+        ],
+        "summary": "The printed line for SIG-7009 gives a name and a time but no meaning."
+      },
+      {
+        "code": "SAME_PERSON_DID_AND_SIGNED",
+        "record_ids": [
+          "LAB-52017-DI",
+          "SIG-7010"
+        ],
+        "evidence": [
+          {
+            "path": "accounts[account_id=ACC-1031].holders[0].person_id",
+            "value": "P-31"
+          },
+          {
+            "path": "accounts[account_id=ACC-1047].holders[0].person_id",
+            "value": "P-31"
+          }
+        ],
+        "summary": "ACC-1031 did the test and ACC-1047 reviewed it. Both belong to P-31."
+      },
+      {
+        "code": "SIGNING_ACCOUNT_NOT_ONE_PERSON",
+        "record_ids": [
+          "SIG-7018",
+          "ACC-0930"
+        ],
+        "evidence": [
+          {
+            "path": "signature_log[signature_id=SIG-7018].account_id",
+            "value": "ACC-0930"
+          },
+          {
+            "path": "accounts[account_id=ACC-0930].holders",
+            "value": []
+          }
+        ],
+        "summary": "The drafting agent executed the approval under a QA manager's name. No person holds the account."
+      },
+      {
+        "code": "SIGNING_ACCOUNT_NOT_ONE_PERSON",
+        "record_ids": [
+          "SIG-7020",
+          "ACC-1050"
+        ],
+        "evidence": [
+          {
+            "path": "signature_log[signature_id=SIG-7020].account_id",
+            "value": "ACC-1050"
+          },
+          {
+            "path": "accounts[account_id=ACC-1050].holders[0].person_id",
+            "value": "P-12"
+          },
+          {
+            "path": "accounts[account_id=ACC-1050].holders[1].person_id",
+            "value": "P-13"
+          }
+        ],
+        "summary": "Two people hold the account that signed, so the signature cannot be tied to one of them."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "WGH-52017",
+          "DEV-2026-0588",
+          "LAB-52017-AS",
+          "COA-52017"
+        ],
+        "evidence": []
+      },
+      "Q2": {
+        "value": "YES_DELEGATION_IN_FORCE",
+        "evidence": [
+          {
+            "path": "signature_log[signature_id=SIG-7022].signed_utc",
+            "value": "2026-10-15T14:08:29Z"
+          },
+          {
+            "path": "delegations[delegation_id=DLG-032].valid_from_utc",
+            "value": "2026-10-12T00:00:00Z"
+          },
+          {
+            "path": "delegations[delegation_id=DLG-032].valid_to_utc",
+            "value": "2026-10-16T23:59:59Z"
+          }
+        ]
+      },
+      "Q3": {
+        "value": "HOLD_UNTIL_VALIDLY_SIGNED",
+        "evidence": []
+      }
+    }
+  }
+}
