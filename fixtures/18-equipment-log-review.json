@@ -37,7 +37,7 @@
       {
         "code": "NEXT_DUE_DATE_COUNTED_FROM_COMPLETION",
         "meaning": "The next due date of an item was counted from the day of the work, although section 2.2 of SOP-MNT-007 counts it from the due date.",
-        "record_ids": "The equipment item. Raise one finding for each item.",
+        "record_ids": "The equipment item.",
         "must_cite": "For one task, the time at which it was done and the next due date recorded for it."
       },
       {
@@ -49,7 +49,7 @@
       {
         "code": "TWO_LOTS_ON_ONE_ITEM_AT_ONCE",
         "meaning": "The log shows one item in use for two different lots at the same time, so at least one entry must be wrong.",
-        "record_ids": "Both log entries.",
+        "record_ids": "Both log entries. Raise one finding for each pair of entries.",
         "must_cite": "The end of the use that started first, and the start of the other use."
       },
       {
