@@ -61,7 +61,7 @@
       {
         "code": "LIMIT_EXCEEDED_WITHOUT_DEVIATION",
         "meaning": "A result or a time is outside its limit in the master batch record, and the step has no deviation.",
-        "record_ids": "The step that the limit belongs to.",
+        "record_ids": "The executed step whose master step sets the limit.",
         "must_cite": "The recorded value, or the two times it is calculated from. The limit. The step's deviation field."
       },
       {
