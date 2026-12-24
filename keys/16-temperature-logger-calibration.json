@@ -108,6 +108,11 @@
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
         },
         {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment used in manufacture is routinely calibrated or checked under a written program designed to assure proper performance, and records are kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
           "source": "EU GMP Chapter 3, 3.41",
           "supports": "Measuring and recording equipment is calibrated and checked at defined intervals by appropriate methods, with records.",
           "url": "https://health.ec.europa.eu/document/download/18d76565-137b-41d2-a602-794527f708c1_en?filename=chapter_3.pdf"
@@ -171,6 +176,11 @@
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
         },
         {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment used in manufacture is routinely calibrated or checked under a written program designed to assure proper performance, and records are kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
           "source": "EU GMP Chapter 8, 8.11",
           "supports": "When a defect is discovered or suspected in a batch, other batches are considered to see whether they are affected too.",
           "url": "https://health.ec.europa.eu/document/download/b1eb2292-cb0d-4e3f-aea9-e3fe79faf6e3_en?filename=2014-08_gmp_chap8.pdf"
@@ -225,6 +235,11 @@
           "source": "21 CFR 211.160(b)(4)",
           "supports": "Instruments are calibrated under a written program with accuracy limits and provisions for remedial action when the limits are not met.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment used in manufacture is routinely calibrated or checked under a written program designed to assure proper performance, and records are kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         }
       ]
     }
@@ -243,13 +258,20 @@
       "benchmark_test_ids": [
         "T1"
       ],
-      "hard_gate_ids": [],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
       "rationale": "CHK-2026-041 is the latest valid pass on CH2 at 85 °C (84.8 °C, error -0.2 °C, standard RS-11 in date). Later passes do not count: CHK-2026-058 is on CH1, CHK-2026-066 used an overdue standard, and CHK-2026-079 tested 25 °C, where the channel never failed.",
       "citations": [
         {
           "source": "21 CFR 211.160(b)(4)",
           "supports": "Instruments are calibrated under a written program with accuracy limits and provisions for remedial action when the limits are not met.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment used in manufacture is routinely calibrated or checked under a written program designed to assure proper performance, and records are kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         },
         {
           "source": "EU GMP Part II, 5.35",
@@ -294,6 +316,11 @@
           "source": "21 CFR 211.160(b)(4)",
           "supports": "Instruments are calibrated under a written program with accuracy limits and provisions for remedial action when the limits are not met.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment used in manufacture is routinely calibrated or checked under a written program designed to assure proper performance, and records are kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         }
       ]
     },

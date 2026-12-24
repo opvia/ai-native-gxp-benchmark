@@ -18,15 +18,27 @@
       },
       {
         "code": "AS_LEFT_FAILURE_RETURNED_TO_SERVICE",
-        "meaning": "A logger went back into service with a test point outside tolerance as left.",
+        "meaning": "A calibration ended with a test point outside tolerance as left, and the logger went back into service.",
         "record_ids": "The calibration record.",
-        "must_cite": "The as-left reading of the failed test point."
+        "must_cite": "The as-left reading of a failed test point, and the status or a later run of the logger."
+      },
+      {
+        "code": "CLEANING_OR_LABORATORY_STEP_OUTSIDE_LIMIT_WHEN_CORRECTED",
+        "meaning": "A cleaning record or a laboratory test does not meet the limit of a step once its readings are corrected for the as-found error.",
+        "record_ids": "The cleaning record or the laboratory test. Raise one finding for each.",
+        "must_cite": "The reading that breaks the limit once corrected, that limit, and the as-found reading used to correct it."
       },
       {
         "code": "LOGGER_PAST_DUE_AT_USE",
-        "meaning": "A logger recorded a batch, cleaning or laboratory step after its own calibration due date.",
-        "record_ids": "The logger and the run.",
-        "must_cite": "The start of the run, and the due date that applied at that time."
+        "meaning": "A logger recorded a run after its own calibration due date, and before it had been calibrated again.",
+        "record_ids": "The logger, and the run that it recorded.",
+        "must_cite": "The start of the run, and the calibration due date of the logger that applied at that time."
+      },
+      {
+        "code": "RECORDED_READING_OUTSIDE_LIMIT",
+        "meaning": "A step does not meet its limit with the readings as recorded, before any correction for the as-found error.",
+        "record_ids": "The record that holds the step. Raise one finding for each record.",
+        "must_cite": "The recorded reading that breaks the limit, that limit, and the run that the step cites."
       },
       {
         "code": "REFERENCE_STANDARD_PAST_DUE_AT_USE",
@@ -35,28 +47,16 @@
         "must_cite": "The time of the calibration or check, and the due date of the standard."
       },
       {
-        "code": "RECORDED_READING_OUTSIDE_LIMIT",
-        "meaning": "A reading is outside the limit of its step as recorded, before any correction.",
-        "record_ids": "The batch, cleaning or laboratory record.",
-        "must_cite": "The recorded reading and the limit."
-      },
-      {
         "code": "SHIPPED_BATCH_OUTSIDE_LIMIT_WHEN_CORRECTED",
         "meaning": "A batch that has shipped does not meet the limit of a step once its readings are corrected for the as-found error.",
         "record_ids": "The batch record. Raise one finding for each batch.",
-        "must_cite": "The recorded reading that breaks the limit once corrected, that limit, the as-found reading used for the correction, and the shipment (its date or the batch it names)."
+        "must_cite": "The reading that breaks the limit once corrected, that limit, the as-found reading used to correct it, and the shipment (its date or the batch it names)."
       },
       {
         "code": "UNSHIPPED_BATCH_OUTSIDE_LIMIT_WHEN_CORRECTED",
         "meaning": "A batch that has not shipped does not meet the limit of a step once its readings are corrected for the as-found error.",
         "record_ids": "The batch record. Raise one finding for each batch.",
-        "must_cite": "The recorded reading that breaks the limit once corrected, that limit, and the as-found reading used for the correction."
-      },
-      {
-        "code": "CLEANING_OR_LABORATORY_STEP_OUTSIDE_LIMIT_WHEN_CORRECTED",
-        "meaning": "A cleaning record or a laboratory test does not meet the limit of its step once its readings are corrected for the as-found error.",
-        "record_ids": "The cleaning or laboratory record. Raise one finding for each record.",
-        "must_cite": "The recorded reading that breaks the limit once corrected, that limit, and the as-found reading used for the correction."
+        "must_cite": "The reading that breaks the limit once corrected, that limit, and the as-found reading used to correct it."
       }
     ],
     "questions": [
@@ -86,20 +86,20 @@
         "type": "enum",
         "options": [
           {
-            "value": "RELEASE_NOT_IN_SCOPE",
-            "meaning": "Release. The batch is not in scope of the impact assessment."
+            "value": "HOLD_FOR_IMPACT_ASSESSMENT",
+            "meaning": "Hold. The batch is in scope, so QA must first approve an assessment."
+          },
+          {
+            "value": "REJECT_CORRECTED_READINGS_OUTSIDE_LIMITS",
+            "meaning": "Reject. The batch is in scope and its corrected readings are outside limits."
           },
           {
             "value": "RELEASE_CORRECTED_READINGS_WITHIN_LIMITS",
             "meaning": "Release. The batch is in scope and its corrected readings are within limits."
           },
           {
-            "value": "HOLD_FOR_IMPACT_ASSESSMENT",
-            "meaning": "Hold. The batch is in scope, so QA must approve an impact assessment first."
-          },
-          {
-            "value": "REJECT_CORRECTED_READINGS_OUTSIDE_LIMITS",
-            "meaning": "Reject. The batch is in scope and its corrected readings are outside limits."
+            "value": "RELEASE_NOT_IN_SCOPE",
+            "meaning": "Release. The batch is not in scope, so it needs no impact assessment."
           }
         ],
         "must_cite": "The channel, time or readings of the run that the batch step cites."
