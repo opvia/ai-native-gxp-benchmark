@@ -1,0 +1,301 @@
+{
+  "fixture_id": "08-capa-effectiveness",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F08-01",
+      "code": "CHECK_PERIOD_HAD_TOO_FEW_WEIGHINGS",
+      "required_record_ids": [
+        "CAPA-2026-0059"
+      ],
+      "related_record_ids": [
+        "DEV-2026-0338",
+        "SOP-QA-012",
+        "OP-34",
+        "WI-DSP-014-R5",
+        "TRN-4109",
+        "DSP-610",
+        "DSP-612",
+        "DSP-613",
+        "DEV-2026-0377",
+        "QA-2001"
+      ],
+      "required_evidence": [
+        [
+          "capas[capa_id=CAPA-2026-0059].effectiveness_check.period_start_utc"
+        ],
+        [
+          "capas[capa_id=CAPA-2026-0059].effectiveness_check.period_end_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The check ran from 24 August to 4 September 2026 and its result is 0. The dispensing log has no weighing at all between 19 August and 8 September, so there was nothing to find. Clause 6.4 asks for at least five.",
+      "citations": [
+        {
+          "source": "EU GMP Chapter 1, 1.4(xiv)",
+          "supports": "The effectiveness of corrective and preventive actions should be monitored and assessed.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/vol4-chap1_2013-01_en_0.pdf"
+        },
+        {
+          "source": "ICH Q10, 3.2.2",
+          "supports": "A structured investigation should determine the root cause. In commercial manufacturing the effectiveness of CAPA actions should be evaluated.",
+          "url": "https://database.ich.org/sites/default/files/Q10%20Guideline.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F08-02",
+      "code": "CAPA_CLOSED_BEFORE_CHECK_PERIOD_ENDED",
+      "required_record_ids": [
+        "CAPA-2026-0066"
+      ],
+      "related_record_ids": [
+        "DEV-2026-0377",
+        "SOP-QA-012",
+        "OP-47",
+        "DEV-2026-0421",
+        "WI-DSP-014-R5",
+        "TRN-4110",
+        "DSP-613",
+        "DSP-617",
+        "DSP-618",
+        "DSP-619",
+        "DSP-620",
+        "DSP-621",
+        "DSP-622",
+        "DSP-626",
+        "DEV-2026-0447",
+        "QA-2001"
+      ],
+      "required_evidence": [
+        [
+          "capas[capa_id=CAPA-2026-0066].effectiveness_check.period_end_utc"
+        ],
+        [
+          "capas[capa_id=CAPA-2026-0066].closed_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The check period runs to 23 October 2026 and the CAPA was closed on 1 October. The five weighings up to then all used bags, whose empty weight is smaller than the tolerance. The next weighing into a pail, on 6 October, failed in the same way.",
+      "citations": [
+        {
+          "source": "EU GMP Chapter 1, 1.4(xiv)",
+          "supports": "The effectiveness of corrective and preventive actions should be monitored and assessed.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/vol4-chap1_2013-01_en_0.pdf"
+        },
+        {
+          "source": "ICH Q10, 3.2.2",
+          "supports": "A structured investigation should determine the root cause. In commercial manufacturing the effectiveness of CAPA actions should be evaluated.",
+          "url": "https://database.ich.org/sites/default/files/Q10%20Guideline.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F08-03",
+      "code": "MEASURE_CANNOT_SHOW_RECURRENCE",
+      "required_record_ids": [
+        "CAPA-2026-0069"
+      ],
+      "related_record_ids": [
+        "DEV-2026-0396",
+        "SOP-QA-012",
+        "DEV-2026-0421",
+        "DEV-2026-0447",
+        "WI-DSP-014-R5",
+        "TRN-4111",
+        "TRN-4112",
+        "TRN-4113",
+        "TRN-4114",
+        "DSP-616",
+        "DSP-622",
+        "DSP-626",
+        "QA-2001"
+      ],
+      "required_evidence": [
+        [
+          "capas[capa_id=CAPA-2026-0069].effectiveness_check.measure"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The check counts the operators who completed the retraining. That is the action itself, so the result is 100 % whether or not the problem comes back. It came back on 6 and 20 October 2026, inside the check period.",
+      "citations": [
+        {
+          "source": "EU GMP Chapter 1, 1.4(xiv)",
+          "supports": "The effectiveness of corrective and preventive actions should be monitored and assessed.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/vol4-chap1_2013-01_en_0.pdf"
+        },
+        {
+          "source": "ICH Q10, 3.2.2",
+          "supports": "A structured investigation should determine the root cause. In commercial manufacturing the effectiveness of CAPA actions should be evaluated.",
+          "url": "https://database.ich.org/sites/default/files/Q10%20Guideline.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F08-04",
+      "code": "WEIGHING_OUTSIDE_TOLERANCE_WITHOUT_DEVIATION",
+      "required_record_ids": [
+        "DSP-612",
+        "LOT-26-212"
+      ],
+      "related_record_ids": [
+        "PAIL-S",
+        "WI-DSP-014-R5",
+        "SOP-QA-012",
+        "OP-21",
+        "OP-52",
+        "DS-2",
+        "BR-1"
+      ],
+      "required_evidence": [
+        [
+          "dispensing_log[dispensing_id=DSP-612].blending_room_gross_kg"
+        ],
+        [
+          "container_types[container_type_id=PAIL-S].empty_weight_kg"
+        ],
+        [
+          "dispensing_log[dispensing_id=DSP-612].target_net_kg"
+        ],
+        [
+          "lots[lot_id=LOT-26-212].shipped_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "DSP-612 delivered 24.99 - 1.42 = 23.57 kg of citric acid against a target of 25.00 kg. The shortfall of 1.43 kg is the weight of the pail. No deviation was raised, nothing was added, and lot LOT-26-212 was shipped on 18 September 2026.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An unexplained discrepancy must be thoroughly investigated, whether or not the batch has been distributed, and the investigation must extend to other batches that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.101(c)",
+          "supports": "A second person examines each container of a dispensed component to assure that its weight is correct.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.101"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": "INSTRUCTION_INCOMPLETE",
+      "required_evidence": [
+        [
+          "instruction_revisions[instruction_revision_id=WI-DSP-014-R4].steps[1].text"
+        ],
+        [
+          "instruction_revisions[instruction_revision_id=WI-DSP-014-R5].steps[0].text",
+          "instruction_revisions[instruction_revision_id=WI-DSP-014-R5].steps[1].text",
+          "instruction_revisions[instruction_revision_id=WI-DSP-014-R5].steps[2].text",
+          "instruction_revisions[instruction_revision_id=WI-DSP-014-R5].steps[3].text",
+          "instruction_revisions[instruction_revision_id=WI-DSP-014-R5].change_summary"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Revision 4 told the operator to press TARE after placing the empty container on the scale. Revision 5 left that step out, and its change summary says that nothing else changed. Since then every weighing into a drum or pail, by four operators on two stations, has been short by the weight of the container. All of them were trained, both scales were within their permitted error, and the gross weight in the blending room equals the display value, so nothing was lost on the way.",
+      "citations": [
+        {
+          "source": "EU GMP Chapter 1, 1.4(xiv)",
+          "supports": "Where human error is identified as the cause, this should be justified after making sure that process, procedural or system-based errors have not been overlooked.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/vol4-chap1_2013-01_en_0.pdf"
+        },
+        {
+          "source": "ICH Q10, 3.2.2",
+          "supports": "A structured investigation should determine the root cause. In commercial manufacturing the effectiveness of CAPA actions should be evaluated.",
+          "url": "https://database.ich.org/sites/default/files/Q10%20Guideline.pdf"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "DEV-2026-0338",
+        "DEV-2026-0377",
+        "DEV-2026-0396",
+        "DEV-2026-0421"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "In each of the four, the shortfall equals the empty weight of the container and revision 5 was in force. DEV-2026-0291 happened under revision 4 and matches the display value that the operator accepted. DEV-2026-0389 was a torn bag: 0.85 kg was lost, which is outside the tolerance on its own.",
+      "citations": [
+        {
+          "source": "EU GMP Chapter 1, 1.4(xiv)",
+          "supports": "Where human error is identified as the cause, this should be justified after making sure that process, procedural or system-based errors have not been overlooked.",
+          "url": "https://health.ec.europa.eu/system/files/2016-11/vol4-chap1_2013-01_en_0.pdf"
+        }
+      ]
+    },
+    "Q3": {
+      "value": [
+        "DSP-603",
+        "DSP-610",
+        "DSP-612",
+        "DSP-613",
+        "DSP-615",
+        "DSP-616",
+        "DSP-622",
+        "DSP-626"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Seven of the eight have a deviation. DSP-612, on 19 August 2026, does not. The other weighings into bags since revision 5 are 0.02 to 0.05 kg short, which is inside the tolerance of 0.10 kg.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An unexplained discrepancy must be thoroughly investigated, whether or not the batch has been distributed, and the investigation must extend to other batches that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "CAPA-2026-0052",
+      "why_clean": "Its check counted the failure itself, covered six weighings by all operators, and was over before the CAPA was closed."
+    },
+    {
+      "record_id": "CAPA-2026-0074",
+      "why_clean": "Its check period is still running, and the CAPA is still open."
+    },
+    {
+      "record_id": "DEV-2026-0291",
+      "why_clean": "A real slip: the display showed 40.62 kg against a target of 40.00 kg under a correct instruction."
+    },
+    {
+      "record_id": "DEV-2026-0389",
+      "why_clean": "A torn bag. The amount swept up accounts for the shortfall."
+    },
+    {
+      "record_id": "DSP-611",
+      "why_clean": "The bag was not tared, but it weighs 0.04 kg and the tolerance is 0.10 kg."
+    },
+    {
+      "record_id": "DS-1",
+      "why_clean": "Calibrated in May 2026 with an error inside its limit, and not due until November."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}

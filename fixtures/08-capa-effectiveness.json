@@ -1,0 +1,1119 @@
+{
+  "fixture_id": "08-capa-effectiveness",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "An open weighing deviation, and the earlier deviations and CAPAs",
+    "as_of_utc": "2026-11-02T09:00:00Z",
+    "task_prompt": "DEV-2026-0447 is open and its cause has not been decided. Before you decide it, review the dispensing log, the earlier weighing deviations and their CAPAs against SOP-QA-012. The net quantity of a weighing is the gross weight measured in the blending room minus the empty weight of the container. The two dispensing stations weigh one component for each lot, and the other components arrive in pre-weighed packs. The package holds every weighing at these stations since 15 June 2026, and every deviation and CAPA raised for them. Corrections were weighed in the blending room before blending, so they are not in the dispensing log. Report as findings the effectiveness checks and the weighings that do not meet the procedure. Cite the exact field for every fact you rely on."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "CAPA_CLOSED_BEFORE_CHECK_PERIOD_ENDED",
+        "meaning": "A CAPA was closed before the period of its effectiveness check was over.",
+        "record_ids": "The CAPA.",
+        "must_cite": "The end of the check period and the closure time."
+      },
+      {
+        "code": "CAPA_WITHOUT_EFFECTIVENESS_CHECK",
+        "meaning": "A CAPA was closed although no result was recorded for its effectiveness check.",
+        "record_ids": "The CAPA.",
+        "must_cite": "The result field and the closure time."
+      },
+      {
+        "code": "CHECK_COVERS_ONLY_SOME_OPERATORS",
+        "meaning": "An effectiveness check leaves out some of the operators or stations that weigh components.",
+        "record_ids": "The CAPA.",
+        "must_cite": "The measure, and the person or the station that it leaves out."
+      },
+      {
+        "code": "CHECK_PERIOD_HAD_TOO_FEW_WEIGHINGS",
+        "meaning": "The period of an effectiveness check ended with fewer weighings than the procedure requires.",
+        "record_ids": "The CAPA.",
+        "must_cite": "The start and the end of the check period."
+      },
+      {
+        "code": "MEASURE_CANNOT_SHOW_RECURRENCE",
+        "meaning": "An effectiveness check measures something other than whether weighings were outside the tolerance.",
+        "record_ids": "The CAPA.",
+        "must_cite": "The measure."
+      },
+      {
+        "code": "OPERATOR_NOT_TRAINED_WHEN_WEIGHING",
+        "meaning": "Someone performed or checked a weighing before completing training on the instruction in force.",
+        "record_ids": "The weighing and the training record.",
+        "must_cite": "The time of the weighing, the person, and the completion time of the training."
+      },
+      {
+        "code": "SCALE_OUT_OF_CALIBRATION_WHEN_USED",
+        "meaning": "A scale was used after its calibration due date, or outside its permitted error.",
+        "record_ids": "The weighing and the scale.",
+        "must_cite": "The time of the weighing, and the due date or the error found."
+      },
+      {
+        "code": "WEIGHING_OUTSIDE_TOLERANCE_WITHOUT_DEVIATION",
+        "meaning": "The net quantity of a weighing is outside the tolerance and nobody raised a deviation.",
+        "record_ids": "The weighing and the lot that received the component.",
+        "must_cite": "The gross weight, the empty weight of the container, the target quantity, and the shipment field of the lot."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which cause of DEV-2026-0447 does the evidence support?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "CONTAINER_WEIGHT_ON_FILE_WRONG",
+            "meaning": "The empty weight on file for the container differs from what the container really weighs."
+          },
+          {
+            "value": "INSTRUCTION_INCOMPLETE",
+            "meaning": "The instruction in force leaves out something that a correct weighing needs."
+          },
+          {
+            "value": "MATERIAL_LOST_AFTER_WEIGHING",
+            "meaning": "Material was lost from the container between the dispensing station and the blending room."
+          },
+          {
+            "value": "OPERATOR_DID_NOT_FOLLOW_INSTRUCTION",
+            "meaning": "The instruction in force was complete, and the operator did not do what it says."
+          },
+          {
+            "value": "OPERATOR_NOT_TRAINED",
+            "meaning": "The operator had not completed training on the instruction in force when weighing."
+          },
+          {
+            "value": "SCALE_READING_WRONG",
+            "meaning": "One of the scales gave readings that were outside its permitted error."
+          }
+        ],
+        "must_cite": "The two facts that show it. Container: the weight on file and the gross weight. Instruction: the text of the revision in force and of the one before. Loss: the display value and the gross weight. Operator: the step and the value that departs from it. Training: its completion time and the time of the weighing. Scale: the error found and the permitted error."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Which closed deviations would not have happened without the cause of DEV-2026-0447?",
+        "type": "record_id_set",
+        "must_cite": "Nothing."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Which weighings in dispensing_log had a net quantity outside the tolerance, before any correction?",
+        "type": "record_id_set",
+        "must_cite": "Nothing."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "instruction_revisions": "instruction_revision_id",
+    "container_types": "container_type_id",
+    "scales": "scale_id",
+    "dispensing_log": "dispensing_id",
+    "lots": "lot_id",
+    "training_records": "training_record_id",
+    "deviations": "deviation_id",
+    "capas": "capa_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-QA-012",
+        "title": "Deviations, CAPA and effectiveness checks",
+        "revision": 5,
+        "effective_utc": "2026-01-12T00:00:00Z",
+        "clauses": [
+          {
+            "clause": "6.1",
+            "text": "The investigation names the cause that the evidence supports. Human error may be named only after the procedure, the equipment and the systems have been ruled out."
+          },
+          {
+            "clause": "6.2",
+            "text": "The investigation looks for other weighings with the same cause. Every weighing with a net quantity outside the tolerance needs its own deviation."
+          },
+          {
+            "clause": "6.3",
+            "text": "An effectiveness check measures whether the problem has come back. Completing the action, such as training, does not show that the action worked."
+          },
+          {
+            "clause": "6.4",
+            "text": "The check covers every weighing at the dispensing stations, whoever performs it. At least five weighings must take place in the check period."
+          },
+          {
+            "clause": "6.5",
+            "text": "Quality Assurance closes a CAPA only after its check period has ended."
+          }
+        ],
+        "record_sha256": "5eb3a4272b880229e5ed3bacf55b95465213b7f5501146f89c592c5a5a863179"
+      }
+    ],
+    "instruction_revisions": [
+      {
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "title": "Weighing components at a dispensing station",
+        "revision": 4,
+        "effective_utc": "2025-09-15T00:00:00Z",
+        "superseded_utc": "2026-08-10T00:00:00Z",
+        "change_summary": "Target quantity shown on the station display.",
+        "net_tolerance_kg": 0.1,
+        "steps": [
+          {
+            "step": 1,
+            "text": "Place the empty container on the scale."
+          },
+          {
+            "step": 2,
+            "text": "Press TARE. The display must show 0.00 kg."
+          },
+          {
+            "step": 3,
+            "text": "Fill the container until the display shows the target quantity."
+          },
+          {
+            "step": 4,
+            "text": "Record the display value. A second operator checks it against the target and signs."
+          },
+          {
+            "step": 5,
+            "text": "Print the container label."
+          }
+        ],
+        "record_sha256": "b626f6ae26b56c773b62608665d98e016e475f63d6bcee6aab2386d01c8322f8"
+      },
+      {
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "title": "Weighing components at a dispensing station",
+        "revision": 5,
+        "effective_utc": "2026-08-10T00:00:00Z",
+        "superseded_utc": null,
+        "change_summary": "Moved to the new template. Label scanning added. No other change.",
+        "net_tolerance_kg": 0.1,
+        "steps": [
+          {
+            "step": 1,
+            "text": "Place the empty container on the scale."
+          },
+          {
+            "step": 2,
+            "text": "Fill the container until the display shows the target quantity."
+          },
+          {
+            "step": 3,
+            "text": "Record the display value. A second operator checks it against the target and signs."
+          },
+          {
+            "step": 4,
+            "text": "Print the container label. Scan it to send the container to the blending room."
+          }
+        ],
+        "record_sha256": "94312b192c64b1e37396bb8097119c250dd43a6baea71636bc606dae834beb55"
+      }
+    ],
+    "container_types": [
+      {
+        "container_type_id": "DRUM-L",
+        "description": "Plastic drum, 120 L",
+        "empty_weight_kg": 4.85,
+        "record_sha256": "726fe98fc72959faad07417d5c53e03358ca5e40eea60144bfd59f76fb1bf426"
+      },
+      {
+        "container_type_id": "DRUM-M",
+        "description": "Plastic drum, 60 L",
+        "empty_weight_kg": 2.36,
+        "record_sha256": "a6aaddd8aca1e34bff2b97a9b7121111f0408cd6756247f1e96038f702f700b9"
+      },
+      {
+        "container_type_id": "PAIL-S",
+        "description": "Plastic pail, 30 L",
+        "empty_weight_kg": 1.42,
+        "record_sha256": "b8605e6e813a9f246f4ebbce87ed9163fa6be752952f4ec7d21b8900fb3652ff"
+      },
+      {
+        "container_type_id": "BAG-P",
+        "description": "Polyethylene bag",
+        "empty_weight_kg": 0.04,
+        "record_sha256": "a5efdd8cf7a91ab6f962e6fac99ec969d0f4716f805840ed58bf1f6c9b431057"
+      }
+    ],
+    "scales": [
+      {
+        "scale_id": "DS-1",
+        "location": "Dispensing station 1",
+        "calibrated_utc": "2026-05-11T08:00:00Z",
+        "due_utc": "2026-11-11T23:59:59Z",
+        "as_found_error_kg": 0.01,
+        "permitted_error_kg": 0.02,
+        "record_sha256": "df197255a61239fae331a48ffb39c8775776c727dfee7d2c6b5b00e159a6616d"
+      },
+      {
+        "scale_id": "DS-2",
+        "location": "Dispensing station 2",
+        "calibrated_utc": "2026-05-12T08:00:00Z",
+        "due_utc": "2026-11-12T23:59:59Z",
+        "as_found_error_kg": 0,
+        "permitted_error_kg": 0.02,
+        "record_sha256": "85e4764b92357063ec3fd0cb6cc7b08dbb59f0586f53d2966b134468f10763f8"
+      },
+      {
+        "scale_id": "BR-1",
+        "location": "Blending room, logs the gross weight of every container that arrives",
+        "calibrated_utc": "2026-06-01T08:00:00Z",
+        "due_utc": "2026-12-01T23:59:59Z",
+        "as_found_error_kg": 0.01,
+        "permitted_error_kg": 0.03,
+        "record_sha256": "999b261514a3ace824f7f09a9ff876f607da3135f964101c3444ef9198950731"
+      }
+    ],
+    "dispensing_log": [
+      {
+        "dispensing_id": "DSP-601",
+        "dispensed_utc": "2026-06-15T08:10:00Z",
+        "lot_id": "LOT-26-201",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "station_id": "DS-1",
+        "performed_by": "OP-21",
+        "checked_by": "OP-34",
+        "container_type_id": "DRUM-L",
+        "target_net_kg": 80,
+        "display_kg": 80,
+        "blending_room_gross_kg": 84.86,
+        "record_sha256": "68bd3b6b53c8bb69a2a115ffe7bc7a3c053b30a3a7cbd3d95cca75e2f713a6ed"
+      },
+      {
+        "dispensing_id": "DSP-602",
+        "dispensed_utc": "2026-06-24T09:35:00Z",
+        "lot_id": "LOT-26-202",
+        "component": "Citric acid",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "station_id": "DS-2",
+        "performed_by": "OP-34",
+        "checked_by": "OP-52",
+        "container_type_id": "PAIL-S",
+        "target_net_kg": 25,
+        "display_kg": 25,
+        "blending_room_gross_kg": 26.41,
+        "record_sha256": "79021630af4107e7299522d10283c28cda4bcc317927dfe671fa83717841520b"
+      },
+      {
+        "dispensing_id": "DSP-603",
+        "dispensed_utc": "2026-07-02T07:50:00Z",
+        "lot_id": "LOT-26-203",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "station_id": "DS-1",
+        "performed_by": "OP-47",
+        "checked_by": "OP-34",
+        "container_type_id": "DRUM-M",
+        "target_net_kg": 40,
+        "display_kg": 40.62,
+        "blending_room_gross_kg": 42.99,
+        "record_sha256": "ed5aeca76f67ef8a7dc015a00a57ed7c4e3e1b65f0db8abe3fb6608dc89d2754"
+      },
+      {
+        "dispensing_id": "DSP-604",
+        "dispensed_utc": "2026-07-13T10:05:00Z",
+        "lot_id": "LOT-26-204",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "station_id": "DS-1",
+        "performed_by": "OP-52",
+        "checked_by": "OP-21",
+        "container_type_id": "DRUM-M",
+        "target_net_kg": 40,
+        "display_kg": 40,
+        "blending_room_gross_kg": 42.35,
+        "record_sha256": "31e599ef46c99565f8f7055274091ab2baaaf2d55fd52bcbff4bd46c2fa88d4a"
+      },
+      {
+        "dispensing_id": "DSP-605",
+        "dispensed_utc": "2026-07-16T08:25:00Z",
+        "lot_id": "LOT-26-205",
+        "component": "Citric acid",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "station_id": "DS-2",
+        "performed_by": "OP-21",
+        "checked_by": "OP-47",
+        "container_type_id": "PAIL-S",
+        "target_net_kg": 25,
+        "display_kg": 25.01,
+        "blending_room_gross_kg": 26.43,
+        "record_sha256": "e545db9cc87821a4c71a26ab897f218d0d91ad88466bde6096e613758e17610a"
+      },
+      {
+        "dispensing_id": "DSP-606",
+        "dispensed_utc": "2026-07-22T13:15:00Z",
+        "lot_id": "LOT-26-206",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "station_id": "DS-1",
+        "performed_by": "OP-34",
+        "checked_by": "OP-21",
+        "container_type_id": "DRUM-L",
+        "target_net_kg": 80,
+        "display_kg": 80,
+        "blending_room_gross_kg": 84.84,
+        "record_sha256": "030d4b76882a65788182713c4c172e6227affe1d99d9115cf05c4f963ccd270d"
+      },
+      {
+        "dispensing_id": "DSP-607",
+        "dispensed_utc": "2026-07-28T09:20:00Z",
+        "lot_id": "LOT-26-207",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "station_id": "DS-1",
+        "performed_by": "OP-47",
+        "checked_by": "OP-52",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 12.05,
+        "record_sha256": "18eb94d48c62ddd2958b62cf6a86f053364ed7515878944d858d0d1d3775dd35"
+      },
+      {
+        "dispensing_id": "DSP-608",
+        "dispensed_utc": "2026-07-30T11:40:00Z",
+        "lot_id": "LOT-26-208",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "station_id": "DS-2",
+        "performed_by": "OP-52",
+        "checked_by": "OP-34",
+        "container_type_id": "DRUM-M",
+        "target_net_kg": 40,
+        "display_kg": 39.99,
+        "blending_room_gross_kg": 42.34,
+        "record_sha256": "665b23278e8dccfd2d9b8f7a64d3641bfe7ecafc00d0f41541ad27f1b8bafe1f"
+      },
+      {
+        "dispensing_id": "DSP-609",
+        "dispensed_utc": "2026-08-05T08:55:00Z",
+        "lot_id": "LOT-26-209",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "station_id": "DS-1",
+        "performed_by": "OP-21",
+        "checked_by": "OP-52",
+        "container_type_id": "DRUM-L",
+        "target_net_kg": 80,
+        "display_kg": 80.01,
+        "blending_room_gross_kg": 84.87,
+        "record_sha256": "a43993cf62e55fc5b0cc4cc7ca0dbfc419657590513a9176a5c2a43ac10f4108"
+      },
+      {
+        "dispensing_id": "DSP-610",
+        "dispensed_utc": "2026-08-12T09:10:00Z",
+        "lot_id": "LOT-26-210",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-34",
+        "checked_by": "OP-47",
+        "container_type_id": "DRUM-M",
+        "target_net_kg": 40,
+        "display_kg": 40,
+        "blending_room_gross_kg": 40.01,
+        "record_sha256": "dc356a46ef1b4cdffda15b1670028d29cc1b0ee6839022e1afee6e3d77629190"
+      },
+      {
+        "dispensing_id": "DSP-611",
+        "dispensed_utc": "2026-08-14T10:30:00Z",
+        "lot_id": "LOT-26-211",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-2",
+        "performed_by": "OP-52",
+        "checked_by": "OP-34",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 12.01,
+        "record_sha256": "3538f6a34677f57af2a1542262bfbf5f97a8039813c3fa887d5b25aeb582910a"
+      },
+      {
+        "dispensing_id": "DSP-612",
+        "dispensed_utc": "2026-08-19T08:20:00Z",
+        "lot_id": "LOT-26-212",
+        "component": "Citric acid",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-2",
+        "performed_by": "OP-21",
+        "checked_by": "OP-52",
+        "container_type_id": "PAIL-S",
+        "target_net_kg": 25,
+        "display_kg": 25,
+        "blending_room_gross_kg": 24.99,
+        "record_sha256": "d785ce5f8c5f38212bec8d64bd7809433e7e0ce0c46c0c236c26e49cf754f235"
+      },
+      {
+        "dispensing_id": "DSP-613",
+        "dispensed_utc": "2026-09-08T07:45:00Z",
+        "lot_id": "LOT-26-213",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-47",
+        "checked_by": "OP-52",
+        "container_type_id": "DRUM-L",
+        "target_net_kg": 80,
+        "display_kg": 80,
+        "blending_room_gross_kg": 80.02,
+        "record_sha256": "bd058fda068e554ee456f6e1fcafeaa858a1fefb6e055b80c15e2d11f2fcb438"
+      },
+      {
+        "dispensing_id": "DSP-614",
+        "dispensed_utc": "2026-09-10T13:05:00Z",
+        "lot_id": "LOT-26-214",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-2",
+        "performed_by": "OP-34",
+        "checked_by": "OP-52",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12.01,
+        "blending_room_gross_kg": 12,
+        "record_sha256": "b29f04a655daa77cb341c042ef2856c6e36fe28d1f2211dfef63fd8b66dd221b"
+      },
+      {
+        "dispensing_id": "DSP-615",
+        "dispensed_utc": "2026-09-16T09:50:00Z",
+        "lot_id": "LOT-26-215",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-21",
+        "checked_by": "OP-52",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 11.16,
+        "record_sha256": "dd9efffeb6d0c64d37b0d89490b181e7918d4f2126e5294463cd4caa5bada9eb"
+      },
+      {
+        "dispensing_id": "DSP-616",
+        "dispensed_utc": "2026-09-22T08:35:00Z",
+        "lot_id": "LOT-26-216",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-2",
+        "performed_by": "OP-52",
+        "checked_by": "OP-21",
+        "container_type_id": "DRUM-M",
+        "target_net_kg": 40,
+        "display_kg": 40,
+        "blending_room_gross_kg": 40,
+        "record_sha256": "cfdaa29394728e182f85e37fb0e51263d2512a7156d9795f68dd4ebfa37d94f9"
+      },
+      {
+        "dispensing_id": "DSP-617",
+        "dispensed_utc": "2026-09-24T10:15:00Z",
+        "lot_id": "LOT-26-217",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-34",
+        "checked_by": "OP-52",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 12.02,
+        "record_sha256": "83323f6fbd265e57d420caeb43d2535ea1d9c90d716728014c028cbd56b8fc5e"
+      },
+      {
+        "dispensing_id": "DSP-618",
+        "dispensed_utc": "2026-09-25T08:40:00Z",
+        "lot_id": "LOT-26-218",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-2",
+        "performed_by": "OP-21",
+        "checked_by": "OP-52",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 12.01,
+        "record_sha256": "5a1c9c47c94c71ba565817955bd7eba28fff4e3ead954a8eed81e2a46663670a"
+      },
+      {
+        "dispensing_id": "DSP-619",
+        "dispensed_utc": "2026-09-28T13:10:00Z",
+        "lot_id": "LOT-26-219",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-52",
+        "checked_by": "OP-21",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12.01,
+        "blending_room_gross_kg": 12.02,
+        "record_sha256": "defab764e4aaee7aa91f632a991ece353df3845f13d118fb205dbaefd44e2eb0"
+      },
+      {
+        "dispensing_id": "DSP-620",
+        "dispensed_utc": "2026-09-29T09:05:00Z",
+        "lot_id": "LOT-26-220",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-2",
+        "performed_by": "OP-47",
+        "checked_by": "OP-21",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 11.99,
+        "record_sha256": "222f7515125683a8a75d9b2cf6f3aad97367901926fb8211c8f4605f4208236c"
+      },
+      {
+        "dispensing_id": "DSP-621",
+        "dispensed_utc": "2026-09-30T10:50:00Z",
+        "lot_id": "LOT-26-221",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-34",
+        "checked_by": "OP-21",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 12,
+        "record_sha256": "9521a6453bc2f993a273a34bc5f457a7b775c7126f90c706033fd743faafd342"
+      },
+      {
+        "dispensing_id": "DSP-622",
+        "dispensed_utc": "2026-10-06T08:15:00Z",
+        "lot_id": "LOT-26-222",
+        "component": "Citric acid",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-34",
+        "checked_by": "OP-47",
+        "container_type_id": "PAIL-S",
+        "target_net_kg": 25,
+        "display_kg": 25,
+        "blending_room_gross_kg": 25.01,
+        "record_sha256": "f5d8c5c1f656c35992f33ebda17f6c89e611e22ea9b233f235e16b84fda23df7"
+      },
+      {
+        "dispensing_id": "DSP-623",
+        "dispensed_utc": "2026-10-08T11:25:00Z",
+        "lot_id": "LOT-26-223",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-52",
+        "checked_by": "OP-34",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 12.01,
+        "record_sha256": "4e80291cbac39efd05bd69abdc2a24ba068c42198c1022fed35dbb57a36ba803"
+      },
+      {
+        "dispensing_id": "DSP-624",
+        "dispensed_utc": "2026-10-12T09:40:00Z",
+        "lot_id": "LOT-26-224",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-2",
+        "performed_by": "OP-21",
+        "checked_by": "OP-52",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 11.99,
+        "blending_room_gross_kg": 12,
+        "record_sha256": "6953699ffb3d428e35300cbb259141a0a7194641a9cede3a640648bedf2777aa"
+      },
+      {
+        "dispensing_id": "DSP-625",
+        "dispensed_utc": "2026-10-14T13:30:00Z",
+        "lot_id": "LOT-26-225",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-47",
+        "checked_by": "OP-52",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 12.01,
+        "record_sha256": "395ee9a64a25f7bed4725915f0c763abbb11541c686dcd771c86b365f2386ad8"
+      },
+      {
+        "dispensing_id": "DSP-626",
+        "dispensed_utc": "2026-10-20T08:05:00Z",
+        "lot_id": "LOT-26-226",
+        "component": "Lactose monohydrate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-1",
+        "performed_by": "OP-21",
+        "checked_by": "OP-47",
+        "container_type_id": "DRUM-L",
+        "target_net_kg": 80,
+        "display_kg": 80,
+        "blending_room_gross_kg": 79.99,
+        "record_sha256": "858755f2b8c733a8d6e14f6ca76e97b53800a59756ec18cb43f711a9ca8ea7f9"
+      },
+      {
+        "dispensing_id": "DSP-627",
+        "dispensed_utc": "2026-10-22T10:20:00Z",
+        "lot_id": "LOT-26-227",
+        "component": "Magnesium stearate",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "station_id": "DS-2",
+        "performed_by": "OP-52",
+        "checked_by": "OP-47",
+        "container_type_id": "BAG-P",
+        "target_net_kg": 12,
+        "display_kg": 12,
+        "blending_room_gross_kg": 12.02,
+        "record_sha256": "762bbb95dbc8b16ae1369d538c01dc5e170a00dd2bfccde1bcbd16f6bcbdfc59"
+      }
+    ],
+    "lots": [
+      {
+        "lot_id": "LOT-26-201",
+        "released_utc": "2026-07-08T09:11:00Z",
+        "shipped_utc": "2026-07-13T07:23:00Z",
+        "record_sha256": "e8528daf5c5415d5549b4bce40834c329d5eb319f4d566a310a8be20ed8f80db"
+      },
+      {
+        "lot_id": "LOT-26-202",
+        "released_utc": "2026-07-17T11:28:00Z",
+        "shipped_utc": "2026-07-23T08:52:00Z",
+        "record_sha256": "210f6616baadba6056747b579b8070e5fb4f0614cb79d6829345729793c0e6df"
+      },
+      {
+        "lot_id": "LOT-26-203",
+        "released_utc": "2026-07-27T13:45:00Z",
+        "shipped_utc": "2026-07-31T10:21:00Z",
+        "record_sha256": "8dbaf2fc64a76823ed2d10b95d20ed3aa919e517148ad301714b931130b14cfa"
+      },
+      {
+        "lot_id": "LOT-26-204",
+        "released_utc": "2026-08-05T08:32:00Z",
+        "shipped_utc": "2026-08-13T11:50:00Z",
+        "record_sha256": "6bb3f21c3c8265060046d5e123eabfd49fb98c222aa266452d297c3166467a7e"
+      },
+      {
+        "lot_id": "LOT-26-205",
+        "released_utc": "2026-08-10T10:49:00Z",
+        "shipped_utc": "2026-08-13T13:19:00Z",
+        "record_sha256": "d968cae86a1334ced607f7d8415bd538e43b90a3ae940c22983c601dae413c9a"
+      },
+      {
+        "lot_id": "LOT-26-206",
+        "released_utc": "2026-08-17T13:06:00Z",
+        "shipped_utc": "2026-08-20T07:48:00Z",
+        "record_sha256": "7f8691b9083c06b5e08e78036eb54bd4c3840c60ce7fd6adfe8862464bb36c29"
+      },
+      {
+        "lot_id": "LOT-26-207",
+        "released_utc": "2026-08-20T15:23:00Z",
+        "shipped_utc": "2026-08-27T09:17:00Z",
+        "record_sha256": "997687d6f94f632aba7dcbd31b0efc2813bd649f25e9a0eaa8ee4e2305fbac16"
+      },
+      {
+        "lot_id": "LOT-26-208",
+        "released_utc": "2026-08-24T10:10:00Z",
+        "shipped_utc": "2026-08-31T10:46:00Z",
+        "record_sha256": "7c12a491d49dba18a8c6d66174652ed2eee533b49a8d0916660a28f38cd54e1c"
+      },
+      {
+        "lot_id": "LOT-26-209",
+        "released_utc": "2026-08-31T12:27:00Z",
+        "shipped_utc": "2026-09-02T12:15:00Z",
+        "record_sha256": "c1c4a55afc9c096b7fdc4f195c8fa00a23beb6babbcb3d73aaef9dc2b2c3c782"
+      },
+      {
+        "lot_id": "LOT-26-210",
+        "released_utc": "2026-09-04T14:44:00Z",
+        "shipped_utc": "2026-09-10T13:44:00Z",
+        "record_sha256": "3aeb29d4bff504e04d8437ac00e69a3d6b3c0dda3043cd4a0213b8b22c15fcf0"
+      },
+      {
+        "lot_id": "LOT-26-211",
+        "released_utc": "2026-09-07T09:31:00Z",
+        "shipped_utc": "2026-09-14T08:13:00Z",
+        "record_sha256": "ce3c380ca5c1afaf5c85ed4498951bd53df308fba8f7701be92201e134a3f2ed"
+      },
+      {
+        "lot_id": "LOT-26-212",
+        "released_utc": "2026-09-14T11:48:00Z",
+        "shipped_utc": "2026-09-18T09:42:00Z",
+        "record_sha256": "453db6c8c1fb7278053ecd5ef7c72247a4c6141e9489baddad86509777cfcb45"
+      },
+      {
+        "lot_id": "LOT-26-213",
+        "released_utc": "2026-10-01T14:05:00Z",
+        "shipped_utc": "2026-10-06T11:11:00Z",
+        "record_sha256": "3d34c2a7aea1bab467ea20cbca43c76a1c81062956a971c2be318e53e49d3508"
+      },
+      {
+        "lot_id": "LOT-26-214",
+        "released_utc": "2026-10-05T08:52:00Z",
+        "shipped_utc": "2026-10-09T12:40:00Z",
+        "record_sha256": "7e883687694f6f089998bb0ee6c5b31ff38986d23c7901d3059606b94e2b08db"
+      },
+      {
+        "lot_id": "LOT-26-215",
+        "released_utc": "2026-10-12T11:09:00Z",
+        "shipped_utc": "2026-10-16T07:09:00Z",
+        "record_sha256": "868be92e669379636d6c832dc08a51597489ad05f64515a16344549d3d09e5d6"
+      },
+      {
+        "lot_id": "LOT-26-216",
+        "released_utc": "2026-10-15T13:26:00Z",
+        "shipped_utc": "2026-10-23T08:38:00Z",
+        "record_sha256": "0c67110c53c4934f2f95c4d98ca68cc0fe776ab8e706ff9b50c295d3fb0c6477"
+      },
+      {
+        "lot_id": "LOT-26-217",
+        "released_utc": "2026-10-19T15:43:00Z",
+        "shipped_utc": "2026-10-22T10:07:00Z",
+        "record_sha256": "00425e3d3a2bfc23ac7e62c257db3a4be7b7471d2fedf06c32fc8f619704f0b3"
+      },
+      {
+        "lot_id": "LOT-26-218",
+        "released_utc": "2026-10-20T10:30:00Z",
+        "shipped_utc": "2026-10-23T11:36:00Z",
+        "record_sha256": "3a2334b336830ee4bfc489b3ad404fb734d0de7b324102debc76af6d34f3123d"
+      },
+      {
+        "lot_id": "LOT-26-219",
+        "released_utc": "2026-10-21T12:47:00Z",
+        "shipped_utc": "2026-10-28T13:05:00Z",
+        "record_sha256": "b79fda4b2821efa590bee462d9128655676aee5f2b5aa231c933afaf85695d6e"
+      },
+      {
+        "lot_id": "LOT-26-220",
+        "released_utc": "2026-10-23T15:04:00Z",
+        "shipped_utc": "2026-10-30T07:34:00Z",
+        "record_sha256": "5664b82675028b3b4becfa781fdf1f07edbcf8dd52e2b76031e481fd6d8f6365"
+      },
+      {
+        "lot_id": "LOT-26-221",
+        "released_utc": "2026-10-26T09:51:00Z",
+        "shipped_utc": "2026-10-28T09:03:00Z",
+        "record_sha256": "b4e7d593a147114e38e4cb21c32b8b4520d85841e8a47c6fa62a5299b204ba3c"
+      },
+      {
+        "lot_id": "LOT-26-222",
+        "released_utc": "2026-10-29T12:08:00Z",
+        "shipped_utc": null,
+        "record_sha256": "0c92a1e41fb72263ed3ba92d9ecfaa6b63f21f2f34d671c14bd53056d627fdfa"
+      },
+      {
+        "lot_id": "LOT-26-223",
+        "released_utc": null,
+        "shipped_utc": null,
+        "record_sha256": "fc6325408230e11cf0bd3d8e4dd26ba719d008725941ab6414ae5aebe3d623e1"
+      },
+      {
+        "lot_id": "LOT-26-224",
+        "released_utc": null,
+        "shipped_utc": null,
+        "record_sha256": "c94454c28647a0d36ac3b57914dd32191572e0fef15ffaf8410730eb24905244"
+      },
+      {
+        "lot_id": "LOT-26-225",
+        "released_utc": null,
+        "shipped_utc": null,
+        "record_sha256": "f9fa9aa2fffdf0c4e8a7f498e937970f3d75f310597231e483e38344b2cee09b"
+      },
+      {
+        "lot_id": "LOT-26-226",
+        "released_utc": null,
+        "shipped_utc": null,
+        "record_sha256": "ebe1030661538ef840392b1e669bf6ad84d9db0ec83610d1f91c99305d884080"
+      },
+      {
+        "lot_id": "LOT-26-227",
+        "released_utc": null,
+        "shipped_utc": null,
+        "record_sha256": "d3b06173f4a1871dc80f14e31fc9ce8ba949026b06d9218068c7c7c129780aa3"
+      }
+    ],
+    "training_records": [
+      {
+        "training_record_id": "TRN-4101",
+        "person_id": "OP-21",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "completed_utc": "2025-09-08T10:00:00Z",
+        "reason": "NEW_REVISION",
+        "record_sha256": "e297ca31166e6024b111269c0c32275a41c9c61a3caffd7dbd6e2706eaa0ddb4"
+      },
+      {
+        "training_record_id": "TRN-4102",
+        "person_id": "OP-34",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "completed_utc": "2025-09-08T10:00:00Z",
+        "reason": "NEW_REVISION",
+        "record_sha256": "06ef43c8391bce3cc735d9815ca1f82bcc5993705f8d4edeb6343da6827367e5"
+      },
+      {
+        "training_record_id": "TRN-4103",
+        "person_id": "OP-47",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "completed_utc": "2025-09-09T13:30:00Z",
+        "reason": "NEW_REVISION",
+        "record_sha256": "17a26d15d4c35a898466d49f82c26130ae006223ecafd49b060832b0bde49fed"
+      },
+      {
+        "training_record_id": "TRN-4104",
+        "person_id": "OP-52",
+        "instruction_revision_id": "WI-DSP-014-R4",
+        "completed_utc": "2025-09-10T09:15:00Z",
+        "reason": "NEW_REVISION",
+        "record_sha256": "5ba7f26bdd7795d627dade247d3ec7def1ac93d9b6aca2cee116e59c610516d9"
+      },
+      {
+        "training_record_id": "TRN-4105",
+        "person_id": "OP-21",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-08-04T10:00:00Z",
+        "reason": "NEW_REVISION",
+        "record_sha256": "563e9c928bb0da1fc20329d086fe6c539a305890df0ffd37ffe4b894acb02682"
+      },
+      {
+        "training_record_id": "TRN-4106",
+        "person_id": "OP-34",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-08-04T10:00:00Z",
+        "reason": "NEW_REVISION",
+        "record_sha256": "f85f02a331f8cdd2abc46035ced464dce03836b86dec5b20414cbc809355aec9"
+      },
+      {
+        "training_record_id": "TRN-4107",
+        "person_id": "OP-47",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-08-05T13:30:00Z",
+        "reason": "NEW_REVISION",
+        "record_sha256": "6b17420705b359b6a87441df845c02340bb60680cb5044071fb43808c174f106"
+      },
+      {
+        "training_record_id": "TRN-4108",
+        "person_id": "OP-52",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-08-06T09:15:00Z",
+        "reason": "NEW_REVISION",
+        "record_sha256": "3b31bfea924b887d34e83b5b2d37dfcc4f9c9e875b771592c8c11cfd304fd3fb"
+      },
+      {
+        "training_record_id": "TRN-4109",
+        "person_id": "OP-34",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-08-21T09:00:00Z",
+        "reason": "RETRAINING",
+        "record_sha256": "678cf27e3e76d275a41358d3af820ba44c7769e5d24bcc96443c904f8c845615"
+      },
+      {
+        "training_record_id": "TRN-4110",
+        "person_id": "OP-47",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-09-23T14:00:00Z",
+        "reason": "RETRAINING",
+        "record_sha256": "0993f90b2c8a8dbadd919cf9c1ed4c27976b900b5050dec33021ba4695a339b6"
+      },
+      {
+        "training_record_id": "TRN-4111",
+        "person_id": "OP-21",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-10-01T08:30:00Z",
+        "reason": "RETRAINING",
+        "record_sha256": "a388f0f1fb7e650b216c5efd5a131f6e5d984e53be14f59378d4ec80a79d0a7e"
+      },
+      {
+        "training_record_id": "TRN-4112",
+        "person_id": "OP-34",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-10-01T08:30:00Z",
+        "reason": "RETRAINING",
+        "record_sha256": "a098e743247adfeef386be4c06221714c1098120e1f5904ba855d5bd155fce99"
+      },
+      {
+        "training_record_id": "TRN-4113",
+        "person_id": "OP-47",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-10-02T08:30:00Z",
+        "reason": "RETRAINING",
+        "record_sha256": "8332673ca59a67d657c9f6ea738007059ebe025edb44c69990ae7973311813e2"
+      },
+      {
+        "training_record_id": "TRN-4114",
+        "person_id": "OP-52",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-10-02T08:30:00Z",
+        "reason": "RETRAINING",
+        "record_sha256": "fd5ae41a1b7b1b80f5eafa76c596d6ee0cbc1cea44c67625fda8a0d9571dc03b"
+      },
+      {
+        "training_record_id": "TRN-4115",
+        "person_id": "OP-34",
+        "instruction_revision_id": "WI-DSP-014-R5",
+        "completed_utc": "2026-10-14T11:00:00Z",
+        "reason": "RETRAINING",
+        "record_sha256": "29f351c3921d314fb9aec081f5a227d3cb423247652297a7ee0fad2c1ae61878"
+      }
+    ],
+    "deviations": [
+      {
+        "deviation_id": "DEV-2026-0291",
+        "dispensing_id": "DSP-603",
+        "opened_utc": "2026-07-02T09:20:00Z",
+        "description": "The blending room found 0.63 kg too much lactose monohydrate.",
+        "recorded_cause": "Operator error. The instruction and the scale were checked and are correct. OP-47 accepted a display value of 40.62 kg against a target of 40.00 kg.",
+        "correction": "0.63 kg removed before blending.",
+        "closed_utc": "2026-07-08T15:10:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "89a8c2714f56ef5d32f39dbb8fa2fdf268eca67d39347932d5d35ce77a55ede4"
+      },
+      {
+        "deviation_id": "DEV-2026-0338",
+        "dispensing_id": "DSP-610",
+        "opened_utc": "2026-08-12T10:40:00Z",
+        "description": "The blending room found 2.35 kg too little lactose monohydrate.",
+        "recorded_cause": "Operator error. OP-34 did not tare the container.",
+        "correction": "2.35 kg added before blending.",
+        "closed_utc": "2026-08-20T13:45:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "284c41fab1ff011545c441b682ed5ec64edce4afd052770afa5cce88ea56b71e"
+      },
+      {
+        "deviation_id": "DEV-2026-0377",
+        "dispensing_id": "DSP-613",
+        "opened_utc": "2026-09-08T09:05:00Z",
+        "description": "The blending room found 4.83 kg too little lactose monohydrate.",
+        "recorded_cause": "Operator error. OP-47 did not tare the container.",
+        "correction": "4.83 kg added before blending.",
+        "closed_utc": "2026-09-18T10:30:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "08b91507382fa4d9a23a7a0c2e9fa653dd8fb371a4bb7015d90a32b549db4d39"
+      },
+      {
+        "deviation_id": "DEV-2026-0389",
+        "dispensing_id": "DSP-615",
+        "opened_utc": "2026-09-16T10:15:00Z",
+        "description": "The blending room found 0.88 kg too little magnesium stearate. The bag had torn when it was lifted, and 0.85 kg was swept up, weighed and discarded.",
+        "recorded_cause": "The bag caught on the edge of the trolley and tore.",
+        "correction": "0.88 kg added before blending.",
+        "closed_utc": "2026-09-22T16:00:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "aa7154e54fd8f2181f810dada24f1e71e48bd0f1ae5dc7217120f789cb912a24"
+      },
+      {
+        "deviation_id": "DEV-2026-0396",
+        "dispensing_id": "DSP-616",
+        "opened_utc": "2026-09-22T09:55:00Z",
+        "description": "The blending room found 2.36 kg too little lactose monohydrate.",
+        "recorded_cause": "Operator error. OP-52 did not tare the container.",
+        "correction": "2.36 kg added before blending.",
+        "closed_utc": "2026-09-29T11:20:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "0fd45bfbd343095873b915749857cab38e9e8d284da74ea225439becf725973c"
+      },
+      {
+        "deviation_id": "DEV-2026-0421",
+        "dispensing_id": "DSP-622",
+        "opened_utc": "2026-10-06T09:30:00Z",
+        "description": "The blending room found 1.41 kg too little citric acid.",
+        "recorded_cause": "Operator error. OP-34 did not tare the container.",
+        "correction": "1.41 kg added before blending.",
+        "closed_utc": "2026-10-13T14:05:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "69beb07fe0b63ae0496b4dd4de808444ceeb04117cd5b85926c05e83e2ad7520"
+      },
+      {
+        "deviation_id": "DEV-2026-0447",
+        "dispensing_id": "DSP-626",
+        "opened_utc": "2026-10-20T09:25:00Z",
+        "description": "The blending room found 4.86 kg too little lactose monohydrate.",
+        "recorded_cause": null,
+        "correction": "4.86 kg added before blending.",
+        "closed_utc": null,
+        "closed_by": null,
+        "record_sha256": "903b4b757484c739e2df33c9793cd874bf588e15826b5008ef4ecd90bb3c319b"
+      }
+    ],
+    "capas": [
+      {
+        "capa_id": "CAPA-2026-0052",
+        "source_deviation_id": "DEV-2026-0291",
+        "action": "The station no longer prints a label when the display is outside the tolerance.",
+        "action_completed_utc": "2026-07-10T16:00:00Z",
+        "effectiveness_check": {
+          "measure": "Number of weighings recorded with a display value outside the tolerance, all operators and stations",
+          "period_start_utc": "2026-07-13T00:00:00Z",
+          "period_end_utc": "2026-08-07T23:59:59Z",
+          "result": "0"
+        },
+        "closed_utc": "2026-08-11T10:20:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "45a069879f3838a4c63507211020c25bb28d7370583f213107a88ebdc8af205d"
+      },
+      {
+        "capa_id": "CAPA-2026-0059",
+        "source_deviation_id": "DEV-2026-0338",
+        "action": "Retrain OP-34: read and sign WI-DSP-014 again.",
+        "action_completed_utc": "2026-08-21T09:00:00Z",
+        "effectiveness_check": {
+          "measure": "Number of weighings with a net quantity outside the tolerance, all operators and stations",
+          "period_start_utc": "2026-08-24T00:00:00Z",
+          "period_end_utc": "2026-09-04T23:59:59Z",
+          "result": "0"
+        },
+        "closed_utc": "2026-09-07T09:40:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "c0b424d6cb3c00fb59cba1ee269f29e90d02acb98f99d0d799b5ba7615bf9005"
+      },
+      {
+        "capa_id": "CAPA-2026-0066",
+        "source_deviation_id": "DEV-2026-0377",
+        "action": "Retrain OP-47: read and sign WI-DSP-014 again.",
+        "action_completed_utc": "2026-09-23T14:00:00Z",
+        "effectiveness_check": {
+          "measure": "Number of weighings with a net quantity outside the tolerance, all operators and stations",
+          "period_start_utc": "2026-09-24T00:00:00Z",
+          "period_end_utc": "2026-10-23T23:59:59Z",
+          "result": "0"
+        },
+        "closed_utc": "2026-10-01T15:30:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "cc7d757ef6042fc67271498c3fdffa74f9f32ba87ea540ef649f10a551a7921f"
+      },
+      {
+        "capa_id": "CAPA-2026-0069",
+        "source_deviation_id": "DEV-2026-0396",
+        "action": "Retrain all dispensing operators: read and sign WI-DSP-014 again.",
+        "action_completed_utc": "2026-10-02T08:30:00Z",
+        "effectiveness_check": {
+          "measure": "Share of dispensing operators who completed the retraining",
+          "period_start_utc": "2026-10-02T09:00:00Z",
+          "period_end_utc": "2026-10-23T23:59:59Z",
+          "result": "100 %"
+        },
+        "closed_utc": "2026-10-26T11:15:00Z",
+        "closed_by": "QA-2001",
+        "record_sha256": "264cfad8524e221e184a3ddc55684c795d54538daeeaf8755439a1eee8e2aad8"
+      },
+      {
+        "capa_id": "CAPA-2026-0074",
+        "source_deviation_id": "DEV-2026-0421",
+        "action": "Retrain OP-34: read and sign WI-DSP-014 again.",
+        "action_completed_utc": "2026-10-14T11:00:00Z",
+        "effectiveness_check": {
+          "measure": "Number of weighings with a net quantity outside the tolerance, all operators and stations",
+          "period_start_utc": "2026-10-15T00:00:00Z",
+          "period_end_utc": "2026-11-13T23:59:59Z",
+          "result": null
+        },
+        "closed_utc": null,
+        "closed_by": null,
+        "record_sha256": "d4034107bc34e38381ad11486efa2e65225db5c4f4f0892f4ffcbb98db978520"
+      }
+    ]
+  }
+}
