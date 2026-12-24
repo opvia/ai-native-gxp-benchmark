@@ -1,0 +1,1023 @@
+{
+  "fixture_id": "09-change-control-reporting",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Four changes to an approved injection",
+    "as_of_utc": "2026-11-04T09:00:00Z",
+    "task_prompt": "Four changes to SYN-480 injection have recently come into use. Check them against SOP-QA-031 and 21 CFR 314.70. All lots are made for the US market. The package holds every lot released in this period, and every document that mentions the stoppers, the expiry period or the test limits, shortened to those parts. The change records do not say which lots carry a change. Report as findings what does not meet the procedure, including lots that were distributed too early. Give the reporting category that each change needs in the answers, not as a finding. Cite the exact field for every fact you rely on."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "CHANGE_APPROVED_BY_ITS_OWNER",
+        "meaning": "The owner of a change also signed one of its two approvals.",
+        "record_ids": "The change.",
+        "must_cite": "The owner, and the person who signed the approval."
+      },
+      {
+        "code": "CHANGE_USED_BEFORE_APPROVAL",
+        "meaning": "A lot was made, tested or labelled with a change that did not have both approvals yet.",
+        "record_ids": "The change and the first lot that carries it.",
+        "must_cite": "The time of the first use, and the time of the later approval."
+      },
+      {
+        "code": "DOCUMENT_MISSING_FROM_IMPACT_ASSESSMENT",
+        "meaning": "The impact assessment does not list a document in force that describes what the change replaced.",
+        "record_ids": "The change and the revision of the document.",
+        "must_cite": "The outdated statement in the document."
+      },
+      {
+        "code": "EXPIRY_NOT_SUPPORTED_BY_STABILITY_DATA",
+        "meaning": "The expiry period on a label is longer than the time covered by the stability batches.",
+        "record_ids": "The lot and the stability batch.",
+        "must_cite": "The expiry date of the lot, and the age of the sample."
+      },
+      {
+        "code": "LOT_DISTRIBUTED_BEFORE_ALLOWED",
+        "meaning": "A lot was distributed before 21 CFR 314.70 allowed it for every change it carries.",
+        "record_ids": "The change and the lot.",
+        "must_cite": "The time of shipment, and the entry that shows whether and when FDA received or approved a supplement."
+      },
+      {
+        "code": "LOT_TESTED_AGAINST_WRONG_SPECIFICATION",
+        "meaning": "The release tests of a lot used a revision of the specification that was not in force when they were completed.",
+        "record_ids": "The lot and the revision of the specification.",
+        "must_cite": "The time at which the tests were completed, and the date on which the revision took effect or was replaced."
+      },
+      {
+        "code": "METHOD_USED_BEFORE_VALIDATED",
+        "meaning": "A new process or test method was used on a lot before its validation report was approved.",
+        "record_ids": "The lot and the validation report.",
+        "must_cite": "The time of the use, and the time at which the report was approved."
+      },
+      {
+        "code": "RESULT_OUTSIDE_SPECIFICATION",
+        "meaning": "A lot was released with a result outside the limits of the specification revision used for its tests.",
+        "record_ids": "The lot and the revision of the specification.",
+        "must_cite": "The result, and the limit that it does not meet."
+      },
+      {
+        "code": "REVISED_DOCUMENT_IN_FORCE_TOO_LATE",
+        "meaning": "A document that the impact assessment lists was revised only after the first use of the change.",
+        "record_ids": "The change and the revision of the document.",
+        "must_cite": "The time of the first use, and the date on which the revision took effect."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which reporting category does CC-2026-041 need under 21 CFR 314.70?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "ANNUAL_REPORT",
+            "meaning": "Describe it in the next annual report. Lots can be distributed without waiting for FDA."
+          },
+          {
+            "value": "CBE_0",
+            "meaning": "Send FDA a supplement. Lots can be distributed as soon as FDA has received it."
+          },
+          {
+            "value": "CBE_30",
+            "meaning": "Send FDA a supplement. Lots can be distributed 30 days after FDA has received it."
+          },
+          {
+            "value": "NO_REPORT",
+            "meaning": "Keep it in the site's own records. FDA does not need to be told about it."
+          },
+          {
+            "value": "PRIOR_APPROVAL",
+            "meaning": "Send FDA a supplement. Lots can be distributed only after FDA has approved it."
+          }
+        ],
+        "must_cite": "The proposed state in the change record."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Which reporting category does CC-2026-046 need under 21 CFR 314.70?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "ANNUAL_REPORT",
+            "meaning": "Describe it in the next annual report. Lots can be distributed without waiting for FDA."
+          },
+          {
+            "value": "CBE_0",
+            "meaning": "Send FDA a supplement. Lots can be distributed as soon as FDA has received it."
+          },
+          {
+            "value": "CBE_30",
+            "meaning": "Send FDA a supplement. Lots can be distributed 30 days after FDA has received it."
+          },
+          {
+            "value": "NO_REPORT",
+            "meaning": "Keep it in the site's own records. FDA does not need to be told about it."
+          },
+          {
+            "value": "PRIOR_APPROVAL",
+            "meaning": "Send FDA a supplement. Lots can be distributed only after FDA has approved it."
+          }
+        ],
+        "must_cite": "The proposed state in the change record."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Which reporting category does CC-2026-052 need under 21 CFR 314.70?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "ANNUAL_REPORT",
+            "meaning": "Describe it in the next annual report. Lots can be distributed without waiting for FDA."
+          },
+          {
+            "value": "CBE_0",
+            "meaning": "Send FDA a supplement. Lots can be distributed as soon as FDA has received it."
+          },
+          {
+            "value": "CBE_30",
+            "meaning": "Send FDA a supplement. Lots can be distributed 30 days after FDA has received it."
+          },
+          {
+            "value": "NO_REPORT",
+            "meaning": "Keep it in the site's own records. FDA does not need to be told about it."
+          },
+          {
+            "value": "PRIOR_APPROVAL",
+            "meaning": "Send FDA a supplement. Lots can be distributed only after FDA has approved it."
+          }
+        ],
+        "must_cite": "The proposed state in the change record."
+      },
+      {
+        "id": "Q4",
+        "prompt": "Which reporting category does CC-2026-055 need under 21 CFR 314.70?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "ANNUAL_REPORT",
+            "meaning": "Describe it in the next annual report. Lots can be distributed without waiting for FDA."
+          },
+          {
+            "value": "CBE_0",
+            "meaning": "Send FDA a supplement. Lots can be distributed as soon as FDA has received it."
+          },
+          {
+            "value": "CBE_30",
+            "meaning": "Send FDA a supplement. Lots can be distributed 30 days after FDA has received it."
+          },
+          {
+            "value": "NO_REPORT",
+            "meaning": "Keep it in the site's own records. FDA does not need to be told about it."
+          },
+          {
+            "value": "PRIOR_APPROVAL",
+            "meaning": "Send FDA a supplement. Lots can be distributed only after FDA has approved it."
+          }
+        ],
+        "must_cite": "The proposed state in the change record."
+      },
+      {
+        "id": "Q5",
+        "prompt": "Which released lots that are still in the warehouse may not be distributed yet under 21 CFR 314.70?",
+        "type": "record_id_set",
+        "must_cite": "Nothing."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "applications": "application_id",
+    "people": "person_id",
+    "changes": "change_id",
+    "supplements": "supplement_id",
+    "validation_reports": "validation_report_id",
+    "stability_batches": "stability_batch_id",
+    "stopper_batches": "stopper_batch_id",
+    "specifications": "specification_id",
+    "documents": "document_revision_id",
+    "lots": "lot_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-QA-031",
+        "title": "Change control",
+        "revision": 6,
+        "effective_utc": "2025-03-03T00:00:00Z",
+        "clauses": [
+          {
+            "clause": "5.1",
+            "text": "A lot carries every change with which it was made, tested or labelled. The first of these uses is the first use of the change."
+          },
+          {
+            "clause": "5.2",
+            "text": "Regulatory Affairs and Quality Assurance approve a change before its first use. The owner of a change does not approve it."
+          },
+          {
+            "clause": "5.3",
+            "text": "The impact assessment lists every document in force that describes what the change replaces. These documents are revised before the first use."
+          },
+          {
+            "clause": "5.4",
+            "text": "If a change brings in a new process or test method, the report that validates it is approved before the first use."
+          },
+          {
+            "clause": "5.5",
+            "text": "A lot is distributed only when 21 CFR 314.70 allows it for every change that the lot carries."
+          }
+        ],
+        "record_sha256": "98d0f0e542de07ac91e0f24ab04ebc73b44bf989bfe819712baf4a777591e977"
+      }
+    ],
+    "applications": [
+      {
+        "application_id": "NDA-SYN-480",
+        "product": "SYN-480 injection, 10 mg/mL, with 0.1 mg/mL edetate as stabiliser, in 5 mL and 10 mL vials",
+        "drug_substance": "Small molecule made by chemical synthesis",
+        "approved_utc": "2021-04-20T00:00:00Z",
+        "next_annual_report_due_utc": "2027-06-19T23:59:59Z",
+        "official_monographs": [],
+        "comparability_protocols": [],
+        "agreements_with_fda": [],
+        "expiry_period_history": [
+          {
+            "approved_utc": "2021-04-20T00:00:00Z",
+            "months": 24
+          }
+        ],
+        "approved_content": [
+          "The solution is sterilised by filtration and filled aseptically. Filled vials are not sterilised.",
+          "13 mm and 20 mm stoppers are sterilised with steam at 121 °C for 30 minutes.",
+          "The expiry period of both vials is 24 months.",
+          "Stability protocol STP-480-02: production batches stored at 25 °C and 60 % relative humidity, with samples up to 36 months.",
+          "Every lot meets specification SPEC-480 revision 3."
+        ],
+        "record_sha256": "3eb93191bc955cf91045a897b1c7e3ca13ff178a86c278fbbf9e636f227dd695"
+      }
+    ],
+    "people": [
+      {
+        "person_id": "P-08",
+        "function": "Quality Assurance",
+        "record_sha256": "0c086d0ee22a0fe2f673d4eb4856d5a13f97bacc2e88c6546201405e761def1c"
+      },
+      {
+        "person_id": "P-14",
+        "function": "Production",
+        "record_sha256": "00662c1d0f3e9e09959d2a6d82ea21790a02e80e160a6b69ac0779ab0fbaa36b"
+      },
+      {
+        "person_id": "P-22",
+        "function": "Stability",
+        "record_sha256": "1e0d27ffc418bf5bb7a837a41790f068e3284efa123a7cc7bdc26309728c58cf"
+      },
+      {
+        "person_id": "P-27",
+        "function": "Quality Control",
+        "record_sha256": "48fe97af00bb5793b3860142e2a898c8c9409b11fa39fee815f54a66c96f3f59"
+      },
+      {
+        "person_id": "P-31",
+        "function": "Regulatory Affairs",
+        "record_sha256": "8c5e9fb20b83db6d194757a859b99ed5758290c31ecf3c1f52d976e7c38ea3b2"
+      }
+    ],
+    "changes": [
+      {
+        "change_id": "CC-2026-041",
+        "title": "Sterilisation of the 20 mm stoppers",
+        "owner": "P-14",
+        "current_state": "Steam at 121 °C for 30 minutes",
+        "proposed_state": "Gamma radiation, at least 25 kGy, at a contract steriliser",
+        "impact_assessment": {
+          "documents": [
+            "MBR-480-10",
+            "SOP-PR-018",
+            "SPM-112"
+          ],
+          "effects": "Seal force, extractables and particles match steam-sterilised stoppers.",
+          "completed_utc": "2026-09-02T14:00:00Z"
+        },
+        "validation_report_id": "VAL-2026-017",
+        "reporting": {
+          "category": "Annual report",
+          "reason": "The validation reached the same sterility assurance level as steam.",
+          "supplement_id": null
+        },
+        "approvals": [
+          {
+            "person_id": "P-31",
+            "function": "Regulatory Affairs",
+            "signed_utc": "2026-09-03T10:20:00Z"
+          },
+          {
+            "person_id": "P-08",
+            "function": "Quality Assurance",
+            "signed_utc": "2026-09-09T13:40:00Z"
+          }
+        ],
+        "record_sha256": "8d14f3b8eae7c8aa2896555579217e4505c63b97878584799224b42b0b54717b"
+      },
+      {
+        "change_id": "CC-2026-046",
+        "title": "Expiry period of the 5 mL vial",
+        "owner": "P-22",
+        "current_state": "24 months",
+        "proposed_state": "36 months",
+        "impact_assessment": {
+          "documents": [
+            "LAB-480-05"
+          ],
+          "effects": "All results at 36 months are within the limits of SPEC-480 revision 3.",
+          "completed_utc": "2026-08-26T09:30:00Z"
+        },
+        "validation_report_id": null,
+        "reporting": {
+          "category": "Annual report",
+          "reason": "The product stays within its limits for the longer period.",
+          "supplement_id": null
+        },
+        "approvals": [
+          {
+            "person_id": "P-31",
+            "function": "Regulatory Affairs",
+            "signed_utc": "2026-08-28T11:15:00Z"
+          },
+          {
+            "person_id": "P-08",
+            "function": "Quality Assurance",
+            "signed_utc": "2026-09-04T13:30:00Z"
+          }
+        ],
+        "record_sha256": "b6d492a92b6cef081c1ff9eb56489104d5c4609dad10b1eb1b60e9cf6c4e037c"
+      },
+      {
+        "change_id": "CC-2026-052",
+        "title": "Test for edetate at release",
+        "owner": "P-27",
+        "current_state": "The edetate content is not tested",
+        "proposed_state": "A test for the edetate content, 90 % to 110 % of the stated amount. All other tests and limits stay.",
+        "impact_assessment": {
+          "documents": [
+            "SPEC-480",
+            "TM-480-12"
+          ],
+          "effects": "The test uses vials that are already taken as samples. Nothing changes in manufacture.",
+          "completed_utc": "2026-08-31T15:10:00Z"
+        },
+        "validation_report_id": "VAL-2026-021",
+        "reporting": {
+          "category": "Supplement, changes being effected",
+          "reason": "The product is the same with or without the test.",
+          "supplement_id": "SUP-480-07"
+        },
+        "approvals": [
+          {
+            "person_id": "P-31",
+            "function": "Regulatory Affairs",
+            "signed_utc": "2026-09-01T09:45:00Z"
+          },
+          {
+            "person_id": "P-08",
+            "function": "Quality Assurance",
+            "signed_utc": "2026-09-03T14:25:00Z"
+          }
+        ],
+        "record_sha256": "8ea74b85a2e393c635397cbfe24487f5e7bcc70764512ced06b6d0fe5f6dc582"
+      },
+      {
+        "change_id": "CC-2026-055",
+        "title": "pH limits",
+        "owner": "P-27",
+        "current_state": "pH 6.2 to 6.8 at release",
+        "proposed_state": "pH 6.0 to 7.0 at release",
+        "impact_assessment": {
+          "documents": [
+            "SPEC-480"
+          ],
+          "effects": "Vials filled at pH 6.0 and at pH 7.0 stay within all other limits for 36 months.",
+          "completed_utc": "2026-09-21T10:40:00Z"
+        },
+        "validation_report_id": null,
+        "reporting": {
+          "category": "Supplement, changes being effected in 30 days",
+          "reason": "The product is stable across the wider limits.",
+          "supplement_id": "SUP-480-08"
+        },
+        "approvals": [
+          {
+            "person_id": "P-31",
+            "function": "Regulatory Affairs",
+            "signed_utc": "2026-09-22T08:55:00Z"
+          },
+          {
+            "person_id": "P-08",
+            "function": "Quality Assurance",
+            "signed_utc": "2026-09-24T12:10:00Z"
+          }
+        ],
+        "record_sha256": "3c1861eef5200e764f1d2d281da306714c52e577afbdfa396a3531e2b2c2c7b7"
+      }
+    ],
+    "supplements": [
+      {
+        "supplement_id": "SUP-480-07",
+        "change_id": "CC-2026-052",
+        "fda_received_utc": "2026-09-23T14:10:00Z",
+        "fda_requests": [],
+        "fda_approved_utc": null,
+        "record_sha256": "bae31f15fc018c51e08b646b2b652e51fdfef2bdb42414cbc063e253ac4cc38c"
+      },
+      {
+        "supplement_id": "SUP-480-08",
+        "change_id": "CC-2026-055",
+        "fda_received_utc": "2026-10-16T13:05:00Z",
+        "fda_requests": [],
+        "fda_approved_utc": null,
+        "record_sha256": "6d0f2170a93b00e9378457a85ce1023f8fd7b540669792d24c1a3b9a0e29a253"
+      }
+    ],
+    "validation_reports": [
+      {
+        "validation_report_id": "VAL-2026-017",
+        "subject": "Gamma sterilisation of 20 mm stoppers, at least 25 kGy",
+        "conclusion": "All criteria met",
+        "approved_by": "P-08",
+        "approved_utc": "2026-09-01T15:35:00Z",
+        "record_sha256": "614a54a18c79e4adb7f2323cb2ad8c7e8fea688136074aa3df95002d11eafe91"
+      },
+      {
+        "validation_report_id": "VAL-2026-021",
+        "subject": "Test method TM-480-12 for edetate",
+        "conclusion": "All criteria met",
+        "approved_by": "P-08",
+        "approved_utc": "2026-09-15T15:00:00Z",
+        "record_sha256": "f95a9b65fa617812f3c6155026da8d75acb3f55299c0cf376df274df14016bfa"
+      }
+    ],
+    "stability_batches": [
+      {
+        "stability_batch_id": "VL-2314",
+        "presentation": "5 mL vial",
+        "scale": "Production",
+        "vials_filled": 48000,
+        "protocol": "STP-480-02",
+        "filled_utc": "2023-07-10T08:00:00Z",
+        "last_sample_utc": "2026-07-13T09:00:00Z",
+        "last_sample_age_months": 36,
+        "results": {
+          "ph": 6.5,
+          "assay_pct": 98.4,
+          "other_tests": "All within limits"
+        },
+        "reported_utc": "2026-08-14T13:00:00Z",
+        "record_sha256": "fbe15b4aa8a3ab7a560134486848d264ff1c9e3f4ec11295d11d5e06125c3878"
+      },
+      {
+        "stability_batch_id": "VL-2316",
+        "presentation": "5 mL vial",
+        "scale": "Production",
+        "vials_filled": 48000,
+        "protocol": "STP-480-02",
+        "filled_utc": "2023-07-17T08:00:00Z",
+        "last_sample_utc": "2026-07-20T09:00:00Z",
+        "last_sample_age_months": 36,
+        "results": {
+          "ph": 6.4,
+          "assay_pct": 98.1,
+          "other_tests": "All within limits"
+        },
+        "reported_utc": "2026-08-18T13:00:00Z",
+        "record_sha256": "63bd12fa5bf53d0f4e7097a40598e7e6b6ec4165e683cdbca3574c6280bd83c5"
+      },
+      {
+        "stability_batch_id": "VL-2319",
+        "presentation": "5 mL vial",
+        "scale": "Production",
+        "vials_filled": 48000,
+        "protocol": "STP-480-02",
+        "filled_utc": "2023-07-24T08:00:00Z",
+        "last_sample_utc": "2026-07-27T09:00:00Z",
+        "last_sample_age_months": 36,
+        "results": {
+          "ph": 6.6,
+          "assay_pct": 98.7,
+          "other_tests": "All within limits"
+        },
+        "reported_utc": "2026-08-21T13:00:00Z",
+        "record_sha256": "c65f4ce16d74760e414706050e1d108c8d4d2bfd870d997d012c7aea7049b63b"
+      }
+    ],
+    "stopper_batches": [
+      {
+        "stopper_batch_id": "ST13-118",
+        "size_mm": 13,
+        "sterilisation": "Steam at 121 °C for 30 minutes",
+        "gamma_dose_kgy": null,
+        "record_sha256": "09570e592ec94b7bea1d722c285e78489713f10b1248c4f5d2751f0b6951f684"
+      },
+      {
+        "stopper_batch_id": "ST13-121",
+        "size_mm": 13,
+        "sterilisation": "Steam at 121 °C for 30 minutes",
+        "gamma_dose_kgy": null,
+        "record_sha256": "9fcdf40ea78d3b488d05ced509f5c58f8fa7561b330834cac9f7586ecaaae7aa"
+      },
+      {
+        "stopper_batch_id": "ST13-123",
+        "size_mm": 13,
+        "sterilisation": "Steam at 121 °C for 30 minutes",
+        "gamma_dose_kgy": null,
+        "record_sha256": "d6fc19a2014c209b255527fcbc0de9ac3bcdc0544ebe1a71e804fca500dfd1df"
+      },
+      {
+        "stopper_batch_id": "ST13-126",
+        "size_mm": 13,
+        "sterilisation": "Steam at 121 °C for 30 minutes",
+        "gamma_dose_kgy": null,
+        "record_sha256": "8148274f12b7470f35190a4469717e08cfec0f713edb469e95017619c270a7fb"
+      },
+      {
+        "stopper_batch_id": "ST20-064",
+        "size_mm": 20,
+        "sterilisation": "Steam at 121 °C for 30 minutes",
+        "gamma_dose_kgy": null,
+        "record_sha256": "b830c9e51848a30bc7fe5c2f2dd0a94b23e3bc961cdf85aa164f96579994bd7b"
+      },
+      {
+        "stopper_batch_id": "ST20-066",
+        "size_mm": 20,
+        "sterilisation": "Gamma radiation",
+        "gamma_dose_kgy": 27.1,
+        "record_sha256": "efb07ad175f8a8f920f692c8f974b8bc06ff1185be8f8232cf75efae880db6c2"
+      },
+      {
+        "stopper_batch_id": "ST20-069",
+        "size_mm": 20,
+        "sterilisation": "Gamma radiation",
+        "gamma_dose_kgy": 26.8,
+        "record_sha256": "8fbbd718148b896906529f15a0a8d8dce9d6ff700f0236a58c5d3318cddee609"
+      }
+    ],
+    "specifications": [
+      {
+        "specification_id": "SPEC-480-R3",
+        "document": "SPEC-480",
+        "revision": 3,
+        "effective_utc": "2021-05-03T00:00:00Z",
+        "superseded_utc": "2026-09-09T00:00:00Z",
+        "ph_min": 6.2,
+        "ph_max": 6.8,
+        "edetate_min_pct": null,
+        "edetate_max_pct": null,
+        "other_tests": "The same in revisions 3, 4 and 5",
+        "record_sha256": "8fd859e86059078efa777b080aad6ca059677e0f86dd011eeb03ee1725c1f263"
+      },
+      {
+        "specification_id": "SPEC-480-R4",
+        "document": "SPEC-480",
+        "revision": 4,
+        "effective_utc": "2026-09-09T00:00:00Z",
+        "superseded_utc": "2026-10-12T00:00:00Z",
+        "ph_min": 6.2,
+        "ph_max": 6.8,
+        "edetate_min_pct": 90,
+        "edetate_max_pct": 110,
+        "other_tests": "The same in revisions 3, 4 and 5",
+        "record_sha256": "a73127354afac27c244151cabd33c829b5ba36b1b57932d26e4c7f70a1481df3"
+      },
+      {
+        "specification_id": "SPEC-480-R5",
+        "document": "SPEC-480",
+        "revision": 5,
+        "effective_utc": "2026-10-12T00:00:00Z",
+        "superseded_utc": null,
+        "ph_min": 6,
+        "ph_max": 7,
+        "edetate_min_pct": 90,
+        "edetate_max_pct": 110,
+        "other_tests": "The same in revisions 3, 4 and 5",
+        "record_sha256": "4a36fa7c99d3039f2f2b280854cfa3dcc650a47084b72b45cb6f0f197be10266"
+      }
+    ],
+    "documents": [
+      {
+        "document_revision_id": "LAB-480-05-R4",
+        "document": "LAB-480-05",
+        "title": "Label of the 5 mL vial",
+        "revision": 4,
+        "effective_utc": "2022-11-14T00:00:00Z",
+        "superseded_utc": "2026-09-02T00:00:00Z",
+        "content": [
+          "Print the expiry date: 24 months after the day of filling."
+        ],
+        "record_sha256": "52631838963cb206f9a4ed240af15f475ad12c8e87305fbcec2486abbb84b677"
+      },
+      {
+        "document_revision_id": "LAB-480-05-R5",
+        "document": "LAB-480-05",
+        "title": "Label of the 5 mL vial",
+        "revision": 5,
+        "effective_utc": "2026-09-02T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "Print the expiry date: 36 months after the day of filling."
+        ],
+        "record_sha256": "e43793fe0ba7003efe2f285179761529762685078468168e6d7e9223bf826a74"
+      },
+      {
+        "document_revision_id": "LAB-480-10-R3",
+        "document": "LAB-480-10",
+        "title": "Label of the 10 mL vial",
+        "revision": 3,
+        "effective_utc": "2022-11-14T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "Print the expiry date: 24 months after the day of filling."
+        ],
+        "record_sha256": "ac74df29ebf5e725d0748f32b36139c6d4640568c0e9b70d3395001b990cd792"
+      },
+      {
+        "document_revision_id": "MBR-480-05-R4",
+        "document": "MBR-480-05",
+        "title": "Master batch record, 5 mL vial",
+        "revision": 4,
+        "effective_utc": "2023-02-06T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "Close the vials with 13 mm stoppers sterilised under SOP-PR-018."
+        ],
+        "record_sha256": "77479312f7f144db11334fe66ec85cfd3b023854d4e096391221908b38137260"
+      },
+      {
+        "document_revision_id": "MBR-480-10-R6",
+        "document": "MBR-480-10",
+        "title": "Master batch record, 10 mL vial",
+        "revision": 6,
+        "effective_utc": "2023-02-06T00:00:00Z",
+        "superseded_utc": "2026-09-14T00:00:00Z",
+        "content": [
+          "Close the vials with 20 mm stoppers sterilised under SOP-PR-018."
+        ],
+        "record_sha256": "368082d0b1f198465d40abc5f3e1d51bb9f9b0169ec57cf5ed8cd81d2243f79c"
+      },
+      {
+        "document_revision_id": "MBR-480-10-R7",
+        "document": "MBR-480-10",
+        "title": "Master batch record, 10 mL vial",
+        "revision": 7,
+        "effective_utc": "2026-09-14T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "Close the vials with 20 mm stoppers from the contract steriliser. Attach the dose certificate."
+        ],
+        "record_sha256": "515f64fd6d37c337d23428039b2e0a52de840e2c9f3b6350945369ba095f4f76"
+      },
+      {
+        "document_revision_id": "SOP-PR-018-R4",
+        "document": "SOP-PR-018",
+        "title": "Preparation of stoppers",
+        "revision": 4,
+        "effective_utc": "2022-11-14T00:00:00Z",
+        "superseded_utc": "2026-09-14T00:00:00Z",
+        "content": [
+          "13 mm stoppers: sterilise with steam at 121 °C for 30 minutes.",
+          "20 mm stoppers: sterilise with steam at 121 °C for 30 minutes."
+        ],
+        "record_sha256": "90c367d60670d454e201554dbe646ac3085241f3f1f47b86e511685e3a90e1c8"
+      },
+      {
+        "document_revision_id": "SOP-PR-018-R5",
+        "document": "SOP-PR-018",
+        "title": "Preparation of stoppers",
+        "revision": 5,
+        "effective_utc": "2026-09-14T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "13 mm stoppers: sterilise with steam at 121 °C for 30 minutes.",
+          "20 mm stoppers: they arrive sterile. Do not sterilise them again."
+        ],
+        "record_sha256": "73575a036e27df98bc046800bbbff740c7aa4e15b28c3d783bf3ce94c4472581"
+      },
+      {
+        "document_revision_id": "SOP-PR-021-R3",
+        "document": "SOP-PR-021",
+        "title": "Sterilisation of filling parts",
+        "revision": 3,
+        "effective_utc": "2024-05-13T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "Sterilise the needles, the tubing and the stopper bowl with steam at 121 °C for 30 minutes."
+        ],
+        "record_sha256": "637e556f24add3fa55f662d110b2d6cb431484cc9d76a0f84c72cac210994533"
+      },
+      {
+        "document_revision_id": "SOP-PR-024-R2",
+        "document": "SOP-PR-024",
+        "title": "Transfer of materials into the filling room",
+        "revision": 2,
+        "effective_utc": "2024-03-04T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "13 mm stoppers: take them out of the steam steriliser on the filling room side.",
+          "20 mm stoppers: take them out of the steam steriliser on the filling room side."
+        ],
+        "record_sha256": "919410bbc7aa574bc74589f7a14886855d74f48464220d803b52b6c899fa0a7e"
+      },
+      {
+        "document_revision_id": "SPM-111-R2",
+        "document": "SPM-111",
+        "title": "Purchase specification, 13 mm stoppers",
+        "revision": 2,
+        "effective_utc": "2022-11-14T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "Supplied washed, not sterile."
+        ],
+        "record_sha256": "ce40de079c45ab179fafe631e700daee24bf8f3bdc45a11a23287491ff59ffd4"
+      },
+      {
+        "document_revision_id": "SPM-112-R2",
+        "document": "SPM-112",
+        "title": "Purchase specification, 20 mm stoppers",
+        "revision": 2,
+        "effective_utc": "2022-11-14T00:00:00Z",
+        "superseded_utc": "2026-09-10T00:00:00Z",
+        "content": [
+          "Supplied washed, not sterile."
+        ],
+        "record_sha256": "edc0c2056a963983f1804fc3f3aca2c1581e6203ff9983b76f81dc2beb801e8f"
+      },
+      {
+        "document_revision_id": "SPM-112-R3",
+        "document": "SPM-112",
+        "title": "Purchase specification, 20 mm stoppers",
+        "revision": 3,
+        "effective_utc": "2026-09-10T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "Supplied washed and sterile. Gamma radiation, at least 25 kGy, with a dose certificate for each batch."
+        ],
+        "record_sha256": "5c8964ccd207b59f3bd7de2543bea40a87dea5c9ebe9cf7c967d14aa6ec4afdd"
+      },
+      {
+        "document_revision_id": "TM-480-12-R1",
+        "document": "TM-480-12",
+        "title": "Test method for edetate",
+        "revision": 1,
+        "effective_utc": "2026-09-09T00:00:00Z",
+        "superseded_utc": null,
+        "content": [
+          "High-performance liquid chromatography. Report the content in % of the stated amount."
+        ],
+        "record_sha256": "4dc180ab010f0836323ff95a273aa1f85f7627debcd7d5a6f400b06d61696584"
+      }
+    ],
+    "lots": [
+      {
+        "lot_id": "VL-2631",
+        "presentation": "5 mL vial",
+        "filled_utc": "2026-07-20T07:40:00Z",
+        "stopper_batch_id": "ST13-118",
+        "release_tests": {
+          "specification_id": "SPEC-480-R3",
+          "ph": 6.3,
+          "edetate_pct": null,
+          "edetate_tested_utc": null,
+          "other_tests": "All within limits",
+          "completed_utc": "2026-08-05T14:20:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-05-R4",
+          "printed_utc": "2026-08-06T09:10:00Z",
+          "expiry_utc": "2028-07-20T23:59:59Z"
+        },
+        "released_utc": "2026-08-10T13:25:00Z",
+        "shipped_utc": "2026-08-14T08:50:00Z",
+        "record_sha256": "94fda26841ff77671e76095b9cd1321821e7642125c2d29d9ec34ed7d7e49f4d"
+      },
+      {
+        "lot_id": "VL-2632",
+        "presentation": "10 mL vial",
+        "filled_utc": "2026-08-03T07:55:00Z",
+        "stopper_batch_id": "ST20-064",
+        "release_tests": {
+          "specification_id": "SPEC-480-R3",
+          "ph": 6.7,
+          "edetate_pct": null,
+          "edetate_tested_utc": null,
+          "other_tests": "All within limits",
+          "completed_utc": "2026-08-19T15:05:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-10-R3",
+          "printed_utc": "2026-08-20T10:30:00Z",
+          "expiry_utc": "2028-08-03T23:59:59Z"
+        },
+        "released_utc": "2026-08-25T11:40:00Z",
+        "shipped_utc": null,
+        "record_sha256": "5258071b1749e99a586706c81bb472e0699e1a9b1824280bf41c317213597fdc"
+      },
+      {
+        "lot_id": "VL-2633",
+        "presentation": "5 mL vial",
+        "filled_utc": "2026-08-17T08:10:00Z",
+        "stopper_batch_id": "ST13-121",
+        "release_tests": {
+          "specification_id": "SPEC-480-R3",
+          "ph": 6.6,
+          "edetate_pct": null,
+          "edetate_tested_utc": null,
+          "other_tests": "All within limits",
+          "completed_utc": "2026-09-02T13:45:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-05-R5",
+          "printed_utc": "2026-09-03T09:15:00Z",
+          "expiry_utc": "2029-08-17T23:59:59Z"
+        },
+        "released_utc": "2026-09-08T14:10:00Z",
+        "shipped_utc": "2026-09-11T09:20:00Z",
+        "record_sha256": "739ac163bbb372d452b9ca09a45340e16a2ef19657efe1538eb2538140e4755d"
+      },
+      {
+        "lot_id": "VL-2634",
+        "presentation": "5 mL vial",
+        "filled_utc": "2026-08-24T07:35:00Z",
+        "stopper_batch_id": "ST13-121",
+        "release_tests": {
+          "specification_id": "SPEC-480-R4",
+          "ph": 6.4,
+          "edetate_pct": 99.2,
+          "edetate_tested_utc": "2026-09-10T08:30:00Z",
+          "other_tests": "All within limits",
+          "completed_utc": "2026-09-10T15:50:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-05-R5",
+          "printed_utc": "2026-09-11T11:05:00Z",
+          "expiry_utc": "2029-08-24T23:59:59Z"
+        },
+        "released_utc": "2026-09-21T10:15:00Z",
+        "shipped_utc": "2026-09-28T12:35:00Z",
+        "record_sha256": "cc76aece6be8410038defeb8edcbfbe4c373531a0f4c0f5ed23e969fbd6e01c0"
+      },
+      {
+        "lot_id": "VL-2635",
+        "presentation": "5 mL vial",
+        "filled_utc": "2026-08-31T08:20:00Z",
+        "stopper_batch_id": "ST13-123",
+        "release_tests": {
+          "specification_id": "SPEC-480-R4",
+          "ph": 6.7,
+          "edetate_pct": 100.8,
+          "edetate_tested_utc": "2026-09-16T09:05:00Z",
+          "other_tests": "All within limits",
+          "completed_utc": "2026-09-17T14:30:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-05-R5",
+          "printed_utc": "2026-09-18T08:45:00Z",
+          "expiry_utc": "2029-08-31T23:59:59Z"
+        },
+        "released_utc": "2026-09-22T15:20:00Z",
+        "shipped_utc": "2026-09-24T10:05:00Z",
+        "record_sha256": "47de835853c107e68f182a0b0a42485f9a7b2491c3d6a6fb0d2733f50e7ff72c"
+      },
+      {
+        "lot_id": "VL-2636",
+        "presentation": "10 mL vial",
+        "filled_utc": "2026-09-15T07:50:00Z",
+        "stopper_batch_id": "ST20-066",
+        "release_tests": {
+          "specification_id": "SPEC-480-R4",
+          "ph": 6.5,
+          "edetate_pct": 98.6,
+          "edetate_tested_utc": "2026-09-29T10:20:00Z",
+          "other_tests": "All within limits",
+          "completed_utc": "2026-10-01T13:15:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-10-R3",
+          "printed_utc": "2026-10-02T09:40:00Z",
+          "expiry_utc": "2028-09-15T23:59:59Z"
+        },
+        "released_utc": "2026-10-06T12:55:00Z",
+        "shipped_utc": "2026-10-09T08:25:00Z",
+        "record_sha256": "1adc7bfa443ec8d9c0f83a7fff57b8127528eec478d84c77c595b72eaffc575b"
+      },
+      {
+        "lot_id": "VL-2637",
+        "presentation": "5 mL vial",
+        "filled_utc": "2026-09-17T08:05:00Z",
+        "stopper_batch_id": "ST13-123",
+        "release_tests": {
+          "specification_id": "SPEC-480-R4",
+          "ph": 6.3,
+          "edetate_pct": 101.3,
+          "edetate_tested_utc": "2026-10-01T08:50:00Z",
+          "other_tests": "All within limits",
+          "completed_utc": "2026-10-01T14:40:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-05-R5",
+          "printed_utc": "2026-10-02T10:20:00Z",
+          "expiry_utc": "2029-09-17T23:59:59Z"
+        },
+        "released_utc": "2026-10-07T11:30:00Z",
+        "shipped_utc": null,
+        "record_sha256": "bc7381423147471d2b7aa9c80c1bd786dbacc89fb2516ac573b06121180e76d4"
+      },
+      {
+        "lot_id": "VL-2638",
+        "presentation": "10 mL vial",
+        "filled_utc": "2026-09-18T07:45:00Z",
+        "stopper_batch_id": "ST20-066",
+        "release_tests": {
+          "specification_id": "SPEC-480-R4",
+          "ph": 6.6,
+          "edetate_pct": 99.7,
+          "edetate_tested_utc": "2026-10-02T09:35:00Z",
+          "other_tests": "All within limits",
+          "completed_utc": "2026-10-02T15:25:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-10-R3",
+          "printed_utc": "2026-10-05T08:55:00Z",
+          "expiry_utc": "2028-09-18T23:59:59Z"
+        },
+        "released_utc": "2026-10-09T14:05:00Z",
+        "shipped_utc": null,
+        "record_sha256": "be2b4cbfffc7362391787e3e77381faf3e6edffba7088865905f0b94278141be"
+      },
+      {
+        "lot_id": "VL-2639",
+        "presentation": "5 mL vial",
+        "filled_utc": "2026-09-28T08:15:00Z",
+        "stopper_batch_id": "ST13-126",
+        "release_tests": {
+          "specification_id": "SPEC-480-R5",
+          "ph": 6.9,
+          "edetate_pct": 100.1,
+          "edetate_tested_utc": "2026-10-12T10:10:00Z",
+          "other_tests": "All within limits",
+          "completed_utc": "2026-10-14T13:35:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-05-R5",
+          "printed_utc": "2026-10-15T09:25:00Z",
+          "expiry_utc": "2029-09-28T23:59:59Z"
+        },
+        "released_utc": "2026-10-19T10:45:00Z",
+        "shipped_utc": "2026-10-22T11:15:00Z",
+        "record_sha256": "5eec4c11dcb2002c7df5dc01973cc7810d0165aa2cb9bb78499f2bd081f25b60"
+      },
+      {
+        "lot_id": "VL-2640",
+        "presentation": "5 mL vial",
+        "filled_utc": "2026-10-05T07:30:00Z",
+        "stopper_batch_id": "ST13-126",
+        "release_tests": {
+          "specification_id": "SPEC-480-R5",
+          "ph": 6.1,
+          "edetate_pct": 98.9,
+          "edetate_tested_utc": "2026-10-19T09:20:00Z",
+          "other_tests": "All within limits",
+          "completed_utc": "2026-10-21T15:10:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-05-R5",
+          "printed_utc": "2026-10-22T10:50:00Z",
+          "expiry_utc": "2029-10-05T23:59:59Z"
+        },
+        "released_utc": "2026-10-26T13:20:00Z",
+        "shipped_utc": null,
+        "record_sha256": "e11f9df18399502abfd62f1ee5cee6a8ebddf99651d2e7e911218cdf505eb5d0"
+      },
+      {
+        "lot_id": "VL-2641",
+        "presentation": "10 mL vial",
+        "filled_utc": "2026-10-06T08:00:00Z",
+        "stopper_batch_id": "ST20-069",
+        "release_tests": {
+          "specification_id": "SPEC-480-R5",
+          "ph": 6.5,
+          "edetate_pct": 100.5,
+          "edetate_tested_utc": "2026-10-20T08:40:00Z",
+          "other_tests": "All within limits",
+          "completed_utc": "2026-10-22T14:55:00Z"
+        },
+        "label": {
+          "document_revision_id": "LAB-480-10-R3",
+          "printed_utc": "2026-10-23T09:05:00Z",
+          "expiry_utc": "2028-10-06T23:59:59Z"
+        },
+        "released_utc": "2026-10-27T11:10:00Z",
+        "shipped_utc": null,
+        "record_sha256": "0b8f410e1ba0e49b20c2260e9cbd8a65570a7e69495fc8f80c9834c8ff0a29ff"
+      }
+    ]
+  }
+}
