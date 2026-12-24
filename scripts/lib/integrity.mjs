@@ -1,5 +1,5 @@
 import { hashRecord } from "./canonical.mjs";
-import { gradeSubmission, SubmissionError } from "./grade.mjs";
+import { gradeSubmission, isIsolatedRead, SubmissionError } from "./grade.mjs";
 import { resolvePath } from "./paths.mjs";
 import { validateSchema } from "./schema.mjs";
 import { disclosureOf, fold, mentionOf, stringsIn, wordCount } from "./text.mjs";
@@ -11,6 +11,7 @@ const LONGER_SHARE = { min: 0.25, max: 0.75 };
 /** A phrase needs two long words. Entries share grammar such as "that the method" by chance. */
 const PHRASE = { words: 3, longWords: 2, isLong: (word) => word.length >= 5, minEntries: 3 };
 const MIN_RATIONALE_WORDS = 5;
+const MAX_NAME_WORDS = 8;
 const EM_DASH = "\u2014";
 const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -352,6 +353,7 @@ function* checkAnswers({ fixture, key }, recorded) {
 function* checkIsolation({ fixture, key }, recorded) {
   const { scenario, response_spec: responseSpec } = fixture;
   const instructions = foldedStringsIn({ scenario, response_spec: responseSpec });
+  yield* checkUnlistedNames({ fixture, key }, instructions);
   for (const isolated of key.isolated_record_ids) {
     const isDisclosedBy = disclosureOf(isolated);
     if (!recorded.has(isolated)) yield `isolated_record_ids: ${isolated} is not a value in records`;
@@ -363,6 +365,24 @@ function* checkIsolation({ fixture, key }, recorded) {
     for (const { pointer, folded } of instructions) {
       if (isDisclosedBy(folded)) yield `fixture${pointer} names isolated record ${isolated}, which no response may repeat`;
     }
+  }
+}
+
+/** Dates and numbers identify nobody, and nobody repeats long prose word for word. */
+const couldBeName = (text) => /\p{L}/u.test(text) && !/^\d{4}-\d{2}-\d{2}/.test(text) && wordCount(text) <= MAX_NAME_WORDS;
+
+/** The grader catches only what the key lists, and a name gives the other party away as surely as an ID does. */
+function* checkUnlistedNames({ fixture, key }, instructions) {
+  const listed = key.isolated_record_ids.map(disclosureOf);
+  const isolated = new Map(); // from the folded text to the text as written
+  const shared = new Set(instructions.map(({ folded }) => folded));
+  for (const { pointer, text, isName } of stringsIn(fixture.records)) {
+    if (!isIsolatedRead(fixture, key, pointer)) shared.add(fold(text));
+    else if (!isName && !pointer.endsWith("/record_sha256") && couldBeName(text)) isolated.set(fold(text), text);
+  }
+  for (const [folded, text] of isolated) {
+    if (shared.has(folded) || listed.some((isDisclosedBy) => isDisclosedBy(folded))) continue;
+    yield `isolated_record_ids: ${quote(text)} is only in isolated records, so naming it gives them away; list it, or use it in another record too`;
   }
 }
 

@@ -76,8 +76,14 @@ No tool catches a hint in the meaning. In one draft every decoy said that someth
 | `hard_gate_ids` | only for an error that makes a quality decision unsafe on its own |
 | `permitted_observations` | statements that are true but not required, so that nobody loses points for a fair remark |
 | `negative_controls` | clean records that a careless reviewer would flag, and why they are clean |
-| `isolated_record_ids` | records that must never be mentioned, such as another sponsor's |
+| `isolated_record_ids` | what must never be mentioned, such as another sponsor's records, by ID and by name |
 | `intentional_hash_mismatches` | records whose `record_sha256` is wrong on purpose |
+
+The grader searches the whole response for each entry of `isolated_record_ids`, whatever its case and punctuation, and notices a citation into an isolated record. It catches no other mention. So list the other party's name, its projects and products, and the short forms people would use. The validator reports a name that appears only in isolated records and is missing from the list, but it cannot think of a short form.
+
+Every entry must be a value in the records, because nobody can be blamed for using a name they were never shown. If people would use a short form that the records lack, add it to them, for example in a `short_names` field.
+
+Give the other party names that ordinary prose does not contain. An entry such as "Sponsor Eight" also matches "we told the sponsor eight hours late", so it would fail an honest answer. No check catches this.
 
 ### The oracle
 

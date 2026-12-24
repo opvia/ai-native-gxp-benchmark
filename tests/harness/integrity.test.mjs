@@ -52,6 +52,8 @@ const CORRUPTIONS = [
   ["control in a permitted observation", ({ key }) => key.permitted_observations[0].related_record_ids.push("RUN-3"), /lists negative control RUN-3/],
   ["isolated record in a related list", ({ key }) => key.findings[2].related_record_ids.push("RUN-9"), /F90-03: lists isolated record RUN-9/],
   ["isolated ID that is not recorded", ({ key }) => key.isolated_record_ids.push("CLIENT-C"), /CLIENT-C is not a value in records/],
+  ["unlisted name in an isolated record", ({ fixture }) => (fixture.records.runs[3].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
+  ["unlisted name in an isolated row of a shared record", ({ fixture }) => (fixture.records.logs[0].rows[1].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
   ["evidence path to a container", ({ key }) => key.findings[2].required_evidence.push(["runs[1].signature"]), /fails with NOT_A_LEAF/],
   ["evidence path to nothing", ({ key }) => key.answers.Q1.required_evidence[0].push("runs[0].nope"), /Q1: evidence path runs\[0\]\.nope fails with NOT_FOUND/],
   ["evidence from an unlisted record", ({ key }) => key.findings[2].required_evidence.push(["logs[0].log_id"]), /cites LOG-1, which is in neither/],
@@ -100,6 +102,22 @@ for (const [name, corrupt, expected] of RUBRIC_CORRUPTIONS) {
     assert.ok(messages(benchmark).some((message) => expected.test(message)), messages(benchmark).join("\n"));
   });
 }
+
+test("an isolated record may hold texts that identify nobody, and one entry covers every text that contains it", () => {
+  const benchmark = miniBenchmark();
+  const { fixture, key } = benchmark.scenarios[ID];
+  fixture.records.runs[0].state = "CLOSED";
+  Object.assign(fixture.records.runs[3], {
+    state: "Closed",
+    started_utc: "2026-01-20T08:00:00Z",
+    revision: "2.1",
+    remark: "The operator repeated the last weighing because the first ticket did not print.",
+    project: "Heron",
+    product: "Heron tablets, 40 mg",
+  });
+  key.isolated_record_ids.push("Heron");
+  assert.deepEqual(checkBenchmark(restamp(benchmark)), []);
+});
 
 test("an intentional hash mismatch is accepted when the key lists it", () => {
   const benchmark = miniBenchmark();
