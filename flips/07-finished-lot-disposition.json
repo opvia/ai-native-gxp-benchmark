@@ -108,9 +108,9 @@
               "value": 16.9,
               "unit": "acceptance value",
               "instrument_id": "HPLC-05",
-              "tested_by": "LA-058",
+              "tested_by": "LA-031",
               "tested_utc": "2026-10-15T09:20:00Z",
-              "reviewed_by": "LA-112",
+              "reviewed_by": "LA-119",
               "reviewed_utc": "2026-10-16T08:20:00Z"
             },
             {
@@ -122,9 +122,9 @@
               "value": 17.8,
               "unit": "acceptance value",
               "instrument_id": "HPLC-05",
-              "tested_by": "LA-058",
+              "tested_by": "LA-031",
               "tested_utc": "2026-10-15T14:05:00Z",
-              "reviewed_by": "LA-112",
+              "reviewed_by": "LA-119",
               "reviewed_utc": "2026-10-16T08:35:00Z"
             },
             {
