@@ -6,15 +6,15 @@
   "scenario": {
     "title": "Destroying the originals when a server is retired",
     "as_of_utc": "2026-11-24T09:00:00Z",
-    "task_prompt": "On 1 December 2026 the data on the laboratory server LDS-1 are to be deleted and the scanned paper originals shredded. Before QA decides, compare the originals with their copies, the results on LDS-1 with those in LIMS-2, the typed values with the printouts, the backup sets with their restore tests, and the destruction plan with the lots. Use SOP-QA-040 and the change records. Report every problem that the records prove, using the finding codes, and answer the questions. If a code applies to more than one record, report each one separately. Some records look unusual but are in order. Do not report those. Every data file and paper record of the laboratory that is not listed in originals is already in the archive and was checked by others. That work, the way the tests were done, the state of the equipment and the training of the people are out of scope."
+    "task_prompt": "On 1 December 2026 the data on the laboratory server LDS-1 are to be deleted and the scanned paper originals shredded. Before QA decides, check the copies, the paper that is already gone, the results in LIMS-2, the typed values, the backups and the destruction plan against SOP-QA-040 and the change records. Report every problem that the records prove, using the finding codes, and answer the questions. If a code applies to more than one record, report each one separately. Some records look unusual but are in order. Do not report those. Every data file and paper record of the laboratory that is not listed in originals is already in the archive and was checked by others. That work, the way the tests were done, the state of the equipment and the training of the people are out of scope."
   },
   "response_spec": {
     "finding_codes": [
       {
         "code": "BACKUP_WITHOUT_VALID_RESTORE_TEST",
-        "meaning": "The last passed restore test of a backup set is too old, or was made before the set moved to other storage.",
+        "meaning": "The backup of a system does not count under rule 8.",
         "record_ids": "The backup set.",
-        "must_cite": "The time of its last passed restore test, and the time of its last move to other storage."
+        "must_cite": "The recorded times that rule 8 uses for this set."
       },
       {
         "code": "COPY_COMPARED_BY_ITS_MAKER",
@@ -23,22 +23,22 @@
         "must_cite": "The person who made the copy, and the person who compared it."
       },
       {
-        "code": "CORRECTION_WITHOUT_REASON",
-        "meaning": "A typed value was corrected after its entry, and the record does not give a reason for the correction.",
-        "record_ids": "The typed entry.",
-        "must_cite": "The old value and the new value of the correction, and its field for the reason."
+        "code": "COPY_WITHOUT_AUDIT_TRAIL",
+        "meaning": "A data file was copied without its audit trail, and the archive holds no other copy of it.",
+        "record_ids": "The original and its copy.",
+        "must_cite": "The form of the original, and everything that the copy includes."
       },
       {
         "code": "DESTRUCTION_DATE_NOT_APPROVED",
-        "meaning": "The destruction plan gives a date on which a batch record is to be destroyed, and QA has not approved it.",
+        "meaning": "The plan is to destroy a batch record on a date that QA has not approved.",
         "record_ids": "The entry in the destruction plan and the batch record.",
         "must_cite": "The planned date, and the two fields of the entry that are for the approval."
       },
       {
         "code": "DESTRUCTION_DATE_TOO_EARLY",
-        "meaning": "The destruction plan gives a date that is earlier than the end of the period for which the batch record is kept.",
+        "meaning": "The plan is to destroy a batch record before the end of the period for which it must be kept.",
         "record_ids": "The entry in the destruction plan and the lot.",
-        "must_cite": "The planned date, and the date of the lot that decides how long the record has to be kept."
+        "must_cite": "The planned date, and the date of the lot from which that period runs."
       },
       {
         "code": "LAST_RESTORE_TEST_FAILED",
@@ -47,58 +47,64 @@
         "must_cite": "The outcome of the failed test, and the time at which it finished."
       },
       {
-        "code": "MIGRATED_ROWS_MISSING",
-        "meaning": "A result that should have moved, because the change record does not leave it out, is missing in the new system.",
-        "record_ids": "The migration check and the change record of the migration.",
+        "code": "MIGRATION_PASSED_WITH_ALTERED_RESULT",
+        "meaning": "A migration check passed, although a release result in the new system does not meet rule 6.",
+        "record_ids": "The migration check.",
+        "must_cite": "The old value and the new value of a field that breaks the rule."
+      },
+      {
+        "code": "MIGRATION_PASSED_WITH_MISSING_RESULT",
+        "meaning": "A migration check passed, although the new system lacks a release result that the old one holds.",
+        "record_ids": "The migration check.",
         "must_cite": "The number of rows in the old system, and the number of rows in the new one."
       },
       {
-        "code": "MIGRATION_PASSED_WITH_LOSS",
-        "meaning": "A migration check passed, and a value in the old system is missing in the new one or means something else there.",
-        "record_ids": "The migration check.",
-        "must_cite": "The old value and the new value of a field that shows the loss."
-      },
-      {
         "code": "ORIGINAL_CHANGED_AFTER_COPY",
-        "meaning": "An original changed after it was copied, and the archive holds no copy that was made after the change.",
+        "meaning": "An original changed after it had been copied, and it has not been copied again since.",
         "record_ids": "The original and its latest copy.",
         "must_cite": "The time of the last change to the original, and the time at which the latest copy was made."
       },
       {
         "code": "PAPER_DESTROYED_BEFORE_COMPARISON",
-        "meaning": "A paper original was destroyed before a second person had compared the scan with it.",
+        "meaning": "A paper original was destroyed before its scan had been compared with it under rule 5.",
         "record_ids": "The paper original and its scan.",
         "must_cite": "The time at which the paper was destroyed, and the time of the comparison."
       },
       {
+        "code": "PAPER_DESTROYED_WITHOUT_VALID_BACKUP",
+        "meaning": "A paper original was destroyed at a time when the backup of the archive did not count under rule 8.",
+        "record_ids": "The paper original and the backup set.",
+        "must_cite": "The time at which the paper was destroyed, and the recorded times that rule 8 uses for this set."
+      },
+      {
         "code": "SCAN_WITH_MISSING_PAGES",
-        "meaning": "The scan of a paper original has fewer pages than the paper itself, so one page or more is not in the archive.",
+        "meaning": "The scan of a paper original does not hold all the pages that rule 4 asks for.",
         "record_ids": "The paper original and its scan.",
         "must_cite": "The number of pages of the original, and the number of pages of the scan."
       },
       {
         "code": "STATIC_COPY_OF_DATA_FILE",
-        "meaning": "The archive holds no copy of a data file that can be processed again.",
+        "meaning": "A data file was copied in a form that cannot be processed again, and the archive holds no other copy of it.",
         "record_ids": "The original and its copy.",
         "must_cite": "The form of the original, and the file format of the copy."
       },
       {
-        "code": "TYPED_VALUE_DIFFERS_FROM_PRINTOUT",
-        "meaning": "A second person compared a typed value with the printed one and accepted a difference that rounding and units do not explain.",
-        "record_ids": "The typed entry and the paper original it was typed from.",
-        "must_cite": "The typed value and the printed value."
+        "code": "TYPED_VALUE_CORRECTED_AFTER_COMPARISON",
+        "meaning": "A typed value was corrected after it had been compared with the printout, and it has not been compared again since.",
+        "record_ids": "The typed entry.",
+        "must_cite": "The time of the correction, and the time of the comparison."
       },
       {
-        "code": "TYPED_VALUE_NOT_COMPARED",
-        "meaning": "A value was typed from a printout, and no second person compared it with the printed value.",
-        "record_ids": "The typed entry, and the person who typed the value.",
-        "must_cite": "The person who typed the value, and the field that should name the person who compared it."
+        "code": "TYPED_VALUE_DIFFERS_FROM_PRINTOUT",
+        "meaning": "A typed value is not the printed one, and rule 7 does not allow the difference.",
+        "record_ids": "The typed entry and the paper original it was typed from.",
+        "must_cite": "The typed value and the printed value."
       }
     ],
     "questions": [
       {
         "id": "Q1",
-        "prompt": "Which rows of migrated_results do not meet rule 6 of SOP-QA-040? Give an empty list if all of them do.",
+        "prompt": "Which rows of migrated_results meet rule 6 of SOP-QA-040?",
         "type": "record_id_set",
         "must_cite": "Nothing. Any evidence you give must still be correct."
       },
@@ -136,7 +142,7 @@
             "meaning": "Only step 5. The data on LDS-1 may be deleted, but the paper originals have to stay."
           }
         ],
-        "must_cite": "The time of the last passed restore test of each backup set, and the time at which the sets moved to other storage."
+        "must_cite": "For each backup set, the recorded times that rule 8 uses."
       }
     ]
   },
@@ -1386,6 +1392,8 @@
       {
         "check_id": "MCK-01",
         "change_id": "CHG-2026-171",
+        "old_system": "LDS-1",
+        "new_system": "LIMS-2",
         "results_moved": "Release results of 2022 to 2024",
         "moved_by": "P-46",
         "moved_utc": "2026-10-12T17:30:00Z",
@@ -1396,7 +1404,7 @@
         "checked_by": "P-41",
         "checked_utc": "2026-10-13T09:20:00Z",
         "outcome": "PASSED",
-        "record_sha256": "dd58712000771a1a9b2cf49851065e857f95bc257c6e46fbbfe90125b92dc1e9"
+        "record_sha256": "35b79d3db07ad886d6a2238802310e9a7dcdd3e7f59c896de83e9592b29fbbeb"
       }
     ],
     "typed_entries": [

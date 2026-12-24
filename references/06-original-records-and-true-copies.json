@@ -39,7 +39,7 @@
         "summary": "The original changed on 22 October. The only copy was made on 6 October."
       },
       {
-        "code": "MIGRATION_PASSED_WITH_LOSS",
+        "code": "MIGRATION_PASSED_WITH_ALTERED_RESULT",
         "record_ids": [
           "MCK-01"
         ],
@@ -112,11 +112,21 @@
     "answers": {
       "Q1": {
         "value": [
-          "MR-03",
-          "MR-06",
-          "MR-07",
-          "MR-14",
-          "MR-18"
+          "MR-01",
+          "MR-02",
+          "MR-04",
+          "MR-05",
+          "MR-08",
+          "MR-09",
+          "MR-10",
+          "MR-11",
+          "MR-12",
+          "MR-13",
+          "MR-15",
+          "MR-16",
+          "MR-17",
+          "MR-19",
+          "MR-20"
         ],
         "evidence": []
       },

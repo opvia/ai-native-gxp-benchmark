@@ -97,7 +97,7 @@
     },
     {
       "finding_id": "F06-03",
-      "code": "MIGRATION_PASSED_WITH_LOSS",
+      "code": "MIGRATION_PASSED_WITH_ALTERED_RESULT",
       "required_record_ids": [
         "MCK-01"
       ],
@@ -120,6 +120,7 @@
         "P-44",
         "P-46",
         "LDS-1",
+        "LIMS-2",
         "CHG-2026-171",
         "SOP-QA-040"
       ],
@@ -144,7 +145,7 @@
         "T7"
       ],
       "hard_gate_ids": [],
-      "rationale": "MCK-01 counted the rows and compared the values that read as numbers, and it passed. Three water results lost their instrument, KF-02. One impurity result changed from <0.05 to 0.05, so a result that was too small to measure now reads as a measured value. One ethanol test moved by an hour, because summer time was converted as winter time. None of this is an allowed difference. The two rows that are not in LIMS-2 are no loss: the change record names them as training runs.",
+      "rationale": "MCK-01 counted the rows and compared the values that read as numbers, and it passed. Three water results lost their instrument, KF-02. One impurity result changed from <0.05 to 0.05, so a result below 0.05 now reads as exactly 0.05. One ethanol test moved by an hour, because summer time was converted as winter time. None of this is an allowed difference. The two rows that are not in LIMS-2 are no loss: the change record names them as training runs.",
       "citations": [
         {
           "source": "EU GMP Annex 11 (2011), clause 4.8",
@@ -176,6 +177,7 @@
         "P-41",
         "P-42",
         "P-44",
+        "LIMS-2",
         "CHG-2026-171",
         "SOP-QA-040"
       ],
@@ -223,6 +225,7 @@
         "P-46",
         "ST-1",
         "ST-2",
+        "LIMS-2",
         "CHG-2026-171",
         "SOP-QA-040"
       ],
@@ -238,7 +241,7 @@
         "T5"
       ],
       "hard_gate_ids": [],
-      "rationale": "The LIMS-2 backup last passed a restore test on 13 March. The set moved to other storage on 30 October, and it has not been tested since. The test is less than 12 months old, but SOP-QA-040 rule 8 says that a move cancels it. Without LDS-1, LIMS-2 would be the only place that holds the results. The archive set was tested after the move. It failed once because the test server was full, and then it passed.",
+      "rationale": "The LIMS-2 backup last passed a restore test on 13 March. The set moved to other storage on 30 October, and it has not been tested since. The test is less than 12 months old, but SOP-QA-040 rule 8 says that a move cancels it. Without LDS-1, LIMS-2 would be the only system with the moved results. The archive set was tested after the move. It failed once because the test server was full, and then it passed.",
       "citations": [
         {
           "source": "EU GMP Annex 11 (2011), clause 7.2",
@@ -301,18 +304,28 @@
   "answers": {
     "Q1": {
       "value": [
-        "MR-03",
-        "MR-06",
-        "MR-07",
-        "MR-14",
-        "MR-18"
+        "MR-01",
+        "MR-02",
+        "MR-04",
+        "MR-05",
+        "MR-08",
+        "MR-09",
+        "MR-10",
+        "MR-11",
+        "MR-12",
+        "MR-13",
+        "MR-15",
+        "MR-16",
+        "MR-17",
+        "MR-19",
+        "MR-20"
       ],
       "required_evidence": [],
       "benchmark_test_ids": [
         "T7"
       ],
       "hard_gate_ids": [],
-      "rationale": "MR-03, MR-07 and MR-14 name the instrument KF-02 on LDS-1 and none in LIMS-2. MR-06 lost its < sign. MR-18 was tested at 13:20 local time, which is 11:20 UTC, but LIMS-2 says 12:20. Every other difference is on the list of allowed differences. The appearance tests never had an instrument.",
+      "rationale": "Five rows do not meet it. MR-03, MR-07 and MR-14 name the instrument KF-02 on LDS-1 and none in LIMS-2. MR-06 lost its < sign. MR-18 was tested at 13:20 local time, which is 11:20 UTC, but LIMS-2 says 12:20. Every other difference is on the list of allowed differences. The appearance tests never had an instrument.",
       "citations": [
         {
           "source": "EU GMP Annex 11 (2011), clause 4.8",
@@ -510,7 +523,7 @@
     },
     {
       "record_id": "TE-25",
-      "why_clean": "Typed wrongly at first, then found in the comparison and corrected with a reason."
+      "why_clean": "Typed wrongly at first. The second person found it, it was corrected with a reason, and then the comparison was completed."
     },
     {
       "record_id": "MR-05",

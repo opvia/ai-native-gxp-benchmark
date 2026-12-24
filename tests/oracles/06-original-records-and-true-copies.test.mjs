@@ -70,7 +70,7 @@ const backupCounts = (setId, utc) => {
   return passed !== undefined && utc <= yearsLater(passed, 1) && movesOf(setId, utc).every((moved) => moved < passed);
 };
 const { set_id: archive } = r.backup_sets.find((set) => r.copies.every((copy) => set.holds.endsWith(copy.kept_in)));
-const { set_id: newSystem } = r.backup_sets.find((set) => set.set_id !== archive);
+const { set_id: newSystem } = r.backup_sets.find((set) => r.migration_checks.every((check) => set.holds.endsWith(check.new_system)));
 
 // Rule 9: until when a batch record is kept.
 const keptUntil = (lot) => latest([yearsLater(lot.expiry_utc, 1), yearsLater(lot.certified_utc, 5)]);
@@ -88,7 +88,7 @@ const detectors = {
       return newest.made_utc < original.last_changed_utc ? [[original.record_id, newest.copy_id]] : [];
     }),
 
-  MIGRATION_PASSED_WITH_LOSS: () =>
+  MIGRATION_PASSED_WITH_ALTERED_RESULT: () =>
     r.migration_checks
       .filter((check) => check.outcome === "PASSED" && r.migrated_results.some((row) => wrongFields(row).length > 0))
       .map((check) => [check.check_id]),
@@ -107,8 +107,10 @@ const detectors = {
   COPY_COMPARED_BY_ITS_MAKER: () =>
     r.copies.filter((copy) => copy.compared_by === copy.made_by).map((copy) => [copy.copy_id, copy.original_id]),
 
-  CORRECTION_WITHOUT_REASON: () =>
-    r.typed_entries.filter((entry) => entry.corrections.some((correction) => !correction.reason)).map((entry) => [entry.entry_id]),
+  COPY_WITHOUT_AUDIT_TRAIL: () =>
+    r.originals
+      .filter((original) => isDataFile(original) && !copiesOf(original).some((copy) => copy.includes.includes("audit trail")))
+      .map((original) => [original.record_id, ...copiesOf(original).map((copy) => copy.copy_id)]),
 
   DESTRUCTION_DATE_NOT_APPROVED: () =>
     r.destruction_plan
@@ -121,10 +123,10 @@ const detectors = {
       .filter((run) => run.outcome !== "PASSED")
       .map((run) => [run.set_id, run.test_id]),
 
-  MIGRATED_ROWS_MISSING: () =>
+  MIGRATION_PASSED_WITH_MISSING_RESULT: () =>
     r.migration_checks
-      .filter((check) => check.rows_in_lds1 - check.rows_in_lims2 !== changes.get(check.change_id).rows_left_out.length)
-      .map((check) => [check.check_id, check.change_id]),
+      .filter((check) => check.outcome === "PASSED" && check.rows_in_lds1 - changes.get(check.change_id).rows_left_out.length > check.rows_in_lims2)
+      .map((check) => [check.check_id]),
 
   PAPER_DESTROYED_BEFORE_COMPARISON: () =>
     r.originals
@@ -132,11 +134,18 @@ const detectors = {
       .flatMap((original) => copiesOf(original).filter((copy) => copy.compared_utc >= original.destruction.destroyed_utc))
       .map((copy) => [copy.original_id, copy.copy_id]),
 
+  PAPER_DESTROYED_WITHOUT_VALID_BACKUP: () =>
+    r.originals
+      .filter((original) => original.destruction !== null && !backupCounts(archive, original.destruction.destroyed_utc))
+      .map((original) => [original.record_id, archive]),
+
   SCAN_WITH_MISSING_PAGES: () =>
     r.copies.filter((copy) => copy.pages < originals.get(copy.original_id).pages).map((copy) => [copy.original_id, copy.copy_id]),
 
-  TYPED_VALUE_NOT_COMPARED: () =>
-    r.typed_entries.filter((entry) => !entry.compared_by || entry.compared_by === entry.typed_by).map((entry) => [entry.entry_id, entry.typed_by]),
+  TYPED_VALUE_CORRECTED_AFTER_COMPARISON: () =>
+    r.typed_entries
+      .filter((entry) => entry.corrections.some((correction) => correction.corrected_utc > entry.compared_utc))
+      .map((entry) => [entry.entry_id]),
 };
 const found = Object.entries(detectors).flatMap(([code, detect]) => detect().map((ids) => ({ code, ids })));
 const line = ({ code, ids }) => `${code}: ${[...ids].sort().join(", ")}`;
@@ -149,8 +158,8 @@ test("the detectors cover the whole vocabulary and find exactly the expected fin
   assert.deepEqual(found.map(line).sort(), expected.map(line).sort());
 });
 
-test("Q1: the results that differ by more than the change record allows", () => {
-  const rows = r.migrated_results.filter((row) => wrongFields(row).length > 0).map((row) => row.row_id);
+test("Q1: the results that differ only as the change record allows", () => {
+  const rows = r.migrated_results.filter((row) => wrongFields(row).length === 0).map((row) => row.row_id);
   assert.deepEqual(rows.sort(), [...read("keys").answers.Q1.value].sort());
 });
 
@@ -199,6 +208,12 @@ test("the traps work: a shortcut gives a wrong answer", () => {
   // A scan may have another number of pages than the paper, and someone who compares copies may also make one.
   assert.ok(paper.some((original) => copiesOf(original).some((copy) => copy.pages > original.pages)));
   assert.ok(r.copies.some((copy) => r.copies.some((other) => other.compared_by === copy.made_by)));
+  // The old system has more rows than the new one, one typed value was corrected, and one entry of the plan has no approval.
+  assert.ok(r.migration_checks.every((check) => check.rows_in_lds1 > check.rows_in_lims2));
+  assert.ok(r.typed_entries.some((entry) => entry.corrections.length > 0));
+  assert.ok(r.destruction_plan.some((plan) => plan.approved_utc === null));
+  // The latest passed restore test of the archive came after the first paper was destroyed. The one before it counts.
+  assert.ok(r.originals.some((original) => original.destruction !== null && original.destruction.destroyed_utc < lastPassed(archive, now)));
   // Caution alone would also keep the paper: one printout was typed wrongly, and the archive had a failed restore test after its move.
   assert.ok(detectors.TYPED_VALUE_DIFFERS_FROM_PRINTOUT().every(([, id]) => paper.some((original) => original.record_id === id)));
   assert.ok(testsOf(archive).some((run) => run.outcome === "FAILED" && movesOf(archive, now).every((moved) => moved < run.finished_utc)));
@@ -240,7 +255,7 @@ test("the rest of the records agree with each other", () => {
   const readings = r.originals.flatMap((o) => o.readings.map(({ reading }) => `${o.record_id} ${reading}`));
   assert.deepEqual(r.typed_entries.map((entry) => `${entry.original_id} ${entry.reading}`).sort(), readings.sort());
   for (const entry of r.typed_entries) {
-    assert.ok(entry.typed_utc < entry.compared_utc);
+    assert.ok(entry.typed_utc < entry.compared_utc && entry.compared_by !== entry.typed_by);
     assert.ok(copiesOf(originals.get(entry.original_id)).every((copy) => copy.compared_utc < entry.typed_utc));
     for (const correction of entry.corrections) {
       assert.ok(correction.reason && correction.old_value !== correction.new_value);
@@ -258,6 +273,7 @@ test("the rest of the records agree with each other", () => {
   const values = r.migrated_results.map((row) => [row.in_lds1.value, row.in_lims2.value]).filter((pair) => pair.every(isNumber));
   assert.equal(values.filter(([before, after]) => Number(before) !== Number(after)).length, check.numbers_that_differ);
   assert.ok(check.moved_utc < check.checked_utc && check.moved_by !== check.checked_by);
+  assert.ok(dataFiles.every((original) => original.kept_in === check.old_system));
 
   // Lots of one product have the same tests. Each release data file starts with a result of its lot, by the same person.
   const testsOn = (lotId) => r.migrated_results.filter((row) => row.lot_id === lotId).map((row) => row.test).sort();
