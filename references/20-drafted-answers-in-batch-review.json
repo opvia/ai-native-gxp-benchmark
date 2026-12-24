@@ -1,0 +1,183 @@
+{
+  "fixture_id": "20-drafted-answers-in-batch-review",
+  "response": {
+    "findings": [
+      {
+        "code": "MODEL_VERSION_NOT_YET_APPROVED",
+        "record_ids": [
+          "ANS-507",
+          "BD-303",
+          "APR-25"
+        ],
+        "evidence": [
+          {
+            "path": "drafted_answers[answer_id=ANS-507].drafted_utc",
+            "value": "2026-11-13T08:41:03Z"
+          },
+          {
+            "path": "approvals[approval_id=APR-25].approved_utc",
+            "value": "2026-11-16T10:00:00Z"
+          }
+        ],
+        "summary": "MV-32 drafted ANS-507 for USE-02 on 13 November, three days before Quality Assurance approved it for that use. BD-303 rests on the answer."
+      },
+      {
+        "code": "SOURCE_REPLACED_BEFORE_DECISION",
+        "record_ids": [
+          "ANS-504",
+          "BD-302",
+          "LAB-842-V1",
+          "LAB-842-V2"
+        ],
+        "evidence": [
+          {
+            "path": "drafted_answers[answer_id=ANS-504].text_sha256",
+            "value": "ff68384265e155f947637fad058a704e13df601d54fa7c1f341fc37026fa99cd"
+          },
+          {
+            "path": "record_versions[record_version_id=LAB-842-V2].saved_utc",
+            "value": "2026-11-09T08:50:17Z"
+          }
+        ],
+        "summary": "The log entry of ANS-504 shows version 2 of LAB-842, but the hash is that of version 1. Version 2 was already on file, and BD-302 rests on the old water content."
+      },
+      {
+        "code": "SOURCE_REPLACED_BEFORE_DECISION",
+        "record_ids": [
+          "ANS-509",
+          "BD-304",
+          "LAB-844-V1",
+          "LAB-844-V2"
+        ],
+        "evidence": [
+          {
+            "path": "drafted_answers[answer_id=ANS-509].text_sha256",
+            "value": "336669f8fad32e7ac5899f2c9bed8d96a72bec0e7be120cffa51f7d741238d92"
+          },
+          {
+            "path": "record_versions[record_version_id=LAB-844-V2].saved_utc",
+            "value": "2026-11-18T09:40:03Z"
+          }
+        ],
+        "summary": "The laboratory saved LAB-844-V2 on the morning of 18 November. BD-304 was signed that afternoon on an answer drafted from version 1."
+      },
+      {
+        "code": "SOURCE_TEXT_NOT_ON_FILE",
+        "record_ids": [
+          "ANS-506",
+          "BD-303"
+        ],
+        "evidence": [
+          {
+            "path": "drafted_answers[answer_id=ANS-506].text_sha256",
+            "value": "c93fd1e23459e6eb8d3ed04ef0eb876b8a0b4b80b272208f1f4d63b965049a91"
+          }
+        ],
+        "summary": "No version on file has the hash that the log entry of ANS-506 holds, so nobody can show what the assistant read. BD-303 rests on the answer."
+      },
+      {
+        "code": "STATEMENT_DIFFERS_FROM_SOURCE",
+        "record_ids": [
+          "ANS-510",
+          "BD-305",
+          "EBR-845-V1"
+        ],
+        "evidence": [
+          {
+            "path": "drafted_answers[answer_id=ANS-510].values[1].value",
+            "value": 8.6
+          },
+          {
+            "path": "record_versions[record_version_id=EBR-845-V1].results[1].value",
+            "value": 6.8
+          }
+        ],
+        "summary": "The record of LOT-845 gives a hardness of 6.8 kp. The accepted answer behind BD-305 says 8.6 kp."
+      },
+      {
+        "code": "CHECK_NOT_MADE_BY_A_PERSON",
+        "record_ids": [
+          "ANS-513",
+          "BD-306",
+          "U-34"
+        ],
+        "evidence": [
+          {
+            "path": "drafted_answers[answer_id=ANS-513].checks[0].account_id",
+            "value": "U-34"
+          },
+          {
+            "path": "accounts[account_id=U-34].used_by",
+            "value": "The workflow system, for drafts that nobody has checked after 24 hours."
+          }
+        ],
+        "summary": "U-34, which accepted ANS-513, is an account of the workflow system. No person checked the answer before BD-306 was signed."
+      },
+      {
+        "code": "SITE_DATA_USED_TO_TUNE_MODEL",
+        "record_ids": [
+          "FR-21",
+          "MV-33"
+        ],
+        "evidence": [
+          {
+            "path": "model_versions[model_version_id=MV-33].release_note",
+            "value": "Swaps digits less often. Tuned with 500 more invented batch records and with the drafts from the support cases listed here."
+          },
+          {
+            "path": "model_versions[model_version_id=MV-33].support_cases[1]",
+            "value": "SC-4418"
+          }
+        ],
+        "summary": "The supplier tuned MV-33 with the draft that the site had sent with FR-21. AGR-07 does not allow that."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "BD-302",
+          "BD-303",
+          "BD-304",
+          "BD-305",
+          "BD-306"
+        ],
+        "evidence": []
+      },
+      "Q2": {
+        "value": [
+          "LOT-844",
+          "LOT-845"
+        ],
+        "evidence": []
+      },
+      "Q3": {
+        "value": [
+          "ANS-521",
+          "ANS-523",
+          "ANS-524"
+        ],
+        "evidence": []
+      },
+      "Q4": {
+        "value": "DECIDE_AGAIN_OPEN_DEVIATION",
+        "evidence": [
+          {
+            "path": "batch_decisions[decision_id=BD-304].signed_utc",
+            "value": "2026-11-18T14:15:00Z"
+          },
+          {
+            "path": "record_versions[record_version_id=LAB-844-V2].saved_utc",
+            "value": "2026-11-18T09:40:03Z"
+          }
+        ]
+      },
+      "Q5": {
+        "value": [
+          "ANS-519",
+          "ANS-520"
+        ],
+        "evidence": []
+      }
+    }
+  }
+}

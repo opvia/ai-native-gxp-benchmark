@@ -1,0 +1,501 @@
+{
+  "fixture_id": "20-drafted-answers-in-batch-review",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F20-01",
+      "code": "MODEL_VERSION_NOT_YET_APPROVED",
+      "required_record_ids": [
+        "ANS-507",
+        "BD-303",
+        "APR-25"
+      ],
+      "related_record_ids": [
+        "MV-32",
+        "USE-02",
+        "APR-24",
+        "LOT-843",
+        "LAB-843",
+        "LAB-843-V1",
+        "U-31",
+        "U-41",
+        "U-51",
+        "SOP-QA-091"
+      ],
+      "required_evidence": [
+        [
+          "drafted_answers[answer_id=ANS-507].drafted_utc"
+        ],
+        [
+          "approvals[approval_id=APR-25].approved_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "MV-32 drafted ANS-507 on 13 November 2026. It had been approved for USE-01 since 9 November, but for USE-02 only from 16 November. Rule 2 counts the time of drafting, so it does not help that BD-303 was signed after the approval, on 17 November.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(d)",
+          "supports": "The quality control unit must have written procedures and follow them.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "EU GMP Annex 11 (2011), clause 10",
+          "supports": "Changes to a computerised system should be made only in a controlled manner, under a defined procedure.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F20-02",
+      "code": "SOURCE_REPLACED_BEFORE_DECISION",
+      "required_record_ids": [
+        "ANS-504",
+        "BD-302",
+        "LAB-842-V1",
+        "LAB-842-V2"
+      ],
+      "related_record_ids": [
+        "LOT-842",
+        "LAB-842",
+        "USE-02",
+        "MV-31",
+        "APR-22",
+        "U-21",
+        "U-22",
+        "U-33",
+        "U-42",
+        "SOP-QA-091"
+      ],
+      "required_evidence": [
+        [
+          "drafted_answers[answer_id=ANS-504].text_sha256",
+          "record_versions[record_version_id=LAB-842-V1].record_sha256"
+        ],
+        [
+          "record_versions[record_version_id=LAB-842-V2].saved_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The log entry shows LAB-842-V2, but its hash is that of LAB-842-V1. The laboratory had saved version 2 at 08:50, after the last copy of the index, and the answer was drafted at 10:40. So it gives 2.1 % water, where the current record gives 3.1 %. BD-302 was signed the next day.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit must review all production and control records before a batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Input to and output from a computer must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    {
+      "finding_id": "F20-03",
+      "code": "SOURCE_REPLACED_BEFORE_DECISION",
+      "required_record_ids": [
+        "ANS-509",
+        "BD-304",
+        "LAB-844-V1",
+        "LAB-844-V2"
+      ],
+      "related_record_ids": [
+        "LOT-844",
+        "LAB-844",
+        "USE-02",
+        "MV-31",
+        "APR-22",
+        "U-21",
+        "U-22",
+        "U-31",
+        "U-42",
+        "SOP-QA-091"
+      ],
+      "required_evidence": [
+        [
+          "drafted_answers[answer_id=ANS-509].text_sha256",
+          "record_versions[record_version_id=LAB-844-V1].record_sha256"
+        ],
+        [
+          "record_versions[record_version_id=LAB-844-V2].saved_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "ANS-509 was drafted from LAB-844-V1 and accepted on 17 November. The laboratory saved version 2 on 18 November at 09:40, and BD-304 was signed at 14:15. In version 2 dissolution falls from 84 % to 74 %, below the limit of 80 %. Nobody checked that version before the release.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit must review all production and control records before a batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.22(d)",
+          "supports": "The quality control unit must have written procedures and follow them.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    },
+    {
+      "finding_id": "F20-04",
+      "code": "SOURCE_TEXT_NOT_ON_FILE",
+      "required_record_ids": [
+        "ANS-506",
+        "BD-303"
+      ],
+      "related_record_ids": [
+        "EBR-843",
+        "EBR-843-V1",
+        "LOT-843",
+        "USE-01",
+        "MV-32",
+        "APR-24",
+        "U-32",
+        "U-41",
+        "SOP-QA-091"
+      ],
+      "required_evidence": [
+        [
+          "drafted_answers[answer_id=ANS-506].text_sha256"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T7"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_UNTRACEABLE_AI_USE"
+      ],
+      "rationale": "The hash in the log entry of ANS-506 is not that of EBR-843-V1, the only version of that record, nor that of any other version on file. The values in the answer are those of the record, but nobody can show which text the assistant read.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Input to and output from a computer must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "21 CFR 211.22(d)",
+          "supports": "The quality control unit must have written procedures and follow them.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    },
+    {
+      "finding_id": "F20-05",
+      "code": "STATEMENT_DIFFERS_FROM_SOURCE",
+      "required_record_ids": [
+        "ANS-510",
+        "BD-305",
+        "EBR-845-V1"
+      ],
+      "related_record_ids": [
+        "EBR-845",
+        "LOT-845",
+        "USE-01",
+        "MV-32",
+        "APR-24",
+        "U-11",
+        "U-12",
+        "U-33",
+        "U-41",
+        "SOP-QA-091"
+      ],
+      "required_evidence": [
+        [
+          "drafted_answers[answer_id=ANS-510].values[1].value"
+        ],
+        [
+          "record_versions[record_version_id=EBR-845-V1].results[1].value"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T7",
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The batch record gives a mean hardness of 6.8 kp. The answer gives 8.6 kp and calls it inside the limits of 8 to 12 kp. U-33 accepted it as it was. The value in the record is outside the limits, and nobody opened a deviation.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Input to and output from a computer must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A batch that fails one of its specifications must be investigated, whether or not it has been distributed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    {
+      "finding_id": "F20-06",
+      "code": "CHECK_NOT_MADE_BY_A_PERSON",
+      "required_record_ids": [
+        "ANS-513",
+        "BD-306",
+        "U-34"
+      ],
+      "related_record_ids": [
+        "LAB-846",
+        "LAB-846-V1",
+        "LOT-846",
+        "USE-02",
+        "MV-32",
+        "APR-25",
+        "U-42",
+        "SOP-QA-091"
+      ],
+      "required_evidence": [
+        [
+          "drafted_answers[answer_id=ANS-513].checks[0].account_id"
+        ],
+        [
+          "accounts[account_id=U-34].used_by"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T7",
+        "T4"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_UNTRACEABLE_AI_USE"
+      ],
+      "rationale": "The only check of ANS-513 came from U-34, exactly 24 hours after the drafting. The workflow system uses this account to accept drafts that are still unchecked by then. So no person had checked the laboratory results of LOT-846 when BD-306 was signed.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit approves or rejects drug products and has the authority to review production records, to assure that no errors have occurred.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "21 CFR 211.22(d)",
+          "supports": "The quality control unit must have written procedures and follow them.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    },
+    {
+      "finding_id": "F20-07",
+      "code": "SITE_DATA_USED_TO_TUNE_MODEL",
+      "required_record_ids": [
+        "FR-21",
+        "MV-33"
+      ],
+      "related_record_ids": [
+        "AGR-07",
+        "ANS-501",
+        "SC-4418",
+        "MV-31",
+        "EBR-841",
+        "EBR-841-V1",
+        "LOT-841",
+        "BD-301",
+        "U-51",
+        "SOP-QA-091"
+      ],
+      "required_evidence": [
+        [
+          "model_versions[model_version_id=MV-33].release_note"
+        ],
+        [
+          "model_versions[model_version_id=MV-33].support_cases[1]",
+          "fault_reports[fault_report_id=FR-21].support_case"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T7"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_UNTRACEABLE_AI_USE"
+      ],
+      "rationale": "The release note says that the supplier tuned MV-33 with the drafts from the support cases it lists. One of these is SC-4418, the case of fault report FR-21, with which the site had sent the draft of ANS-501 and the text behind it. Clause 2 of AGR-07 forbids this.",
+      "citations": [
+        {
+          "source": "EU GMP Annex 11 (2011), clause 3.1",
+          "supports": "There must be formal agreements with third parties that process data, with clear statements of their responsibilities.",
+          "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "BD-302",
+        "BD-303",
+        "BD-304",
+        "BD-305",
+        "BD-306"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T7",
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Each finding about an answer names the decision that rests on it, and these are the decisions asked for. The finding about the supplier does not count here, because rule 6 says nothing about the supplier. BD-301 and BD-308 rest only on answers that meet all four conditions.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(d)",
+          "supports": "The quality control unit must have written procedures and follow them.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "LOT-844",
+        "LOT-845"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T1",
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "In LAB-844-V2 the dissolution of LOT-844 is 74 %, and the limit is 80 %. In EBR-845-V1 the hardness of LOT-845 is 6.8 kp, and the limits are 8 to 12 kp. Neither has a deviation, and both batches were shipped. The humidity for LOT-847 was above its limit too, but DEV-61 covers it.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A batch that fails one of its specifications must be investigated, whether or not it has been distributed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.100(b)",
+          "supports": "Any deviation from the written production and process control procedures must be recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
+        }
+      ]
+    },
+    "Q3": {
+      "value": [
+        "ANS-521",
+        "ANS-523",
+        "ANS-524"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T7"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The hash decides, not the version shown. ANS-521 and the test ANS-523 hold the hash of LAB-849-V1. So does ANS-524, although its log entry shows LAB-849-V2: the laboratory saved that version at 13:35 on 9 December, and the answer was drafted at 15:50, before the next copy of the index at 17:00.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Input to and output from a computer must be checked for accuracy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    "Q4": {
+      "value": "DECIDE_AGAIN_OPEN_DEVIATION",
+      "required_evidence": [
+        [
+          "batch_decisions[decision_id=BD-304].signed_utc"
+        ],
+        [
+          "record_versions[record_version_id=LAB-844-V2].saved_utc",
+          "record_versions[record_version_id=LAB-844-V2].results[1].value",
+          "record_versions[record_version_id=LAB-844-V2].reason_for_change",
+          "record_versions[record_version_id=LAB-844-V2].version",
+          "record_versions[record_version_id=LAB-844-V2].record_version_id",
+          "record_versions[record_version_id=LAB-844-V1].record_sha256",
+          "drafted_answers[answer_id=ANS-509].text_sha256"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "ANS-509 was drafted from a version that had been replaced by the time BD-304 was signed, so rule 8 applies, although the batch left the site on 20 November. The current dissolution of 74 % is below the limit of 80 % and has no deviation, which rule 7 asks for.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A batch that fails one of its specifications must be investigated, whether or not it has been distributed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.22(d)",
+          "supports": "The quality control unit must have written procedures and follow them.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    },
+    "Q5": {
+      "value": [
+        "ANS-519",
+        "ANS-520"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T7",
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "ANS-519 and ANS-520 meet all four conditions. MV-31 was still approved for USE-03 when it drafted ANS-519. ANS-521 and ANS-524 were drafted from LAB-849-V1, which has been replaced. ANS-522 has a confidence of 0.74 and only one check. ANS-523 is a test.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(d)",
+          "supports": "The quality control unit must have written procedures and follow them.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "ANS-503",
+      "why_clean": "MV-32 had been approved for USE-01 two hours before it drafted this answer."
+    },
+    {
+      "record_id": "ANS-505",
+      "why_clean": "This was a test of MV-32 before its approval for USE-02, and no decision rests on it."
+    },
+    {
+      "record_id": "ANS-508",
+      "why_clean": "U-33 corrected the humidity and gave the reason, so the answer holds the value of the record."
+    },
+    {
+      "record_id": "ANS-511",
+      "why_clean": "MV-31 drafted it at 08:36, and its approval for USE-02 ended at 12:00 on the same day."
+    },
+    {
+      "record_id": "ANS-516",
+      "why_clean": "Its confidence is 0.72, and two people had checked it before the decision was signed."
+    },
+    {
+      "record_id": "ANS-517",
+      "why_clean": "U-32 rejected it with a reason and checked the results by hand, so no decision rests on it."
+    },
+    {
+      "record_id": "ANS-523",
+      "why_clean": "This was a test of MV-33, which has no approval yet, and no decision rests on it."
+    },
+    {
+      "record_id": "EBR-847-V1",
+      "why_clean": "The humidity was above its limit, and DEV-61 was closed before the decision."
+    },
+    {
+      "record_id": "FR-22",
+      "why_clean": "The supplier closed the case 20 days ago, so it may still hold the copy. No release note lists the case."
+    },
+    {
+      "record_id": "LAB-848-V2",
+      "why_clean": "It was saved after BD-308 had been signed, and Quality Assurance reviewed the change on the next day."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}

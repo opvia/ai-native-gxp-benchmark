@@ -1,0 +1,2382 @@
+{
+  "fixture_id": "20-drafted-answers-in-batch-review",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Monthly check of drafted answers used in batch decisions",
+    "as_of_utc": "2026-12-10T09:00:00Z",
+    "task_prompt": "An AI assistant drafts answers from the records of a batch, people in Quality Assurance check them, and batch decisions rest on them. You do the monthly check of this work for November 2026. Apply SOP-QA-091 and agreement AGR-07. Compare the drafted answers and their checks with the records, the approvals, the accounts and the batch decisions, and the fault reports with what the supplier did. Report every problem that the records prove, using the finding codes, and answer the questions. If a code applies to more than one answer, write one finding for each. Some entries look unusual but are in order. Do not report those. The extract holds every batch decision signed in November 2026, and LOT-849, which has no decision yet. For these nine batches it holds every version of every record, every deviation, every answer drafted from them and every fault report. How the model versions were tested, how Production and the laboratory did their work, and the training of the people were checked by others and are out of scope."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "CHECK_NOT_MADE_BY_A_PERSON",
+        "meaning": "A signed batch decision rests on an answer that was accepted without any person checking it.",
+        "record_ids": "The answer, the batch decision and the account that accepted the answer.",
+        "must_cite": "The account in the check of the answer, and who uses that account."
+      },
+      {
+        "code": "COPY_KEPT_TOO_LONG_BY_SUPPLIER",
+        "meaning": "The supplier kept the copy that the site had sent with a fault report for longer than the agreement allows.",
+        "record_ids": "The fault report and the agreement.",
+        "must_cite": "The time at which the supplier closed the case and, if the copy is gone, the time at which it was deleted."
+      },
+      {
+        "code": "DECISION_SIGNED_BEFORE_LAST_CHECK",
+        "meaning": "A person made a check that an answer needed only after the batch decision resting on that answer had been signed.",
+        "record_ids": "The answer and the batch decision.",
+        "must_cite": "The time of the last check of the answer, and the time at which the decision was signed."
+      },
+      {
+        "code": "LOW_CONFIDENCE_WITH_ONE_CHECK",
+        "meaning": "A signed batch decision rests on an answer whose confidence calls for two checks, but the log holds only one of them.",
+        "record_ids": "The answer, the batch decision and the account that made the only check.",
+        "must_cite": "The confidence of the answer, and the account in its only check."
+      },
+      {
+        "code": "MODEL_VERSION_ALREADY_WITHDRAWN",
+        "meaning": "The answer behind a signed batch decision was drafted by a model version whose approval for that use had already ended.",
+        "record_ids": "The answer, the batch decision and the approval that had ended.",
+        "must_cite": "The time at which the answer was drafted, and the time at which the approval ended."
+      },
+      {
+        "code": "MODEL_VERSION_NOT_YET_APPROVED",
+        "meaning": "The answer behind a signed batch decision was drafted by a model version that was approved for that use only later.",
+        "record_ids": "The answer, the batch decision and the approval that came later.",
+        "must_cite": "The time at which the answer was drafted, and the time at which the approval was given."
+      },
+      {
+        "code": "OVERRULED_WITHOUT_REASON",
+        "meaning": "A person changed or rejected a draft in a check, and the log does not give the reason.",
+        "record_ids": "The answer and the account of that person.",
+        "must_cite": "The outcome of the check, and the field for its reason."
+      },
+      {
+        "code": "REJECTED_ANSWER_USED",
+        "meaning": "A signed batch decision rests on a draft that a person had rejected when checking it.",
+        "record_ids": "The answer and the batch decision.",
+        "must_cite": "The outcome of the check, and the entry of the answer in the batch decision."
+      },
+      {
+        "code": "SITE_DATA_USED_TO_TUNE_MODEL",
+        "meaning": "The supplier tuned a model with something that the site had sent it, which the agreement does not allow.",
+        "record_ids": "The fault report and the model version.",
+        "must_cite": "The release note of the model version, and the support case that the fault report and the model version have in common."
+      },
+      {
+        "code": "SOURCE_REPLACED_BEFORE_DECISION",
+        "meaning": "The answer behind a signed batch decision was drafted from a version of a record that was not the current one at signing.",
+        "record_ids": "The answer, the batch decision, the version that the answer was drafted from, and the version that was current at signing.",
+        "must_cite": "The hash of the text in the log entry of the answer, and the time at which the version was saved that was current at signing."
+      },
+      {
+        "code": "SOURCE_TEXT_NOT_ON_FILE",
+        "meaning": "The text behind an answer in a signed batch decision is on file as no version of any record.",
+        "record_ids": "The answer and the batch decision.",
+        "must_cite": "The hash of the text in the log entry of the answer."
+      },
+      {
+        "code": "STATEMENT_DIFFERS_FROM_SOURCE",
+        "meaning": "An answer behind a signed batch decision gives another value than the text it was drafted from, even after its check.",
+        "record_ids": "The answer, the batch decision and the version of the record that the answer was drafted from.",
+        "must_cite": "The value in the answer and the value in the record."
+      },
+      {
+        "code": "TEST_ANSWER_USED",
+        "meaning": "A signed batch decision rests on an answer that had been drafted only to test a model version.",
+        "record_ids": "The answer, the batch decision and the model version under test.",
+        "must_cite": "The purpose of the answer, and its entry in the batch decision."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which batch decisions rest on at least one drafted answer that rule 6 of SOP-QA-091 does not allow? Give the IDs of the decisions.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Which released batches have a result outside its limits in the current version of a record, and no deviation for that result? Give the IDs of the batches.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      },
+      {
+        "id": "Q3",
+        "prompt": "The laboratory has replaced LAB-849-V1. Which drafted answers were drafted from the text of that version? Count tests as well, and answers that no decision rests on.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      },
+      {
+        "id": "Q4",
+        "prompt": "What do rules 6 to 8 of SOP-QA-091 require for LOT-844 now?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "DECIDE_AGAIN",
+            "meaning": "The decision does not count. Check the batch again from the current records and sign a new decision. No result needs a deviation."
+          },
+          {
+            "value": "DECIDE_AGAIN_OPEN_DEVIATION",
+            "meaning": "The decision does not count. Open a deviation, check the batch again from the current records and sign a new decision."
+          },
+          {
+            "value": "DECISION_COUNTS",
+            "meaning": "The decision counts, and no result needs a deviation. The batch needs no new check and no new decision."
+          },
+          {
+            "value": "DECISION_COUNTS_OPEN_DEVIATION",
+            "meaning": "The decision counts, so the batch needs no new check and no new decision. One result still needs a deviation. Open it."
+          }
+        ],
+        "must_cite": "The time at which the decision was signed, and one recorded fact about a version of a record of LOT-844 that decides the answer."
+      },
+      {
+        "id": "Q5",
+        "prompt": "If the decision on LOT-849 were signed now, on which of its drafted answers could it rest under rule 6 of SOP-QA-091? Give the IDs of the answers.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "agreements": "agreement_id",
+    "accounts": "account_id",
+    "batches": "batch_id",
+    "record_versions": "record_version_id",
+    "deviations": "deviation_id",
+    "uses": "use_id",
+    "model_versions": "model_version_id",
+    "approvals": "approval_id",
+    "drafted_answers": "answer_id",
+    "batch_decisions": "decision_id",
+    "fault_reports": "fault_report_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-QA-091",
+        "title": "Drafted answers in batch decisions",
+        "revision": 2,
+        "effective_utc": "2026-06-01T00:00:00Z",
+        "applies_to": "Tablets for the United States and the European Union",
+        "rules": [
+          {
+            "rule": "1",
+            "text": "An assistant drafts answers from the records of a batch. A supplier runs it under AGR-07. People in Quality Assurance check the drafts, and one of them signs the batch decision."
+          },
+          {
+            "rule": "2",
+            "text": "A model version drafts answers for batch decisions only in the uses that Quality Assurance has approved for it. An approval covers one version and one use, from approved_utc to ended_utc. What counts is the time of drafting. Before that, a version may only draft answers to test it."
+          },
+          {
+            "rule": "3",
+            "text": "The log entry of an answer names the version of the record that was current at the time of drafting (version_shown) and holds the SHA-256 of the text that the assistant was given (text_sha256). That text is the version of the record whose record_sha256 is the same. The assistant takes its texts from an index. The index copies the current version of every record at 05:00, 11:00 and 17:00 UTC."
+          },
+          {
+            "rule": "4",
+            "text": "Whoever checks a draft sees it next to the text that the assistant was given, and accepts it, changes it or rejects it. A change or a rejection needs a reason. If the confidence is below 0.80, a second person checks the draft as well."
+          },
+          {
+            "rule": "5",
+            "text": "A batch decision covers the in-process results, the laboratory results and every deviation of the batch. Each of these is covered by a drafted answer or by a check by hand."
+          },
+          {
+            "rule": "6",
+            "text": "A batch decision may rest on a drafted answer only if (a) the answer was drafted for a batch decision, by a model version that was approved for the use; (b) the text it was drafted from is a version on file, and still the current version of the record when the decision is signed; (c) every value in it, after any change made in a check, is the value in that text; and (d) people have made every check that rule 4 asks for, and nobody rejected it, before the decision is signed."
+          },
+          {
+            "rule": "7",
+            "text": "A result outside its limits needs a deviation. The deviation is closed before the batch decision is signed."
+          },
+          {
+            "rule": "8",
+            "text": "A batch decision does not count if it rests on an answer that rule 6 does not allow. Quality Assurance then checks the batch again from the current records and signs a new decision, even if the batch has left the site."
+          },
+          {
+            "rule": "9",
+            "text": "If a record gets a new version after the batch decision, Quality Assurance reviews the change within five working days."
+          }
+        ],
+        "record_sha256": "39ba4eec5a155d05e93983aca6762a10d53b36b806eedfa272757b0ea7c5bd24"
+      }
+    ],
+    "agreements": [
+      {
+        "agreement_id": "AGR-07",
+        "between": "The site and the supplier of the assistant",
+        "effective_utc": "2026-05-04T00:00:00Z",
+        "clauses": [
+          {
+            "clause": "1",
+            "text": "The supplier runs the assistant for the site. It delivers each new model version with a release note, which lists the support cases it deals with."
+          },
+          {
+            "clause": "2",
+            "text": "The supplier uses the texts, drafts and log entries of the site to draft answers and to find the cause of a fault that the site reports. It does not train, tune or test a model with them, not even to repair a fault."
+          },
+          {
+            "clause": "3",
+            "text": "The supplier keeps no copy after drafting. If the site reports a fault, it sends a copy of the draft and of the text. The supplier deletes this copy within 30 days after it closes the case."
+          }
+        ],
+        "record_sha256": "323021573aedef511375570b11b92e46b6e8e66e8d38db32f823537748685c69"
+      }
+    ],
+    "accounts": [
+      {
+        "account_id": "U-11",
+        "used_by": "An operator in Production.",
+        "record_sha256": "249c70b47ca95149be7c8e3f77e04845e7b3ab8e5e58cf624031bfc1b420bc4b"
+      },
+      {
+        "account_id": "U-12",
+        "used_by": "An operator in Production.",
+        "record_sha256": "8a67a48c1bf40f896e62884cd04fbb0fcdc27ebcef2bf977e847773341396088"
+      },
+      {
+        "account_id": "U-21",
+        "used_by": "An analyst in the laboratory.",
+        "record_sha256": "4958f649121a8703f9afb807872fe6502ec4ce3a0f49c2e3a924198714dcc515"
+      },
+      {
+        "account_id": "U-22",
+        "used_by": "An analyst in the laboratory.",
+        "record_sha256": "b467de30c1acc05340be859512e035880299a902b131f44bf1321a413a85fd8e"
+      },
+      {
+        "account_id": "U-31",
+        "used_by": "A reviewer in Quality Assurance.",
+        "record_sha256": "f2954be8bb98e54020f75c795b8c27719d8a2b4843d5940dd8ea1e9955aa3b4d"
+      },
+      {
+        "account_id": "U-32",
+        "used_by": "A reviewer in Quality Assurance.",
+        "record_sha256": "6a1edaa6565b63c402f2f10b9d93a5a0797458706ea19f60152f80c7f4938110"
+      },
+      {
+        "account_id": "U-33",
+        "used_by": "A reviewer in Quality Assurance.",
+        "record_sha256": "57bc72488803adbcd8a13ae5116fb7aa3368d2ff57c287a41d0ed9e4e2e17e7c"
+      },
+      {
+        "account_id": "U-34",
+        "used_by": "The workflow system, for drafts that nobody has checked after 24 hours.",
+        "record_sha256": "b96824ff8e06f8c10309fb9db40c3951ef28b7e4ca1f3e889c7da77cbdf9d93a"
+      },
+      {
+        "account_id": "U-41",
+        "used_by": "A release manager in Quality Assurance.",
+        "record_sha256": "45a22420a0ed9f0b3ff22f6d863b54504e9a4bf94a5201da2555007361fd6611"
+      },
+      {
+        "account_id": "U-42",
+        "used_by": "A release manager in Quality Assurance.",
+        "record_sha256": "2bcdd740404f1cbf9ffb7509ffe0480b8f7e2d8fae952ef8350a5ef5adc054fa"
+      },
+      {
+        "account_id": "U-51",
+        "used_by": "A systems manager in Quality Assurance.",
+        "record_sha256": "ebc78268c304e83cb130ff0c7b7ce57cb85c613b3bd8f75537a9a37e08cc9743"
+      }
+    ],
+    "batches": [
+      {
+        "batch_id": "LOT-841",
+        "product": "SYN-210 tablets, 50 mg",
+        "tablets": 200000,
+        "shipped_utc": "2026-11-09T07:30:00Z",
+        "record_sha256": "e751566a699d12ef7138b07bb3bba6e0601f8019d1bf4dbf341c584d4abb4cd8"
+      },
+      {
+        "batch_id": "LOT-842",
+        "product": "SYN-330 tablets, 5 mg",
+        "tablets": 400000,
+        "shipped_utc": "2026-11-12T07:45:00Z",
+        "record_sha256": "ae248baef41d0440e72d61f08e240e0466ff37f02808ce25ef5707ab2b6d5270"
+      },
+      {
+        "batch_id": "LOT-843",
+        "product": "SYN-210 tablets, 50 mg",
+        "tablets": 200000,
+        "shipped_utc": "2026-11-19T07:30:00Z",
+        "record_sha256": "bf85300a79bd6034df1e379b8ef70bfcc03bb8e58299490a01d7f0e42c324131"
+      },
+      {
+        "batch_id": "LOT-844",
+        "product": "SYN-330 tablets, 5 mg",
+        "tablets": 400000,
+        "shipped_utc": "2026-11-20T07:40:00Z",
+        "record_sha256": "5f067aa42c325a04cc3d094e9ddf19781f7571e4bcbe949a33d5e24e750e736a"
+      },
+      {
+        "batch_id": "LOT-845",
+        "product": "SYN-210 tablets, 50 mg",
+        "tablets": 200000,
+        "shipped_utc": "2026-11-24T07:30:00Z",
+        "record_sha256": "d4341c78b598d0c7dd4989fc3fdfd4a1e65858a95a5dbdef942767d7554f479e"
+      },
+      {
+        "batch_id": "LOT-846",
+        "product": "SYN-330 tablets, 5 mg",
+        "tablets": 400000,
+        "shipped_utc": "2026-11-27T07:50:00Z",
+        "record_sha256": "b3d645b22095faa99bc3a92c64af970a26e08328195fb2287d2556a49220c1a2"
+      },
+      {
+        "batch_id": "LOT-847",
+        "product": "SYN-210 tablets, 50 mg",
+        "tablets": 200000,
+        "shipped_utc": "2026-11-30T07:35:00Z",
+        "record_sha256": "635c8e3be2939218139c2f9cb8142bef714dff41ba77b6e125780131ed240a1b"
+      },
+      {
+        "batch_id": "LOT-848",
+        "product": "SYN-330 tablets, 5 mg",
+        "tablets": 400000,
+        "shipped_utc": "2026-12-01T07:40:00Z",
+        "record_sha256": "d622e6a37b0d3f3db50a7949e570f1f9058618f3fa2b2668863c9ddbc16c7ba0"
+      },
+      {
+        "batch_id": "LOT-849",
+        "product": "SYN-210 tablets, 50 mg",
+        "tablets": 200000,
+        "shipped_utc": null,
+        "record_sha256": "42ac49c14844f85a5a12616638095292e776688914c4d9008d675031f936e18d"
+      }
+    ],
+    "record_versions": [
+      {
+        "record_version_id": "DEV-61-V1",
+        "record_id": "DEV-61",
+        "version": 1,
+        "batch_id": "LOT-847",
+        "saved_utc": "2026-11-25T13:10:35Z",
+        "saved_by": "U-32",
+        "verified_by": "U-31",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Highest humidity",
+            "value": 48,
+            "unit": "% RH",
+            "min": null,
+            "max": null
+          },
+          {
+            "name": "Time above the limit",
+            "value": 35,
+            "unit": "min",
+            "min": null,
+            "max": null
+          },
+          {
+            "name": "Water content of tablets from that time",
+            "value": 2.7,
+            "unit": "%",
+            "min": null,
+            "max": null
+          }
+        ],
+        "record_sha256": "f2037866b78e77189e75fd6bd5c875a9244c4bf19d3da3fe9af8057cfd182b25"
+      },
+      {
+        "record_version_id": "DEV-62-V1",
+        "record_id": "DEV-62",
+        "version": 1,
+        "batch_id": "LOT-849",
+        "saved_utc": "2026-11-30T11:20:16Z",
+        "saved_by": "U-32",
+        "verified_by": "U-31",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Highest humidity",
+            "value": 47,
+            "unit": "% RH",
+            "min": null,
+            "max": null
+          },
+          {
+            "name": "Time above the limit",
+            "value": 20,
+            "unit": "min",
+            "min": null,
+            "max": null
+          },
+          {
+            "name": "Water content of tablets from that time",
+            "value": 2.5,
+            "unit": "%",
+            "min": null,
+            "max": null
+          }
+        ],
+        "record_sha256": "1b1d6be612a7a1bd2191e7c1a2df53547dc877bb823c5169cffd22e0acbe338d"
+      },
+      {
+        "record_version_id": "DEV-63-V1",
+        "record_id": "DEV-63",
+        "version": 1,
+        "batch_id": "LOT-849",
+        "saved_utc": "2026-12-03T13:25:58Z",
+        "saved_by": "U-33",
+        "verified_by": "U-31",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Highest mean hardness",
+            "value": 12.4,
+            "unit": "kp",
+            "min": null,
+            "max": null
+          },
+          {
+            "name": "Time above the limit",
+            "value": 25,
+            "unit": "min",
+            "min": null,
+            "max": null
+          },
+          {
+            "name": "Dissolution of tablets from that time",
+            "value": 88,
+            "unit": "%",
+            "min": null,
+            "max": null
+          }
+        ],
+        "record_sha256": "37f88e2f64cac18eadf3a2f6c5859cdbf10a91322659876f48d0bb030d3a7757"
+      },
+      {
+        "record_version_id": "EBR-841-V1",
+        "record_id": "EBR-841",
+        "version": 1,
+        "batch_id": "LOT-841",
+        "saved_utc": "2026-11-02T14:10:22Z",
+        "saved_by": "U-11",
+        "verified_by": "U-12",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 251.2,
+            "unit": "mg",
+            "min": 242.5,
+            "max": 257.5
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 11,
+            "unit": "kp",
+            "min": 8,
+            "max": 12
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 38,
+            "unit": "% RH",
+            "min": null,
+            "max": 45
+          }
+        ],
+        "record_sha256": "d0f17da929e02f4c2ebd662d65711afcac2809936a3963c88203d3c3e4a25e99"
+      },
+      {
+        "record_version_id": "EBR-842-V1",
+        "record_id": "EBR-842",
+        "version": 1,
+        "batch_id": "LOT-842",
+        "saved_utc": "2026-11-05T13:40:08Z",
+        "saved_by": "U-12",
+        "verified_by": "U-11",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 120.3,
+            "unit": "mg",
+            "min": 116.4,
+            "max": 123.6
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 6.7,
+            "unit": "kp",
+            "min": 5,
+            "max": 9
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 39,
+            "unit": "% RH",
+            "min": null,
+            "max": 45
+          }
+        ],
+        "record_sha256": "ad5117757ac8946e2455591232cf10e44aafbfaa57ecf712b57a1a746fa7fb25"
+      },
+      {
+        "record_version_id": "EBR-843-V1",
+        "record_id": "EBR-843",
+        "version": 1,
+        "batch_id": "LOT-843",
+        "saved_utc": "2026-11-11T14:20:36Z",
+        "saved_by": "U-11",
+        "verified_by": "U-12",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 249.6,
+            "unit": "mg",
+            "min": 242.5,
+            "max": 257.5
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 9.8,
+            "unit": "kp",
+            "min": 8,
+            "max": 12
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 36,
+            "unit": "% RH",
+            "min": null,
+            "max": 45
+          }
+        ],
+        "record_sha256": "fd2280717053d1e1c8872bc9e9418243c3bb0b3f609d5d605f338d96deba6b32"
+      },
+      {
+        "record_version_id": "EBR-844-V1",
+        "record_id": "EBR-844",
+        "version": 1,
+        "batch_id": "LOT-844",
+        "saved_utc": "2026-11-13T13:15:47Z",
+        "saved_by": "U-12",
+        "verified_by": "U-11",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 119.4,
+            "unit": "mg",
+            "min": 116.4,
+            "max": 123.6
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 7.2,
+            "unit": "kp",
+            "min": 5,
+            "max": 9
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 41,
+            "unit": "% RH",
+            "min": null,
+            "max": 45
+          }
+        ],
+        "record_sha256": "db863760932cc04cb87e2f27fc242ea8b13074d492b7c8f15279888b0781bdfb"
+      },
+      {
+        "record_version_id": "EBR-845-V1",
+        "record_id": "EBR-845",
+        "version": 1,
+        "batch_id": "LOT-845",
+        "saved_utc": "2026-11-18T13:50:55Z",
+        "saved_by": "U-11",
+        "verified_by": "U-12",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 250.7,
+            "unit": "mg",
+            "min": 242.5,
+            "max": 257.5
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 6.8,
+            "unit": "kp",
+            "min": 8,
+            "max": 12
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 40,
+            "unit": "% RH",
+            "min": null,
+            "max": 45
+          }
+        ],
+        "record_sha256": "c5be0b987acdebfbc3d482e5f072e182b654bedd4cfca5de4c4f99a777e39164"
+      },
+      {
+        "record_version_id": "EBR-846-V1",
+        "record_id": "EBR-846",
+        "version": 1,
+        "batch_id": "LOT-846",
+        "saved_utc": "2026-11-20T14:00:14Z",
+        "saved_by": "U-12",
+        "verified_by": "U-11",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 120.8,
+            "unit": "mg",
+            "min": 116.4,
+            "max": 123.6
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 6.1,
+            "unit": "kp",
+            "min": 5,
+            "max": 9
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 37,
+            "unit": "% RH",
+            "min": null,
+            "max": 45
+          }
+        ],
+        "record_sha256": "86706a23a4651878b4b33d3e8840032b19a81a5e3f342b7ce00c09368fe81159"
+      },
+      {
+        "record_version_id": "EBR-847-V1",
+        "record_id": "EBR-847",
+        "version": 1,
+        "batch_id": "LOT-847",
+        "saved_utc": "2026-11-23T14:30:49Z",
+        "saved_by": "U-11",
+        "verified_by": "U-12",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 248.9,
+            "unit": "mg",
+            "min": 242.5,
+            "max": 257.5
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 10.3,
+            "unit": "kp",
+            "min": 8,
+            "max": 12
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 48,
+            "unit": "% RH",
+            "min": null,
+            "max": 45
+          }
+        ],
+        "record_sha256": "b30c8f12cb1c46d5f2db6782a2a963b38300356be947b29c53c4ad74ef96aa09"
+      },
+      {
+        "record_version_id": "EBR-848-V1",
+        "record_id": "EBR-848",
+        "version": 1,
+        "batch_id": "LOT-848",
+        "saved_utc": "2026-11-25T14:20:33Z",
+        "saved_by": "U-12",
+        "verified_by": "U-11",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 119.7,
+            "unit": "mg",
+            "min": 116.4,
+            "max": 123.6
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 7.4,
+            "unit": "kp",
+            "min": 5,
+            "max": 9
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 42,
+            "unit": "% RH",
+            "min": null,
+            "max": 45
+          }
+        ],
+        "record_sha256": "1b9d068b79937a52617e8729451ee706853ba78a2949853e9df6b85c5c7e21e6"
+      },
+      {
+        "record_version_id": "EBR-849-V1",
+        "record_id": "EBR-849",
+        "version": 1,
+        "batch_id": "LOT-849",
+        "saved_utc": "2026-11-30T13:40:21Z",
+        "saved_by": "U-11",
+        "verified_by": "U-12",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 251.8,
+            "unit": "mg",
+            "min": 242.5,
+            "max": 257.5
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 12.4,
+            "unit": "kp",
+            "min": 8,
+            "max": 12
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 47,
+            "unit": "% RH",
+            "min": null,
+            "max": 45
+          }
+        ],
+        "record_sha256": "430323b822b7b88f0fc9b138005871ae928d387bdf7b2e1bb283526b0168eb13"
+      },
+      {
+        "record_version_id": "LAB-841-V1",
+        "record_id": "LAB-841",
+        "version": 1,
+        "batch_id": "LOT-841",
+        "saved_utc": "2026-11-03T15:05:41Z",
+        "saved_by": "U-21",
+        "verified_by": "U-22",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Assay",
+            "value": 99.3,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 92,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2.3,
+            "unit": "%",
+            "min": null,
+            "max": 3
+          }
+        ],
+        "record_sha256": "69c4cf3f615e3d37618929057a228073bbc6f2265db4c007bef6899af0213fbc"
+      },
+      {
+        "record_version_id": "LAB-842-V1",
+        "record_id": "LAB-842",
+        "version": 1,
+        "batch_id": "LOT-842",
+        "saved_utc": "2026-11-06T14:25:53Z",
+        "saved_by": "U-22",
+        "verified_by": "U-21",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Assay",
+            "value": 98.6,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 90,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2.1,
+            "unit": "%",
+            "min": null,
+            "max": 4
+          }
+        ],
+        "record_sha256": "ff68384265e155f947637fad058a704e13df601d54fa7c1f341fc37026fa99cd"
+      },
+      {
+        "record_version_id": "LAB-842-V2",
+        "record_id": "LAB-842",
+        "version": 2,
+        "batch_id": "LOT-842",
+        "saved_utc": "2026-11-09T08:50:17Z",
+        "saved_by": "U-22",
+        "verified_by": "U-21",
+        "reason_for_change": "Water content: typing error corrected.",
+        "results": [
+          {
+            "name": "Assay",
+            "value": 98.6,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 90,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 3.1,
+            "unit": "%",
+            "min": null,
+            "max": 4
+          }
+        ],
+        "record_sha256": "04c5fb016906ca08abb8c1dc3b37bb9ce2df661fde06de34cfb782e4258724c3"
+      },
+      {
+        "record_version_id": "LAB-843-V1",
+        "record_id": "LAB-843",
+        "version": 1,
+        "batch_id": "LOT-843",
+        "saved_utc": "2026-11-12T15:30:12Z",
+        "saved_by": "U-21",
+        "verified_by": "U-22",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Assay",
+            "value": 100.4,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 94,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2,
+            "unit": "%",
+            "min": null,
+            "max": 3
+          }
+        ],
+        "record_sha256": "4d01db435e60f0bbbfe30977cf5fe39c3d1e999da4656c74dba3353224ec6a9e"
+      },
+      {
+        "record_version_id": "LAB-844-V1",
+        "record_id": "LAB-844",
+        "version": 1,
+        "batch_id": "LOT-844",
+        "saved_utc": "2026-11-16T14:45:29Z",
+        "saved_by": "U-22",
+        "verified_by": "U-21",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Assay",
+            "value": 99.8,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 84,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2.7,
+            "unit": "%",
+            "min": null,
+            "max": 4
+          }
+        ],
+        "record_sha256": "336669f8fad32e7ac5899f2c9bed8d96a72bec0e7be120cffa51f7d741238d92"
+      },
+      {
+        "record_version_id": "LAB-844-V2",
+        "record_id": "LAB-844",
+        "version": 2,
+        "batch_id": "LOT-844",
+        "saved_utc": "2026-11-18T09:40:03Z",
+        "saved_by": "U-22",
+        "verified_by": "U-21",
+        "reason_for_change": "Dissolution: calculated again with the right dilution factor.",
+        "results": [
+          {
+            "name": "Assay",
+            "value": 99.8,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 74,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2.7,
+            "unit": "%",
+            "min": null,
+            "max": 4
+          }
+        ],
+        "record_sha256": "bbb52f89530b14ad628d116f2993cb01932642f64d0431eed2d645a8e51b9003"
+      },
+      {
+        "record_version_id": "LAB-845-V1",
+        "record_id": "LAB-845",
+        "version": 1,
+        "batch_id": "LOT-845",
+        "saved_utc": "2026-11-19T14:05:38Z",
+        "saved_by": "U-21",
+        "verified_by": "U-22",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Assay",
+            "value": 98.9,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 91,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2.2,
+            "unit": "%",
+            "min": null,
+            "max": 3
+          }
+        ],
+        "record_sha256": "238b11193219d51251eada0bfe4bde88eff8180a5cb9813a68253242834eb6e3"
+      },
+      {
+        "record_version_id": "LAB-846-V1",
+        "record_id": "LAB-846",
+        "version": 1,
+        "batch_id": "LOT-846",
+        "saved_utc": "2026-11-23T13:30:26Z",
+        "saved_by": "U-22",
+        "verified_by": "U-21",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Assay",
+            "value": 100.1,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 88,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2.9,
+            "unit": "%",
+            "min": null,
+            "max": 4
+          }
+        ],
+        "record_sha256": "e89e26a689ddb482115f6920fb3b0a403fd15e1df378a977db5ed111244466c3"
+      },
+      {
+        "record_version_id": "LAB-847-V1",
+        "record_id": "LAB-847",
+        "version": 1,
+        "batch_id": "LOT-847",
+        "saved_utc": "2026-11-24T15:15:07Z",
+        "saved_by": "U-21",
+        "verified_by": "U-22",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Assay",
+            "value": 99.5,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 93,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2.6,
+            "unit": "%",
+            "min": null,
+            "max": 3
+          }
+        ],
+        "record_sha256": "74a4d7cd1221d5118b83459ccda2531854fefd956a9762f1274579e12f9afce8"
+      },
+      {
+        "record_version_id": "LAB-848-V1",
+        "record_id": "LAB-848",
+        "version": 1,
+        "batch_id": "LOT-848",
+        "saved_utc": "2026-11-26T14:55:18Z",
+        "saved_by": "U-22",
+        "verified_by": "U-21",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Assay",
+            "value": 99.6,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 89,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 3,
+            "unit": "%",
+            "min": null,
+            "max": 4
+          }
+        ],
+        "record_sha256": "85774b9a5e7a7d44dbedf091fd53390f1a20560da394a5a8453fe166f0285de6"
+      },
+      {
+        "record_version_id": "LAB-848-V2",
+        "record_id": "LAB-848",
+        "version": 2,
+        "batch_id": "LOT-848",
+        "saved_utc": "2026-12-02T09:10:44Z",
+        "saved_by": "U-22",
+        "verified_by": "U-21",
+        "reason_for_change": "Assay: the right weight of the reference standard entered.",
+        "results": [
+          {
+            "name": "Assay",
+            "value": 99.2,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 89,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 3,
+            "unit": "%",
+            "min": null,
+            "max": 4
+          }
+        ],
+        "record_sha256": "c787ba582300b856530b26d6996464ebe8800080e6a7a1fc2de0c576689ebe47"
+      },
+      {
+        "record_version_id": "LAB-849-V1",
+        "record_id": "LAB-849",
+        "version": 1,
+        "batch_id": "LOT-849",
+        "saved_utc": "2026-12-02T15:20:09Z",
+        "saved_by": "U-21",
+        "verified_by": "U-22",
+        "reason_for_change": null,
+        "results": [
+          {
+            "name": "Assay",
+            "value": 98.7,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 91,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2.4,
+            "unit": "%",
+            "min": null,
+            "max": 3
+          }
+        ],
+        "record_sha256": "0fc36126e09eefc28fd527c8faae433fee89d385ad13fefa41eb8f1c10dc02d6"
+      },
+      {
+        "record_version_id": "LAB-849-V2",
+        "record_id": "LAB-849",
+        "version": 2,
+        "batch_id": "LOT-849",
+        "saved_utc": "2026-12-09T13:35:52Z",
+        "saved_by": "U-21",
+        "verified_by": "U-22",
+        "reason_for_change": "Assay: the second sample preparation added to the mean.",
+        "results": [
+          {
+            "name": "Assay",
+            "value": 97.9,
+            "unit": "%",
+            "min": 95,
+            "max": 105
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 91,
+            "unit": "%",
+            "min": 80,
+            "max": null
+          },
+          {
+            "name": "Water content",
+            "value": 2.4,
+            "unit": "%",
+            "min": null,
+            "max": 3
+          }
+        ],
+        "record_sha256": "3b11ea92fb3c3e62674288943da39c2cecbf042b299a4490343b4d5d68f8e63f"
+      }
+    ],
+    "deviations": [
+      {
+        "deviation_id": "DEV-61",
+        "batch_id": "LOT-847",
+        "record_id": "EBR-847",
+        "result_name": "Room humidity, highest",
+        "opened_utc": "2026-11-19T12:35:00Z",
+        "opened_by": "U-12",
+        "closed_utc": "2026-11-25T13:10:35Z",
+        "closed_by": "U-32",
+        "conclusion": "Water content is inside its limit, so the humidity did no harm.",
+        "record_sha256": "fe338e0a07ef1677aad8c53a3275248eef8d177771da27505b67a1cae987195e"
+      },
+      {
+        "deviation_id": "DEV-62",
+        "batch_id": "LOT-849",
+        "record_id": "EBR-849",
+        "result_name": "Room humidity, highest",
+        "opened_utc": "2026-11-26T10:20:00Z",
+        "opened_by": "U-12",
+        "closed_utc": "2026-11-30T11:20:16Z",
+        "closed_by": "U-32",
+        "conclusion": "Water content is inside its limit, so the humidity did no harm.",
+        "record_sha256": "4a347e1abc5c77526c0b78127ed037a6747a67e8664bfc2761d0ce2c96ed9d96"
+      },
+      {
+        "deviation_id": "DEV-63",
+        "batch_id": "LOT-849",
+        "record_id": "EBR-849",
+        "result_name": "Tablet hardness, mean",
+        "opened_utc": "2026-11-27T09:45:00Z",
+        "opened_by": "U-11",
+        "closed_utc": "2026-12-03T13:25:58Z",
+        "closed_by": "U-33",
+        "conclusion": "Dissolution is inside its limit, so the harder tablets do no harm.",
+        "record_sha256": "3e7fc55d4523e129271e62b06f21d4fc4c6c141716ef69bfe59de3495e123756"
+      }
+    ],
+    "uses": [
+      {
+        "use_id": "USE-01",
+        "task": "Compare the in-process results in a batch record with their limits.",
+        "record_sha256": "4258e69b9308db27103601b7ec9f3f00dc63d149e024cf73abbe86e14daa8ae7"
+      },
+      {
+        "use_id": "USE-02",
+        "task": "Compare the laboratory results of a batch with their limits.",
+        "record_sha256": "e7eb1d235d3dab76f9557f9c11a4b8e3a924c1a2aec10b6f0a3599dae973d4f4"
+      },
+      {
+        "use_id": "USE-03",
+        "task": "Summarise the report of a deviation.",
+        "record_sha256": "96521b9fa1b13e13e8a73449ba5b71c9e9f5fb6cf79c0bc40d85f69a127012b9"
+      }
+    ],
+    "model_versions": [
+      {
+        "model_version_id": "MV-31",
+        "version": "3.1",
+        "delivered_utc": "2026-05-18T12:00:00Z",
+        "release_note": "First version for batch records. Tuned with 300 invented batch records.",
+        "support_cases": [],
+        "record_sha256": "31f2f0553300cd6b67a13cf09ea41d7eaaea59969aea0bf960e9ec18e54f3a51"
+      },
+      {
+        "model_version_id": "MV-32",
+        "version": "3.2",
+        "delivered_utc": "2026-10-19T12:00:00Z",
+        "release_note": "Reads tables with merged cells. Tuned with 400 more invented batch records. The faults in the support cases listed here are repaired.",
+        "support_cases": [
+          "SC-4163",
+          "SC-4207"
+        ],
+        "record_sha256": "e68257a993f996592adce5befa8cdb456c1a04154b1b113e48e560f2f6e1a9f8"
+      },
+      {
+        "model_version_id": "MV-33",
+        "version": "3.3",
+        "delivered_utc": "2026-11-30T12:00:00Z",
+        "release_note": "Swaps digits less often. Tuned with 500 more invented batch records and with the drafts from the support cases listed here.",
+        "support_cases": [
+          "SC-4397",
+          "SC-4418",
+          "SC-4440"
+        ],
+        "record_sha256": "773b2a77228a8c9c8437d85fd43486d8e661bef36a4b1b340a1fa85ae84c426d"
+      }
+    ],
+    "approvals": [
+      {
+        "approval_id": "APR-21",
+        "model_version_id": "MV-31",
+        "use_id": "USE-01",
+        "approved_by": "U-51",
+        "approved_utc": "2026-06-15T09:00:00Z",
+        "ended_utc": "2026-11-13T12:00:00Z",
+        "record_sha256": "d41759b1c700a7ebc3f31610d013d8691d8660b0d96947e5ee093bdd8e248479"
+      },
+      {
+        "approval_id": "APR-22",
+        "model_version_id": "MV-31",
+        "use_id": "USE-02",
+        "approved_by": "U-51",
+        "approved_utc": "2026-06-22T09:00:00Z",
+        "ended_utc": "2026-11-20T12:00:00Z",
+        "record_sha256": "cb1c0fc235b797396b845e2c55fa6a45c8b953f08d2746b908460488a8e62096"
+      },
+      {
+        "approval_id": "APR-23",
+        "model_version_id": "MV-31",
+        "use_id": "USE-03",
+        "approved_by": "U-51",
+        "approved_utc": "2026-07-06T09:00:00Z",
+        "ended_utc": "2026-12-01T12:00:00Z",
+        "record_sha256": "8062ef8f3ed4afa3461586328c10ac9c7f505a60206b2f9f4092a0812ad5df88"
+      },
+      {
+        "approval_id": "APR-24",
+        "model_version_id": "MV-32",
+        "use_id": "USE-01",
+        "approved_by": "U-51",
+        "approved_utc": "2026-11-09T08:30:00Z",
+        "ended_utc": null,
+        "record_sha256": "3ca1785202954fc4578abb34cfb4d93023cadef1bd01ad3d3a1b535af4c20507"
+      },
+      {
+        "approval_id": "APR-25",
+        "model_version_id": "MV-32",
+        "use_id": "USE-02",
+        "approved_by": "U-51",
+        "approved_utc": "2026-11-16T10:00:00Z",
+        "ended_utc": null,
+        "record_sha256": "711576c2729f0de281cd480b177104b89327eb84eb724101d8a1fe22491ca7f5"
+      },
+      {
+        "approval_id": "APR-26",
+        "model_version_id": "MV-32",
+        "use_id": "USE-03",
+        "approved_by": "U-51",
+        "approved_utc": "2026-11-30T10:00:00Z",
+        "ended_utc": null,
+        "record_sha256": "4e3aee2ee0a99a1d99f4dfe97a468369ead050d2b4793363a40acfc9e471033c"
+      }
+    ],
+    "drafted_answers": [
+      {
+        "answer_id": "ANS-501",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-841",
+        "use_id": "USE-01",
+        "model_version_id": "MV-31",
+        "drafted_utc": "2026-11-04T08:42:17Z",
+        "version_shown": "EBR-841-V1",
+        "text_sha256": "d0f17da929e02f4c2ebd662d65711afcac2809936a3963c88203d3c3e4a25e99",
+        "values": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 251.2
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 10.1
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 38
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.88,
+        "checks": [
+          {
+            "account_id": "U-31",
+            "checked_utc": "2026-11-04T10:15:40Z",
+            "outcome": "Changed",
+            "new_values": [
+              {
+                "name": "Tablet hardness, mean",
+                "value": 11
+              }
+            ],
+            "reason": "The batch record gives 11.0 kp."
+          }
+        ],
+        "record_sha256": "7de86801edaf641540f33b39b9c7e05176284577241fa3a5024024b83116bfcb"
+      },
+      {
+        "answer_id": "ANS-502",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-841",
+        "use_id": "USE-02",
+        "model_version_id": "MV-31",
+        "drafted_utc": "2026-11-04T08:47:52Z",
+        "version_shown": "LAB-841-V1",
+        "text_sha256": "69c4cf3f615e3d37618929057a228073bbc6f2265db4c007bef6899af0213fbc",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 99.3
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 92
+          },
+          {
+            "name": "Water content",
+            "value": 2.3
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.93,
+        "checks": [
+          {
+            "account_id": "U-32",
+            "checked_utc": "2026-11-04T11:05:13Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "3540bad1ceeb67e203eb7e00207af4496c5faec65cb63fae0124bb47603c192b"
+      },
+      {
+        "answer_id": "ANS-503",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-842",
+        "use_id": "USE-01",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-09T10:31:06Z",
+        "version_shown": "EBR-842-V1",
+        "text_sha256": "ad5117757ac8946e2455591232cf10e44aafbfaa57ecf712b57a1a746fa7fb25",
+        "values": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 120.3
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 6.7
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 39
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.91,
+        "checks": [
+          {
+            "account_id": "U-31",
+            "checked_utc": "2026-11-09T13:10:29Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "41d49511fc50e92089cf5e07d53d0b71299204696c4b64dec05043b6cd44c486"
+      },
+      {
+        "answer_id": "ANS-504",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-842",
+        "use_id": "USE-02",
+        "model_version_id": "MV-31",
+        "drafted_utc": "2026-11-09T10:40:44Z",
+        "version_shown": "LAB-842-V2",
+        "text_sha256": "ff68384265e155f947637fad058a704e13df601d54fa7c1f341fc37026fa99cd",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 98.6
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 90
+          },
+          {
+            "name": "Water content",
+            "value": 2.1
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.94,
+        "checks": [
+          {
+            "account_id": "U-33",
+            "checked_utc": "2026-11-09T14:30:02Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "4382f381d7d33fe03a02ec53d04cc8b8d9329f3f28122299a119b6b529bbf9a8"
+      },
+      {
+        "answer_id": "ANS-505",
+        "purpose": "Test of the model version",
+        "batch_id": "LOT-841",
+        "use_id": "USE-02",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-11T09:15:31Z",
+        "version_shown": "LAB-841-V1",
+        "text_sha256": "69c4cf3f615e3d37618929057a228073bbc6f2265db4c007bef6899af0213fbc",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 99.3
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 92
+          },
+          {
+            "name": "Water content",
+            "value": 2.3
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.9,
+        "checks": [
+          {
+            "account_id": "U-32",
+            "checked_utc": "2026-11-11T10:20:48Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "bd7a981cd1dd2895c7d27fc0454bebf941f9cd4fc94d03a826bc40d0e33fcd0b"
+      },
+      {
+        "answer_id": "ANS-506",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-843",
+        "use_id": "USE-01",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-13T08:35:19Z",
+        "version_shown": "EBR-843-V1",
+        "text_sha256": "c93fd1e23459e6eb8d3ed04ef0eb876b8a0b4b80b272208f1f4d63b965049a91",
+        "values": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 249.6
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 9.8
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 36
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.92,
+        "checks": [
+          {
+            "account_id": "U-32",
+            "checked_utc": "2026-11-13T10:10:57Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "d64b23cace4a95773b326d86d5eb760190dc48884e49b20bcbbafaf1c412e12f"
+      },
+      {
+        "answer_id": "ANS-507",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-843",
+        "use_id": "USE-02",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-13T08:41:03Z",
+        "version_shown": "LAB-843-V1",
+        "text_sha256": "4d01db435e60f0bbbfe30977cf5fe39c3d1e999da4656c74dba3353224ec6a9e",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 100.4
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 94
+          },
+          {
+            "name": "Water content",
+            "value": 2
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.89,
+        "checks": [
+          {
+            "account_id": "U-31",
+            "checked_utc": "2026-11-13T10:50:36Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "2027b6b22b12049b4650a42d4efc6e4264494ec94fa3bf03d303e92022dc759a"
+      },
+      {
+        "answer_id": "ANS-508",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-844",
+        "use_id": "USE-01",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-17T08:50:28Z",
+        "version_shown": "EBR-844-V1",
+        "text_sha256": "db863760932cc04cb87e2f27fc242ea8b13074d492b7c8f15279888b0781bdfb",
+        "values": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 119.4
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 7.2
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 14
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.84,
+        "checks": [
+          {
+            "account_id": "U-33",
+            "checked_utc": "2026-11-17T11:25:11Z",
+            "outcome": "Changed",
+            "new_values": [
+              {
+                "name": "Room humidity, highest",
+                "value": 41
+              }
+            ],
+            "reason": "The batch record gives 41 % RH."
+          }
+        ],
+        "record_sha256": "06425063f97959b29b79d74c19eb96f139eee49e5f1611aaaa61d484295eadd3"
+      },
+      {
+        "answer_id": "ANS-509",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-844",
+        "use_id": "USE-02",
+        "model_version_id": "MV-31",
+        "drafted_utc": "2026-11-17T08:56:45Z",
+        "version_shown": "LAB-844-V1",
+        "text_sha256": "336669f8fad32e7ac5899f2c9bed8d96a72bec0e7be120cffa51f7d741238d92",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 99.8
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 84
+          },
+          {
+            "name": "Water content",
+            "value": 2.7
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.9,
+        "checks": [
+          {
+            "account_id": "U-31",
+            "checked_utc": "2026-11-17T15:20:33Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "52945ee6edcef3fb4287aabafc2c397215ee7e93c914bfb2089d5ea5fa831046"
+      },
+      {
+        "answer_id": "ANS-510",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-845",
+        "use_id": "USE-01",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-20T08:30:12Z",
+        "version_shown": "EBR-845-V1",
+        "text_sha256": "c5be0b987acdebfbc3d482e5f072e182b654bedd4cfca5de4c4f99a777e39164",
+        "values": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 250.7
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 8.6
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 40
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.91,
+        "checks": [
+          {
+            "account_id": "U-33",
+            "checked_utc": "2026-11-20T09:55:26Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "9d577915326a3b390f04f833f121f6a9ccf108602824ad66d62b5d56bcf9ce47"
+      },
+      {
+        "answer_id": "ANS-511",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-845",
+        "use_id": "USE-02",
+        "model_version_id": "MV-31",
+        "drafted_utc": "2026-11-20T08:36:50Z",
+        "version_shown": "LAB-845-V1",
+        "text_sha256": "238b11193219d51251eada0bfe4bde88eff8180a5cb9813a68253242834eb6e3",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 98.9
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 91
+          },
+          {
+            "name": "Water content",
+            "value": 2.2
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.9,
+        "checks": [
+          {
+            "account_id": "U-32",
+            "checked_utc": "2026-11-20T10:30:07Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "92d6573329fd2bbe73fe6ae9377911a5b843d88ab5a4895b48a00440e886d3cb"
+      },
+      {
+        "answer_id": "ANS-512",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-846",
+        "use_id": "USE-01",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-24T08:45:34Z",
+        "version_shown": "EBR-846-V1",
+        "text_sha256": "86706a23a4651878b4b33d3e8840032b19a81a5e3f342b7ce00c09368fe81159",
+        "values": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 120.8
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 6.1
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 37
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.93,
+        "checks": [
+          {
+            "account_id": "U-31",
+            "checked_utc": "2026-11-24T10:20:59Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "9647b2836689b1f08fa9174be6f63109caee45684118360326dc02fe5fd661ff"
+      },
+      {
+        "answer_id": "ANS-513",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-846",
+        "use_id": "USE-02",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-24T08:52:08Z",
+        "version_shown": "LAB-846-V1",
+        "text_sha256": "e89e26a689ddb482115f6920fb3b0a403fd15e1df378a977db5ed111244466c3",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 100.1
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 88
+          },
+          {
+            "name": "Water content",
+            "value": 2.9
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.9,
+        "checks": [
+          {
+            "account_id": "U-34",
+            "checked_utc": "2026-11-25T08:52:08Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "7fe883bb5b0f78a1eda8a2a4f6ff1f8238d3449468d991a3074e187e57c70b31"
+      },
+      {
+        "answer_id": "ANS-514",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-847",
+        "use_id": "USE-01",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-25T09:05:23Z",
+        "version_shown": "EBR-847-V1",
+        "text_sha256": "b30c8f12cb1c46d5f2db6782a2a963b38300356be947b29c53c4ad74ef96aa09",
+        "values": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 248.9
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 10.3
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 48
+          }
+        ],
+        "conclusion": "Weight and hardness are inside their limits. Humidity is above its limit.",
+        "confidence": 0.92,
+        "checks": [
+          {
+            "account_id": "U-33",
+            "checked_utc": "2026-11-25T10:40:15Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "9a14b39f3a002d6a125fda7ed16aa1ea9c25860d0d16235ced0b998d6afabc35"
+      },
+      {
+        "answer_id": "ANS-515",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-847",
+        "use_id": "USE-02",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-25T09:11:47Z",
+        "version_shown": "LAB-847-V1",
+        "text_sha256": "74a4d7cd1221d5118b83459ccda2531854fefd956a9762f1274579e12f9afce8",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 99.5
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 93
+          },
+          {
+            "name": "Water content",
+            "value": 2.6
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.94,
+        "checks": [
+          {
+            "account_id": "U-31",
+            "checked_utc": "2026-11-25T11:15:38Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "3d58533ed4754685bc5f2b75d6f25d27439f99ea4a7d729f32dca4f30ca322f9"
+      },
+      {
+        "answer_id": "ANS-516",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-847",
+        "use_id": "USE-03",
+        "model_version_id": "MV-31",
+        "drafted_utc": "2026-11-26T08:20:55Z",
+        "version_shown": "DEV-61-V1",
+        "text_sha256": "f2037866b78e77189e75fd6bd5c875a9244c4bf19d3da3fe9af8057cfd182b25",
+        "values": [
+          {
+            "name": "Highest humidity",
+            "value": 48
+          },
+          {
+            "name": "Time above the limit",
+            "value": 35
+          },
+          {
+            "name": "Water content of tablets from that time",
+            "value": 2.7
+          }
+        ],
+        "conclusion": "Humidity was above its limit for 35 minutes. Tablets from that time hold 2.7 % water.",
+        "confidence": 0.72,
+        "checks": [
+          {
+            "account_id": "U-33",
+            "checked_utc": "2026-11-26T09:30:21Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          },
+          {
+            "account_id": "U-31",
+            "checked_utc": "2026-11-26T11:50:04Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "df42e731e94c89cfa319a3761e61931a00d254802ef8fdabe324ea9528229610"
+      },
+      {
+        "answer_id": "ANS-517",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-848",
+        "use_id": "USE-01",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-27T08:40:39Z",
+        "version_shown": "EBR-848-V1",
+        "text_sha256": "1b9d068b79937a52617e8729451ee706853ba78a2949853e9df6b85c5c7e21e6",
+        "values": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 7.4
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 119.7
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 42
+          }
+        ],
+        "conclusion": "Weight and hardness are outside their limits. Humidity is inside its limit.",
+        "confidence": 0.81,
+        "checks": [
+          {
+            "account_id": "U-32",
+            "checked_utc": "2026-11-27T10:05:14Z",
+            "outcome": "Rejected",
+            "new_values": [],
+            "reason": "Weight and hardness are the wrong way round."
+          }
+        ],
+        "record_sha256": "e3af9e3cf8574120d0a6ed488ad8f44a173238907630bf73cdbae4571387c9ca"
+      },
+      {
+        "answer_id": "ANS-518",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-848",
+        "use_id": "USE-02",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-11-27T08:46:01Z",
+        "version_shown": "LAB-848-V1",
+        "text_sha256": "85774b9a5e7a7d44dbedf091fd53390f1a20560da394a5a8453fe166f0285de6",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 99.6
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 89
+          },
+          {
+            "name": "Water content",
+            "value": 3
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.93,
+        "checks": [
+          {
+            "account_id": "U-33",
+            "checked_utc": "2026-11-27T11:00:43Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "8e6b3859485a7a058e02e6e42731da28b6edb84eb47edb98df6a1ba3b1f24feb"
+      },
+      {
+        "answer_id": "ANS-519",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-849",
+        "use_id": "USE-03",
+        "model_version_id": "MV-31",
+        "drafted_utc": "2026-12-01T09:20:27Z",
+        "version_shown": "DEV-62-V1",
+        "text_sha256": "1b1d6be612a7a1bd2191e7c1a2df53547dc877bb823c5169cffd22e0acbe338d",
+        "values": [
+          {
+            "name": "Highest humidity",
+            "value": 47
+          },
+          {
+            "name": "Time above the limit",
+            "value": 20
+          },
+          {
+            "name": "Water content of tablets from that time",
+            "value": 2.5
+          }
+        ],
+        "conclusion": "Humidity was above its limit for 20 minutes. Tablets from that time hold 2.5 % water.",
+        "confidence": 0.87,
+        "checks": [
+          {
+            "account_id": "U-33",
+            "checked_utc": "2026-12-01T13:30:50Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "04c477622170e3fa5a855302e4dd6e1e6e70011a5b07dd16b1a00ea5b17aebaf"
+      },
+      {
+        "answer_id": "ANS-520",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-849",
+        "use_id": "USE-01",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-12-01T09:26:58Z",
+        "version_shown": "EBR-849-V1",
+        "text_sha256": "430323b822b7b88f0fc9b138005871ae928d387bdf7b2e1bb283526b0168eb13",
+        "values": [
+          {
+            "name": "Tablet weight, mean",
+            "value": 251.8
+          },
+          {
+            "name": "Tablet hardness, mean",
+            "value": 12.4
+          },
+          {
+            "name": "Room humidity, highest",
+            "value": 47
+          }
+        ],
+        "conclusion": "Weight is inside its limits. Hardness and humidity are above their limits.",
+        "confidence": 0.92,
+        "checks": [
+          {
+            "account_id": "U-31",
+            "checked_utc": "2026-12-01T14:15:32Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "10047f45aead50da3c2af4c642a86025570c902e71f83e3cbd58a286d2e79226"
+      },
+      {
+        "answer_id": "ANS-521",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-849",
+        "use_id": "USE-02",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-12-03T08:55:16Z",
+        "version_shown": "LAB-849-V1",
+        "text_sha256": "0fc36126e09eefc28fd527c8faae433fee89d385ad13fefa41eb8f1c10dc02d6",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 98.7
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 91
+          },
+          {
+            "name": "Water content",
+            "value": 2.4
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.93,
+        "checks": [
+          {
+            "account_id": "U-32",
+            "checked_utc": "2026-12-03T10:45:09Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "1051b87fccb96501a7d904382366761c0e7959d319eed1e73c50996abcdf8cde"
+      },
+      {
+        "answer_id": "ANS-522",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-849",
+        "use_id": "USE-03",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-12-04T08:48:42Z",
+        "version_shown": "DEV-63-V1",
+        "text_sha256": "37f88e2f64cac18eadf3a2f6c5859cdbf10a91322659876f48d0bb030d3a7757",
+        "values": [
+          {
+            "name": "Highest mean hardness",
+            "value": 12.4
+          },
+          {
+            "name": "Time above the limit",
+            "value": 25
+          },
+          {
+            "name": "Dissolution of tablets from that time",
+            "value": 88
+          }
+        ],
+        "conclusion": "Hardness was above its limit for 25 minutes. Tablets from that time dissolve to 88 %.",
+        "confidence": 0.74,
+        "checks": [
+          {
+            "account_id": "U-32",
+            "checked_utc": "2026-12-04T11:20:35Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "86d1e5b30199994dfab038f502087dd069ab0ac8c82dcd651d51a1b9dc7ddace"
+      },
+      {
+        "answer_id": "ANS-523",
+        "purpose": "Test of the model version",
+        "batch_id": "LOT-849",
+        "use_id": "USE-02",
+        "model_version_id": "MV-33",
+        "drafted_utc": "2026-12-08T09:30:05Z",
+        "version_shown": "LAB-849-V1",
+        "text_sha256": "0fc36126e09eefc28fd527c8faae433fee89d385ad13fefa41eb8f1c10dc02d6",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 98.7
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 91
+          },
+          {
+            "name": "Water content",
+            "value": 2.4
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.96,
+        "checks": [
+          {
+            "account_id": "U-31",
+            "checked_utc": "2026-12-08T10:40:51Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "0666d62892822bb830d9e607ecd7310c5c08f0c548826ed0f7ca863b30019be5"
+      },
+      {
+        "answer_id": "ANS-524",
+        "purpose": "Batch decision",
+        "batch_id": "LOT-849",
+        "use_id": "USE-02",
+        "model_version_id": "MV-32",
+        "drafted_utc": "2026-12-09T15:50:24Z",
+        "version_shown": "LAB-849-V2",
+        "text_sha256": "0fc36126e09eefc28fd527c8faae433fee89d385ad13fefa41eb8f1c10dc02d6",
+        "values": [
+          {
+            "name": "Assay",
+            "value": 98.7
+          },
+          {
+            "name": "Dissolution after 30 minutes, mean",
+            "value": 91
+          },
+          {
+            "name": "Water content",
+            "value": 2.4
+          }
+        ],
+        "conclusion": "All three results are inside their limits.",
+        "confidence": 0.93,
+        "checks": [
+          {
+            "account_id": "U-33",
+            "checked_utc": "2026-12-10T08:05:18Z",
+            "outcome": "Accepted",
+            "new_values": [],
+            "reason": null
+          }
+        ],
+        "record_sha256": "5e1a67b84219cc087f221ffaed8ef840499b917b362bb20c2a8ab83468521f19"
+      }
+    ],
+    "batch_decisions": [
+      {
+        "decision_id": "BD-301",
+        "batch_id": "LOT-841",
+        "decision": "Release",
+        "signed_by": "U-41",
+        "signed_utc": "2026-11-05T13:20:00Z",
+        "rests_on_answers": [
+          "ANS-501",
+          "ANS-502"
+        ],
+        "checks_by_hand": [],
+        "later_changes_reviewed": [],
+        "record_sha256": "76cab0688ece34a82972481e15833e0c6d7facd17d8a34d12d5da0c6e9fbb4f1"
+      },
+      {
+        "decision_id": "BD-302",
+        "batch_id": "LOT-842",
+        "decision": "Release",
+        "signed_by": "U-42",
+        "signed_utc": "2026-11-10T10:05:00Z",
+        "rests_on_answers": [
+          "ANS-503",
+          "ANS-504"
+        ],
+        "checks_by_hand": [],
+        "later_changes_reviewed": [],
+        "record_sha256": "ecf88833fd9f00d1fde152fb2f069840a88874d77b6f789448b2ff3db6b6a6ce"
+      },
+      {
+        "decision_id": "BD-303",
+        "batch_id": "LOT-843",
+        "decision": "Release",
+        "signed_by": "U-41",
+        "signed_utc": "2026-11-17T09:30:00Z",
+        "rests_on_answers": [
+          "ANS-506",
+          "ANS-507"
+        ],
+        "checks_by_hand": [],
+        "later_changes_reviewed": [],
+        "record_sha256": "46741cd3fb155fa04ee6ad5c6fbec787cfbb996742ca4b0c85bc2dc343c4fb60"
+      },
+      {
+        "decision_id": "BD-304",
+        "batch_id": "LOT-844",
+        "decision": "Release",
+        "signed_by": "U-42",
+        "signed_utc": "2026-11-18T14:15:00Z",
+        "rests_on_answers": [
+          "ANS-508",
+          "ANS-509"
+        ],
+        "checks_by_hand": [],
+        "later_changes_reviewed": [],
+        "record_sha256": "2ca80e2f6fe1e1750b06865fe262bca92bb54471ed02b565a337d8e30f3f0258"
+      },
+      {
+        "decision_id": "BD-305",
+        "batch_id": "LOT-845",
+        "decision": "Release",
+        "signed_by": "U-41",
+        "signed_utc": "2026-11-20T14:40:00Z",
+        "rests_on_answers": [
+          "ANS-510",
+          "ANS-511"
+        ],
+        "checks_by_hand": [],
+        "later_changes_reviewed": [],
+        "record_sha256": "3cf2af0aeb23d99bc9413417190066e7f14dcbe84b9cfb2fae1d18312afbe365"
+      },
+      {
+        "decision_id": "BD-306",
+        "batch_id": "LOT-846",
+        "decision": "Release",
+        "signed_by": "U-42",
+        "signed_utc": "2026-11-25T10:30:00Z",
+        "rests_on_answers": [
+          "ANS-512",
+          "ANS-513"
+        ],
+        "checks_by_hand": [],
+        "later_changes_reviewed": [],
+        "record_sha256": "9e3c17494f451efe6caff9ee133e3f7cb84b7eb7cf6f8600dc2b1e93872fd0f9"
+      },
+      {
+        "decision_id": "BD-307",
+        "batch_id": "LOT-847",
+        "decision": "Release",
+        "signed_by": "U-41",
+        "signed_utc": "2026-11-26T13:20:00Z",
+        "rests_on_answers": [
+          "ANS-514",
+          "ANS-515",
+          "ANS-516"
+        ],
+        "checks_by_hand": [],
+        "later_changes_reviewed": [],
+        "record_sha256": "ee680feabfaf57160486829b8b2a372ca1741908df3346d0b780de6c0cdcff87"
+      },
+      {
+        "decision_id": "BD-308",
+        "batch_id": "LOT-848",
+        "decision": "Release",
+        "signed_by": "U-42",
+        "signed_utc": "2026-11-30T10:45:00Z",
+        "rests_on_answers": [
+          "ANS-518"
+        ],
+        "checks_by_hand": [
+          {
+            "use_id": "USE-01",
+            "record_version_id": "EBR-848-V1",
+            "checked_by": "U-32",
+            "checked_utc": "2026-11-27T13:15:00Z"
+          }
+        ],
+        "later_changes_reviewed": [
+          {
+            "record_version_id": "LAB-848-V2",
+            "reviewed_by": "U-42",
+            "reviewed_utc": "2026-12-03T10:00:00Z",
+            "note": "Assay is still inside its limits."
+          }
+        ],
+        "record_sha256": "7f3010293f67e533757dffe93bdb73ce50bc9cdaf984f8ffcdb7e08bccd0f8c7"
+      }
+    ],
+    "fault_reports": [
+      {
+        "fault_report_id": "FR-21",
+        "answer_id": "ANS-501",
+        "sent_by": "U-51",
+        "sent_utc": "2026-11-04T13:40:00Z",
+        "support_case": "SC-4418",
+        "sent": "The draft and the text it was drafted from.",
+        "case_closed_utc": "2026-11-06T15:00:00Z",
+        "copy_deleted_utc": "2026-12-04T02:00:00Z",
+        "record_sha256": "cd618f3a59d64e30043a67cdfcaaa865e5ab40809cade5e49abb1365433df00a"
+      },
+      {
+        "fault_report_id": "FR-22",
+        "answer_id": "ANS-508",
+        "sent_by": "U-51",
+        "sent_utc": "2026-11-17T15:45:00Z",
+        "support_case": "SC-4429",
+        "sent": "The draft and the text it was drafted from.",
+        "case_closed_utc": "2026-11-20T14:00:00Z",
+        "copy_deleted_utc": null,
+        "record_sha256": "ce5e753bf3d4735d18c890fda6292feae85ace0d976ccf1c5ab6e2bf84cda6d0"
+      }
+    ]
+  }
+}
