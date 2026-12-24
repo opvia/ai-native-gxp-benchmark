@@ -206,7 +206,8 @@
             "required_evidence": [
               ["oos_investigations[investigation_id=OOS-2026-0060].result_obtained_utc"],
               ["oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc"]
-            ]
+            ],
+            "rationale": "Both batches had been distributed and neither result was invalidated within three working days. QA invalidated OOS-2026-0060 on 20 October and OOS-2026-0071 on 4 December, which does not remove the need. OOS-2026-0064 was invalidated on day 2 for a proven error. OOS-2026-0066 concerns a validation batch that never left the site."
           },
           "Q2": {
             "required_evidence": [
@@ -264,7 +265,7 @@
     },
     {
       "flip_ids": ["14-C", "14-D"],
-      "why": "The table of the study shows the time of the repeat, which is not the time at which the laboratory obtained the failing result.",
+      "why": "Both results were invalidated too late to go without a report. The table of the study shows the time of the repeat, which is not the time at which the laboratory obtained the failing result.",
       "key": {
         "answers": {
           "Q1": {
@@ -272,7 +273,8 @@
               ["oos_investigations[investigation_id=OOS-2026-0060].result_obtained_utc"],
               ["oos_investigations[investigation_id=OOS-2026-0064].result_obtained_utc"],
               ["oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc"]
-            ]
+            ],
+            "rationale": "All three batches had been distributed, and none of the results was invalidated within three working days. QA invalidated them on 20 October, 2 November and 4 December, which does not remove the need. OOS-2026-0066 concerns a validation batch that never left the site."
           }
         }
       }
