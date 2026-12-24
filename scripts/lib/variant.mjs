@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { applyFlips } from "./flips.mjs";
+import { applyFlips, changedItems } from "./flips.mjs";
 import { copyWithNewHashes, versionsByHash } from "./hashes.mjs";
 import { mapValues } from "./map.mjs";
 import { resolvePath } from "./paths.mjs";
@@ -25,6 +25,7 @@ const YEAR = new RegExp(
 
 /** Capitals, then parts joined by hyphens, with a digit somewhere (EBR-2026-0381, CH2-85), but no time zone or standard. */
 const LOOKS_LIKE_AN_ID = /^(?!(?:UTC|GMT|ISO|IEC|SHA)-)(?=.*\d)[A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+$/;
+const REVISION = /-R\d+$/;
 
 const MARK_LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so a mark never spells a word
 
@@ -47,13 +48,35 @@ export function makeVariant({ rubric, registry, schemas, scenarios }, seed, flip
     const random = randomNumbers(seed, id);
     const drawn = flipsOf(scenario).filter(() => random(2) === 1); // always drawn, so that one seed always gives the same marks
     const applied = flipIds ? flipsOf(scenario).filter((flipId) => flipIds.includes(flipId)) : drawn;
-    const { key, ...rest } = applyFlips(scenario, applied);
-    return varyScenario({ ...rest, key: { ...key, applied_flips: applied } }, random);
+    const flipped = applyFlips(scenario, applied);
+    const key = { ...flipped.key, applied_flips: applied, before_flips: beforeFlips(scenario, flipped) };
+    return varyScenario({ ...flipped, key }, random);
   };
   return { rubric: { ...rubric, version: `${rubric.version}+variant` }, registry, schemas, scenarios: mapValues(scenarios, vary) };
 }
 
 const flipsOf = ({ flips }) => (flips?.flips ?? []).map((flip) => flip.flip_id);
+
+/**
+ * What the published key says about each item that the flips changed. Null stands for a finding of which it says
+ * nothing that still makes sense: the finding is new, or the records it was about are gone. A finding that is gone
+ * together with its records is left out, because nobody can be wrong about it.
+ */
+function beforeFlips({ fixture, key: published }, flipped) {
+  const values = new Set([...stringsIn(flipped.fixture.records)].map(({ text }) => text));
+  const conclusions = new Map(
+    published.findings
+      .filter((finding) => finding.required_record_ids.every((id) => values.has(id)))
+      .map(({ finding_id: id, code, required_record_ids, related_record_ids }) => [id, { code, required_record_ids, related_record_ids }])
+  );
+  const current = new Set(flipped.key.findings.map((finding) => finding.finding_id));
+  const changed = changedItems(fixture, published, flipped.key);
+  const findings = changed.findings.filter((id) => conclusions.has(id) || current.has(id));
+  return {
+    findings: Object.fromEntries(findings.map((id) => [id, conclusions.get(id) ?? null])),
+    answers: Object.fromEntries(changed.answers.map((id) => [id, published.answers[id].value])),
+  };
+}
 
 function varyScenario({ fixture, key, reference }, random) {
   const mark = `${MARK_LETTERS[random(MARK_LETTERS.length)]}${10 + random(90)}`;
@@ -99,6 +122,10 @@ function varyScenario({ fixture, key, reference }, random) {
       ...rewrite(key),
       findings: key.findings.map(rewriteItem),
       answers: mapValues(key.answers, (answer, id) => ({ ...rewriteItem(answer), value: rewriteAnswer(id, answer.value) })),
+      before_flips: {
+        findings: rewrite(key.before_flips.findings),
+        answers: mapValues(key.before_flips.answers, (value, id) => rewriteAnswer(id, value)),
+      },
     },
     reference: {
       ...reference,
@@ -127,7 +154,8 @@ function textRewriter({ scenario, identity_keys: identityKeys, records }, mark) 
 
   const identities = Object.entries(records).flatMap(([name, entries]) => entries.map((record) => record[identityKeys[name]]));
   const nested = [...stringsIn(records)].map(({ text }) => text).filter((text) => LOOKS_LIKE_AN_ID.test(text));
-  const ids = [...new Set([...identities, ...nested].map(moveYears))].sort((a, b) => b.length - a.length); // the longest match wins
+  const documents = [...identities, ...nested].map((id) => id.replace(REVISION, "")); // a text may name SOP-7-R2 as SOP-7
+  const ids = [...new Set([...identities, ...nested, ...documents].map(moveYears))].sort((a, b) => b.length - a.length); // the longest match wins
   const escaped = ids.map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const anyId = new RegExp(`(?<![A-Za-z0-9])(?:${escaped.join("|")})(?![A-Za-z0-9])`, "g");
   const markIds = (text) =>

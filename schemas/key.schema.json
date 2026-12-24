@@ -109,8 +109,33 @@
       "$ref": "#/$defs/ids"
     },
     "applied_flips": {
-      "description": "Only in a private variant: the flips that were applied to it.",
+      "description": "Only in a variant: the flips that were applied to it.",
       "$ref": "#/$defs/ids"
+    },
+    "before_flips": {
+      "description": "Only in a variant: what the published key says about each item that the flips changed, in the IDs of the variant. null stands for a finding that is new, or whose published records are gone.",
+      "type": "object",
+      "required": ["findings", "answers"],
+      "additionalProperties": false,
+      "properties": {
+        "findings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["object", "null"],
+            "required": ["code", "required_record_ids", "related_record_ids"],
+            "additionalProperties": false,
+            "properties": {
+              "code": { "type": "string" },
+              "required_record_ids": { "$ref": "#/$defs/some_ids" },
+              "related_record_ids": { "$ref": "#/$defs/ids" }
+            }
+          }
+        },
+        "answers": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "array"], "items": { "type": "string" }, "uniqueItems": true }
+        }
+      }
     }
   },
   "$defs": {

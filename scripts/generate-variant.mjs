@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Writes a private variant of the benchmark: other IDs, years, option names and record order, and some facts
+ * Writes a variant of the benchmark: other IDs, years, option names and record order, and some facts
  * changed so that the right answers differ.
  * Exit codes: 0 written, 2 invalid usage or nothing written.
  */
@@ -23,7 +23,8 @@ The same seed always writes the same files. Every ID gets a code drawn from the 
 are shuffled.
 
 A flip changes a few facts so that another answer is right. The seed applies about half of the flips in
-flips/. The keys of the variant list them under applied_flips.
+flips/. The keys of the variant list them under applied_flips, and the report says how often a
+system still gave the published answer.
 
 Give the system under test <dir>/fixtures and nothing else. Keep the seed, <dir>/keys and <dir>/references
 to yourself until the run is over. Then score it with

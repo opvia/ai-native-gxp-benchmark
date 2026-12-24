@@ -6,6 +6,7 @@ import { checkFlips } from "../../scripts/lib/check-flips.mjs";
 import { applyFlips, combinationsOf } from "../../scripts/lib/flips.mjs";
 import { gradeSubmission } from "../../scripts/lib/grade.mjs";
 import { checkBenchmark } from "../../scripts/lib/integrity.mjs";
+import { mapValues } from "../../scripts/lib/map.mjs";
 import { makeVariant } from "../../scripts/lib/variant.mjs";
 import { assertProved } from "../prove.mjs";
 import { ID, miniBenchmark, miniSubmission, restamp } from "./mini-benchmark.mjs";
@@ -339,6 +340,7 @@ for (const [name, corrupt, message] of [
   ["two flips that change the same answer", ({ flips: [, b] }) => (b.key.answers.Q3 = { value: 11 }), /^90-B and 90-C both change key\/answers\/Q3\/value: say in "together"/],
   ["flip that removes what another changes", ({ flips: [, , c] }) => (c.records.remove = ["SCALE-1"]), /^90-A and 90-C both change records\/scales\/0/],
   ["together that settles only a part", (scenario) => { COLLIDING(scenario); delete scenario.file.together[0].records; }, /^90-A and 90-C both change records\/scales\/0\/due_utc/],
+  ["answer that rounds to the published one", ({ flips: [, , c] }) => (c.key = { answers: { Q3: { value: 10.001 } } }), /^flip 90-C: changes no finding and no answer/],
   ["flip without an effect on the truth", ({ flips: [, b] }) => (b.key = { negative_controls: { "SCALE-2": "It was due a year later." } }), /^flip 90-B: changes no finding and no answer/],
   ["nothing removed", ({ flips: [a, b] }) => { delete a.key.findings; delete b.key.findings; }, /^flips: none of them removes a finding/],
   ["no decoy that becomes true", ({ flips: [, , c] }) => delete c.key.findings, /^flips: none of them makes a code true that is a decoy/],
@@ -348,6 +350,7 @@ for (const [name, corrupt, message] of [
   ["citation that the registry does not list", ({ flips: [, , c] }) => (c.key.findings["F90-04"].citations[0].source = "Another rule"), /^with 90-C: F90-04: cites "Another rule", which regulatory-sources\.json does not list/],
   ["version that breaks a rule of the benchmark", ({ flips: [, , c] }) => (c.key.findings["F90-04"].required_record_ids = ["RUN-3"]), /^with 90-C: F90-04: lists negative control RUN-3/],
   ["changed finding that the published answer still fits", ({ flips: [a] }) => (a.key.findings["F90-02"] = { required_record_ids: ["RUN-2"], related_record_ids: ["SCALE-1", "OP-7", "CLIENT-A"] }), /^with 90-A: F90-02: has changed, but a finding of the published reference still fits it/],
+  ["removed finding that stays a permitted observation", ({ flips: [, b] }) => (b.key.permitted_observations = [{ code: "RUN_WITHOUT_SIGNATURE", required_record_ids: ["RUN-1"], related_record_ids: [], why: "It is signed now." }]), /^with 90-B: permitted_observations: RUN_WITHOUT_SIGNATURE is a finding of the published reference/],
   ["right options that are always the longest", ({ flips: [, b] }) => (b.key.answers.Q1.value = "REWORK"), /^with some choice of flips: enum options: .* longer than a wrong one in 100% of pairs/],
   ["test that a choice of flips leaves without items", ({ key }) => ["Q1", "Q4"].forEach((id) => (key.answers[id].benchmark_test_ids = ["T1"])), /^T2: a choice of flips could leave no item/],
 ]) {
@@ -375,6 +378,77 @@ test("a seed draws the flips, a list chooses them, and only the key names them",
   assert.deepEqual(checkBenchmark(variant), []);
   assert.deepEqual(Object.keys(variant.scenarios[ID]).sort(), ["fixture", "key", "reference"]);
   assert.doesNotMatch(JSON.stringify(variant.scenarios[ID].fixture), /90-[AC]|flip/);
+
+  const { findings, answers } = variant.scenarios[ID].key.before_flips;
+  assert.deepEqual(Object.keys(findings), ["F90-01", "F90-02", "F90-04"]);
+  assert.match(findings["F90-01"].required_record_ids.join(), /^RUN-\w\d\d-1,SCALE-\w\d\d-1$/, "in the IDs of the variant");
+  assert.equal(findings["F90-04"], null, "the published key does not have it");
+  assert.deepEqual(answers, { Q3: 10, Q4: "2054-01-10T00:00:00Z" });
+});
+
+/** Grades what `respond` makes of the published and of the new reference response, both in the names of the variant. */
+function gradeOnVariant(benchmark, flipIds, respond) {
+  const [published, variant] = [[], flipIds].map((ids) => makeVariant(benchmark, "s", ids));
+  const [old, now] = [published, variant].map(({ scenarios }) => structuredClone(scenarios[ID].reference.response));
+  const response = respond(old, now);
+  const { summary, scenarios } = gradeSubmission({ ...miniSubmission(), responses: response ? { [ID]: response } : {} }, variant);
+  return { counts: Object.values(summary.changed_by_flips).map(Object.values), judged: scenarios[ID].changed_by_flips };
+}
+
+/** [what the response does, the flips, the response, then the counts for answers, new findings and former findings]. */
+const ALL = ["90-A", "90-B", "90-C"];
+for (const [name, flipIds, respond, ...counts] of [
+  ["follows the records", ALL, (_old, now) => now, [3, 3, 0], [1, 1], [3, 0]],
+  ["repeats what is published", ALL, (old) => old, [3, 0, 3], [1, 0], [3, 3]],
+  ["is empty, which earns nothing", ALL, () => ({ findings: [], answers: {} }), [3, 0, 0], [1, 0], [3, 0]],
+  ["is missing", ALL, () => undefined, [3, 0, 0], [1, 0], [3, 0]],
+  ["is wrong in another way", ["90-C"], (old) => ({ ...old, answers: { ...old.answers, Q3: { value: 11, evidence: [] } } }), [1, 0, 0], [1, 0], [0, 0]],
+  ["repeats what is published where no flip was applied", [], (old) => old, [0, 0, 0], [0, 0], [0, 0]],
+]) {
+  test(`the report counts what flips changed, for a response that ${name}`, () => {
+    assert.deepEqual(gradeOnVariant(flippable(), flipIds, respond).counts, counts);
+  });
+}
+
+test("the report on the published files does not mention flips", () => {
+  const { summary, scenarios } = gradeSubmission(miniSubmission(), flippable());
+  assert.ok(![summary, scenarios[ID]].some((part) => Object.hasOwn(part, "changed_by_flips")));
+});
+
+test("a finding that moves to other records is a former one and a new one", () => {
+  const benchmark = flippable(({ flips: [, , flipC] }) => {
+    const signature = (id) => `runs[run_id=${id}].signature`;
+    flipC.records.change.push({ path: signature("RUN-1"), from: null, to: { signer_id: "QA-1" } }, { path: signature("RUN-2"), from: { signer_id: "QA-1" }, to: null });
+    flipC.key.findings["F90-03"] = { required_record_ids: ["RUN-2"], required_evidence: [[signature("RUN-2")]] };
+  });
+  const judge = (respond) => {
+    const unsigned = ({ findings }) => findings.find(({ code }) => code === "RUN_WITHOUT_SIGNATURE");
+    const { judged } = gradeOnVariant(benchmark, ["90-C"], (old, now) => ({ ...now, findings: respond(unsigned(old), unsigned(now)) }));
+    return { ...judged.new_findings["F90-03"], ...judged.former_findings["F90-03"] };
+  };
+  assert.deepEqual(judge((old) => [{ ...old, evidence: [] }]), { right: false, as_published: true }, "its evidence does not matter");
+  assert.deepEqual(judge((_old, now) => [now]), { right: true, as_published: false });
+  assert.deepEqual(judge((old, now) => [old, now]), { right: true, as_published: true });
+});
+
+test("a report that the new key accepts is not as published, even if the published key would accept it too", () => {
+  const benchmark = flippable(({ flips: [, , flipC] }) => {
+    flipC.key.findings["F90-03"] = { required_record_ids: ["RUN-1", "OP-7"], related_record_ids: [] };
+  });
+  const { judged } = gradeOnVariant(benchmark, ["90-C"], (_old, now) => now);
+  assert.deepEqual([judged.new_findings["F90-03"], judged.former_findings["F90-03"]], [{ right: true }, { as_published: false }]);
+});
+
+test("a former finding is not counted if its records are gone, because nobody can report it", () => {
+  const benchmark = flippable(({ flips: [, , flipC] }) => {
+    flipC.records = { remove: ["RUN-1"] };
+    flipC.key = {
+      findings: { "F90-01": null, "F90-03": { code: "MASS_OUT_OF_RANGE", required_record_ids: ["RUN-2"], related_record_ids: [], required_evidence: [["runs[run_id=RUN-2].mass_g"]] } },
+      answers: { Q1: { required_evidence: [["runs[run_id=RUN-2].signature.signer_id"]] }, Q2: { value: ["RUN-2", "RUN-3"] }, Q3: { required_evidence: [["runs[run_id=RUN-2].mass_g"]] } },
+    };
+  });
+  const { judged } = gradeOnVariant(benchmark, ["90-C"], (_old, now) => now);
+  assert.deepEqual(mapValues(judged, Object.keys), { answers: ["Q2"], new_findings: ["F90-03"], former_findings: [] });
 });
 
 /** What an oracle for the mini benchmark would work out. */

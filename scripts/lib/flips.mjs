@@ -2,6 +2,7 @@ import { hashRecord } from "./canonical.mjs";
 import { copyWithNewHashes, quotesHashes, versionsByHash } from "./hashes.mjs";
 import { mapValues } from "./map.mjs";
 import { locate, replaceAt, resolvePath } from "./paths.mjs";
+import { QUESTION_TYPES } from "./values.mjs";
 
 /**
  * A flip is a small change to the facts of a scenario that changes the right answer. `flips/NN-slug.json`
@@ -17,6 +18,22 @@ export const combinationsOf = ({ flips }) =>
 export const patchesOf = ({ flips, together = [] }) =>
   [...flips.map(({ flip_id: id, ...patch }) => ({ flip_ids: [id], ...patch })), ...together]
     .sort((a, b) => a.flip_ids.length - b.flip_ids.length);
+
+/** The IDs of the findings and answers that are not the same in two keys of one scenario. Their evidence and reasons do not count. */
+export function changedItems({ response_spec: { questions } }, before, after) {
+  const conclusionsOf = ({ findings }) =>
+    new Map(findings.map(({ finding_id: id, code, required_record_ids: ids }) => [id, [code, ...[...ids].sort()].join()]));
+  const [old, now] = [conclusionsOf(before), conclusionsOf(after)];
+  const isSame = (questionId) => {
+    const question = questions.find(({ id }) => id === questionId);
+    const [was, is] = [before, after].map(({ answers }) => answers[questionId].value);
+    return typeof was === typeof is && QUESTION_TYPES[question.type].same(is, was, question);
+  };
+  return {
+    findings: [...new Set([...old.keys(), ...now.keys()])].filter((id) => old.get(id) !== now.get(id)),
+    answers: Object.keys(before.answers).filter((id) => !isSame(id)),
+  };
+}
 
 /** Returns the fixture, key and reference of a scenario with some of its flips applied. */
 export function applyFlips({ fixture, key, reference, flips }, flipIds) {
