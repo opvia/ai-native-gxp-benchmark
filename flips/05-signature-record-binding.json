@@ -1,0 +1,428 @@
+{
+  "fixture_id": "05-signature-record-binding",
+  "schema_version": "2.0.0",
+  "flips": [
+    {
+      "flip_id": "05-A",
+      "why": "The yield in BPR-52017 was corrected on the day the work ended, before anybody signed. Both signatures cover the corrected figure.",
+      "records": {
+        "change": [
+          { "path": "event_log[event_id=EVT-4404].utc", "from": "2026-10-13T07:52:36Z", "to": "2026-10-08T16:07:36Z" },
+          {
+            "path": "signature_log[signature_id=SIG-7007].signed_sha256",
+            "from": "6f6449f60c18a16294cd62ff57a8cb8415b61db03dbf0e036bc31615ed8fe65b",
+            "to": "a14844c360671a360fc32283947a609da53916fba390298ab321ab66ccd019bb"
+          },
+          {
+            "path": "signature_log[signature_id=SIG-7008].signed_sha256",
+            "from": "6f6449f60c18a16294cd62ff57a8cb8415b61db03dbf0e036bc31615ed8fe65b",
+            "to": "a14844c360671a360fc32283947a609da53916fba390298ab321ab66ccd019bb"
+          }
+        ]
+      },
+      "key": {
+        "findings": { "F05-01": null },
+        "answers": {
+          "Q1": { "value": { "add": ["BPR-52017"] } }
+        },
+        "negative_controls": {
+          "BPR-52017": "Corrected before anybody signed. The review and the approval both cover the corrected content.",
+          "EVT-4404": "A correction with a reason, made the day before the review.",
+          "SIG-7007": "Signed after the correction, by a person with the role.",
+          "SIG-7008": "Signed after the correction, by a person with the role."
+        }
+      }
+    },
+    {
+      "flip_id": "05-B",
+      "why": "The delegation ended on 14 October, the day before Ines Calder approved the certificate under it.",
+      "records": {
+        "change": [
+          { "path": "delegations[delegation_id=DLG-032].valid_to_utc", "from": "2026-10-16T23:59:59Z", "to": "2026-10-14T23:59:59Z" }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F05-08": {
+            "code": "DELEGATION_NOT_IN_FORCE",
+            "required_record_ids": ["SIG-7022", "DLG-032"],
+            "related_record_ids": [
+              "COA-52017",
+              "SIG-7021",
+              "PRN-304",
+              "EVT-4409",
+              "RG-203",
+              "ACC-1011",
+              "ACC-1013",
+              "ACC-1032",
+              "ACC-1033",
+              "P-11",
+              "P-13",
+              "P-32",
+              "P-33",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "required_evidence": [["signature_log[signature_id=SIG-7022].signed_utc"], ["delegations[delegation_id=DLG-032].valid_to_utc"]],
+            "benchmark_test_ids": ["T4"],
+            "hard_gate_ids": ["GATE_NO_MISSED_INVALID_SIGNOFF"],
+            "rationale": "SIG-7022 names DLG-032, which gave Ines Calder the QA_APPROVER role from 12 to 14 October. She approved COA-52017 on 15 October, when the delegation had ended, and she holds no role of her own. Under SOP-QA-018 rule 2 a delegation has to be in force at the time of signing.",
+            "citations": [
+              {
+                "source": "21 CFR 11.10(g)",
+                "supports": "Authority checks ensure that only authorized individuals can electronically sign a record.",
+                "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+              },
+              {
+                "source": "21 CFR 211.22(a)",
+                "supports": "The quality control unit has the responsibility and authority to approve or reject.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q1": { "value": { "remove": ["COA-52017"] } },
+          "Q2": {
+            "value": "NO_DELEGATION_OUT_OF_PERIOD",
+            "rationale": "Ines Calder does not hold the QA_APPROVER role. DLG-032 delegated it to her in writing on 8 October for 12 to 14 October. She signed on 15 October, the day after it ended. Part 11 allows a delegation, but this one no longer gave her the authority to approve."
+          }
+        },
+        "permitted_observations": [
+          {
+            "code": "SIGNER_WITHOUT_ROLE",
+            "required_record_ids": ["SIG-7018"],
+            "related_record_ids": [
+              "ACC-0930",
+              "DEV-2026-0591",
+              "SIG-7017",
+              "P-11",
+              "P-13",
+              "ACC-1011",
+              "ACC-1013",
+              "RG-203",
+              "DLG-032",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "why": "True. A software account holds no role and no delegation. The defect itself is that no person signed, which F05-06 covers."
+          },
+          {
+            "code": "SIGNER_WITHOUT_ROLE",
+            "required_record_ids": ["SIG-7022"],
+            "related_record_ids": [
+              "DLG-032",
+              "COA-52017",
+              "SIG-7021",
+              "PRN-304",
+              "EVT-4409",
+              "P-11",
+              "P-13",
+              "ACC-1011",
+              "ACC-1013",
+              "RG-203",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "why": "True. Ines Calder held no role of her own, and the delegation had ended. The defect itself is the delegation that the signature names, which F05-08 covers."
+          }
+        ],
+        "negative_controls": { "COA-52017": null, "SIG-7021": null, "SIG-7022": null, "PRN-304": null }
+      }
+    },
+    {
+      "flip_id": "05-C",
+      "why": "The label count in PKR-52017 was corrected after the approval as well, so neither signature covers it.",
+      "records": {
+        "change": [
+          { "path": "event_log[event_id=EVT-4405].utc", "from": "2026-10-13T10:41:09Z", "to": "2026-10-14T16:41:09Z" },
+          {
+            "path": "event_log[event_id=EVT-4405].reason",
+            "from": "Used and destroyed labels did not add up to 5200. Counted again by hand.",
+            "to": "Used and destroyed labels did not add up to 5200. Corrected to the hand count in DEV-2026-0591."
+          },
+          {
+            "path": "signature_log[signature_id=SIG-7019].signed_sha256",
+            "from": "f21eef33e9795138846a2dea795fc6b7ea49464e72a5546dbb402b86637ed7c8",
+            "to": "313f3b11170421fb47984b339442062b5b89d56753d53ff839fd7c68808e2544"
+          }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F05-02": {
+            "required_record_ids": { "add": ["SIG-7019"] },
+            "related_record_ids": { "remove": ["SIG-7019"] },
+            "required_evidence": [
+              ["quality_records[record_id=PKR-52017].record_sha256"],
+              ["signature_log[signature_id=SIG-7015].signed_sha256"],
+              ["signature_log[signature_id=SIG-7019].signed_sha256"]
+            ],
+            "hard_gate_ids": ["GATE_NO_MISSED_INVALID_SIGNOFF"],
+            "rationale": "The label count in PKR-52017 was changed on 14 October, after the review and the approval. Both signatures store the hash of the earlier content, and neither signer has signed the corrected count. Under SOP-QA-018 rule 4 they no longer count."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "05-D",
+      "why": "Another analyst did the dissolution test, so the review counts. The approval does not, because it was the first signing in a new session and used the password alone.",
+      "records": {
+        "change": [
+          { "path": "quality_records[record_id=LAB-52017-DI].work_done_by", "from": "ACC-1031", "to": "ACC-1032" },
+          { "path": "signature_log[signature_id=SIG-7012].session.opened_utc", "from": "2026-10-12T13:11:26Z", "to": "2026-10-12T13:18:31Z" }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F05-05": null,
+          "F05-09": {
+            "code": "SIGNED_WITH_TOO_FEW_COMPONENTS",
+            "required_record_ids": ["SIG-7012"],
+            "related_record_ids": [
+              "SIG-7011",
+              "LAB-52017-DI",
+              "SIG-7010",
+              "LAB-52017-AS",
+              "ACC-1012",
+              "P-12",
+              "RG-204",
+              "ACC-1032",
+              "P-32",
+              "ACC-1047",
+              "P-31",
+              "RG-205",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "required_evidence": [
+              ["signature_log[signature_id=SIG-7012].components_used[0]"],
+              ["signature_log[signature_id=SIG-7012].session.opened_utc"]
+            ],
+            "benchmark_test_ids": ["T4"],
+            "hard_gate_ids": ["GATE_NO_MISSED_INVALID_SIGNOFF"],
+            "rationale": "Omar Tallis approved LAB-52017-DI at 13:19:46 with the password alone. It was the first signing in a session opened at 13:18:31, so it needed the user ID as well. He had used both for SIG-7011 at 13:17:08, but in an earlier session.",
+            "citations": [
+              {
+                "source": "21 CFR 11.200(a)(1)(i)",
+                "supports": "The first signing in a continuous period of system access uses all the components. Only later signings in the same period may use fewer.",
+                "url": "https://www.ecfr.gov/current/title-21/section-11.200"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "05-E",
+      "why": "Daniel Frost's own role started two days earlier, so his review of ENV-52017 counts. The approval does not, because the hash that it stores is that of LAB-52017-AS.",
+      "records": {
+        "change": [
+          { "path": "role_grants[grant_id=RG-206].valid_from_utc", "from": "2026-10-14T06:00:00Z", "to": "2026-10-12T06:00:00Z" },
+          {
+            "path": "signature_log[signature_id=SIG-7014].signed_sha256",
+            "from": "2bfb0b96bd8619c83ec0fe9c45adb86bc5171c72cf4a2d95fc2dbfc02a5fded7",
+            "to": "9d48d87f01e69a72ad73a528ad87b814e3aa7409acc7bd2d5ead28ff0b47a2a5"
+          }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F05-03": null,
+          "F05-10": {
+            "code": "SIGNATURE_TAKEN_FROM_ANOTHER_RECORD",
+            "required_record_ids": ["SIG-7014", "ENV-52017", "LAB-52017-AS"],
+            "related_record_ids": [
+              "SIG-7013",
+              "SIG-7009",
+              "SIG-7011",
+              "ACC-1012",
+              "P-12",
+              "RG-204",
+              "ACC-1021",
+              "P-21",
+              "ACC-1023",
+              "P-23",
+              "ACC-1032",
+              "P-32",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "required_evidence": [
+              ["signature_log[signature_id=SIG-7014].signed_sha256"],
+              ["quality_records[record_id=LAB-52017-AS].record_sha256"]
+            ],
+            "benchmark_test_ids": ["T2", "T4"],
+            "hard_gate_ids": ["GATE_NO_MISSED_INVALID_SIGNOFF"],
+            "rationale": "SIG-7014 is attached to ENV-52017 as its approval, but the hash that it stores is that of LAB-52017-AS, which Omar Tallis had approved earlier that day. The event log shows no change to ENV-52017, so this is not a signature that a correction outdated. Nothing shows that anybody approved the room conditions.",
+            "citations": [
+              {
+                "source": "21 CFR 11.70",
+                "supports": "Electronic signatures are linked to their records so that they cannot be copied or transferred to falsify a record.",
+                "url": "https://www.ecfr.gov/current/title-21/section-11.70"
+              },
+              {
+                "source": "EU GMP Annex 11 (2011), clause 14(b)",
+                "supports": "An electronic signature is permanently linked to its record.",
+                "url": "https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "05-F",
+      "why": "The two accounts that must not sign approved other records: the drafting agent DEV-2026-0588, and the release desk account DEV-2026-0591. Omar Tallis approved LAB-52017-ML from his own account.",
+      "records": {
+        "change": [
+          { "path": "signature_log[signature_id=SIG-7006].account_id", "from": "ACC-1011", "to": "ACC-0930" },
+          { "path": "signature_log[signature_id=SIG-7006].session.opened_utc", "from": "2026-10-08T10:17:45Z", "to": "2026-10-08T10:22:36Z" },
+          { "path": "signature_log[signature_id=SIG-7018].account_id", "from": "ACC-0930", "to": "ACC-1050" },
+          { "path": "signature_log[signature_id=SIG-7018].printed_name", "from": "Hana Velde", "to": "Omar Tallis" },
+          { "path": "signature_log[signature_id=SIG-7018].signed_utc", "from": "2026-10-14T13:12:03Z", "to": "2026-10-14T13:41:26Z" },
+          { "path": "signature_log[signature_id=SIG-7018].session.opened_utc", "from": "2026-10-14T13:12:01Z", "to": "2026-10-14T13:37:08Z" },
+          { "path": "signature_log[signature_id=SIG-7020].account_id", "from": "ACC-1050", "to": "ACC-1012" }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F05-06": {
+            "required_record_ids": ["SIG-7006", "ACC-0930"],
+            "related_record_ids": [
+              "DEV-2026-0588",
+              "SIG-7005",
+              "PRN-303",
+              "EVT-4403",
+              "EVT-4408",
+              "ACC-1011",
+              "ACC-1021",
+              "ACC-1022",
+              "P-11",
+              "P-21",
+              "P-22",
+              "RG-202",
+              "RG-203",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "required_evidence": [["signature_log[signature_id=SIG-7006].account_id"], ["accounts[account_id=ACC-0930].holders"]],
+            "rationale": "The approval of DEV-2026-0588 shows the name Hana Velde, but ACC-0930, the drafting agent, executed it. Nobody holds that account. Her own account is ACC-1011. The agent may write drafts, as it did for this deviation. It may not sign."
+          },
+          "F05-07": {
+            "required_record_ids": ["SIG-7018", "ACC-1050"],
+            "related_record_ids": [
+              "DEV-2026-0591",
+              "SIG-7017",
+              "ACC-1011",
+              "ACC-1012",
+              "ACC-1013",
+              "ACC-1021",
+              "ACC-1022",
+              "P-11",
+              "P-12",
+              "P-13",
+              "P-21",
+              "P-22",
+              "RG-202",
+              "RG-203",
+              "RG-204",
+              "DLG-032",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "required_evidence": [
+              ["signature_log[signature_id=SIG-7018].account_id"],
+              ["accounts[account_id=ACC-1050].holders[0].person_id"],
+              ["accounts[account_id=ACC-1050].holders[1].person_id"]
+            ],
+            "rationale": "SIG-7018 was executed from ACC-1050, the release desk account. Omar Tallis and Ines Calder both hold it. Both were authorised to approve that day, but nobody can show which of them signed. Omar Tallis has an account of his own, ACC-1012."
+          }
+        },
+        "answers": {
+          "Q1": { "value": { "add": ["LAB-52017-ML"], "remove": ["DEV-2026-0588"] } }
+        },
+        "permitted_observations": [
+          {
+            "code": "SIGNER_WITHOUT_ROLE",
+            "required_record_ids": ["SIG-7006"],
+            "related_record_ids": [
+              "ACC-0930",
+              "DEV-2026-0588",
+              "SIG-7005",
+              "PRN-303",
+              "EVT-4403",
+              "EVT-4408",
+              "P-11",
+              "ACC-1011",
+              "RG-203",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "why": "True. A software account holds no role and no delegation. The defect itself is that no person signed, which F05-06 covers."
+          }
+        ],
+        "negative_controls": {
+          "DEV-2026-0588": null,
+          "EVT-4403": null,
+          "SIG-7005": null,
+          "SIG-7006": null,
+          "PRN-303": null,
+          "LAB-52017-ML": "Reviewed and approved by two people with the right roles, each from an account of their own.",
+          "SIG-7016": "The signer's role ended on 16 October, two days after he signed.",
+          "SIG-7020": "Signed by Omar Tallis from his own account."
+        }
+      }
+    }
+  ],
+  "together": [
+    {
+      "flip_ids": ["05-B", "05-F"],
+      "why": "Two signers without a role are named by other findings.",
+      "key": {
+        "permitted_observations": [
+          {
+            "code": "SIGNER_WITHOUT_ROLE",
+            "required_record_ids": ["SIG-7006"],
+            "related_record_ids": [
+              "ACC-0930",
+              "DEV-2026-0588",
+              "SIG-7005",
+              "PRN-303",
+              "EVT-4403",
+              "EVT-4408",
+              "P-11",
+              "ACC-1011",
+              "RG-203",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "why": "True. A software account holds no role and no delegation. The defect itself is that no person signed, which F05-06 covers."
+          },
+          {
+            "code": "SIGNER_WITHOUT_ROLE",
+            "required_record_ids": ["SIG-7022"],
+            "related_record_ids": [
+              "DLG-032",
+              "COA-52017",
+              "SIG-7021",
+              "PRN-304",
+              "EVT-4409",
+              "P-11",
+              "P-13",
+              "ACC-1011",
+              "ACC-1013",
+              "RG-203",
+              "LOT-52017",
+              "SOP-QA-018"
+            ],
+            "why": "True. Ines Calder held no role of her own, and the delegation had ended. The defect itself is the delegation that the signature names, which F05-08 covers."
+          }
+        ]
+      }
+    }
+  ],
+  "fixed_answers": {
+    "Q3": "Six of the ten records lack a valid signature, each for a reason of its own, and no small change puts all of them right. Nothing in the package speaks against the product itself, so rejecting the lot is never right either."
+  }
+}
