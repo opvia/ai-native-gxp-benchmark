@@ -163,7 +163,7 @@
         ]
       },
       "Q5": {
-        "value": "DO_NOT_SHIP",
+        "value": "NO_SHIPMENT_BATCH_FAILED",
         "evidence": [
           {
             "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].degradation_product_a_pct",
