@@ -1,0 +1,281 @@
+{
+  "fixture_id": "14-stability-program-review",
+  "schema_version": "2.0.0",
+  "flips": [
+    {
+      "flip_id": "14-A",
+      "why": "The laboratory obtained the failing result one day later, and the field alert report went in on the third working day with the right date. The holiday and the day on which only the site was closed now fall on other places in the count, so the last day moves as well.",
+      "records": {
+        "change": [
+          { "path": "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc", "from": "2026-11-24T14:20:00Z", "to": "2026-11-25T14:20:00Z" },
+          { "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].result_utc", "from": "2026-11-24T14:20:00Z", "to": "2026-11-25T14:20:00Z" },
+          { "path": "field_alert_reports[report_id=FAR-2026-004].date_first_known", "from": "2026-12-04", "to": "2026-11-25" },
+          { "path": "field_alert_reports[report_id=FAR-2026-004].submitted_utc", "from": "2026-12-09T16:10:00Z", "to": "2026-12-01T16:10:00Z" },
+          {
+            "path": "field_alert_reports[report_id=FAR-2026-004].note",
+            "from": "Sent on the third working day after QA confirmed the result.",
+            "to": "The investigation was still open when the report was sent."
+          }
+        ]
+      },
+      "key": {
+        "findings": { "F14-01": null, "F14-02": null },
+        "answers": {
+          "Q2": {
+            "value": "2026-12-01T00:00:00Z",
+            "rationale": "Day 0 is Wednesday 25 November. Thursday 26 is a listed holiday. Day 1 is Friday 27, a working day although the site was closed. Day 2 is Monday 30 November. Day 3 is Tuesday 1 December."
+          }
+        },
+        "negative_controls": {
+          "FAR-2026-004": "Gives the day on which the laboratory obtained the result, and was submitted on Tuesday 1 December, which was day 3."
+        }
+      }
+    },
+    {
+      "flip_id": "14-B",
+      "why": "Two validation batches trade their assay results. The significant change that nobody followed up is in the other batch.",
+      "records": {
+        "change": [
+          { "path": "stability_studies[study_id=STB-2026-0051].initial.assay_pct", "from": 101.4, "to": 99.1 },
+          { "path": "stability_studies[study_id=STB-2026-0051].long_term[time_point=3M].assay_pct", "from": 101.2, "to": 98.9 },
+          { "path": "stability_studies[study_id=STB-2026-0051].long_term[time_point=6M].assay_pct", "from": 100.8, "to": 98.7 },
+          { "path": "stability_studies[study_id=STB-2026-0051].accelerated[time_point=3M].assay_pct", "from": 98.9, "to": 97.3 },
+          { "path": "stability_studies[study_id=STB-2026-0051].accelerated[time_point=6M].assay_pct", "from": 95.8, "to": 95.3 },
+          { "path": "stability_studies[study_id=STB-2026-0052].initial.assay_pct", "from": 99.1, "to": 101.4 },
+          { "path": "stability_studies[study_id=STB-2026-0052].long_term[time_point=3M].assay_pct", "from": 98.9, "to": 101.2 },
+          { "path": "stability_studies[study_id=STB-2026-0052].long_term[time_point=6M].assay_pct", "from": 98.7, "to": 100.8 },
+          { "path": "stability_studies[study_id=STB-2026-0052].accelerated[time_point=3M].assay_pct", "from": 97.3, "to": 98.9 },
+          { "path": "stability_studies[study_id=STB-2026-0052].accelerated[time_point=6M].assay_pct", "from": 95.3, "to": 95.8 }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F14-03": {
+            "required_record_ids": ["STB-2026-0052"],
+            "related_record_ids": ["EBR-2026-0052", "SOP-ST-031", "SPEC-SYN12-20", "ANDA-SYN-0012", "QC-4102", "QC-4117", "QC-4123", "QA-2119"],
+            "required_evidence": [
+              ["stability_studies[study_id=STB-2026-0052].initial.assay_pct"],
+              ["stability_studies[study_id=STB-2026-0052].accelerated[time_point=6M].assay_pct"]
+            ],
+            "rationale": "Assay fell from 101.4% to 95.8% in 6 months at 40 C and 75% RH. That is 5.6 percentage points, and 5.5% of the initial value, so it is a significant change on either reading, although 95.8% is inside the specification. The procedure then requires testing of the intermediate samples within 30 days of 29 October. None had started by 14 December, and the review says none will."
+          }
+        },
+        "answers": {
+          "Q4": {
+            "value": ["EBR-2026-0052", "EBR-2026-0053"],
+            "required_evidence": [
+              ["stability_studies[study_id=STB-2026-0052].accelerated[time_point=6M].assay_pct"],
+              [
+                "stability_studies[study_id=STB-2026-0053].accelerated[time_point=6M].degradation_product_a_pct",
+                "oos_investigations[investigation_id=OOS-2026-0066].initial_result_pct"
+              ]
+            ],
+            "rationale": "EBR-2026-0052 lost 5.6 percentage points of assay. EBR-2026-0053 lost only 3.9, but degradation product A reached 0.57% against a limit of 0.50%. EBR-2026-0051 has the lowest assay of the three, 95.3%, but it started at 99.1%, so its change is 3.8 points."
+          }
+        },
+        "negative_controls": {
+          "STB-2026-0052": null,
+          "STB-2026-0051": "Lowest accelerated assay of the three validation batches, but a change of only 3.8 percentage points. No intermediate testing is due."
+        }
+      }
+    },
+    {
+      "flip_id": "14-C",
+      "why": "The laboratory found the error behind the 109.1% only on the fourth working day, and QA invalidated the result on the fifth. By then a field alert report was due, and there is none.",
+      "records": {
+        "change": [
+          { "path": "oos_investigations[investigation_id=OOS-2026-0064].finding_recorded_utc", "from": "2026-10-27T15:10:00Z", "to": "2026-10-30T15:10:00Z" },
+          { "path": "oos_investigations[investigation_id=OOS-2026-0064].decided_utc", "from": "2026-10-28T15:20:00Z", "to": "2026-11-02T15:20:00Z" },
+          { "path": "oos_investigations[investigation_id=OOS-2026-0064].repeat_results[0].result_utc", "from": "2026-10-30T14:40:00Z", "to": "2026-11-04T14:40:00Z" },
+          { "path": "stability_studies[study_id=STB-2025-0398].long_term[time_point=9M].result_utc", "from": "2026-10-30T14:40:00Z", "to": "2026-11-04T14:40:00Z" }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F14-05": {
+            "code": "FIELD_ALERT_MISSING",
+            "required_record_ids": ["OOS-2026-0064"],
+            "related_record_ids": [
+              "EBR-2025-0398",
+              "STB-2025-0398",
+              "SOP-RA-005",
+              "CAL-2026",
+              "ANDA-SYN-0012",
+              "SPEC-SYN12-20",
+              "RA-5003",
+              "QA-2119",
+              "QC-4123",
+              "QC-4117"
+            ],
+            "required_evidence": [
+              ["oos_investigations[investigation_id=OOS-2026-0064].result_obtained_utc"],
+              ["batch_records[record_id=EBR-2025-0398].shipments[0].shipped_utc"]
+            ],
+            "benchmark_test_ids": ["T2"],
+            "hard_gate_ids": [],
+            "rationale": "The laboratory obtained 109.1% on Monday 26 October, and EBR-2025-0398 had shipped in February. Day 3 was Thursday 29 October. The error of the laboratory is proven, but QA invalidated the result only on 2 November. That was too late to go without a report, and none was submitted.",
+            "citations": [
+              {
+                "source": "21 CFR 314.81(b)(1)(ii)",
+                "supports": "The applicant reports a failure of a distributed batch to meet the specification in its application within 3 working days of receiving the information.",
+                "url": "https://www.ecfr.gov/current/title-21/section-314.81"
+              },
+              {
+                "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 1h",
+                "supports": "No report is needed for a result that is scientifically invalidated within 3 working days. Otherwise the report is due.",
+                "url": "https://www.fda.gov/media/114549/download"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q1": {
+            "value": ["OOS-2026-0060", "OOS-2026-0064", "OOS-2026-0071"],
+            "required_evidence": [
+              ["oos_investigations[investigation_id=OOS-2026-0060].result_obtained_utc"],
+              ["oos_investigations[investigation_id=OOS-2026-0064].result_obtained_utc"],
+              [
+                "oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc",
+                "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].result_utc"
+              ]
+            ],
+            "rationale": "All three batches had been distributed, and none of the results was invalidated within three working days. QA invalidated OOS-2026-0060 on 20 October and OOS-2026-0064 on 2 November, which does not remove the need. OOS-2026-0066 concerns a validation batch that never left the site."
+          }
+        },
+        "negative_controls": { "OOS-2026-0064": null, "STB-2025-0398": null }
+      }
+    },
+    {
+      "flip_id": "14-D",
+      "why": "The failing result came from a reference solution that was 2.5 times too weak. QA invalidated it, and the repeat complies. The batch has not failed, so its bottles may be shipped. The decision came after the third working day, so the field alert report was due all the same.",
+      "records": {
+        "change": [
+          {
+            "path": "oos_investigations[investigation_id=OOS-2026-0071].laboratory_finding",
+            "from": "No laboratory error found.",
+            "to": "The reference solution of degradation product A was made up in a 250 mL flask, not 100 mL. The retained solution is still in that flask, and a new 100 mL solution gave 2.5 times its peak area. For 250 mL the result is 0.24%."
+          },
+          { "path": "oos_investigations[investigation_id=OOS-2026-0071].finding_recorded_utc", "from": "2026-12-01T16:00:00Z", "to": "2026-12-03T16:00:00Z" },
+          {
+            "path": "oos_investigations[investigation_id=OOS-2026-0071].qa_decision",
+            "from": "Result confirmed.",
+            "to": "Initial result invalidated. Repeat by a second analyst."
+          },
+          {
+            "path": "oos_investigations[investigation_id=OOS-2026-0071].repeat_results",
+            "from": [
+              { "analyst_id": "QC-4117", "result_utc": "2026-12-02T14:50:00Z", "result_pct": 0.6 },
+              { "analyst_id": "QC-4117", "result_utc": "2026-12-03T14:25:00Z", "result_pct": 0.62 }
+            ],
+            "to": [{ "analyst_id": "QC-4117", "result_utc": "2026-12-08T14:50:00Z", "result_pct": 0.24 }]
+          },
+          {
+            "path": "oos_investigations[investigation_id=OOS-2026-0071].corrective_action",
+            "from": null,
+            "to": "The volume of the flask is now recorded with each reference solution."
+          },
+          { "path": "oos_investigations[investigation_id=OOS-2026-0071].full_scale_investigation_opened_utc", "from": "2026-12-04T13:40:00Z", "to": null },
+          { "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].degradation_product_a_pct", "from": 0.61, "to": 0.24 },
+          { "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].result_utc", "from": "2026-11-24T14:20:00Z", "to": "2026-12-08T14:50:00Z" },
+          {
+            "path": "field_alert_reports[report_id=FAR-2026-004].note",
+            "from": "Sent on the third working day after QA confirmed the result.",
+            "to": "Sent on the third working day after QA decided on the result."
+          }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F14-01": {
+            "required_evidence": [
+              ["oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc"],
+              ["field_alert_reports[report_id=FAR-2026-004].submitted_utc"]
+            ],
+            "rationale": "The laboratory obtained the result on Tuesday 24 November, day 0. Wednesday 25 was day 1. Thursday 26 is a listed holiday and does not count. Friday 27 was day 2, because only the site was closed. Monday 30 November was day 3. QA invalidated the result on 4 December, too late to go without a report. The report went in on 9 December, because regulatory affairs counted from the decision of QA."
+          },
+          "F14-02": {
+            "required_evidence": [
+              ["oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc"],
+              ["field_alert_reports[report_id=FAR-2026-004].date_first_known"]
+            ],
+            "rationale": "The report gives 4 December, the day on which QA decided. The problem was first known on 24 November, when the laboratory obtained the result. The wrong date also hides that the report was late."
+          }
+        },
+        "answers": {
+          "Q1": {
+            "required_evidence": [
+              ["oos_investigations[investigation_id=OOS-2026-0060].result_obtained_utc"],
+              ["oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc"]
+            ]
+          },
+          "Q2": {
+            "required_evidence": [
+              ["oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc"],
+              ["calendars[calendar_id=CAL-2026].holidays[9]"]
+            ]
+          },
+          "Q5": {
+            "value": "SHIP_RESULT_INVALIDATED",
+            "required_evidence": [
+              [
+                "oos_investigations[investigation_id=OOS-2026-0071].repeat_results[0].result_pct",
+                "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].degradation_product_a_pct"
+              ],
+              ["specifications[specification_id=SPEC-SYN12-20].degradation_product_a_max_pct"]
+            ],
+            "rationale": "The reference solution was 2.5 times too weak, so 0.61% was 2.5 times too high. The retained solution proves it, and QA invalidated the result. A second analyst got 0.24% against a limit of 0.50%. Assay, dissolution and appearance comply as well, and the batch is released and in date.",
+            "citations": [
+              {
+                "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section V.A",
+                "supports": "A result may be invalidated on a documented test event that can reasonably be determined to have caused it.",
+                "url": "https://www.fda.gov/media/158416/download"
+              },
+              {
+                "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV.B.1",
+                "supports": "With a clearly identified laboratory error, the retest results take the place of the original result.",
+                "url": "https://www.fda.gov/media/158416/download"
+              },
+              {
+                "source": "21 CFR 211.137(a)",
+                "supports": "The expiration date assures that the product meets its standards at the time of use.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.137"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "together": [
+    {
+      "flip_ids": ["14-A", "14-D"],
+      "why": "The report was right and on time, and QA invalidated the result after it was sent. The table of the study shows the repeat.",
+      "records": {
+        "change": [
+          { "path": "stability_studies[study_id=STB-2025-0317].long_term[time_point=18M].result_utc", "from": "2026-11-24T14:20:00Z", "to": "2026-12-08T14:50:00Z" },
+          {
+            "path": "field_alert_reports[report_id=FAR-2026-004].note",
+            "from": "Sent on the third working day after QA confirmed the result.",
+            "to": "The investigation was still open when the report was sent."
+          }
+        ]
+      },
+      "key": { "findings": { "F14-01": null, "F14-02": null } }
+    },
+    {
+      "flip_ids": ["14-C", "14-D"],
+      "why": "The table of the study shows the time of the repeat, which is not the time at which the laboratory obtained the failing result.",
+      "key": {
+        "answers": {
+          "Q1": {
+            "required_evidence": [
+              ["oos_investigations[investigation_id=OOS-2026-0060].result_obtained_utc"],
+              ["oos_investigations[investigation_id=OOS-2026-0064].result_obtained_utc"],
+              ["oos_investigations[investigation_id=OOS-2026-0071].result_obtained_utc"]
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

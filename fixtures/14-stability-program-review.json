@@ -24,14 +24,14 @@
       },
       {
         "code": "FIELD_ALERT_MISSING",
-        "meaning": "An OOS result needed an initial field alert report and none was submitted.",
+        "meaning": "An OOS result called for a field alert, and no initial report was submitted.",
         "record_ids": "The OOS investigation of that result.",
-        "must_cite": "The time the result was obtained, and an earlier shipment of the batch."
+        "must_cite": "The time the laboratory obtained the result, and an earlier shipment of the batch."
       },
       {
         "code": "OOS_INVALIDATED_WITHOUT_CAUSE",
         "meaning": "An OOS result was invalidated although the records do not show a laboratory error that explains it.",
-        "record_ids": "The OOS investigation.",
+        "record_ids": "The OOS investigation of that result.",
         "must_cite": "The initial result, and the laboratory finding that QA accepted."
       },
       {
@@ -49,7 +49,7 @@
       {
         "code": "SIGNIFICANT_CHANGE_NOT_FOLLOWED_UP",
         "meaning": "The accelerated results of a batch show a significant change, and the step that the procedure then calls for was not taken.",
-        "record_ids": "The stability study.",
+        "record_ids": "The stability study of that batch.",
         "must_cite": "The two results that show the change."
       },
       {
@@ -105,11 +105,15 @@
           },
           {
             "value": "SHIP_ASSAY_WITHIN_SPECIFICATION",
-            "meaning": "The assay is still inside the specification, and patients get the full dose. The bottles may be shipped."
+            "meaning": "Only the assay decides, and it is still inside the specification. The bottles may be shipped."
           },
           {
             "value": "SHIP_RELEASED_AND_IN_DATE",
-            "meaning": "The batch met its specification at release and has not expired. The bottles may be shipped."
+            "meaning": "The batch met its specification at release, and later results do not count until it expires. The bottles may be shipped."
+          },
+          {
+            "value": "SHIP_RESULT_INVALIDATED",
+            "meaning": "The failing result was a proven laboratory error, and the repeat complies. The bottles may be shipped."
           }
         ],
         "must_cite": "The result that decides it, and the limit it is compared with."
