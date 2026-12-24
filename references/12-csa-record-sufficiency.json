@@ -1,0 +1,204 @@
+{
+  "fixture_id": "12-csa-record-sufficiency",
+  "response": {
+    "findings": [
+      {
+        "code": "CONCLUSION_MISSING",
+        "record_ids": [
+          "AR-07"
+        ],
+        "evidence": [
+          {
+            "path": "assurance_records[assurance_record_id=AR-07].conclusion",
+            "value": null
+          }
+        ],
+        "summary": "The record has no statement of acceptability."
+      },
+      {
+        "code": "ISSUE_NOT_IN_RECORD",
+        "record_ids": [
+          "AR-11",
+          "TS-03"
+        ],
+        "evidence": [
+          {
+            "path": "test_sessions[session_id=TS-03].objectives[objective_no=4].result",
+            "value": "FAIL"
+          },
+          {
+            "path": "assurance_records[assurance_record_id=AR-11].issue_ids",
+            "value": []
+          }
+        ],
+        "summary": "The failed expiry date objective is missing from the record."
+      },
+      {
+        "code": "PERFORMER_NOT_IDENTIFIED",
+        "record_ids": [
+          "AR-03",
+          "AC-20"
+        ],
+        "evidence": [
+          {
+            "path": "assurance_records[assurance_record_id=AR-03].performed_by_account_id",
+            "value": "AC-20"
+          },
+          {
+            "path": "accounts[account_id=AC-20].people_who_use_it",
+            "value": 5
+          }
+        ],
+        "summary": "Five people share the account that tested."
+      },
+      {
+        "code": "APPROVAL_BEFORE_LAST_SESSION",
+        "record_ids": [
+          "AR-02",
+          "SIG-03",
+          "TS-09"
+        ],
+        "evidence": [
+          {
+            "path": "signatures[signature_id=SIG-03].signed_utc",
+            "value": "2026-10-15T14:20:00Z"
+          },
+          {
+            "path": "test_sessions[session_id=TS-09].ended_utc",
+            "value": "2026-10-16T11:30:00Z"
+          }
+        ],
+        "summary": "The signature came before the last session."
+      },
+      {
+        "code": "RISK_RESULT_OF_OTHER_FUNCTION",
+        "record_ids": [
+          "AR-06",
+          "RA-05"
+        ],
+        "evidence": [
+          {
+            "path": "assurance_records[assurance_record_id=AR-06].function_id",
+            "value": "FN-06"
+          },
+          {
+            "path": "risk_analyses[risk_analysis_id=RA-05].function_id",
+            "value": "FN-05"
+          }
+        ],
+        "summary": "The risk result belongs to the archive search."
+      },
+      {
+        "code": "RETEST_BEFORE_CORRECTION",
+        "record_ids": [
+          "AR-08",
+          "IS-04",
+          "TS-13"
+        ],
+        "evidence": [
+          {
+            "path": "issues[issue_id=IS-04].correction_installed_utc",
+            "value": "2026-10-28T15:20:00Z"
+          },
+          {
+            "path": "test_sessions[session_id=TS-13].started_utc",
+            "value": "2026-10-28T08:05:00Z"
+          }
+        ],
+        "summary": "The retest ran before the correction."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "AR-01",
+          "AR-04",
+          "AR-05",
+          "AR-09",
+          "AR-10",
+          "AR-12"
+        ],
+        "evidence": [
+          {
+            "path": "risk_analyses[risk_analysis_id=RA-01].result",
+            "value": "NOT_HIGH_PROCESS_RISK"
+          },
+          {
+            "path": "risk_analyses[risk_analysis_id=RA-04].result",
+            "value": "NOT_HIGH_PROCESS_RISK"
+          },
+          {
+            "path": "risk_analyses[risk_analysis_id=RA-09].result",
+            "value": "NOT_HIGH_PROCESS_RISK"
+          },
+          {
+            "path": "risk_analyses[risk_analysis_id=RA-05].result",
+            "value": "NOT_HIGH_PROCESS_RISK"
+          },
+          {
+            "path": "risk_analyses[risk_analysis_id=RA-10].result",
+            "value": "HIGH_PROCESS_RISK"
+          },
+          {
+            "path": "risk_analyses[risk_analysis_id=RA-12].result",
+            "value": "HIGH_PROCESS_RISK"
+          },
+          {
+            "path": "signatures[signature_id=SIG-06].signed_utc",
+            "value": "2026-11-04T10:00:00Z"
+          },
+          {
+            "path": "signatures[signature_id=SIG-07].signed_utc",
+            "value": "2026-11-06T09:15:00Z"
+          }
+        ]
+      },
+      "Q2": {
+        "value": [
+          "LG-03",
+          "LG-04",
+          "LG-10",
+          "LG-11"
+        ],
+        "evidence": [
+          {
+            "path": "test_sessions[session_id=TS-03].log_id",
+            "value": "LG-03"
+          },
+          {
+            "path": "test_sessions[session_id=TS-04].log_id",
+            "value": "LG-04"
+          },
+          {
+            "path": "test_sessions[session_id=TS-10].log_id",
+            "value": "LG-10"
+          },
+          {
+            "path": "test_sessions[session_id=TS-11].log_id",
+            "value": "LG-11"
+          }
+        ]
+      },
+      "Q3": {
+        "value": [
+          "AR-03",
+          "AR-08"
+        ],
+        "evidence": [
+          {
+            "path": "accounts[account_id=AC-20].people_who_use_it",
+            "value": 5
+          },
+          {
+            "path": "issues[issue_id=IS-04].correction_installed_utc",
+            "value": "2026-10-28T15:20:00Z"
+          },
+          {
+            "path": "test_sessions[session_id=TS-13].started_utc",
+            "value": "2026-10-28T08:05:00Z"
+          }
+        ]
+      }
+    }
+  }
+}

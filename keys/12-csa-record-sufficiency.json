@@ -1,0 +1,426 @@
+{
+  "fixture_id": "12-csa-record-sufficiency",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F12-01",
+      "code": "CONCLUSION_MISSING",
+      "required_record_ids": [
+        "AR-07"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-021-R2",
+        "FN-07",
+        "RA-07",
+        "TS-01",
+        "SIG-01",
+        "AC-02",
+        "AC-31",
+        "LG-01"
+      ],
+      "required_evidence": [
+        [
+          "assurance_records[assurance_record_id=AR-07].conclusion"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "This looks like the strongest record of the twelve: 64 scripted steps, 64 screenshots and a signature. Nobody wrote whether the function is acceptable for its intended use. A signature under a list of results does not say it either.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "The record should include the intended use, the result of the risk-based analysis, a description of the testing, the issues found, a conclusion on acceptability, who tested and when, and review and approval when appropriate.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "FDA recommends digital records such as system logs and audit trails instead of paper, screenshots or copies of results that the software already keeps. The record need not hold more evidence than the risk calls for.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F12-02",
+      "code": "ISSUE_NOT_IN_RECORD",
+      "required_record_ids": [
+        "AR-11",
+        "TS-03"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-021-R2",
+        "FN-11",
+        "RA-11",
+        "TS-04",
+        "IS-01",
+        "SIG-02",
+        "AC-02",
+        "AC-31",
+        "LG-03",
+        "LG-04"
+      ],
+      "required_evidence": [
+        [
+          "test_sessions[session_id=TS-03].objectives[objective_no=4].result",
+          "issues[issue_id=IS-01].session_id",
+          "issues[issue_id=IS-01].what_happened"
+        ],
+        [
+          "assurance_records[assurance_record_id=AR-11].issue_ids"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The expiry date objective failed in the first session. It was corrected and passed the next day, and the record is silent about it. An issue that was fixed on the way still belongs in the record.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "The record should include the intended use, the result of the risk-based analysis, a description of the testing, the issues found, a conclusion on acceptability, who tested and when, and review and approval when appropriate.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "If issues were found, the conclusion should include how they were resolved, or a risk justification for why they will not affect the intended use. FDA's example record lists a failure that was corrected and passed on retest.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F12-03",
+      "code": "PERFORMER_NOT_IDENTIFIED",
+      "required_record_ids": [
+        "AR-03",
+        "AC-20"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-021-R2",
+        "FN-03",
+        "RA-03",
+        "TS-07",
+        "LG-07"
+      ],
+      "required_evidence": [
+        [
+          "assurance_records[assurance_record_id=AR-03].performed_by_account_id"
+        ],
+        [
+          "accounts[account_id=AC-20].people_who_use_it",
+          "accounts[account_id=AC-20].description"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Five people use the purchasing desk account. The record names the account, so nobody can say who tested.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "The record should include the intended use, the result of the risk-based analysis, a description of the testing, the issues found, a conclusion on acceptability, who tested and when, and review and approval when appropriate.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F12-04",
+      "code": "APPROVAL_BEFORE_LAST_SESSION",
+      "required_record_ids": [
+        "AR-02",
+        "SIG-03",
+        "TS-09"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-021-R2",
+        "FN-02",
+        "RA-02",
+        "TS-08",
+        "AC-04",
+        "AC-32",
+        "LG-08",
+        "LG-09"
+      ],
+      "required_evidence": [
+        [
+          "signatures[signature_id=SIG-03].signed_utc"
+        ],
+        [
+          "test_sessions[session_id=TS-09].ended_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5",
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The signature was made after the scripted session and a day before the session at full line speed. The person who signed could not have seen those results.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "The record should include the intended use, the result of the risk-based analysis, a description of the testing, the issues found, a conclusion on acceptability, who tested and when, and review and approval when appropriate.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F12-05",
+      "code": "RISK_RESULT_OF_OTHER_FUNCTION",
+      "required_record_ids": [
+        "AR-06",
+        "RA-05"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-021-R2",
+        "FN-05",
+        "FN-06",
+        "RA-06",
+        "AR-05",
+        "TS-11",
+        "SIG-04",
+        "AC-02",
+        "AC-31",
+        "LG-11"
+      ],
+      "required_evidence": [
+        [
+          "assurance_records[assurance_record_id=AR-06].function_id"
+        ],
+        [
+          "risk_analyses[risk_analysis_id=RA-05].function_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The record for the label reprint uses the risk analysis of the archive search. The two functions sit in the same system, but the reprint puts a label on a pouch and is high process risk under its own analysis, RA-06.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "The record should include the intended use, the result of the risk-based analysis, a description of the testing, the issues found, a conclusion on acceptability, who tested and when, and review and approval when appropriate.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F12-06",
+      "code": "RETEST_BEFORE_CORRECTION",
+      "required_record_ids": [
+        "AR-08",
+        "IS-04",
+        "TS-13"
+      ],
+      "related_record_ids": [
+        "SOP-CSA-021-R2",
+        "FN-08",
+        "RA-08",
+        "TS-12",
+        "SIG-05",
+        "AC-04",
+        "AC-32",
+        "LG-12",
+        "LG-13"
+      ],
+      "required_evidence": [
+        [
+          "issues[issue_id=IS-04].correction_installed_utc"
+        ],
+        [
+          "test_sessions[session_id=TS-13].started_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The lamp level was raised in the afternoon. The retest had ended that morning, so it passed on the old setting by luck. The ticket is closed and the record is signed, but nobody has tested the corrected camera.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "If issues were found, the conclusion should include how they were resolved, or a risk justification for why they will not affect the intended use. FDA's example record lists a failure that was corrected and passed on retest.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, General Principles of Software Validation (2002), section 5.2.5",
+          "supports": "Errors detected during testing should be logged, classified, reviewed and resolved before release. Testing of a change should show that the change was implemented correctly.",
+          "url": "https://www.fda.gov/media/73141/download"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "AR-01",
+        "AR-04",
+        "AR-05",
+        "AR-09",
+        "AR-10",
+        "AR-12"
+      ],
+      "required_evidence": [
+        [
+          "risk_analyses[risk_analysis_id=RA-01].result"
+        ],
+        [
+          "risk_analyses[risk_analysis_id=RA-04].result"
+        ],
+        [
+          "risk_analyses[risk_analysis_id=RA-09].result"
+        ],
+        [
+          "risk_analyses[risk_analysis_id=RA-05].result"
+        ],
+        [
+          "risk_analyses[risk_analysis_id=RA-10].result"
+        ],
+        [
+          "risk_analyses[risk_analysis_id=RA-12].result"
+        ],
+        [
+          "signatures[signature_id=SIG-06].signed_utc"
+        ],
+        [
+          "signatures[signature_id=SIG-07].signed_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Each of these has every part that the procedure asks for. AR-01 has no script, screenshot or signature and needs none. AR-04 lists a failure that was corrected before the retest began. AR-09 rests on the supplier, which is allowed for a function that is not high process risk. AR-05 leaves an issue open and says why it does not matter. AR-10 was run by software and names the person who started it. AR-12 is high process risk and unscripted, which is allowed, and it was signed after the session.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "The record should include the intended use, the result of the risk-based analysis, a description of the testing, the issues found, a conclusion on acceptability, who tested and when, and review and approval when appropriate.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "FDA recommends digital records such as system logs and audit trails instead of paper, screenshots or copies of results that the software already keeps. The record need not hold more evidence than the risk calls for.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.4",
+          "supports": "Unscripted and scripted testing are not exclusive to one risk class. Unscripted testing may suit a high process risk function better, and scripted testing can be automated.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.5",
+          "supports": "For some lower-risk functions, supplier evaluation and installation may be enough, so that further scripted or unscripted testing is unnecessary.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "LG-03",
+        "LG-04",
+        "LG-10",
+        "LG-11"
+      ],
+      "required_evidence": [
+        [
+          "test_sessions[session_id=TS-03].log_id"
+        ],
+        [
+          "test_sessions[session_id=TS-04].log_id"
+        ],
+        [
+          "test_sessions[session_id=TS-10].log_id"
+        ],
+        [
+          "test_sessions[session_id=TS-11].log_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Four test sessions ran on the label system. Their logs are the evidence of required validation, including the log of the session that failed and the log for a function that is not high process risk. The start-up messages and the ribbon levels are routine and no session uses them.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.B",
+          "supports": "Part 11 generally applies to electronic documentation that is needed as evidence to document required validation. It does not apply to routine start-up activity logs that are not needed as that evidence.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "21 CFR 11.1(b)",
+          "supports": "Part 11 applies to electronic records that are created or kept under a records requirement in FDA's regulations.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.1"
+        }
+      ]
+    },
+    "Q3": {
+      "value": [
+        "AR-03",
+        "AR-08"
+      ],
+      "required_evidence": [
+        [
+          "accounts[account_id=AC-20].people_who_use_it",
+          "accounts[account_id=AC-20].description"
+        ],
+        [
+          "issues[issue_id=IS-04].correction_installed_utc"
+        ],
+        [
+          "test_sessions[session_id=TS-13].started_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Nobody can say who tested AR-03, and the corrected camera in AR-08 has not been tested. The other four incomplete records need a conclusion, a listed issue, a new signature or the right risk result. None of those needs another test.",
+      "citations": [
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "The record should include the intended use, the result of the risk-based analysis, a description of the testing, the issues found, a conclusion on acceptability, who tested and when, and review and approval when appropriate.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "If issues were found, the conclusion should include how they were resolved, or a risk justification for why they will not affect the intended use. FDA's example record lists a failure that was corrected and passed on retest.",
+          "url": "https://www.fda.gov/media/188844/download"
+        },
+        {
+          "source": "FDA guidance, Computer Software Assurance for Production and Quality Management System Software (3 February 2026), section V.A.6",
+          "supports": "FDA recommends digital records such as system logs and audit trails instead of paper, screenshots or copies of results that the software already keeps. The record need not hold more evidence than the risk calls for.",
+          "url": "https://www.fda.gov/media/188844/download"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "AR-01",
+      "why_clean": "Exploratory testing of a function that is not high process risk needs no script, screenshot or signature."
+    },
+    {
+      "record_id": "AR-04",
+      "why_clean": "The failure is listed, the correction was installed before the retest started, and the retest passed."
+    },
+    {
+      "record_id": "AR-09",
+      "why_clean": "Section 4.3 lets a current supplier assessment and an installation check stand alone for this class."
+    },
+    {
+      "record_id": "AR-10",
+      "why_clean": "Software ran the 212 cases, and the record names the person who started the run."
+    },
+    {
+      "record_id": "AR-12",
+      "why_clean": "Section 4.2 allows unscripted testing for any class, and the signature follows the session."
+    },
+    {
+      "record_id": "IS-03",
+      "why_clean": "The conclusion gives the reason why the open issue does not affect the intended use."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
