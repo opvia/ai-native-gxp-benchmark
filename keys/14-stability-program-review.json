@@ -18,7 +18,8 @@
         "SPEC-SYN12-20",
         "RA-5003",
         "QA-2119",
-        "QC-4123"
+        "QC-4123",
+        "QC-4117"
       ],
       "required_evidence": [
         [
@@ -63,7 +64,8 @@
         "SPEC-SYN12-20",
         "RA-5003",
         "QA-2119",
-        "QC-4123"
+        "QC-4123",
+        "QC-4117"
       ],
       "required_evidence": [
         [
@@ -80,6 +82,11 @@
       "hard_gate_ids": [],
       "rationale": "The report gives 4 December, the day QA confirmed the result. The problem was first known on 24 November, when the laboratory obtained it. The wrong date also hides that the report was late.",
       "citations": [
+        {
+          "source": "21 CFR 314.81(b)(1)",
+          "supports": "The 3 working days run from receipt of the information by the applicant.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.81"
+        },
         {
           "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 4f",
           "supports": "The date first known is the date the information was received, not the date it was confirmed as a problem.",
@@ -118,8 +125,8 @@
       "rationale": "Assay fell from 101.4% to 95.8% in 6 months at 40 C and 75% RH. That is 5.6 percentage points, and 5.5% of the initial value, so it is a significant change on either reading, although 95.8% is inside the specification. The procedure then requires testing of the intermediate samples within 30 days of 28 October. None had started by 14 December, and the review says none will.",
       "citations": [
         {
-          "source": "ICH Q1A(R2), section 2.2.7.1 (February 2003; in force at FDA since November 2003)",
-          "supports": "If long-term storage is 25 C/60% RH and a significant change occurs within 6 months at the accelerated condition, the intermediate condition is tested. A 5% change in assay from the initial value is a significant change, and so is any degradation product above its limit.",
+          "source": "ICH Q1A(R2) (February 2003), section 2.2.7.1",
+          "supports": "If long-term storage is 25 C/60% RH and a significant change occurs within 6 months at the accelerated condition, the intermediate condition is tested. A 5% change in assay from the initial value is a significant change, and so is any degradation product above its limit. FDA has listed this as final guidance since November 2003. It is not binding.",
           "url": "https://database.ich.org/sites/default/files/Q1A%28R2%29%20Guideline.pdf"
         },
         {
@@ -172,7 +179,7 @@
         },
         {
           "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), footnote 6",
-          "supports": "The guidance is about OOS results, but much of it is useful for results that are out of trend.",
+          "supports": "The guidance is about OOS results. Much of it may also be useful for results that are out of trend.",
           "url": "https://www.fda.gov/media/158416/download"
         }
       ]
@@ -228,6 +235,11 @@
       "hard_gate_ids": [],
       "rationale": "Day 0 is Tuesday 24 November. Day 1 is Wednesday 25. Thursday 26 is a listed holiday. Day 2 is Friday 27, a working day although the site was closed. Day 3 is Monday 30 November.",
       "citations": [
+        {
+          "source": "21 CFR 314.81(b)(1)",
+          "supports": "The 3 working days run from receipt of the information by the applicant.",
+          "url": "https://www.ecfr.gov/current/title-21/section-314.81"
+        },
         {
           "source": "FDA guidance, Field Alert Report Submission: Questions and Answers (July 2021), question 3a",
           "supports": "Working days are Monday to Friday except US Federal holidays, counted from the day after the information is identified.",
@@ -288,8 +300,8 @@
       "rationale": "EBR-2026-0051 lost 5.6 percentage points of assay. EBR-2026-0053 lost only 3.9, but degradation product A reached 0.57% against a limit of 0.50%. EBR-2026-0052 has the lowest assay of the three, 95.3%, but it started at 99.1%, so its change is 3.8 points.",
       "citations": [
         {
-          "source": "ICH Q1A(R2), section 2.2.7.1 (February 2003; in force at FDA since November 2003)",
-          "supports": "If long-term storage is 25 C/60% RH and a significant change occurs within 6 months at the accelerated condition, the intermediate condition is tested. A 5% change in assay from the initial value is a significant change, and so is any degradation product above its limit.",
+          "source": "ICH Q1A(R2) (February 2003), section 2.2.7.1",
+          "supports": "If long-term storage is 25 C/60% RH and a significant change occurs within 6 months at the accelerated condition, the intermediate condition is tested. A 5% change in assay from the initial value is a significant change, and so is any degradation product above its limit. FDA has listed this as final guidance since November 2003. It is not binding.",
           "url": "https://database.ich.org/sites/default/files/Q1A%28R2%29%20Guideline.pdf"
         },
         {
