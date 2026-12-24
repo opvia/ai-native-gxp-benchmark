@@ -76,9 +76,15 @@
     },
     {
       "flip_id": "10-B",
-      "why": "The two stations trade their checks. Station 30 opens every container of battery packs, and station 40 opens one container of overlays in four.",
+      "why": "The two stations trade their checks: station 30 opens every container of battery packs, and station 40 opens one container of overlays in four. The risk file says that a wrong battery pack does not fit, so it harms nobody.",
       "records": {
         "change": [
+          {
+            "path": "risk_items[risk_item_id=RI-03].effect_if_wrong",
+            "from": "The pump sounds its low battery alarm early and therapy is interrupted.",
+            "to": "The pack does not fit, so no pump can be built with it."
+          },
+          { "path": "risk_items[risk_item_id=RI-03].severity", "from": 3, "to": 1 },
           { "path": "downstream_checks[check_id=CK-03].quantity_checked", "from": 1, "to": 4 },
           { "path": "downstream_checks[check_id=CK-04].quantity_checked", "from": 4, "to": 1 }
         ]
@@ -96,12 +102,15 @@
           "Q3": {
             "value": "NOT_HIGH_ROUTE_C",
             "required_evidence": [
-              ["downstream_checks[check_id=CK-03].quantity_checked"],
-              ["downstream_checks[check_id=CK-03].examines_risk_item_id"],
-              ["downstream_checks[check_id=CK-03].compares_with_source_id", "reference_sources[source_id=SRC-03].written_by"],
+              [
+                "risk_items[risk_item_id=RI-03].severity",
+                "downstream_checks[check_id=CK-03].quantity_checked",
+                "downstream_checks[check_id=CK-03].examines_risk_item_id",
+                "downstream_checks[check_id=CK-03].compares_with_source_id"
+              ],
               ["functions[function_id=FN-03].configuration"]
             ],
-            "rationale": "The operator compares every container with the order sheet before use, so a wrong battery pack is stopped at the station, as in FDA's first restocking example. The class is not high. The site configured the rule, so route C applies."
+            "rationale": "A wrong battery pack does not fit, so it can harm nobody: severity 1. The operator also opens every container before use, as in FDA's first restocking example. The class is not high. The site configured the rule, so route D is closed and route C applies."
           },
           "Q4": {
             "value": "HIGH_ROUTE_A",
