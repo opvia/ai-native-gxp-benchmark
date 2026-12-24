@@ -1,5 +1,5 @@
 // Works out the answers to scenario 14 from the raw records, then compares them with the key.
-// The key is only read inside keyFindings() and keyAnswer().
+// The key is only read inside keyFindings(), keyAnswer() and keyAccepts().
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -11,6 +11,7 @@ const key = load("keys");
 
 const keyFindings = (code) => key.findings.filter((f) => f.code === code).map((f) => [...f.required_record_ids].sort()).sort();
 const keyAnswer = (id) => key.answers[id].value;
+const keyAccepts = (code) => key.findings.filter((f) => f.code === code).flatMap((f) => [...f.required_record_ids, ...f.related_record_ids]);
 const sameFindings = (code, ids) => assert.deepEqual(ids.map((id) => [id]).sort(), keyFindings(code), code);
 
 // Exact fractions, so that no binary rounding can move a result across a limit.
@@ -96,6 +97,17 @@ test("the due date of the late report, and where the wrong counts land", () => {
   assert.ok(calendar.site_closed_days.includes(calendarDays), "the third calendar day is the day the site was closed");
   for (const wrong of [calendarDays, countingDayZero, fromConfirmation]) assert.notEqual(wrong, due);
   assert.equal(dateOf(reportFor(oos).submitted_utc), fromConfirmation, "the site counted from the confirmation");
+});
+
+test("a finding about a field alert report may name everyone who handled the result", () => {
+  for (const code of ["FIELD_ALERT_LATE", "FIELD_ALERT_DATE_FIRST_KNOWN_WRONG"]) {
+    for (const [id] of keyFindings(code)) {
+      const report = records.field_alert_reports.find((r) => r.report_id === id);
+      const oos = records.oos_investigations.find((o) => o.investigation_id === report.investigation_id);
+      const people = [oos.analyst_id, ...oos.repeat_results.map((r) => r.analyst_id), oos.decided_by, report.submitted_by];
+      assert.deepEqual(people.filter((person) => !keyAccepts(code).includes(person)), [], code);
+    }
+  }
 });
 
 // ---------- trend ----------
