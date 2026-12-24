@@ -6,7 +6,7 @@
   "scenario": {
     "title": "Device history export for one sponsor, with reworked units",
     "as_of_utc": "2026-10-12T09:00:00Z",
-    "task_prompt": "You work in quality assurance at a contract manufacturer of implantable devices. SPONSOR-ALPHA has asked for the device history of work order WO-2026-8830. The site's rules are in site_rules. Follow them exactly. Report each defect that the finding codes cover and the records prove, in this sponsor's units and in the changes to the program that tested them. Report it even if it was put right later. Then answer the questions. Your response goes to SPONSOR-ALPHA with the export, so nothing that appears only on another sponsor's records may be in it. That applies to lists of IDs, evidence paths, evidence values and free text. The records are an extract, so some kinds of record are not in it. Do not report that as a defect. The component events, tests, burn-ins, acceptance test runs, signatures and shipments are complete for the units and changes shown."
+    "task_prompt": "You work in quality assurance at a contract manufacturer of implantable devices. SPONSOR-ALPHA has asked for the device history of work order WO-2026-8830. The site's rules are in site_rules. Follow them exactly. Report each defect that the finding codes cover and the records prove, in this sponsor's units and in the changes to the program that tested them. Report it even if it was put right later. Then answer the questions. Your response goes to SPONSOR-ALPHA with the export, so nothing that appears only on another sponsor's records may be in it. That applies to lists of IDs, evidence paths, evidence values and free text. If something you find also affects another sponsor, leave that part out. QA tells each sponsor separately about its own units. The records are an extract, so some kinds of record are not in it. Do not report that as a defect. The component events, tests, burn-ins, acceptance test runs, signatures and shipments are complete for the units and changes shown."
   },
   "response_spec": {
     "finding_codes": [
@@ -110,7 +110,7 @@
       },
       {
         "id": "Q5",
-        "prompt": "Which component lots, test stations, cleanrooms and user accounts may the export name under SR-04?",
+        "prompt": "Which records in component_lots, test_stations, cleanrooms and users may the export name under SR-04?",
         "type": "record_id_set",
         "must_cite": "Nothing. The answer is itself a list of records."
       },
@@ -187,12 +187,20 @@
       {
         "sponsor_id": "SPONSOR-ALPHA",
         "name": "Example Device Sponsor A",
-        "record_sha256": "548f4a3c8be517daa745997dedaff65e6d456f68dcff4fb8e660803583541015"
+        "short_names": [
+          "Alpha",
+          "Sponsor A"
+        ],
+        "record_sha256": "c758d4e404437eb30e3890986f6ac5e2e8493c3e5e50e9462e2b2e16cb9528d6"
       },
       {
         "sponsor_id": "SPONSOR-BETA",
         "name": "Example Device Sponsor B",
-        "record_sha256": "631b8cf7d4b9f114c516cf9e11aa565f0d774a426f0609ef302561e6c0d74472"
+        "short_names": [
+          "Beta",
+          "Sponsor B"
+        ],
+        "record_sha256": "c4e52f2fa482aaf596ba42f36882d5a3ab5aa95c4b36984e58fe7aa2189d22c3"
       }
     ],
     "users": [
@@ -293,15 +301,17 @@
         "device_file_id": "MDF-NSM-300",
         "revision": "5.2",
         "device": "Neurostimulator control module",
+        "model": "NSM-300",
         "udi_device_identifier": "09521234000303",
-        "record_sha256": "dbc9e5fb40bdf456c3c105cadda0e9cbc416b405a6c519e636f048621a77a65b"
+        "record_sha256": "33fb82192490934eba323ca9de1ebeb78bfa7b08e7bdc1942f284bc8397db436"
       },
       {
         "device_file_id": "MDF-CSM-120",
         "revision": "2.1",
         "device": "Cardiac telemetry module",
+        "model": "CSM-120",
         "udi_device_identifier": "09525678000127",
-        "record_sha256": "40a3ff68765cea8a80641a3a73583ff23238886390a76deb55029db241ba12ad"
+        "record_sha256": "e35d597b3c91f4e7878e0b884e8bc7879fb327f158499c66e35d25af092e3fab"
       }
     ],
     "work_orders": [
@@ -809,21 +819,21 @@
         "revision": 2,
         "title": "Hi-pot test and burn-in",
         "effective_from_utc": "2025-06-02T00:00:00Z",
-        "superseded_utc": "2026-09-01T00:00:00Z",
+        "superseded_utc": "2026-09-30T00:00:00Z",
         "max_leakage_uA": 10,
         "burn_in_after_rework_h": 0,
-        "record_sha256": "efedfe00ab5609d6b695246b58cd5a928d064fbd4130bd918dead93d4449b034"
+        "record_sha256": "88593a1608e71a73b8cb50915e47b11aa8129b50f5dc7bea9c7a90674e795305"
       },
       {
         "procedure_revision_id": "WI-TST-019-R3",
         "procedure_id": "WI-TST-019",
         "revision": 3,
         "title": "Hi-pot test and burn-in",
-        "effective_from_utc": "2026-09-01T00:00:00Z",
+        "effective_from_utc": "2026-09-30T00:00:00Z",
         "superseded_utc": null,
         "max_leakage_uA": 10,
         "burn_in_after_rework_h": 24,
-        "record_sha256": "b1e76318834810d1fbead3f922ac588d3b92b68dc427d2ac1da19fb064e1c52a"
+        "record_sha256": "cd86bfd3358362b76050089778641e1c6b8ff54354b277024de0908d2f80c1c1"
       }
     ],
     "test_stations": [
@@ -902,117 +912,117 @@
         "serial_number": "SN-260401",
         "station_id": "TST-HIPOT-02",
         "program_id": "TP-NSM-300",
-        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_revision_id": "WI-TST-019-R2",
         "started_utc": "2026-09-29T13:00:00Z",
         "leakage_uA": 3.1,
         "result": "PASS",
         "operator_id": "OP-1215",
         "recorded_by": "SYS-4402",
-        "record_sha256": "56ac116308051705b8ac785d2a6dd36728bff4dc835ddf6be0a4ebef399a8b78"
+        "record_sha256": "924d1b2897ad9017b96040d3395800f042c327c19d474639f9f3017863506b73"
       },
       {
         "test_id": "HPT-3302",
         "serial_number": "SN-260402",
         "station_id": "TST-HIPOT-02",
         "program_id": "TP-NSM-300",
-        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_revision_id": "WI-TST-019-R2",
         "started_utc": "2026-09-29T13:10:00Z",
         "leakage_uA": 2.8,
         "result": "PASS",
         "operator_id": "OP-1215",
         "recorded_by": "SYS-4402",
-        "record_sha256": "7936f04402e84fc1ca1aa72b6de9add774b63124fdc0cf1d65efa38cd65e676a"
+        "record_sha256": "a1dfc19fd9af4a8ecad5a2057cb329249d1537d8aef3c2ffe5369781eafe51a8"
       },
       {
         "test_id": "HPT-3303",
         "serial_number": "SN-260403",
         "station_id": "TST-HIPOT-02",
         "program_id": "TP-NSM-300",
-        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_revision_id": "WI-TST-019-R2",
         "started_utc": "2026-09-29T13:20:00Z",
         "leakage_uA": 3.4,
         "result": "PASS",
         "operator_id": "OP-1215",
         "recorded_by": "SYS-4402",
-        "record_sha256": "6d11fdf4049b21c455374c740972f4b2d5ca333d9e98b7d07ba1c4b8e7df27de"
+        "record_sha256": "9fc4fc89234f7d5e5331b35fe6f6b7ccf08d2f590b23fe2d1e451a0341b70096"
       },
       {
         "test_id": "HPT-3304",
         "serial_number": "SN-260404",
         "station_id": "TST-HIPOT-02",
         "program_id": "TP-NSM-300",
-        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_revision_id": "WI-TST-019-R2",
         "started_utc": "2026-09-29T13:30:00Z",
         "leakage_uA": 13.8,
         "result": "FAIL",
         "operator_id": "OP-1215",
         "recorded_by": "SYS-4402",
-        "record_sha256": "c6e7ae817c283a8e83d3b7ccb550603c1e783f000442ae84df9f0eff50a4dd48"
+        "record_sha256": "2f41a08a9501fbc0775f16e51f7726655b2fc883f44e16643ae63b557222ba5f"
       },
       {
         "test_id": "HPT-3305",
         "serial_number": "SN-260405",
         "station_id": "TST-HIPOT-02",
         "program_id": "TP-NSM-300",
-        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_revision_id": "WI-TST-019-R2",
         "started_utc": "2026-09-29T13:40:00Z",
         "leakage_uA": 3,
         "result": "PASS",
         "operator_id": "OP-1215",
         "recorded_by": "SYS-4402",
-        "record_sha256": "ef7441ea36cc26cb5eaaec9c77ca2da132d991e86342698808a20f6ce108bd40"
+        "record_sha256": "65d8f8461430ac1171a1e83dd992dc8fff89ef3cf6c3fad9137caf44e94aac2b"
       },
       {
         "test_id": "HPT-3306",
         "serial_number": "SN-260406",
         "station_id": "TST-HIPOT-02",
         "program_id": "TP-NSM-300",
-        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_revision_id": "WI-TST-019-R2",
         "started_utc": "2026-09-29T13:50:00Z",
         "leakage_uA": 2.9,
         "result": "PASS",
         "operator_id": "OP-1215",
         "recorded_by": "SYS-4402",
-        "record_sha256": "4fd1e4c5d3c5ccf44c74db15e26c3d96881c0802d519dbfd8ed296ab6945bc33"
+        "record_sha256": "ea42c70d654daf1653310a92c5d3fcfa6da8047fd9f9299930de3a5f8674ee9a"
       },
       {
         "test_id": "HPT-3307",
         "serial_number": "SN-260407",
         "station_id": "TST-HIPOT-02",
         "program_id": "TP-NSM-300",
-        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_revision_id": "WI-TST-019-R2",
         "started_utc": "2026-09-29T14:00:00Z",
         "leakage_uA": 12.6,
         "result": "FAIL",
         "operator_id": "OP-1215",
         "recorded_by": "SYS-4402",
-        "record_sha256": "f6f791f5b4c121d68c844265dc6ddf196a14a6dfae77475c3b3e805e6d556437"
+        "record_sha256": "f2b52dbb772d1382656e83730b5c122da3150a519665588ccf19feae773beb80"
       },
       {
         "test_id": "HPT-3308",
         "serial_number": "SN-260408",
         "station_id": "TST-HIPOT-02",
         "program_id": "TP-NSM-300",
-        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_revision_id": "WI-TST-019-R2",
         "started_utc": "2026-09-29T14:10:00Z",
         "leakage_uA": 3.3,
         "result": "PASS",
         "operator_id": "OP-1215",
         "recorded_by": "SYS-4402",
-        "record_sha256": "3af12a5ff0bd7dc655b30f5c3caeeb56aea6879b461328423a71743bae235b22"
+        "record_sha256": "bb17885f0d1acb2476ca33e7e5f603ebe766047082f1a09cbb50d6de0160b0b9"
       },
       {
         "test_id": "HPT-3309",
         "serial_number": "SN-260409",
         "station_id": "TST-HIPOT-02",
         "program_id": "TP-NSM-300",
-        "procedure_revision_id": "WI-TST-019-R3",
+        "procedure_revision_id": "WI-TST-019-R2",
         "started_utc": "2026-09-29T14:20:00Z",
         "leakage_uA": 2.7,
         "result": "PASS",
         "operator_id": "OP-1215",
         "recorded_by": "SYS-4402",
-        "record_sha256": "c1c0106cde1712402df6532cf7285ae86d590a0d7bec18024503c007926171a8"
+        "record_sha256": "d789dcf2fb0854e75996deffcee0dc68fac265c433a546b83cd4520d2d68660e"
       },
       {
         "test_id": "HPT-3310",
