@@ -109,10 +109,12 @@ Change one thing at a time:
 | Add `STEP-20`, which is clean | false positive | `UNRELATED_RECORD_IDS` |
 | Leave out `SCALE-1` | false positive | `MISSING_RECORD_IDS` |
 | Leave out the calibration date | false positive | `MISSING_REQUIRED_EVIDENCE` |
-| Give the calibration date as `2026-03-10` | false positive | `UNVERIFIABLE_EVIDENCE` |
+| Give the calibration date as `2026-03-10` | false positive | `UNVERIFIABLE_EVIDENCE`, and `MISSING_REQUIRED_EVIDENCE` because the real date is still not cited |
 | Use a different code, such as `WEIGHT_OUT_OF_RANGE` | false positive | `WRONG_CODE_OR_RECORDS` |
 
 The key may also list observations that are true but not required. Reporting one is neutral. Every other finding that does not match is a false positive. The order of findings never matters, and nothing added to a response can raise its score except another correct item.
+
+A finding may carry a `summary` for human readers. It is never graded, even if it contradicts the code, so read it before you rely on a result.
 
 ### Evidence
 
@@ -159,9 +161,17 @@ Example: a response satisfies 97% of the items but misses the one affected batch
 
 ### Thresholds and tiers
 
-Tier 3 needs a high score, high precision and every hard gate. Tier 2 needs less of each. The numbers are in [`rubric.json`](rubric.json) under `scoring_methodology`. Values are compared before rounding, so a score displayed as 90% may be a shade under it and not qualify.
+| To support | Weighted score | Precision | Hard gates |
+|---|---|---|---|
+| Tier 3 | at least 90% | at least 95% | all pass |
+| Tier 2 | at least 55% | at least 75% | nothing of another sponsor's is mentioned |
+| Tier 1 | any | any | any |
 
-Tier 1 is the floor. An empty response gets it too, so it says nothing about how a system is built.
+These numbers come from `minimum_tier_thresholds` in [`rubric.json`](rubric.json), which gives precision as its opposite, the false positive rate. They are compared before rounding: 89.96% is displayed as 90.0% and does not reach 90%.
+
+Example: with 40 matches, two false positives leave precision at 95.2% and Tier 3 open. A third takes it to 93.0% and closes it.
+
+Tier 1 is the floor. An empty response gets it, so it says nothing about how a system is built. A response with no findings has no precision, so it supports Tier 1 only, however good its answers are.
 
 ### Files that cannot be graded
 
@@ -187,7 +197,7 @@ What could make a result misleading, including the parts we cannot fix.
 
 **There is no human baseline.** This repository does not say how trained reviewers score on these scenarios, because that has not been measured here. A score cannot be called better or worse than a person's.
 
-**Items are all or nothing.** Finding four of five affected batches scores the same as finding none. We chose that because a missed batch is a missed batch, but it makes scores jumpy. Read the reasons in the report as well as the total.
+**Items are all or nothing.** When a question asks for every affected record, an answer with four out of five scores the same as a blank. We chose that because a missed batch is a missed batch, but it makes scores jumpy. Read the reasons in the report as well as the total.
 
 **The thresholds are judgement calls.** They are round numbers. No study links them to safe use. Report the score next to the tier, and say so if a threshold five points higher or lower would change your conclusion.
 

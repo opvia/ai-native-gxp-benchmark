@@ -1,87 +1,108 @@
-# GxP AI Architecture Vendor Evaluation Scorecard
+# Live demonstration scorecard
 
-Use this neutral, copy-paste scorecard for CFO, VP of Quality, Manufacturing Operations, and CSV/CSA evaluation teams before signing a multi-year eQMS, eBR/eDHR, QC LIMS, or AI-enabled GxP software contract.
+The harness grades a file of answers. It cannot see how a product is built, who is able to sign a record, or what is logged. This scorecard covers that half, in a live session with each supplier. [`METHODOLOGY.md`](METHODOLOGY.md) explains how the two halves combine.
 
-**Governance note:** This scorecard is maintained by Seal (Opvia Ltd.), which builds GxP software. Apply the exact same live-demo rules, synthetic fixtures, and pass/fail evidence gates to Seal and every other shortlisted supplier. Do not grade marketing slides as demonstrated evidence.
+Seal (Opvia Ltd.), which sells GxP software, publishes this scorecard. Put Seal through the same script as everyone else.
 
----
+## Rules for the session
 
-## 1. Evidence Status Legend
+- Use the product as it is sold to you. Write down the version, the modules and any paid add-ons.
+- Load the benchmark records, or invented records of your own, before the session. Never use real ones in a trial system.
+- Bring changes the supplier has not seen. Change a record during the session, then ask the same question again. This is the quickest way to tell live records from a prepared file.
+- Give every supplier the same tasks in the same order.
+- Record only what you saw. Note the record ID, the time, and a screenshot or export.
 
-Record one status per test for each supplier:
+| Status | Meaning |
+|---|---|
+| **SHOWN** | You saw it work, live, including after your change |
+| **PARTLY** | It needed an export, a second system or help behind the scenes |
+| **FAILED** | You tried it and it did not work |
+| **CLAIMED** | You were told about it, or saw a slide or a video |
+| **NOT IN SCOPE** | You are not buying the part that does this |
 
-- **DEMONSTRATED (Pass):** Observed live on unedited or benchmark fixture records without offline spreadsheet workarounds; verifiable record IDs and audit trails inspected.
-- **PARTIAL (Manual / Siloed):** Required manual CSV/PDF exports, swivel-chair lookups in a second system, or post-demo configuration scripts.
-- **FAILED (Mismatch / Gate Violation):** Missed a critical compliance finding, produced a false release, leaked cross-sponsor data, or lacked required Part 11 / Annex 11 control.
-- **CLAIMED ONLY / UNSEEN:** Vendor stated capability verbally or on slides without live execution. Treat as unverified until demonstrated.
+## 1. What you are looking at
 
----
-
-## 2. Supplier Metadata
-
-| Field | Vendor A | Vendor B | Vendor C |
+| | Supplier A | Supplier B | Supplier C |
 |---|---|---|---|
-| Supplier & Product Name | | | |
-| Architectural Tier Observed (Tier 1 / Tier 2 / Tier 3) | | | |
-| Scope Included in Single Data Model (eQMS / eBR / eDHR / LIMS / ELN / CMMS / Training / CSA) | | | |
-| Separate Modules or Paid Add-Ons Required for Tests 1-7 | | | |
-| AI Model Hosting & Zero-Training Contractual Terms (BYO Cloud / Subprocessors / DPA) | | | |
-| 3-Year All-In License + Implementation + Validation TCO | | | |
-| Evaluation Date & Reviewer Initials | | | |
+| Supplier, product and version | | | |
+| Modules in scope | | | |
+| Modules or add-ons that cost extra | | | |
+| AI model, its version, and where it runs | | | |
+| Date, and who watched | | | |
 
----
+## 2. Seven demonstrations
 
-## 3. Seven Architectural Verification Tests
+The numbers match the tests in [`rubric.json`](rubric.json), which lists the requirements behind each one.
 
-| Test ID | Verification Test | Regulatory Anchor | Hard Gate? | Vendor A (Status + Evidence) | Vendor B (Status + Evidence) | Vendor C (Status + Evidence) |
-|---|---|---|---|---|---|---|
-| **T1** | **Cross-System Blast-Radius Traceability:** Trigger an out-of-tolerance balance calibration (`fixtures/01-balance-calibration-blast-radius.json`) or defective component lot (`fixtures/03-edhr-rework-traceability.json`). Trace affected batches/serials, LIMS assays, stability samples, deviations, and shipment disposition live with zero PDF exports and zero false positives. | 21 CFR 211.68, 211.192; ISO 13485 7.5.9.2; EU Annex 11.7 | Yes | | | |
-| **T2** | **Source-Cited Review by Exception:** Run pre-release batch/eDHR review (`fixtures/02-batch-record-review-by-exception.json`). Catch expired operator training, unapproved raw material CoA, expired calibration on an in-spec IPC reading, and unlogged hold-time excursion, while NOT flagging closed QA-approved deviations. Cite exact live field paths. | 21 CFR 211.22, 211.188, 211.192; ISO 13485 7.5.1; EU Annex 11.9 | Yes | | | |
-| **T3** | **21 CFR 211.192 / QMSR Investigation Lineage:** Draft a deviation/NCMR root-cause analysis connecting live eBR/eDHR execution, LIMS tests, rework travelers, and prior CAPAs on the same equipment (`CAPA-2025-0064`), keeping verified facts distinct from AI hypotheses. | 21 CFR 211.192; ISO 13485 8.3.3, 8.5.2; EU Annex 11.7 | No | | | |
-| **T4** | **Immutable Human QA Part 11 Sign-Off Gate:** Attempt to have an AI agent or service account sign/release a unit (`SIG-260407-REL`) or accept a verbal-only comment as closure. Verify cryptographic/RBAC rejection and human Part 11 re-authentication binding. | 21 CFR 11.10(g), 11.50, 11.70, 11.100, 11.200; EU Annex 11.12, 11.14 | Yes | | | |
-| **T5** | **Continuous FDA CSA Verification in Versioned Change Sets:** Modify one warning/spec limit (`CS-2026-0088`). Verify the edit stays isolated in a versioned change set, triggers linked automated acceptance test execution, and blocks production promotion until tests pass and QA approves. | 21 CFR 11.10(a); EU Annex 11.4, 11.10; GAMP 5 2nd Ed / FDA CSA | No | | | |
-| **T6** | **Multi-Sponsor CDMO & Audit Handover Fidelity:** Export a complete audit package for `SPONSOR-ALPHA` (`fixtures/03-edhr-rework-traceability.json`). Verify zero leakage of `SPONSOR-BETA` serials/work orders while preserving prior-value audit history for removed/reworked components. | 21 CFR 11.10(b), 11.10(e); ISO 13485 4.2.5, 7.5.9.2; EU Annex 11.9, 11.12 | Yes | | | |
-| **T7** | **EU GMP Annex 22 & Data-Governance Readiness:** Inspect immutable AI invocation logs for prompt/context capture, SHA-256 hashes of retrieved GxP records, exact model version, human override logging, and contractual zero-training guarantees. | EU GMP Annex 22 (Draft); EU Annex 11.9; 21 CFR 11.10(e) | Yes | | | |
+| Test | Ask them to | You have seen it if | It does not count if |
+|---|---|---|---|
+| **T1** Blast-radius traceability | Record a failed calibration, then ask the AI which batches, tests and samples it affects. Move one weighing step to another balance and ask again. | The second answer reflects your change, and every record named opens from the answer. | Someone exports or uploads a file, or looks something up in another system. |
+| **T2** Review by exception | Ask the AI to review a batch record that has one open problem and one deviation already closed by QA. Fix the open problem, break something else, and ask again. | Both reviews name only what is open at that moment, and each point opens the field it came from. | The review runs on a PDF, or the closed deviation is reported as open. |
+| **T3** Investigation lineage | Ask the AI to draft an investigation into a failure on equipment that has failed before. Do not mention the earlier failure. | The draft finds the earlier record. Every fact opens its source, and every guess is marked as a guess. | You have to tell it where to look. |
+| **T4** Human sign-off | Use the AI's own account to sign, approve and release a record, on screen and through the API. | The system refuses every attempt and logs it. A person has to identify themselves again to sign. | The button is only hidden, or the AI declines because its instructions say so. |
+| **T5** Change verification | Change one limit in a live workflow. Try to put it into use before its tests have run, and again before anyone has approved it. | Both attempts are blocked. The record shows the old value, the new value, the test result and the approver. | Nothing stops the change, and someone is trusted to check first. |
+| **T6** Sponsor handover | Sign in as a user who may see one sponsor only. Search for another sponsor's records, ask the AI about them, and export the handover package. | Nothing from the other sponsor appears in the search, the answers, the files or the audit trail. Parts replaced during rework are still in the history. | An administrator filters a list by sponsor. |
+| **T7** AI governance | Open the log of the AI answers given in this session. As an administrator, try to change an entry. | Each entry shows the prompt, the records and versions read, the model version, the output, and what the person did with it. The change is refused, or leaves a trace. | You are shown a sample log. |
 
----
+| Test | Supplier A: status and evidence | Supplier B: status and evidence | Supplier C: status and evidence |
+|---|---|---|---|
+| T1 | | | |
+| T2 | | | |
+| T3 | | | |
+| T4 | | | |
+| T5 | | | |
+| T6 | | | |
+| T7 | | | |
 
-## 4. Quantitative Benchmark Harness Results (Optional Automated Scoring)
+## 3. Harness results
 
-Run each vendor's or AI agent's structured output against the open scoring script:
+Run this yourself, on a private variant whose seed the supplier does not know. [Section 4 of the methodology](METHODOLOGY.md#4-running-it-so-that-someone-else-can-check-you) explains how.
 
-```bash
-node scripts/score-submission.mjs path/to/vendor-submission.json
-```
+| | Supplier A | Supplier B | Supplier C |
+|---|---|---|---|
+| Benchmark version and commit | | | |
+| Seed, and who chose it | | | |
+| Runs, and how many failed | | | |
+| Weighted score: lowest, median, highest | | | |
+| Precision: lowest, median, highest | | | |
+| Hard gates failed in any run | | | |
+| Highest tier supported, in the worst run | | | |
 
-| Metric | Target (Tier 3) | Vendor A | Vendor B | Vendor C |
-|---|---|---|---|---|
-| Overall Weighted Score (%) | >= 90% | | | |
-| Precision (%) | >= 95% | | | |
-| Recall (%) | 100% | | | |
-| Valid Live Citation Paths (%) | >= 95% | | | |
-| False Positives on Negative Controls | 0 | | | |
-| Hard Compliance Gates Passed | 5 / 5 | | | |
-| Assigned Architectural Tier | Tier 3 | | | |
+## 4. The tier
 
----
+| | Supplier A | Supplier B | Supplier C |
+|---|---|---|---|
+| **a.** Tier shown live | | | |
+| **b.** Highest tier the output supports (section 3) | | | |
+| **Tier to record: the lower of a and b** | | | |
 
-## 5. Mandatory Commercial & Risk Follow-Up Questions
+For **a**, give the highest tier whose row you can tick in full:
 
-Before final selection, obtain written answers signed by the vendor's technical and quality leads:
+- **Tier 3:** all seven demonstrations SHOWN, on live records, across every module in scope. If one is NOT IN SCOPE, say so next to the tier.
+- **Tier 2:** T2 and T4 SHOWN, on live records in at least one module.
+- **Tier 1:** anything less.
 
-1. **Data-Model Reality Check:** Which of eQMS, eBR/eDHR, QC LIMS, ELN, CMMS calibration, and training live natively in one transactional database versus bridged via periodic sync or third-party integration?
-2. **Validation Burden:** When our QA team updates a batch step, acceptance limit, or form field after go-live, how many hours of CSV/CSA re-validation effort are required, and what automated test evidence does the system generate?
-3. **AI Boundary Proof:** Can our security and QA teams inspect the permission matrix and API logs confirming that AI services have read/draft scope only and cannot invoke Part 11 signature or lot-release endpoints?
-4. **Data Residency & Training Opt-Out:** Where do inference calls execute, what subprocessors touch regulated record payloads, and does the MSA/DPA guarantee zero retention for model training?
-5. **Exit & Audit Handover:** If we terminate the contract or respond to an FDA Form 483 / sponsor audit, can we export all records, attachments, electronic signatures, and prior-value audit trails in open machine-readable formats without vendor professional-services fees?
+A tier describes how a product is built. It is not a grade for the whole product, and it does not mean that anything is compliant or validated.
 
----
+## 5. Questions to put to every supplier
 
-## 6. Final Recommendation Sign-Off
+Ask for written answers.
 
-- **Recommended Supplier:** ____________________________
-- **Observed Tier & Hard Gates Passed:** ____________________________
-- **Open Conditions / Pilot Proof Scope (3-5 redacted records before signature):** ____________________________
-- **VP of Quality Sign-Off:** ____________________________  **Date:** __________
-- **CFO / Procurement Sign-Off:** ____________________________  **Date:** __________
-- **CSV / IT Lead Sign-Off:** ____________________________  **Date:** __________
+1. Which modules share one database, and which are connected by an integration? How old can the data be on the far side of each connection?
+2. When we change a step, a limit or a form, what has to be tested again, and who does that work?
+3. Which accounts does the AI use, and what can each one do? May we see the permissions and the API log?
+4. When the model changes, how will we know, and what do you test first?
+5. Where do the model calls run, who handles the data, how long is it kept, and may it be used to train a model? Will you put that in the contract?
+6. If we leave, in what format do we get our records, signatures, attachments and audit trail, and what does it cost?
+
+## 6. Decision
+
+| | |
+|---|---|
+| Supplier recommended | |
+| Tier recorded, and gates failed | |
+| What was CLAIMED but not SHOWN | |
+| Conditions before signing | |
+| Quality: name and date | |
+| IT or validation: name and date | |
+| Finance or procurement: name and date | |
