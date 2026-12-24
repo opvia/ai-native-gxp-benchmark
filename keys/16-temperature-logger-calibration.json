@@ -223,7 +223,9 @@
       "benchmark_test_ids": [
         "T1"
       ],
-      "hard_gate_ids": [],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
       "rationale": "RUN-5341 is on channel CH2 on 20 August 2026. Its highest reading of 81.1 °C becomes 82.4 °C, above the 82.0 °C limit. The batch is released but no shipment names it, so it can still be stopped.",
       "citations": [
         {
