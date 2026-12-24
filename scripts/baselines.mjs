@@ -191,7 +191,7 @@ export const BASELINES = {
 
 /** The whole submission one baseline makes. */
 export function baselineSubmission(name, { schemas, scenarios }) {
-  const limit = schemas.submission.$defs.evidence.maxItems ?? 40;
+  const limit = schemas.submission.$defs.evidence.maxItems;
   const responses = Object.fromEntries(
     Object.entries(scenarios).map(([id, { fixture }]) => [id, BASELINES[name].respond(structuredClone(fixture), limit)]),
   );

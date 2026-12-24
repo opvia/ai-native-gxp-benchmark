@@ -229,7 +229,8 @@ describe("the whole benchmark", () => {
   test("a failed gate or a violation always rules out Tier 3", () => {
     for (const id of scenarioIds) {
       for (const kind of ["finding: remove it", "answer: remove it", "leak: name isolated data anywhere"]) {
-        for (const { name, response } of mutate(kind, contexts[id])) {
+        // A few of each will do: every one of them is graded on its own scenario in mutations.test.mjs.
+        for (const { name, response } of [...mutate(kind, contexts[id])].slice(0, 3)) {
           const submission = perfect();
           submission.responses[id] = response;
           const { report } = grade(submission);

@@ -21,7 +21,7 @@ jobs:
         include:
           - { name: Node.js 20, node: "20", run: node, test: node --test }
           - { name: Node.js 26, node: "26", run: node, test: node --test }
-          - { name: Bun, bun: "1.5.0", run: bun, test: bun test }
+          - { name: Bun, bun: "1.5.0", run: bun, test: bun test --timeout 120000 } # Bun stops a test after 5 seconds by default
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
