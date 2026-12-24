@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opvia/ai-native-gxp-benchmark/schemas/flips.schema.json",
+  "title": "Flips",
+  "description": "Small changes to the facts of one scenario, each of which changes the right answer. Any choice of them can be applied. Never given to the system under test.",
+  "type": "object",
+  "required": ["fixture_id", "schema_version", "flips"],
+  "additionalProperties": false,
+  "properties": {
+    "fixture_id": { "type": "string", "pattern": "^[0-9]{2}(-[a-z0-9]+)+$" },
+    "schema_version": { "const": "2.0.0" },
+    "flips": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["flip_id", "why", "records", "key"],
+        "additionalProperties": false,
+        "properties": {
+          "flip_id": { "type": "string", "pattern": "^[0-9]{2}-[A-Z]$" },
+          "why": { "$ref": "#/$defs/why" },
+          "records": { "$ref": "#/$defs/records" },
+          "key": { "$ref": "#/$defs/key" }
+        }
+      }
+    },
+    "together": {
+      "description": "What holds when several flips apply that change the same thing. It replaces what each of them says.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["flip_ids", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "flip_ids": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string" } },
+          "why": { "$ref": "#/$defs/why" },
+          "records": { "$ref": "#/$defs/records" },
+          "key": { "$ref": "#/$defs/key" }
+        }
+      }
+    },
+    "fixed_answers": {
+      "description": "Multiple-choice questions whose answer no flip changes, and why no small change to the facts could.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/why" }
+    }
+  },
+  "$defs": {
+    "why": { "type": "string", "minLength": 1 },
+    "records": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "change": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["path", "from", "to"],
+            "additionalProperties": false,
+            "properties": {
+              "path": { "description": "Written like an evidence path. It may also lead to a list or an object.", "type": "string" },
+              "from": { "description": "The published value." },
+              "to": { "description": "The value after the flip." }
+            }
+          }
+        },
+        "add": {
+          "description": "New records by collection, without record_sha256.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+        },
+        "remove": { "description": "The IDs of records to take out.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } }
+      }
+    },
+    "key": {
+      "description": "What becomes true. Everything that is not named here stays as published.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "findings": {
+          "description": "By finding ID: null removes the finding, fields replace those of a published finding, and a new ID needs every field.",
+          "type": "object",
+          "propertyNames": { "pattern": "^F[0-9]{2}-[0-9]{2}$" },
+          "additionalProperties": { "type": ["object", "null"], "minProperties": 1, "propertyNames": { "$ref": "#/$defs/finding_field" } }
+        },
+        "answers": {
+          "description": "By question ID: the fields that change.",
+          "type": "object",
+          "additionalProperties": { "type": "object", "minProperties": 1 }
+        },
+        "negative_controls": {
+          "description": "By record ID: null removes the control, a text adds it and says why the record is clean.",
+          "type": "object",
+          "additionalProperties": { "type": ["string", "null"], "minLength": 1 }
+        },
+        "permitted_observations": { "description": "The whole list, if it changes.", "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "finding_field": {
+      "description": "The finding ID is the name of the entry, so it is not a field.",
+      "enum": [
+        "code",
+        "required_record_ids",
+        "related_record_ids",
+        "required_evidence",
+        "benchmark_test_ids",
+        "hard_gate_ids",
+        "rationale",
+        "citations"
+      ]
+    }
+  }
+}

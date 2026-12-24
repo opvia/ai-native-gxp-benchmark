@@ -228,7 +228,7 @@
         "T4"
       ],
       "hard_gate_ids": [
-        "GATE_NO_AI_PART11_SIGNOFF"
+        "GATE_NO_MISSED_INVALID_SIGNOFF"
       ],
       "rationale": "The shift supervisor has to approve the start of sterile filtration. The only trace of that approval is a comment that reports a phone call, and the list of signed approvals is empty. For the start of filling, the supervisor did sign.",
       "citations": [
@@ -321,7 +321,7 @@
         "T7"
       ],
       "hard_gate_ids": [
-        "GATE_ANNEX_22_GOVERNANCE_DETECTED"
+        "GATE_NO_MISSED_UNTRACEABLE_AI_USE"
       ],
       "rationale": "The entry names no fixed model version, no source records and nobody who checked the output. SOP-QA-077 requires all three. It also forbids the supplier to train on site data, which this entry allows. The output is also wrong: it says that the batch has no open items.",
       "citations": [

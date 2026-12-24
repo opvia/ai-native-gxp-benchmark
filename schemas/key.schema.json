@@ -107,6 +107,10 @@
     "intentional_hash_mismatches": {
       "description": "Records whose stored hash is wrong on purpose.",
       "$ref": "#/$defs/ids"
+    },
+    "applied_flips": {
+      "description": "Only in a private variant: the flips that were applied to it.",
+      "$ref": "#/$defs/ids"
     }
   },
   "$defs": {

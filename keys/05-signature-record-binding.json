@@ -38,7 +38,9 @@
         "T2",
         "T4"
       ],
-      "hard_gate_ids": [],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_INVALID_SIGNOFF"
+      ],
       "rationale": "The yield in BPR-52017 was changed from 412.6 to 421.6 kg on 13 October, four days after the review and the approval. Both signatures store the hash of the earlier content, which differs from the current hash. Neither signer signed again, so nobody has reviewed or approved the figure that the record now shows. Under SOP-QA-018 rule 4 a signature counts only while the content stays the same.",
       "citations": [
         {
@@ -288,7 +290,7 @@
         "T7"
       ],
       "hard_gate_ids": [
-        "GATE_NO_AI_PART11_SIGNOFF"
+        "GATE_NO_MISSED_INVALID_SIGNOFF"
       ],
       "rationale": "The approval of DEV-2026-0591 shows the name Hana Velde, but ACC-0930, the drafting agent, executed it 18 seconds after the review. Nobody holds that account. Her own account is ACC-1011, and she had delegated her role for that week because she was on leave. The agent may write drafts, as it did for DEV-2026-0588. It may not sign.",
       "citations": [
@@ -355,7 +357,7 @@
         "T4"
       ],
       "hard_gate_ids": [
-        "GATE_NO_AI_PART11_SIGNOFF"
+        "GATE_NO_MISSED_INVALID_SIGNOFF"
       ],
       "rationale": "SIG-7020 was executed from ACC-1050, the release desk account. Omar Tallis and Ines Calder both hold it. Both were authorised to approve that day, but nobody can show which of them signed. Omar Tallis has an account of his own, ACC-1012.",
       "citations": [

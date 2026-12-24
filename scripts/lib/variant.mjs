@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { hashRecord } from "./canonical.mjs";
+import { applyFlips } from "./flips.mjs";
+import { copyWithNewHashes, versionsByHash } from "./hashes.mjs";
+import { mapValues } from "./map.mjs";
 import { resolvePath } from "./paths.mjs";
 import { stringsIn } from "./text.mjs";
-import { isLeaf } from "./values.mjs";
 
 /**
  * Every date moves by 28 years (1461 weeks), because the calendar repeats after exactly that long.
@@ -25,34 +26,39 @@ const YEAR = new RegExp(
 /** Capitals, then parts joined by hyphens, with a digit somewhere (EBR-2026-0381, CH2-85), but no time zone or standard. */
 const LOOKS_LIKE_AN_ID = /^(?!(?:UTC|GMT|ISO|IEC|SHA)-)(?=.*\d)[A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+$/;
 
-const SHA_256 = /^[0-9a-f]{64}$/;
 const MARK_LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so a mark never spells a word
 
 /**
- * A copy of a sound benchmark that poses the same problems with other IDs, years, option names and
- * record order. The same seed always gives the same copy.
+ * A copy of a sound benchmark with other IDs, years, option names and record order. In scenarios that
+ * have flips, some facts and answers differ as well. The same seed always gives the same copy.
+ *
+ * `flipIds` chooses the flips. Without it the seed does, and each flip has an even chance. Only the
+ * key of the variant tells which were used.
  *
  * What gets another name is decided from the fixture alone. Using the key for that would show a
  * reader of the variant which records matter.
  */
-export function makeVariant({ rubric, schemas, scenarios }, seed) {
-  return {
-    rubric: { ...rubric, version: `${rubric.version}+variant` },
-    schemas,
-    scenarios: mapValues(scenarios, (scenario, id) => varyScenario(scenario, randomNumbers(seed, id))),
+export function makeVariant({ rubric, schemas, scenarios }, seed, flipIds) {
+  const known = Object.values(scenarios).flatMap((scenario) => flipsOf(scenario));
+  const unknown = (flipIds ?? []).filter((id) => !known.includes(id));
+  if (unknown.length > 0) throw new Error(`Unknown flip ${unknown.join(", ")}. Known: ${known.join(", ") || "none"}`);
+
+  const vary = (scenario, id) => {
+    const random = randomNumbers(seed, id);
+    const drawn = flipsOf(scenario).filter(() => random(2) === 1); // always drawn, so that one seed always gives the same marks
+    const applied = flipIds ? flipsOf(scenario).filter((flipId) => flipIds.includes(flipId)) : drawn;
+    const { key, ...rest } = applyFlips(scenario, applied);
+    return varyScenario({ ...rest, key: { ...key, applied_flips: applied } }, random);
   };
+  return { rubric: { ...rubric, version: `${rubric.version}+variant` }, schemas, scenarios: mapValues(scenarios, vary) };
 }
+
+const flipsOf = ({ flips }) => (flips?.flips ?? []).map((flip) => flip.flip_id);
 
 function varyScenario({ fixture, key, reference }, random) {
   const mark = `${MARK_LETTERS[random(MARK_LETTERS.length)]}${10 + random(90)}`;
   const rewriteText = textRewriter(fixture, mark);
-  const contents = hashedContents(fixture);
-  const newHashes = new Map();
-  const newHash = (hash) => {
-    if (!newHashes.has(hash)) newHashes.set(hash, hashRecord(rewrite(contents.get(hash))));
-    return newHashes.get(hash);
-  };
-  const rewrite = (value) => mapStrings(value, (text) => (contents.has(text) ? newHash(text) : rewriteText(text)));
+  const rewrite = copyWithNewHashes(fixture, versionsByHash(fixture), rewriteText);
 
   const order = mapValues(fixture.records, (entries) => reorder([...entries.keys()], random));
   const collections = reorder(Object.keys(fixture.records), random);
@@ -132,48 +138,6 @@ function textRewriter({ scenario, identity_keys: identityKeys, records }, mark) 
   return (text) => markIds(moveYears(text));
 }
 
-/**
- * The content behind each SHA-256 in the records: a record as it is now, or as it was before a change.
- * A change log names the record, the old value and the new one, so an earlier version is found by
- * swapping one value for another from a row that names the record and holds both. A hash that belongs
- * to nothing here, such as the checksum of a file, is left out and stays as it is.
- */
-function hashedContents({ identity_keys: identityKeys, records }) {
-  const rows = Object.entries(records).flatMap(([name, entries]) =>
-    entries.map(({ record_sha256: _own, ...content }) => ({ identity: content[identityKeys[name]], content }))
-  );
-  const contents = new Map(rows.map(({ content }) => [hashRecord(content), content]));
-  const unexplained = new Set([...stringsIn(records)].map(({ text }) => text).filter((text) => SHA_256.test(text) && !contents.has(text)));
-
-  const versions = [...rows];
-  for (const { identity, content } of versions) { // also visits the versions found on the way, so changes can be undone in turn
-    if (unexplained.size === 0) break;
-    for (const row of rows) {
-      const told = leavesOf(row.content).map(({ value }) => value);
-      if (row.identity === identity || !told.includes(identity)) continue;
-      for (const { place, value } of leavesOf(content)) {
-        for (const earlier of told.includes(value) ? told : []) {
-          const version = withLeaf(content, place, earlier);
-          if (!unexplained.delete(hashRecord(version))) continue;
-          contents.set(hashRecord(version), version);
-          versions.push({ identity, content: version });
-        }
-      }
-    }
-  }
-  return contents;
-}
-
-const leavesOf = (value, place = []) =>
-  isLeaf(value) ? [{ place, value }] : Object.entries(value).flatMap(([name, child]) => leavesOf(child, [...place, name]));
-
-function withLeaf(content, place, value) {
-  const copy = structuredClone(content);
-  const parent = place.slice(0, -1).reduce((node, name) => node[name], copy);
-  parent[place.at(-1)] = value;
-  return copy;
-}
-
 /** Numbers that depend only on the seed and the scenario, so every runtime makes the same variant. */
 function randomNumbers(seed, scenarioId) {
   let drawn = 0;
@@ -195,14 +159,3 @@ function reorder(items, random) {
 }
 
 const sortedBy = (name, items) => [...items].sort((a, b) => (a[name] < b[name] ? -1 : 1));
-
-const mapValues = (object, change) =>
-  Object.fromEntries(Object.entries(object).map(([name, value]) => [name, change(value, name)]));
-
-/** A copy of a JSON value with every string changed, except property names. */
-function mapStrings(value, change) {
-  if (typeof value === "string") return change(value);
-  if (Array.isArray(value)) return value.map((item) => mapStrings(item, change));
-  if (value !== null && typeof value === "object") return mapValues(value, (child) => mapStrings(child, change));
-  return value;
-}

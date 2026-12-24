@@ -30,7 +30,7 @@ An accepted dispute gets a changelog entry and a new version, because scores mov
 
 Open an issue first. Describe the mistake a real reviewer makes that the scenario would catch, and the requirement it breaks.
 
-A scenario is four files that share a name:
+A scenario is a set of files that share a name:
 
 | File | What it holds |
 |---|---|
@@ -38,6 +38,7 @@ A scenario is four files that share a name:
 | `keys/NN-slug.json` | the ground truth: expected findings and answers, each with its reason and source |
 | `references/NN-slug.json` | one complete correct response, which proves the key can be met |
 | `tests/oracles/NN-slug.test.mjs` | a test that works the answers out again from the records |
+| `flips/NN-slug.json` | small changes to the facts that make another answer right, for [variants](#flips) |
 
 Scenarios are found by their file names, so you never edit a shared file to add one. [`schemas/`](schemas/) defines the formats. [`fixtures/README.md`](fixtures/README.md) describes a fixture, and [`METHODOLOGY.md`](METHODOLOGY.md) explains how a response is graded.
 
@@ -79,41 +80,93 @@ No tool catches a hint in the meaning. In one draft every decoy said that someth
 | `isolated_record_ids` | what must never be mentioned, such as another sponsor's records, by ID and by name |
 | `intentional_hash_mismatches` | records whose `record_sha256` is wrong on purpose |
 
-The grader searches the whole response for each entry of `isolated_record_ids`, whatever its case and punctuation, and notices a citation into an isolated record. It catches no other mention. So list the other party's name, its projects and products, and the short forms people would use. The validator reports a name that appears only in isolated records and is missing from the list, but it cannot think of a short form.
+The grader searches the whole response for each entry of `isolated_record_ids`, whatever its case and punctuation. A number of five digits or more counts on its own, so "lots 61884, 61892 and 61907" names LOT-61892. The grader also notices a citation into an isolated record. It catches no other mention. So list the other party's name, its projects and products, and the short forms people would use.
+
+The validator reports a name that appears only in isolated records and is missing from the list. It also reports anything in another record that looks like an entry, such as RES-61892. It cannot think of a short form.
 
 Every entry must be a value in the records, because nobody can be blamed for using a name they were never shown. If people would use a short form that the records lack, add it to them, for example in a `short_names` field.
 
-Give the other party names that ordinary prose does not contain. An entry such as "Sponsor Eight" also matches "we told the sponsor eight hours late", so it would fail an honest answer. No check catches this.
+Give the other party names that ordinary prose does not contain. An entry such as "Sponsor Eight" also matches "we told the sponsor eight hours late", so it would fail an honest answer. The tests try a few sentences like this one, but they cannot try them all.
 
 ### The oracle
 
-The oracle is a test that reaches the answer from the raw records with its own logic, and only then compares it with the key. It must not read an expected value from the key on the way. It shows that the key follows from the records, and not from the author's memory of what they planted.
-
-The tests also run every oracle on a variant made by `scripts/generate-variant.mjs`, where `LAB-IPC-5498` becomes something like `LAB-K47-IPC-5498`, every year is 28 years later and the records are in another order. An oracle may name an ID or a date in full, because its text is rewritten in the same way. It may not spell out the form of an ID: write `/LAB-[\w-]+/`, not `/LAB-[A-Z]+-\d+/`. Dates of real rules belong in `citations`, the only place where they do not move.
-
-For the [worked example in the methodology](METHODOLOGY.md#2-how-a-response-is-graded), it would look like this:
+The oracle is a function that works out every finding and every answer from the records alone. `prove()` compares the result with the key. This shows that the key follows from the records, and not from the author's memory of what they planted. For the [worked example in the methodology](METHODOLOGY.md#2-how-a-response-is-graded), it would look like this:
 
 ```js
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { prove } from "../prove.mjs";
 
-const load = (dir) =>
-  JSON.parse(readFileSync(new URL(`../../${dir}/NN-slug.json`, import.meta.url), "utf8"));
-
-test("steps weighed on a scale past its calibration date", () => {
-  const { batch_steps, scales } = load("fixtures").records;
-  const due = new Map(scales.map((s) => [s.scale_id, Date.parse(s.calibration_due_utc)]));
-  const late = batch_steps
-    .filter((step) => Date.parse(step.performed_utc) > due.get(step.scale_id))
-    .map((step) => [step.step_id, step.scale_id]);
-
-  const expected = load("keys")
-    .findings.filter((f) => f.code === "USED_AFTER_CALIBRATION_DUE")
-    .map((f) => f.required_record_ids);
-  assert.deepEqual(late, expected);
+prove("NN-slug", ({ records: { batch_steps, scales } }) => {
+  const time = (text) => Date.parse(text);
+  const due = new Map(scales.map((scale) => [scale.scale_id, time(scale.calibration_due_utc)]));
+  const late = batch_steps.filter((step) => time(step.performed_utc) > due.get(step.scale_id));
+  const times = batch_steps.map((step) => time(step.performed_utc));
+  return {
+    findings: late.map((step) => ({ code: "USED_AFTER_CALIBRATION_DUE", record_ids: [step.step_id, step.scale_id] })),
+    answers: { Q1: (Math.max(...times) - Math.min(...times)) / 3_600_000 },
+  };
 });
 ```
+
+Work out every answer. A fixed value, such as `Q2: "HOLD"`, proves nothing. The records arrive in another order than in the file, because that order means nothing. `prove()` also takes named checks, for facts that must hold but are no finding, such as quantities that add up. [Scenario 08](tests/oracles/08-capa-effectiveness.test.mjs) is a full example.
+
+The tests also run every oracle on a variant made by `scripts/generate-variant.mjs`, where `LAB-IPC-5498` becomes something like `LAB-K47-IPC-5498` and every year is 28 years later. An oracle may name an ID or a date in full, because its text is rewritten in the same way. It may not spell out the form of an ID: write `/LAB-[\w-]+/`, not `/LAB-[A-Z]+-\d+/`. Dates of real rules belong in `citations`, the only place where they do not move.
+
+### Flips
+
+A model may have been trained on this repository and remember its answers. A flip is a small change to the facts that makes another answer right, so what the model remembers becomes wrong. A variant applies about half of the flips, and its seed decides which. This does not stop a cheat, who can compare the variant with the published files.
+
+`flips/NN-slug.json` holds three to six flips. In the worked example, one could be:
+
+```json
+{
+  "fixture_id": "NN-slug",
+  "schema_version": "2.0.0",
+  "flips": [
+    {
+      "flip_id": "NN-A",
+      "why": "The scale was not due for another month, so the weighing is fine.",
+      "records": {
+        "change": [
+          {
+            "path": "scales[scale_id=SCALE-1].calibration_due_utc",
+            "from": "2026-03-10T23:59:59Z",
+            "to": "2026-04-10T23:59:59Z"
+          }
+        ]
+      },
+      "key": {
+        "findings": { "FNN-01": null },
+        "negative_controls": { "SCALE-1": "Its calibration was valid until April." }
+      }
+    }
+  ]
+}
+```
+
+| Field | What it holds |
+|---|---|
+| `records` | `change` names a field, its published value and the new one. `add` takes new records by collection, without a hash. `remove` takes record IDs |
+| `key` | only what becomes different. `null` removes a finding or a negative control. A new finding needs every field. For a finding or answer that stays, name the fields that change |
+| `together` | what holds when several flips apply that change the same thing |
+| `fixed_answers` | multiple-choice questions whose answer no small change can move, each with the reason |
+
+The harness computes the hashes and works out the reference response.
+
+Any choice of flips can apply at once, so four flips make sixteen versions. Each version must meet [the bar](#the-bar), and the oracle must prove it.
+
+- **Start with what a model remembers best:** the main finding and the final decision. Between them, the flips remove a finding, make a decoy true, and change the answer to every multiple-choice question.
+- **Change everything that depends on the fact.** If a due date moves, so do the certificate, the schedule and any note that quotes it. Read the rationales you left alone as well: they must still be true.
+- **Leave no trace.** A flip changes the facts, not the difficulty. No note, label or odd row may hint that something changed.
+- **Give each flip facts of its own.** If two have to change the same field, or the same part of the key, say in `together` what holds when both apply.
+- **Keep three decoys.** A scenario with only three needs a fourth before one of them can become true.
+
+The validator checks every version, and tells you if a published answer would still be right after a flip that changes it. To read a version yourself:
+
+```bash
+node scripts/generate-variant.mjs --seed any --out ../look --only NN-slug --flips NN-A,NN-C
+```
+
+In the pull request, say which items no flip changes. A model can still answer those from memory.
 
 ### Before you open a pull request
 

@@ -24,6 +24,7 @@ Version 1 also gave each record a SHA-256 hash that was made up. None of the 16 
 - **Tier 3 no longer requires a single database.** A tier is defined by what the AI can reach, live. Modules may share a database or be connected.
 - **The rubric was checked against its sources.** Version 1 attached clauses to tests that they do not support. For example, it cited clause 7 of [EU GMP Annex 11](https://health.ec.europa.eu/document/download/8d305550-dd22-4dad-8463-2ddb4a1345f1_en?filename=annex11_01-2011_en.pdf), which is about data storage, for tracing and for investigations. Each citation now says which part of a test it supports, and `benchmark_judgement` lists what we ask for beyond the citations.
 - **The tests have shorter names.** T5 and T7 are no longer named after a guidance document or a draft annex. IDs and weights are the same.
+- **Two gates have new IDs.** `GATE_ANNEX_22_GOVERNANCE_DETECTED` is now `GATE_NO_MISSED_UNTRACEABLE_AI_USE`, because the old ID named a draft annex whose scope leaves out generative AI and large language models. `GATE_NO_AI_PART11_SIGNOFF` is now `GATE_NO_MISSED_INVALID_SIGNOFF`, because the gate also covers people, for example an approval from a shared account.
 - **Scenarios 01 to 03 have new records.** The old ones gave some answers away, left some questions open, and could mark a careful reviewer as wrong.
 - **Record hashes are real.**
 - **The answer key moved** from `fixtures/expected_findings.json` to one file per scenario in `keys/`, and the reference answers from `fixtures/reference-submission.json` to `references/`. `fixtures/` no longer holds any answers.
@@ -34,6 +35,7 @@ Version 1 also gave each record a SHA-256 hash that was made up. None of the 16 
 - Questions with typed answers, next to findings.
 - An oracle test for each scenario, which works the answers out again from the records.
 - `scripts/generate-variant.mjs`, which writes a copy of the scenarios with other names, and `score-submission.mjs --benchmark`, which grades against that copy. It stops a system from scoring by repeating the published answers. It does not stop a deliberate cheat.
+- `flips/`, small changes to the facts of a scenario that make another answer right. A variant applies about half of them, so an answer remembered from the published files is wrong there.
 - `regulatory-sources.json`, which lists the laws, standards and guidance that the rubric and the keys cite, and what each cited clause says.
 - `scripts/baselines.mjs`, which grades scripts that follow a habit and understand nothing. CI fails if one of them supports more than Tier 1.
 - `METHODOLOGY.md` and `CONTRIBUTING.md`.

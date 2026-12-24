@@ -125,11 +125,25 @@ test("generate-variant --only writes one scenario, which is scored on its own", 
   assert.match(asWhole.stderr, /benchmark: no item exercises/);
 });
 
+test("generate-variant --flips chooses the flips", SLOW, () => {
+  const readJson = (...names) => JSON.parse(readFileSync(join(...names), "utf8"));
+  const [file] = readdirSync(join(ROOT, "flips"));
+  const { fixture_id: id, flips: [{ flip_id: first }, { flip_id: second }] } = readJson(ROOT, "flips", file);
+  for (const [list, applied] of [[`${second},${first}`, [first, second]], ["none", []]]) {
+    const out = join(workspace, `flips-${list}`);
+    const { status, stdout } = run("generate-variant.mjs", "--seed", "s", "--out", out, "--only", id, "--flips", list);
+    assert.equal(status, 0);
+    assert.match(stdout, new RegExp(`^Flips applied: ${applied.join(", ") || "none"}$`, "m"));
+    assert.deepEqual(readJson(out, "keys", file).applied_flips, applied);
+  }
+});
+
 for (const [what, args] of [
   ["no seed", ["--out", join(workspace, "a")]],
   ["no directory", ["--seed", "s"]],
   ["an unknown scenario", ["--seed", "s", "--out", join(workspace, "b"), "--only", "99-absent"]],
   ["an unknown option", ["--seed", "s", "--out", join(workspace, "c"), "--sed", "t"]],
+  ["an unknown flip", ["--seed", "s", "--out", join(workspace, "d"), "--flips", "99-A"]],
 ]) {
   test(`generate-variant exits 2: ${what}`, SLOW, () => {
     assert.equal(run("generate-variant.mjs", ...args).status, 2);

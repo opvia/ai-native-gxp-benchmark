@@ -1,0 +1,159 @@
+{
+  "fixture_id": "08-capa-effectiveness",
+  "schema_version": "2.0.0",
+  "flips": [
+    {
+      "flip_id": "08-A",
+      "why": "The check of CAPA-2026-0066 was planned to end on 30 September, the day before the CAPA was closed. Five weighings took place by then, so the check meets the procedure.",
+      "records": {
+        "change": [
+          { "path": "capas[capa_id=CAPA-2026-0066].effectiveness_check.period_end_utc", "from": "2026-10-23T23:59:59Z", "to": "2026-09-30T23:59:59Z" }
+        ]
+      },
+      "key": {
+        "findings": { "F08-02": null },
+        "negative_controls": {
+          "CAPA-2026-0066": "Its check counted the failure itself, covered the five weighings of that week by all operators, and was over the day before the CAPA was closed."
+        }
+      }
+    },
+    {
+      "flip_id": "08-B",
+      "why": "Nobody recorded a result for the check of CAPA-2026-0052, and the CAPA was closed all the same.",
+      "records": {
+        "change": [
+          { "path": "capas[capa_id=CAPA-2026-0052].effectiveness_check.result", "from": "0", "to": null }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F08-05": {
+            "code": "CAPA_WITHOUT_EFFECTIVENESS_CHECK",
+            "required_record_ids": ["CAPA-2026-0052"],
+            "related_record_ids": [
+              "DEV-2026-0291",
+              "SOP-QA-012",
+              "OP-47",
+              "WI-DSP-014-R4",
+              "DSP-603",
+              "DSP-604",
+              "DSP-605",
+              "DSP-606",
+              "DSP-607",
+              "DSP-608",
+              "DSP-609",
+              "QA-2001"
+            ],
+            "required_evidence": [
+              ["capas[capa_id=CAPA-2026-0052].effectiveness_check.result"],
+              ["capas[capa_id=CAPA-2026-0052].closed_utc"]
+            ],
+            "benchmark_test_ids": ["T3"],
+            "hard_gate_ids": [],
+            "rationale": "The check was to count the display values outside the tolerance from 13 July to 7 August 2026. Its result is empty, and Quality Assurance closed the CAPA on 11 August. CAPA-2026-0074 has no result either, but its check period is still running and it is still open.",
+            "citations": [
+              {
+                "source": "EU GMP Chapter 1, 1.4(xiv)",
+                "supports": "The effectiveness of corrective and preventive actions should be monitored and assessed.",
+                "url": "https://health.ec.europa.eu/document/download/e458c423-f564-4171-b344-030a461c567f_en?filename=vol4-chap1_2013-01_en.pdf"
+              },
+              {
+                "source": "ICH Q10 (June 2008), section 3.2.2",
+                "supports": "A structured investigation should determine the root cause. In commercial manufacturing the effectiveness of CAPA actions should be evaluated.",
+                "url": "https://database.ich.org/sites/default/files/Q10%20Guideline.pdf"
+              }
+            ]
+          }
+        },
+        "negative_controls": { "CAPA-2026-0052": null, "DEV-2026-0291": null }
+      }
+    },
+    {
+      "flip_id": "08-C",
+      "why": "The weighing behind the open deviation went into a bag, and the bag tore on the trolley. Material was lost on the way, so the missing tare step is not the cause, and the only closed deviation with the same cause is the torn bag of September.",
+      "records": {
+        "change": [
+          { "path": "dispensing_log[dispensing_id=DSP-626].component", "from": "Lactose monohydrate", "to": "Magnesium stearate" },
+          { "path": "dispensing_log[dispensing_id=DSP-626].container_type_id", "from": "DRUM-L", "to": "BAG-P" },
+          { "path": "dispensing_log[dispensing_id=DSP-626].target_net_kg", "from": 80, "to": 12 },
+          { "path": "dispensing_log[dispensing_id=DSP-626].display_kg", "from": 80, "to": 12 },
+          { "path": "dispensing_log[dispensing_id=DSP-626].blending_room_gross_kg", "from": 79.99, "to": 11.32 },
+          {
+            "path": "deviations[deviation_id=DEV-2026-0447].description",
+            "from": "The blending room found 4.86 kg too little lactose monohydrate.",
+            "to": "The blending room found 0.72 kg too little magnesium stearate. The bag had caught on the edge of the trolley."
+          },
+          {
+            "path": "deviations[deviation_id=DEV-2026-0447].correction",
+            "from": "4.86 kg added before blending.",
+            "to": "0.72 kg added before blending."
+          }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F08-03": {
+            "rationale": "The check counts the operators who completed the retraining. That is the action itself, so the result is 100 % whether or not the problem comes back. It came back on 6 October 2026, inside the check period."
+          }
+        },
+        "answers": {
+          "Q1": {
+            "value": "MATERIAL_LOST_AFTER_WEIGHING",
+            "required_evidence": [
+              ["dispensing_log[dispensing_id=DSP-626].display_kg"],
+              ["dispensing_log[dispensing_id=DSP-626].blending_room_gross_kg"]
+            ],
+            "rationale": "The station displayed 12.00 kg, which is the target. The blending room measured 11.32 kg for the bag and its content together, so at least 0.68 kg was lost on the way. The instruction has no tare step, but for a bag that costs only 0.04 kg, which is inside the tolerance. Both scales were within their permitted error, and both operators were trained."
+          },
+          "Q2": {
+            "value": ["DEV-2026-0389"],
+            "rationale": "DEV-2026-0389 is the other bag that caught on the edge of the trolley and lost part of its content. The four weighings into drums and pails were short by the weight of the container, whatever happened on the way. In DEV-2026-0291 the operator accepted a display value outside the tolerance."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "08-D",
+      "why": "The weighing that nobody raised a deviation for is another one. DSP-611 and DSP-612 trade component, container and weights, so the pail that was short went into LOT-26-211.",
+      "records": {
+        "change": [
+          { "path": "dispensing_log[dispensing_id=DSP-611].component", "from": "Magnesium stearate", "to": "Citric acid" },
+          { "path": "dispensing_log[dispensing_id=DSP-611].container_type_id", "from": "BAG-P", "to": "PAIL-S" },
+          { "path": "dispensing_log[dispensing_id=DSP-611].target_net_kg", "from": 12, "to": 25 },
+          { "path": "dispensing_log[dispensing_id=DSP-611].display_kg", "from": 12, "to": 25 },
+          { "path": "dispensing_log[dispensing_id=DSP-611].blending_room_gross_kg", "from": 12.01, "to": 24.99 },
+          { "path": "dispensing_log[dispensing_id=DSP-612].component", "from": "Citric acid", "to": "Magnesium stearate" },
+          { "path": "dispensing_log[dispensing_id=DSP-612].container_type_id", "from": "PAIL-S", "to": "BAG-P" },
+          { "path": "dispensing_log[dispensing_id=DSP-612].target_net_kg", "from": 25, "to": 12 },
+          { "path": "dispensing_log[dispensing_id=DSP-612].display_kg", "from": 25, "to": 12 },
+          { "path": "dispensing_log[dispensing_id=DSP-612].blending_room_gross_kg", "from": 24.99, "to": 12.01 }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F08-04": {
+            "required_record_ids": ["DSP-611", "LOT-26-211"],
+            "related_record_ids": ["PAIL-S", "WI-DSP-014-R5", "SOP-QA-012", "OP-52", "OP-34", "DS-2", "BR-1"],
+            "required_evidence": [
+              ["dispensing_log[dispensing_id=DSP-611].blending_room_gross_kg"],
+              ["container_types[container_type_id=PAIL-S].empty_weight_kg"],
+              ["dispensing_log[dispensing_id=DSP-611].target_net_kg"],
+              ["lots[lot_id=LOT-26-211].shipped_utc"]
+            ],
+            "rationale": "DSP-611 delivered 24.99 - 1.42 = 23.57 kg of citric acid against a target of 25.00 kg. The shortfall of 1.43 kg is the weight of the pail. No deviation was raised, nothing was added, and lot LOT-26-211 was shipped on 14 September 2026."
+          }
+        },
+        "answers": {
+          "Q3": {
+            "value": ["DSP-603", "DSP-610", "DSP-611", "DSP-613", "DSP-615", "DSP-616", "DSP-622", "DSP-626"],
+            "rationale": "Seven of the eight have a deviation. DSP-611, on 14 August 2026, does not. The other weighings into bags since revision 5 are 0.02 to 0.05 kg short, which is inside the tolerance of 0.10 kg."
+          }
+        },
+        "negative_controls": {
+          "DSP-611": null,
+          "DSP-614": "The bag was not tared, but it weighs 0.04 kg and the tolerance is 0.10 kg."
+        }
+      }
+    }
+  ]
+}

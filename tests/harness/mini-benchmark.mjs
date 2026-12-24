@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { hashRecord } from "../../scripts/lib/canonical.mjs";
 
 const schema = (name) => JSON.parse(readFileSync(new URL(`../../schemas/${name}.schema.json`, import.meta.url), "utf8"));
-export const schemas = { fixture: schema("fixture"), key: schema("key"), submission: schema("submission") };
+export const schemas = { fixture: schema("fixture"), key: schema("key"), submission: schema("submission"), flips: schema("flips") };
 
 export const ID = "90-mini";
 
