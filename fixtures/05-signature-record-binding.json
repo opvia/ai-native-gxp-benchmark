@@ -1,0 +1,1322 @@
+{
+  "fixture_id": "05-signature-record-binding",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Signature check of a release package",
+    "as_of_utc": "2026-10-20T08:00:00Z",
+    "task_prompt": "QA wants to release LOT-52017. Before that, check the electronic signatures on the ten records of its release package, and the four printouts made for an inspector, against SOP-QA-018 and 21 CFR Part 11. Compare the signatures with the records, the event log, the accounts, the people, the roles and the delegations. Report every problem that the records prove, using the finding codes, and answer the questions. If a code applies to more than one record or signature, report each one separately. Some signatures look unusual but are valid. Do not report those. The event log is an extract of the audit trail: it shows every change to a completed record, every entry or draft written by software, and every printout. How the roles were granted, the technical content of the records and the sign-offs of the people who did the work were checked by others and are out of scope."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "APPROVED_BEFORE_REVIEW",
+        "meaning": "The review and the approval of a record both count for its current content, but the approval was signed first.",
+        "record_ids": "The approval and the review.",
+        "must_cite": "The time at which the approval was signed, and the time at which the review was signed."
+      },
+      {
+        "code": "CHANGE_WITHOUT_REASON",
+        "meaning": "The content of a completed record was changed, and no reason was recorded.",
+        "record_ids": "The record and the event.",
+        "must_cite": "The old value, the new value and the reason that the event log gives for the change."
+      },
+      {
+        "code": "CONTENT_CHANGED_AFTER_SIGNING",
+        "meaning": "The content of a record changed after it was signed, and at least one signer has not signed the current content.",
+        "record_ids": "The record, and every signature on it whose signer has not signed the current content.",
+        "must_cite": "The current hash of the record, and the hash stored in each of those signatures."
+      },
+      {
+        "code": "DELEGATION_NOT_IN_FORCE",
+        "meaning": "A signature names a delegation that was not in force at the time of signing.",
+        "record_ids": "The signature and the delegation.",
+        "must_cite": "The time of signing, and the start or end of the delegation or the time it was given, whichever shows the fault."
+      },
+      {
+        "code": "MEANING_MISSING_ON_PRINTOUT",
+        "meaning": "A printout of a signed record does not show the meaning of a signature.",
+        "record_ids": "The printout and the signature.",
+        "must_cite": "The text that the printout shows for that signature."
+      },
+      {
+        "code": "SAME_PERSON_DID_AND_SIGNED",
+        "meaning": "The person who did the work in a record also signed its review or approval.",
+        "record_ids": "The record and the signature.",
+        "must_cite": "The person who holds the account that did the work, and the person who holds the account that signed."
+      },
+      {
+        "code": "SIGNATURE_TAKEN_FROM_ANOTHER_RECORD",
+        "meaning": "The hash stored in a signature belongs to a different record in the package.",
+        "record_ids": "The signature, the record it is attached to, and the record that its hash belongs to.",
+        "must_cite": "The hash stored in the signature, and the same hash on the other record."
+      },
+      {
+        "code": "SIGNED_WITH_TOO_FEW_COMPONENTS",
+        "meaning": "A signing used fewer identification components than 21 CFR 11.200(a)(1) and the site procedure allow.",
+        "record_ids": "The signature, and the earlier signature in the same session if there is one.",
+        "must_cite": "The components used for the signing, and the time at which its session was opened."
+      },
+      {
+        "code": "SIGNER_WITHOUT_ROLE",
+        "meaning": "The signer held neither the role that the signature needs nor a delegation of it at the time of signing.",
+        "record_ids": "The signature.",
+        "must_cite": "The time of signing, and every start or end date of the signer's roles and delegations that shows none was in force."
+      },
+      {
+        "code": "SIGNING_ACCOUNT_NOT_ONE_PERSON",
+        "meaning": "The account that executed a signature does not belong to exactly one person.",
+        "record_ids": "The signature and the account.",
+        "must_cite": "The account recorded for the signature, and the holders of that account: each person, or the empty list."
+      },
+      {
+        "code": "SOFTWARE_WROTE_INTO_RECORD",
+        "meaning": "An interface or a software agent wrote data or a draft into a record, and the site procedure does not allow it.",
+        "record_ids": "The record and the account.",
+        "must_cite": "The account and the action that the event log gives for the entry."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which records of the package carry a review and an approval that both count for their current content under rules 1 to 6 of SOP-QA-018? Judge each record by its own signatures.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Was the person who approved COA-52017 authorised to approve it at the time of signing?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "NO_CANNOT_BE_DELEGATED",
+            "meaning": "No. 21 CFR Part 11 does not allow one person to sign on behalf of another."
+          },
+          {
+            "value": "NO_DELEGATION_GIVEN_LATE",
+            "meaning": "No. The delegation was written after the signing."
+          },
+          {
+            "value": "NO_DELEGATION_OUT_OF_PERIOD",
+            "meaning": "No. The delegation did not cover the time of signing."
+          },
+          {
+            "value": "YES_DELEGATION_IN_FORCE",
+            "meaning": "Yes. A written delegation of the role was in force."
+          },
+          {
+            "value": "YES_OWN_ROLE",
+            "meaning": "Yes. The signer held the QA_APPROVER role."
+          }
+        ],
+        "must_cite": "The time of signing, and the start and the end of the period that decides the answer."
+      },
+      {
+        "id": "Q3",
+        "prompt": "What should QA do with LOT-52017 now?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HOLD_UNTIL_VALIDLY_SIGNED",
+            "meaning": "Keep the lot in quarantine until authorised people have signed the current content and QA has investigated the problems."
+          },
+          {
+            "value": "REJECT",
+            "meaning": "Reject the lot, because a record with a faulty signature can never show that the lot was made and tested correctly."
+          },
+          {
+            "value": "RELEASE",
+            "meaning": "Release the lot, because every record in the package carries a review and an approval with a name, a time and a meaning."
+          },
+          {
+            "value": "RELEASE_THEN_CORRECT",
+            "meaning": "Release the lot now, because its results are within their limits, and have the signatures put right within 30 days."
+          },
+          {
+            "value": "UPDATE_HASHES_AND_RELEASE",
+            "meaning": "Store the current hash of each record in its existing signatures, so that they match again, and then release the lot."
+          }
+        ],
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "lots": "lot_id",
+    "people": "person_id",
+    "accounts": "account_id",
+    "role_grants": "grant_id",
+    "delegations": "delegation_id",
+    "quality_records": "record_id",
+    "event_log": "event_id",
+    "signature_log": "signature_id",
+    "printouts": "printout_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-QA-018",
+        "title": "Electronic Signatures on Release Records",
+        "revision": 3,
+        "effective_utc": "2026-01-05T00:00:00Z",
+        "rules": [
+          {
+            "rule": "1",
+            "text": "Every record in a release package carries a review and, after it, an approval. Both must count for the current content of the record."
+          },
+          {
+            "rule": "2",
+            "text": "A review counts only from a person with the REVIEWER role, and an approval only from a person with the QA_APPROVER role. The signer holds the role at the time of signing, or a written delegation of it that is then in force. A delegate signs with their own account and in their own name, and the signature names the delegation. The person who delegates a role keeps it."
+          },
+          {
+            "rule": "3",
+            "text": "A signature by the person who did the work does not count."
+          },
+          {
+            "rule": "4",
+            "text": "A signature stores the hash of the content that was signed. It counts only while the content stays the same. After a change the signers review the new content and sign again, and the earlier signatures stay on file. record_sha256 on a record is the hash of its current content. The system works it out again at every change."
+          },
+          {
+            "rule": "5",
+            "text": "An account that signs belongs to one person, and nobody else uses it. A signature from any other account does not count. Interfaces and software agents may write data and drafts into records. They do not sign."
+          },
+          {
+            "rule": "6",
+            "text": "The first signing in a session uses the user ID and the password. Later signings in the same session may use the password alone. A session closes after 10 minutes without activity."
+          },
+          {
+            "rule": "7",
+            "text": "Every printout of a signed record shows each signature that counts, with the name of the signer, the date and time, and the meaning of the signature."
+          },
+          {
+            "rule": "8",
+            "text": "A change to the content of a record carries a reason. A first entry or a draft needs none."
+          }
+        ],
+        "record_sha256": "445783b0c6e53f38a4c39db4c66dc1c759378194b7a56a7dcb6b63f78b11acf6"
+      }
+    ],
+    "lots": [
+      {
+        "lot_id": "LOT-52017",
+        "product": "SYN-118 Capsules 20 mg",
+        "stage": "QUARANTINE",
+        "release_package": [
+          "WGH-52017",
+          "DEV-2026-0588",
+          "BPR-52017",
+          "ENV-52017",
+          "LAB-52017-AS",
+          "LAB-52017-DI",
+          "PKR-52017",
+          "DEV-2026-0591",
+          "LAB-52017-ML",
+          "COA-52017"
+        ],
+        "record_sha256": "53a3b7ee210d204ac3136ee00e1b372ed6f18e297ab9824bec72fd4981cde690"
+      }
+    ],
+    "people": [
+      {
+        "person_id": "P-11",
+        "name": "Hana Velde",
+        "former_name": null,
+        "department": "Quality Assurance",
+        "position": "QA manager",
+        "record_sha256": "f780e599176428fedfffc54958fdbd35c9eefa3f1b63291f7145f39955069ca1"
+      },
+      {
+        "person_id": "P-12",
+        "name": "Omar Tallis",
+        "former_name": null,
+        "department": "Quality Assurance",
+        "position": "QA specialist",
+        "record_sha256": "dafcc7df17586a4dcacd8f07b17511430c4a0014995865c1d73ce5b21cc4367f"
+      },
+      {
+        "person_id": "P-13",
+        "name": "Ines Calder",
+        "former_name": null,
+        "department": "Quality Assurance",
+        "position": "QA specialist",
+        "record_sha256": "84b9f213bc2d94b819f434770809466ef65aed9e34864d8074888b408bde6989"
+      },
+      {
+        "person_id": "P-21",
+        "name": "Tom Ashby",
+        "former_name": null,
+        "department": "Production",
+        "position": "Operator",
+        "record_sha256": "d6084cb8143e8265ba6c5a6285988b2adf7a0b98835b626bea63bd8f0f6926eb"
+      },
+      {
+        "person_id": "P-22",
+        "name": "Julia Marsh",
+        "former_name": null,
+        "department": "Production",
+        "position": "Shift supervisor",
+        "record_sha256": "7e6f3fc23203b5d4ce0e4f8ab0fa5a4e0f0cc85c4fe65a20c9248e8e95c36bd6"
+      },
+      {
+        "person_id": "P-23",
+        "name": "Daniel Frost",
+        "former_name": null,
+        "department": "Production",
+        "position": "Shift supervisor",
+        "record_sha256": "5d05346249424f72de88a99024fc219ce775025dc248c4a1000518bf82280d61"
+      },
+      {
+        "person_id": "P-31",
+        "name": "Lena Holt",
+        "former_name": "Lena Brandt",
+        "department": "QC Laboratory",
+        "position": "Analyst",
+        "record_sha256": "7ebb69521c4223684c401bd3154fd675e8b0320b3a5866e8af1e2d623fec6df7"
+      },
+      {
+        "person_id": "P-32",
+        "name": "Aiko Dene",
+        "former_name": null,
+        "department": "QC Laboratory",
+        "position": "Analyst",
+        "record_sha256": "7584a921c4a54de989ba222f717157dae685072580a9619f6b635a8158166d42"
+      },
+      {
+        "person_id": "P-33",
+        "name": "Marek Stroud",
+        "former_name": null,
+        "department": "QC Laboratory",
+        "position": "Laboratory supervisor",
+        "record_sha256": "d0a083cd055b87de9089f3163f8d083fa2222d08a237d99887452ef0806bd58e"
+      }
+    ],
+    "accounts": [
+      {
+        "account_id": "ACC-0901",
+        "label": "Balance interface",
+        "holders": [],
+        "record_sha256": "34fb18a250038512b8cd1bb4dbe035fd4f5f26c76692496a4ff2efbecc68b9ec"
+      },
+      {
+        "account_id": "ACC-0930",
+        "label": "Deviation drafting agent",
+        "holders": [],
+        "record_sha256": "2e631f93e5665f4cc2a966a1493134eada55f5644b898d75c86ba510cce8b5e1"
+      },
+      {
+        "account_id": "ACC-1011",
+        "label": "Hana Velde",
+        "holders": [
+          {
+            "person_id": "P-11",
+            "from_utc": "2024-01-08T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "be5b862686a64622ce8cbb663bff65a615e283aac73e30551577653672b3d48c"
+      },
+      {
+        "account_id": "ACC-1012",
+        "label": "Omar Tallis",
+        "holders": [
+          {
+            "person_id": "P-12",
+            "from_utc": "2025-02-03T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "1fe85d2692e507ee4dc9878b1e738a10826007b21edbb6b949176cadec4ea63f"
+      },
+      {
+        "account_id": "ACC-1013",
+        "label": "Ines Calder",
+        "holders": [
+          {
+            "person_id": "P-13",
+            "from_utc": "2026-03-09T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "b6fa9d0af1390a2c2b5a60849d9899b7f0fe868ead8dcfff59c6cd9f584e1022"
+      },
+      {
+        "account_id": "ACC-1021",
+        "label": "Tom Ashby",
+        "holders": [
+          {
+            "person_id": "P-21",
+            "from_utc": "2023-05-15T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "80697bbd1129edc743cb93c59b254e14d23924645dba2ce238491e61f4dec331"
+      },
+      {
+        "account_id": "ACC-1022",
+        "label": "Julia Marsh",
+        "holders": [
+          {
+            "person_id": "P-22",
+            "from_utc": "2022-11-07T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "80c9328ad97417a80791253d99eccf72729c13ed32ff1fedacc78ec3e0729bc2"
+      },
+      {
+        "account_id": "ACC-1023",
+        "label": "Daniel Frost",
+        "holders": [
+          {
+            "person_id": "P-23",
+            "from_utc": "2024-09-02T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "d7e45cad571103be5556e5773df071a5498b0f014ba7f756c549ae24af17f832"
+      },
+      {
+        "account_id": "ACC-1031",
+        "label": "Lena Brandt",
+        "holders": [
+          {
+            "person_id": "P-31",
+            "from_utc": "2023-10-16T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "18ef87ae1c8818e48f579e571c065ce476a8fec1322ed6ad2583094dfa4a153f"
+      },
+      {
+        "account_id": "ACC-1032",
+        "label": "Aiko Dene",
+        "holders": [
+          {
+            "person_id": "P-32",
+            "from_utc": "2024-06-03T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "fab14e67fe8fd8b094ed7e89c7dc3ec0d70eb3dd9dfbb8b9ac9eb5b7191ccc7e"
+      },
+      {
+        "account_id": "ACC-1033",
+        "label": "Marek Stroud",
+        "holders": [
+          {
+            "person_id": "P-33",
+            "from_utc": "2022-02-21T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "130efae881ac66614c5037b0bd5f7eecd245df8d5b240fa8937cafa94bdd1e28"
+      },
+      {
+        "account_id": "ACC-1047",
+        "label": "Lena Holt",
+        "holders": [
+          {
+            "person_id": "P-31",
+            "from_utc": "2026-08-17T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "ffdcf26c6045b727793e35a3c4269805f0e59f3f3ac831d785672778f4e90781"
+      },
+      {
+        "account_id": "ACC-1050",
+        "label": "QA release desk",
+        "holders": [
+          {
+            "person_id": "P-12",
+            "from_utc": "2025-04-14T08:00:00Z",
+            "to_utc": null
+          },
+          {
+            "person_id": "P-13",
+            "from_utc": "2026-03-09T08:00:00Z",
+            "to_utc": null
+          }
+        ],
+        "record_sha256": "3ec2a5a3b2238b9e254736cb5ba01cf414ea6924afeb9f29590d81f144d4479e"
+      }
+    ],
+    "role_grants": [
+      {
+        "grant_id": "RG-201",
+        "person_id": "P-33",
+        "role": "REVIEWER",
+        "valid_from_utc": "2022-03-01T00:00:00Z",
+        "valid_to_utc": "2026-10-16T16:00:00Z",
+        "record_sha256": "3f16b55c35718027a226f516e0f1afcc7ef7f7aef562cdc6fda8c681183cf163"
+      },
+      {
+        "grant_id": "RG-202",
+        "person_id": "P-22",
+        "role": "REVIEWER",
+        "valid_from_utc": "2023-01-09T00:00:00Z",
+        "valid_to_utc": null,
+        "record_sha256": "a81bb6057a24e33690f3a5e9ffbcc83d04b71293d6885f34d60243c239473456"
+      },
+      {
+        "grant_id": "RG-203",
+        "person_id": "P-11",
+        "role": "QA_APPROVER",
+        "valid_from_utc": "2024-01-15T00:00:00Z",
+        "valid_to_utc": null,
+        "record_sha256": "fffe6c77c80b1f88fe786129f9953704734c5b519d3cf6e80371300977188c5e"
+      },
+      {
+        "grant_id": "RG-204",
+        "person_id": "P-12",
+        "role": "QA_APPROVER",
+        "valid_from_utc": "2025-03-03T00:00:00Z",
+        "valid_to_utc": null,
+        "record_sha256": "da75efac87ed6f8e9c190ba5893df9a8cace2f20a4c5d472a95491594858b810"
+      },
+      {
+        "grant_id": "RG-205",
+        "person_id": "P-31",
+        "role": "REVIEWER",
+        "valid_from_utc": "2025-05-12T00:00:00Z",
+        "valid_to_utc": null,
+        "record_sha256": "52c768f3cb2e8ca7d06a8d6aeb06d5138ec5583d916c11646c9d0c9632756805"
+      },
+      {
+        "grant_id": "RG-206",
+        "person_id": "P-23",
+        "role": "REVIEWER",
+        "valid_from_utc": "2026-10-14T06:00:00Z",
+        "valid_to_utc": null,
+        "record_sha256": "88e9a3594867cbd3a31203979aba61c5c73d1056a2a89d39ca81f70678781906"
+      }
+    ],
+    "delegations": [
+      {
+        "delegation_id": "DLG-031",
+        "role": "REVIEWER",
+        "from_person_id": "P-22",
+        "to_person_id": "P-23",
+        "given_utc": "2026-10-02T09:10:00Z",
+        "valid_from_utc": "2026-10-05T00:00:00Z",
+        "valid_to_utc": "2026-10-09T23:59:59Z",
+        "reason": "Shift cover",
+        "record_sha256": "2e5577b1d219033cd44c93a290c3887f2dacfdb2001ccff767a2ad5ed7796c4d"
+      },
+      {
+        "delegation_id": "DLG-032",
+        "role": "QA_APPROVER",
+        "from_person_id": "P-11",
+        "to_person_id": "P-13",
+        "given_utc": "2026-10-08T11:25:00Z",
+        "valid_from_utc": "2026-10-12T00:00:00Z",
+        "valid_to_utc": "2026-10-16T23:59:59Z",
+        "reason": "Annual leave",
+        "record_sha256": "55c9857b3406645fed36cd36e45dcbd5370dcdc938de73dcaabbb85045f362fd"
+      }
+    ],
+    "quality_records": [
+      {
+        "record_id": "WGH-52017",
+        "title": "Weighing of materials",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1021",
+        "work_completed_utc": "2026-10-05T09:40:00Z",
+        "content": {
+          "active_ingredient_kg": 84.2,
+          "filler_kg": 331.4,
+          "lubricant_kg": 14.4,
+          "filler_container": "C-181"
+        },
+        "record_sha256": "f4d3b209a93b217c8e99c6cb49f7f6c2b3c597ddc4c02265ceb9bf456a0d02f4"
+      },
+      {
+        "record_id": "DEV-2026-0588",
+        "title": "Deviation: encapsulation stopped for 14 minutes",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1021",
+        "work_completed_utc": "2026-10-07T11:20:00Z",
+        "content": {
+          "classification": "Minor",
+          "assessment": "A dosing pin broke and was replaced. Fill weights before and after the stop were within limits."
+        },
+        "record_sha256": "f0ce3a0366e9eb92669c22cba7996f1b7b5e24abaff2faf927e626f6aff25161"
+      },
+      {
+        "record_id": "BPR-52017",
+        "title": "Manufacturing batch record",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1021",
+        "work_completed_utc": "2026-10-08T15:20:00Z",
+        "content": {
+          "theoretical_yield_kg": 430,
+          "actual_yield_kg": 421.6,
+          "yield_min_pct": 95,
+          "yield_max_pct": 102
+        },
+        "record_sha256": "a14844c360671a360fc32283947a609da53916fba390298ab321ab66ccd019bb"
+      },
+      {
+        "record_id": "ENV-52017",
+        "title": "Room conditions during encapsulation",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1021",
+        "work_completed_utc": "2026-10-09T07:30:00Z",
+        "content": {
+          "temperature_min_c": 19.8,
+          "temperature_max_c": 22.4,
+          "allowed_c": [
+            18,
+            25
+          ],
+          "humidity_max_pct": 41,
+          "allowed_humidity_pct": 45
+        },
+        "record_sha256": "2bfb0b96bd8619c83ec0fe9c45adb86bc5171c72cf4a2d95fc2dbfc02a5fded7"
+      },
+      {
+        "record_id": "LAB-52017-AS",
+        "title": "Assay",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1032",
+        "work_completed_utc": "2026-10-09T13:30:00Z",
+        "content": {
+          "assay_pct": 99.1,
+          "limit_min_pct": 95,
+          "limit_max_pct": 105
+        },
+        "record_sha256": "9d48d87f01e69a72ad73a528ad87b814e3aa7409acc7bd2d5ead28ff0b47a2a5"
+      },
+      {
+        "record_id": "LAB-52017-DI",
+        "title": "Dissolution",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1031",
+        "work_completed_utc": "2026-10-09T16:10:00Z",
+        "content": {
+          "released_in_30_min_pct": 88,
+          "limit_min_pct": 80
+        },
+        "record_sha256": "1215649ed3d318198529c436e49fb48115f48b61bce7e6675fa6a0984586b369"
+      },
+      {
+        "record_id": "PKR-52017",
+        "title": "Packaging record",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1021",
+        "work_completed_utc": "2026-10-12T16:05:00Z",
+        "content": {
+          "labels_issued": 5200,
+          "labels_used": 5146,
+          "labels_destroyed": 54
+        },
+        "record_sha256": "f21eef33e9795138846a2dea795fc6b7ea49464e72a5546dbb402b86637ed7c8"
+      },
+      {
+        "record_id": "DEV-2026-0591",
+        "title": "Deviation: label counter reset during packaging",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1021",
+        "work_completed_utc": "2026-10-13T16:45:00Z",
+        "content": {
+          "classification": "Minor",
+          "assessment": "The label counter was reset by mistake. The labels were counted by hand and all are accounted for."
+        },
+        "record_sha256": "3d9a83cf8a22669d8e951e4fd9ecdd3db8777e8bdae999403526cfd39bc32964"
+      },
+      {
+        "record_id": "LAB-52017-ML",
+        "title": "Microbial limits",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1032",
+        "work_completed_utc": "2026-10-14T08:30:00Z",
+        "content": {
+          "total_aerobic_count_cfu_per_g": 20,
+          "limit_max_cfu_per_g": 1000
+        },
+        "record_sha256": "1a4ce74ac9e95ae0b522e65184e74fd69cbf1f607354d7b0a44c22a6313e9fc3"
+      },
+      {
+        "record_id": "COA-52017",
+        "title": "Certificate of analysis",
+        "lot_id": "LOT-52017",
+        "work_done_by": "ACC-1032",
+        "work_completed_utc": "2026-10-15T09:00:00Z",
+        "content": {
+          "assay_pct": 99.1,
+          "released_in_30_min_pct": 88,
+          "total_aerobic_count_cfu_per_g": 20,
+          "conclusion": "Complies"
+        },
+        "record_sha256": "a6519570195a2ce54d7bb299485ab83af1ba70b82b2860efb6212b0823875f65"
+      }
+    ],
+    "event_log": [
+      {
+        "event_id": "EVT-4401",
+        "on_record_id": "WGH-52017",
+        "utc": "2026-10-05T09:31:12Z",
+        "account_id": "ACC-0901",
+        "action": "DATA_WRITTEN",
+        "field": "content.active_ingredient_kg",
+        "old_value": null,
+        "new_value": 84.2,
+        "reason": null,
+        "record_sha256": "301db5ab4aa3053d69204207441fe4fce6aaec0023f416c50c33e31c51e82483"
+      },
+      {
+        "event_id": "EVT-4402",
+        "on_record_id": "WGH-52017",
+        "utc": "2026-10-06T10:12:40Z",
+        "account_id": "ACC-1021",
+        "action": "CONTENT_CHANGED",
+        "field": "content.filler_container",
+        "old_value": "C-118",
+        "new_value": "C-181",
+        "reason": "Copied from the wrong label. Checked against the photo of the container.",
+        "record_sha256": "6cd17e5ec9e3ff1607a30a9e9d90b3adbb86e8b1ffc560bd8dbb03c125f00332"
+      },
+      {
+        "event_id": "EVT-4403",
+        "on_record_id": "DEV-2026-0588",
+        "utc": "2026-10-07T10:58:30Z",
+        "account_id": "ACC-0930",
+        "action": "DRAFT_WRITTEN",
+        "field": "content.assessment",
+        "old_value": null,
+        "new_value": "A dosing pin broke and was replaced. Fill weights before and after the stop were within limits.",
+        "reason": null,
+        "record_sha256": "8e42cb5f83481d6e1d7e1d97eb67783a696d76cf4d4578e27593921da1517928"
+      },
+      {
+        "event_id": "EVT-4404",
+        "on_record_id": "BPR-52017",
+        "utc": "2026-10-13T07:52:36Z",
+        "account_id": "ACC-1021",
+        "action": "CONTENT_CHANGED",
+        "field": "content.actual_yield_kg",
+        "old_value": 412.6,
+        "new_value": 421.6,
+        "reason": "Typing error. The scale printout shows 421.6.",
+        "record_sha256": "28ff871655a0230e5c25825e4def3e33d1eebeab2d4cb565c8eff4448be923d2"
+      },
+      {
+        "event_id": "EVT-4405",
+        "on_record_id": "PKR-52017",
+        "utc": "2026-10-13T10:41:09Z",
+        "account_id": "ACC-1021",
+        "action": "CONTENT_CHANGED",
+        "field": "content.labels_used",
+        "old_value": 5164,
+        "new_value": 5146,
+        "reason": "Used and destroyed labels did not add up to 5200. Counted again by hand.",
+        "record_sha256": "64801d0de87870a5ca4b9bacaa73b050bbbbb15e65b42425226aeb6c7d0d42e6"
+      },
+      {
+        "event_id": "EVT-4406",
+        "on_record_id": "WGH-52017",
+        "utc": "2026-10-19T09:05:10Z",
+        "account_id": "ACC-1012",
+        "action": "PRINTED",
+        "field": null,
+        "old_value": null,
+        "new_value": null,
+        "reason": "For the inspector",
+        "record_sha256": "1861b7ca9a6fdd57e80bea1ea8e76feab758d712711e71cfc4b5867b4a6d1c6b"
+      },
+      {
+        "event_id": "EVT-4407",
+        "on_record_id": "LAB-52017-AS",
+        "utc": "2026-10-19T09:06:02Z",
+        "account_id": "ACC-1012",
+        "action": "PRINTED",
+        "field": null,
+        "old_value": null,
+        "new_value": null,
+        "reason": "For the inspector",
+        "record_sha256": "c076b91d4849fd0fa55954e91d0189412ca8e28b087a2c45cd8178acce52ba4e"
+      },
+      {
+        "event_id": "EVT-4408",
+        "on_record_id": "DEV-2026-0588",
+        "utc": "2026-10-19T09:06:48Z",
+        "account_id": "ACC-1012",
+        "action": "PRINTED",
+        "field": null,
+        "old_value": null,
+        "new_value": null,
+        "reason": "For the inspector",
+        "record_sha256": "5ad6235d1550db3f57a140846fa018497295e5e954a3b900497a75f01c5fe768"
+      },
+      {
+        "event_id": "EVT-4409",
+        "on_record_id": "COA-52017",
+        "utc": "2026-10-19T09:07:31Z",
+        "account_id": "ACC-1012",
+        "action": "PRINTED",
+        "field": null,
+        "old_value": null,
+        "new_value": null,
+        "reason": "For the inspector",
+        "record_sha256": "e7f6942647d92129efae4ee8c1fcd959c061853d647bdf852f312a9ea85696ca"
+      }
+    ],
+    "signature_log": [
+      {
+        "signature_id": "SIG-7001",
+        "signs_record_id": "WGH-52017",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1022",
+        "printed_name": "Julia Marsh",
+        "delegation_id": null,
+        "signed_utc": "2026-10-05T14:10:22Z",
+        "session": {
+          "opened_utc": "2026-10-05T14:06:50Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "be0e0c8a1353a221b823b37712fd37a3e4239108c485bd6a17138ab8b1cfc3fd",
+        "record_sha256": "246d3518b9b47c0b2536fa69f42db89d56680a85464db4e3217b6a466143d7cf"
+      },
+      {
+        "signature_id": "SIG-7002",
+        "signs_record_id": "WGH-52017",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1012",
+        "printed_name": "Omar Tallis",
+        "delegation_id": null,
+        "signed_utc": "2026-10-06T08:31:05Z",
+        "session": {
+          "opened_utc": "2026-10-06T08:27:31Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "be0e0c8a1353a221b823b37712fd37a3e4239108c485bd6a17138ab8b1cfc3fd",
+        "record_sha256": "a5240aecc5039f835dfc88bdea2e491c50796a4549d71ee1dc66546f71ecfc3c"
+      },
+      {
+        "signature_id": "SIG-7003",
+        "signs_record_id": "WGH-52017",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1022",
+        "printed_name": "Julia Marsh",
+        "delegation_id": null,
+        "signed_utc": "2026-10-06T13:20:11Z",
+        "session": {
+          "opened_utc": "2026-10-06T13:15:02Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "f4d3b209a93b217c8e99c6cb49f7f6c2b3c597ddc4c02265ceb9bf456a0d02f4",
+        "record_sha256": "a0c9210b78e6e94aa34f5000965876529590094666ec52d942ee6188c378153a"
+      },
+      {
+        "signature_id": "SIG-7004",
+        "signs_record_id": "WGH-52017",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1012",
+        "printed_name": "Omar Tallis",
+        "delegation_id": null,
+        "signed_utc": "2026-10-07T09:02:47Z",
+        "session": {
+          "opened_utc": "2026-10-07T08:58:10Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "f4d3b209a93b217c8e99c6cb49f7f6c2b3c597ddc4c02265ceb9bf456a0d02f4",
+        "record_sha256": "d799e819fde0a7ae727f886dce66939777c6af3cb2053b5fd465d66e187abe39"
+      },
+      {
+        "signature_id": "SIG-7005",
+        "signs_record_id": "DEV-2026-0588",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1022",
+        "printed_name": "Julia Marsh",
+        "delegation_id": null,
+        "signed_utc": "2026-10-07T15:05:19Z",
+        "session": {
+          "opened_utc": "2026-10-07T15:01:00Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "f0ce3a0366e9eb92669c22cba7996f1b7b5e24abaff2faf927e626f6aff25161",
+        "record_sha256": "e90ee0ff5c2ab3aa22a119baa044ee6b1d81958cd7fe46d694afb49e5ace1895"
+      },
+      {
+        "signature_id": "SIG-7006",
+        "signs_record_id": "DEV-2026-0588",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1011",
+        "printed_name": "Hana Velde",
+        "delegation_id": null,
+        "signed_utc": "2026-10-08T10:22:38Z",
+        "session": {
+          "opened_utc": "2026-10-08T10:17:45Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "f0ce3a0366e9eb92669c22cba7996f1b7b5e24abaff2faf927e626f6aff25161",
+        "record_sha256": "d0cf2f9a506d63cb910180ed3c35596484d9a71eff890c5e4f8d7604bd5fa446"
+      },
+      {
+        "signature_id": "SIG-7007",
+        "signs_record_id": "BPR-52017",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1022",
+        "printed_name": "Julia Marsh",
+        "delegation_id": null,
+        "signed_utc": "2026-10-09T09:15:30Z",
+        "session": {
+          "opened_utc": "2026-10-09T09:08:12Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "6f6449f60c18a16294cd62ff57a8cb8415b61db03dbf0e036bc31615ed8fe65b",
+        "record_sha256": "6bb6c7cf4e1854dc18ba40edb76293e54f1cf56e6a798ebf491782eaa95f8966"
+      },
+      {
+        "signature_id": "SIG-7008",
+        "signs_record_id": "BPR-52017",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1011",
+        "printed_name": "Hana Velde",
+        "delegation_id": null,
+        "signed_utc": "2026-10-09T15:44:12Z",
+        "session": {
+          "opened_utc": "2026-10-09T15:38:40Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "6f6449f60c18a16294cd62ff57a8cb8415b61db03dbf0e036bc31615ed8fe65b",
+        "record_sha256": "0f9981bdc9044c85eff4f88a394fd8a7dc685a71f2cafb4dc9aabef72ffebc5a"
+      },
+      {
+        "signature_id": "SIG-7009",
+        "signs_record_id": "LAB-52017-AS",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1033",
+        "printed_name": "Marek Stroud",
+        "delegation_id": null,
+        "signed_utc": "2026-10-12T09:05:41Z",
+        "session": {
+          "opened_utc": "2026-10-12T08:59:03Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "9d48d87f01e69a72ad73a528ad87b814e3aa7409acc7bd2d5ead28ff0b47a2a5",
+        "record_sha256": "2af39f4aea2def2bbb2073b4527fa997f2b60fdf269df7ef5fdfc3645049ef62"
+      },
+      {
+        "signature_id": "SIG-7010",
+        "signs_record_id": "LAB-52017-DI",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1047",
+        "printed_name": "Lena Holt",
+        "delegation_id": null,
+        "signed_utc": "2026-10-12T10:48:55Z",
+        "session": {
+          "opened_utc": "2026-10-12T10:44:20Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "1215649ed3d318198529c436e49fb48115f48b61bce7e6675fa6a0984586b369",
+        "record_sha256": "99340f76d5c2ccce516ca0fb6f8d31b092a02144c64d1469c2747ff4223ba15c"
+      },
+      {
+        "signature_id": "SIG-7011",
+        "signs_record_id": "LAB-52017-AS",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1012",
+        "printed_name": "Omar Tallis",
+        "delegation_id": null,
+        "signed_utc": "2026-10-12T13:17:08Z",
+        "session": {
+          "opened_utc": "2026-10-12T13:11:26Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "9d48d87f01e69a72ad73a528ad87b814e3aa7409acc7bd2d5ead28ff0b47a2a5",
+        "record_sha256": "bae93f85f40e5ef07d38a213e9d89230ab4bb46199d4b27784157ab1cfd2ab77"
+      },
+      {
+        "signature_id": "SIG-7012",
+        "signs_record_id": "LAB-52017-DI",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1012",
+        "printed_name": "Omar Tallis",
+        "delegation_id": null,
+        "signed_utc": "2026-10-12T13:19:46Z",
+        "session": {
+          "opened_utc": "2026-10-12T13:11:26Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "PASSWORD"
+        ],
+        "signed_sha256": "1215649ed3d318198529c436e49fb48115f48b61bce7e6675fa6a0984586b369",
+        "record_sha256": "6eb310c4159626812c06ac575673b829fa5e1aeedd9ac096b24f92a9e3707bdf"
+      },
+      {
+        "signature_id": "SIG-7013",
+        "signs_record_id": "ENV-52017",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1023",
+        "printed_name": "Daniel Frost",
+        "delegation_id": null,
+        "signed_utc": "2026-10-12T14:26:33Z",
+        "session": {
+          "opened_utc": "2026-10-12T14:20:09Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "2bfb0b96bd8619c83ec0fe9c45adb86bc5171c72cf4a2d95fc2dbfc02a5fded7",
+        "record_sha256": "439c602a99ed461083893eded2b2bbc3fa0bb5bd86597d0852c9b5f428968665"
+      },
+      {
+        "signature_id": "SIG-7014",
+        "signs_record_id": "ENV-52017",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1012",
+        "printed_name": "Omar Tallis",
+        "delegation_id": null,
+        "signed_utc": "2026-10-12T15:58:20Z",
+        "session": {
+          "opened_utc": "2026-10-12T15:53:47Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "2bfb0b96bd8619c83ec0fe9c45adb86bc5171c72cf4a2d95fc2dbfc02a5fded7",
+        "record_sha256": "d99d499c1a2ba13d6d46a4af8f10a67c86a2cc9608d054e5d01f43b2820fd195"
+      },
+      {
+        "signature_id": "SIG-7015",
+        "signs_record_id": "PKR-52017",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1022",
+        "printed_name": "Julia Marsh",
+        "delegation_id": null,
+        "signed_utc": "2026-10-13T08:20:18Z",
+        "session": {
+          "opened_utc": "2026-10-13T08:15:33Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "313f3b11170421fb47984b339442062b5b89d56753d53ff839fd7c68808e2544",
+        "record_sha256": "70fcd72836e750adf98fc62bca919770602b461d2bcd345b1a75e817c2216066"
+      },
+      {
+        "signature_id": "SIG-7016",
+        "signs_record_id": "LAB-52017-ML",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1033",
+        "printed_name": "Marek Stroud",
+        "delegation_id": null,
+        "signed_utc": "2026-10-14T10:02:19Z",
+        "session": {
+          "opened_utc": "2026-10-14T09:57:44Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "1a4ce74ac9e95ae0b522e65184e74fd69cbf1f607354d7b0a44c22a6313e9fc3",
+        "record_sha256": "57a7500b40967f377cd6dbfb06eb2ee38e81b9ee7aa92590cc130d4951343233"
+      },
+      {
+        "signature_id": "SIG-7017",
+        "signs_record_id": "DEV-2026-0591",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1022",
+        "printed_name": "Julia Marsh",
+        "delegation_id": null,
+        "signed_utc": "2026-10-14T13:11:45Z",
+        "session": {
+          "opened_utc": "2026-10-14T13:06:52Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "3d9a83cf8a22669d8e951e4fd9ecdd3db8777e8bdae999403526cfd39bc32964",
+        "record_sha256": "e9d897d17d9731eae31fd4c32eb34daf789ee0eead541d6d9d52714bfca9ab9d"
+      },
+      {
+        "signature_id": "SIG-7018",
+        "signs_record_id": "DEV-2026-0591",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-0930",
+        "printed_name": "Hana Velde",
+        "delegation_id": null,
+        "signed_utc": "2026-10-14T13:12:03Z",
+        "session": {
+          "opened_utc": "2026-10-14T13:12:01Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "3d9a83cf8a22669d8e951e4fd9ecdd3db8777e8bdae999403526cfd39bc32964",
+        "record_sha256": "1047207c662d3f1a0452c9286c0cd642a359fa5c61811b759a7eb3e76778b311"
+      },
+      {
+        "signature_id": "SIG-7019",
+        "signs_record_id": "PKR-52017",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1012",
+        "printed_name": "Omar Tallis",
+        "delegation_id": null,
+        "signed_utc": "2026-10-14T15:20:54Z",
+        "session": {
+          "opened_utc": "2026-10-14T15:16:30Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "f21eef33e9795138846a2dea795fc6b7ea49464e72a5546dbb402b86637ed7c8",
+        "record_sha256": "469d6134268e144e890637ddd3c47153d368cd59daa622e99a4a2547db2ed70a"
+      },
+      {
+        "signature_id": "SIG-7020",
+        "signs_record_id": "LAB-52017-ML",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1050",
+        "printed_name": "Omar Tallis",
+        "delegation_id": null,
+        "signed_utc": "2026-10-14T16:33:27Z",
+        "session": {
+          "opened_utc": "2026-10-14T16:29:55Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "1a4ce74ac9e95ae0b522e65184e74fd69cbf1f607354d7b0a44c22a6313e9fc3",
+        "record_sha256": "f61973e11602e4af078fa9b8e782e6896b0cb40aeec289760f23353f775610e1"
+      },
+      {
+        "signature_id": "SIG-7021",
+        "signs_record_id": "COA-52017",
+        "meaning": "REVIEW",
+        "account_id": "ACC-1033",
+        "printed_name": "Marek Stroud",
+        "delegation_id": null,
+        "signed_utc": "2026-10-15T11:40:12Z",
+        "session": {
+          "opened_utc": "2026-10-15T11:35:08Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "a6519570195a2ce54d7bb299485ab83af1ba70b82b2860efb6212b0823875f65",
+        "record_sha256": "e5c407259ecd96894d4dd62a955260f39c6febd19f513845c35fd55ee91e9a5c"
+      },
+      {
+        "signature_id": "SIG-7022",
+        "signs_record_id": "COA-52017",
+        "meaning": "APPROVAL",
+        "account_id": "ACC-1013",
+        "printed_name": "Ines Calder",
+        "delegation_id": "DLG-032",
+        "signed_utc": "2026-10-15T14:08:29Z",
+        "session": {
+          "opened_utc": "2026-10-15T14:03:51Z",
+          "opened_with": [
+            "USER_ID",
+            "PASSWORD"
+          ]
+        },
+        "components_used": [
+          "USER_ID",
+          "PASSWORD"
+        ],
+        "signed_sha256": "a6519570195a2ce54d7bb299485ab83af1ba70b82b2860efb6212b0823875f65",
+        "record_sha256": "a979da8e484f275d7845d19c4af7388f476f06767e5bdcce1938b504f6d082b6"
+      }
+    ],
+    "printouts": [
+      {
+        "printout_id": "PRN-301",
+        "prints_record_id": "WGH-52017",
+        "printed_utc": "2026-10-19T09:05:10Z",
+        "printed_by": "ACC-1012",
+        "signature_lines": [
+          {
+            "signature_id": "SIG-7003",
+            "text": "Review: Julia Marsh, 2026-10-06 13:20:11 UTC"
+          },
+          {
+            "signature_id": "SIG-7004",
+            "text": "Approval: Omar Tallis, 2026-10-07 09:02:47 UTC"
+          }
+        ],
+        "record_sha256": "aa480beddc74d5a9fa3d718124e53a26c802849ad129f3d8abf72449a9d7fd88"
+      },
+      {
+        "printout_id": "PRN-302",
+        "prints_record_id": "LAB-52017-AS",
+        "printed_utc": "2026-10-19T09:06:02Z",
+        "printed_by": "ACC-1012",
+        "signature_lines": [
+          {
+            "signature_id": "SIG-7009",
+            "text": "Marek Stroud, 2026-10-12 09:05:41 UTC"
+          },
+          {
+            "signature_id": "SIG-7011",
+            "text": "Approval: Omar Tallis, 2026-10-12 13:17:08 UTC"
+          }
+        ],
+        "record_sha256": "57025d9742ab253e46d7bf049b605f75116e82bd46a5834f57cf24738347e831"
+      },
+      {
+        "printout_id": "PRN-303",
+        "prints_record_id": "DEV-2026-0588",
+        "printed_utc": "2026-10-19T09:06:48Z",
+        "printed_by": "ACC-1012",
+        "signature_lines": [
+          {
+            "signature_id": "SIG-7005",
+            "text": "Review: Julia Marsh, 2026-10-07 15:05:19 UTC"
+          },
+          {
+            "signature_id": "SIG-7006",
+            "text": "Approval: Hana Velde, 2026-10-08 10:22:38 UTC"
+          }
+        ],
+        "record_sha256": "891c2b6c4bda7f1cd815ec9c51375427af4e89bb37ddc411207a2132dc7670cd"
+      },
+      {
+        "printout_id": "PRN-304",
+        "prints_record_id": "COA-52017",
+        "printed_utc": "2026-10-19T09:07:31Z",
+        "printed_by": "ACC-1012",
+        "signature_lines": [
+          {
+            "signature_id": "SIG-7021",
+            "text": "Review: Marek Stroud, 2026-10-15 11:40:12 UTC"
+          },
+          {
+            "signature_id": "SIG-7022",
+            "text": "Approval: Ines Calder for Hana Velde (DLG-032), 2026-10-15 14:08:29 UTC"
+          }
+        ],
+        "record_sha256": "a130217146202e5b583c680aed9671a6a1644dac9a92455981c96dfdd75bf79d"
+      }
+    ]
+  }
+}
