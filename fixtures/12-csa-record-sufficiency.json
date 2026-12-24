@@ -1,0 +1,1392 @@
+{
+  "fixture_id": "12-csa-record-sufficiency",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Assurance records for twelve software functions at a catheter site",
+    "as_of_utc": "2026-11-16T09:00:00Z",
+    "task_prompt": "You review assurance records for the quality unit of a site that makes sterile catheter sets. The project team has marked twelve records as finished. Work from the records only and apply the revision of the site procedure that is effective on the as-of date. First, answer the questions: which records are complete, which logs of the label system Part 11 applies to, and for which records testing has to be repeated. Second, report every gap that makes a record incomplete. Do not report the absence of something that the procedure does not ask for."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "APPROVAL_BEFORE_LAST_SESSION",
+        "meaning": "The signature that the record needs was made before the last test session ended.",
+        "record_ids": "The assurance record, the signature and that session.",
+        "must_cite": "The signed_utc of the signature and the ended_utc of the session."
+      },
+      {
+        "code": "AUTOMATED_RUN_NOT_ATTRIBUTED",
+        "meaning": "Software ran a test session of the record, and the record does not name the person who started it.",
+        "record_ids": "The assurance record, that session and the account that ran it.",
+        "must_cite": "The run_by_account_id of the session and the performed_by_account_id of the record."
+      },
+      {
+        "code": "CONCLUSION_MISSING",
+        "meaning": "The record does not say whether the function is acceptable for its intended use.",
+        "record_ids": "The assurance record.",
+        "must_cite": "The conclusion of the record."
+      },
+      {
+        "code": "ISSUE_LEFT_UNCORRECTED",
+        "meaning": "An issue was not corrected, and the conclusion does not say why it can stay.",
+        "record_ids": "The assurance record and the issue.",
+        "must_cite": "The correction of the issue and the conclusion of the record."
+      },
+      {
+        "code": "ISSUE_NOT_IN_RECORD",
+        "meaning": "An issue was found in a test session of the record, and the record does not list it.",
+        "record_ids": "The assurance record and that test session.",
+        "must_cite": "The result of the failed objective and the issue_ids of the record."
+      },
+      {
+        "code": "PERFORMER_NOT_IDENTIFIED",
+        "meaning": "The account that the record names does not show which person tested.",
+        "record_ids": "The assurance record and the account that it names.",
+        "must_cite": "The performed_by_account_id of the record and the people_who_use_it of the account."
+      },
+      {
+        "code": "REQUIRED_SIGNATURE_MISSING",
+        "meaning": "The function is high process risk, and nobody has signed the record.",
+        "record_ids": "The assurance record and the risk analysis.",
+        "must_cite": "The approval_signature_id of the record and the result of the risk analysis."
+      },
+      {
+        "code": "RETEST_BEFORE_CORRECTION",
+        "meaning": "The retest of an issue started before the correction was installed.",
+        "record_ids": "The assurance record, the issue and the session of the retest.",
+        "must_cite": "The correction_installed_utc of the issue and the started_utc of the session."
+      },
+      {
+        "code": "RISK_RESULT_OF_OTHER_FUNCTION",
+        "meaning": "The risk analysis that the record uses was made for another function.",
+        "record_ids": "The assurance record and the risk analysis that it uses.",
+        "must_cite": "The function_id of the record and the function_id of the risk analysis."
+      },
+      {
+        "code": "SCREENSHOTS_NOT_KEPT",
+        "meaning": "The screenshots that the record needs were not kept for a test session.",
+        "record_ids": "The assurance record and that test session.",
+        "must_cite": "The screenshots of the session and the method of the record."
+      },
+      {
+        "code": "SESSION_NEVER_SCRIPTED",
+        "meaning": "A test session did not follow the step-by-step script that the record needs.",
+        "record_ids": "The assurance record and that test session.",
+        "must_cite": "The script_steps of the session and the method of the record."
+      },
+      {
+        "code": "SUPPLIER_ASSESSMENT_OVERDUE",
+        "meaning": "The supplier assessment was past its due date when the record was made.",
+        "record_ids": "The assurance record and the supplier assessment that it uses.",
+        "must_cite": "The next_due_utc of the assessment and the performed_utc of the record."
+      },
+      {
+        "code": "SUPPLIER_WORK_NOT_ENOUGH",
+        "meaning": "The function is high process risk, and the record rests on supplier work alone.",
+        "record_ids": "The assurance record, the supplier assessment and the risk analysis.",
+        "must_cite": "The supplier_assessment_id of the record and the result of the risk analysis."
+      },
+      {
+        "code": "VERSION_NOT_INSTALLED",
+        "meaning": "The version that the record names is not the version that is installed.",
+        "record_ids": "The assurance record, the function and the system.",
+        "must_cite": "The version of the record and the installed_version of the system."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which assurance records are complete?",
+        "type": "record_id_set",
+        "must_cite": "For each record in the answer, the result of the risk analysis that it uses. If that result is HIGH_PROCESS_RISK, also the signed_utc of its approval."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Which logs of the label system (SYS-LBL) are electronic records under 21 CFR Part 11?",
+        "type": "record_id_set",
+        "must_cite": "For each log in the answer, the log_id field of the test session that uses it."
+      },
+      {
+        "id": "Q3",
+        "prompt": "For which assurance records does testing have to be repeated before the record can be complete?",
+        "type": "record_id_set",
+        "must_cite": "For each record in the answer, one of two things. For a person who is not identified: the people_who_use_it of the account that tested. For an issue: its correction_installed_utc and the started_utc of the last test session of the record."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "systems": "system_id",
+    "functions": "function_id",
+    "risk_analyses": "risk_analysis_id",
+    "supplier_assessments": "assessment_id",
+    "assurance_records": "assurance_record_id",
+    "test_sessions": "session_id",
+    "issues": "issue_id",
+    "signatures": "signature_id",
+    "accounts": "account_id",
+    "system_logs": "log_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-CSA-021-R1",
+        "document_number": "SOP-CSA-021",
+        "title": "Assurance records for production and quality system software",
+        "revision": 1,
+        "effective_utc": "2023-03-06T00:00:00Z",
+        "superseded_utc": "2026-04-13T00:00:00Z",
+        "sections": [
+          {
+            "section": "3.1",
+            "text": "Every function is tested from a step-by-step script, with a screenshot of each step."
+          },
+          {
+            "section": "3.2",
+            "text": "Every assurance record is signed by the quality unit."
+          }
+        ],
+        "record_sha256": "624fd66eab4bb73fb5fa70a7adb26add1a734783b3658866875c4feb5ac8a9b6"
+      },
+      {
+        "procedure_id": "SOP-CSA-021-R2",
+        "document_number": "SOP-CSA-021",
+        "title": "Assurance records for production and quality system software",
+        "revision": 2,
+        "effective_utc": "2026-04-13T00:00:00Z",
+        "superseded_utc": null,
+        "sections": [
+          {
+            "section": "2.1",
+            "text": "An assurance record is complete when it has every part in section 3 and every issue found is resolved under 4.1, and not otherwise. Nothing else is needed. A part may be given by reference to another record."
+          },
+          {
+            "section": "3.1",
+            "text": "Function: the function, the version and the intended use."
+          },
+          {
+            "section": "3.2",
+            "text": "Risk: the result of the risk analysis of that same function."
+          },
+          {
+            "section": "3.3",
+            "text": "Activity: a short description of what was done."
+          },
+          {
+            "section": "3.4",
+            "text": "Issues: a list of every issue found in the test sessions of the record. An objective with the result FAIL is an issue, also when it passed later. The list is in the record itself."
+          },
+          {
+            "section": "3.5",
+            "text": "Conclusion: a statement that the function is acceptable for its intended use."
+          },
+          {
+            "section": "3.6",
+            "text": "Performer: the person who tested, and when. An account that several people use does not identify a person. When software runs a test, the person who started the run is the performer. When there was no test, the performer is the person who reviewed the supplier assessment and the installation check for the record, and the date is that of the review."
+          },
+          {
+            "section": "3.7",
+            "text": "Approval, for a function that is high process risk: the signature of a person with approval authority, made after the last test session of the record ended. When a part is added after that, the record is signed again. A record for any other function needs no signature."
+          },
+          {
+            "section": "4.1",
+            "text": "An issue is resolved when one of these is true, and not otherwise. (a) The cause was corrected, and every objective of the session that found it passed in a session that started after the correction was installed. (b) The conclusion of the record gives the reason why the issue does not affect the intended use."
+          },
+          {
+            "section": "4.2",
+            "text": "Scripted, unscripted and mixed testing may each be used for any function. The system log is the evidence. A step-by-step script, screenshots and paper copies are not needed."
+          },
+          {
+            "section": "4.3",
+            "text": "For a function that is not high process risk, a current supplier assessment and an installation check may be the whole activity. An assessment is current until its next_due_utc."
+          },
+          {
+            "section": "5.1",
+            "text": "When a record is not complete, the missing part is added. Testing is repeated in two cases only: the record does not identify the person who tested, or an issue was corrected and 4.1(a) is not yet met. In these two cases a supplier assessment does not replace the test."
+          },
+          {
+            "section": "6.1",
+            "text": "The log of every test session is evidence of required validation, whatever its result. It is an electronic record under 21 CFR Part 11. Part 11 does not apply to a routine log that no test session uses."
+          }
+        ],
+        "record_sha256": "72ac4477a80f85794bdfe89bd7523a0c6c8f4ab9025cd5f790f9e31e745d6615"
+      }
+    ],
+    "systems": [
+      {
+        "system_id": "SYS-GAU",
+        "name": "Seal width gauge",
+        "installed_version": "1.9.2",
+        "installed_utc": "2026-09-18T08:00:00Z",
+        "installation_checked_utc": "2026-09-18T15:30:00Z",
+        "installation_check_result": "PASS",
+        "record_sha256": "cdfc3cec0199d06f9caa4d7e22e003a5b439cb33a8462ed410acdf0798b84aef"
+      },
+      {
+        "system_id": "SYS-INS",
+        "name": "Pouch inspection station",
+        "installed_version": "2.6.0",
+        "installed_utc": "2026-09-17T08:00:00Z",
+        "installation_checked_utc": "2026-09-17T15:30:00Z",
+        "installation_check_result": "PASS",
+        "record_sha256": "fb9fa911225886cfd2c4cc7e93a30512df2d686e0c267eb42b0cd1f5d10cda49"
+      },
+      {
+        "system_id": "SYS-LBL",
+        "name": "Label system",
+        "installed_version": "5.3.1",
+        "installed_utc": "2026-09-15T08:00:00Z",
+        "installation_checked_utc": "2026-09-15T15:30:00Z",
+        "installation_check_result": "PASS",
+        "record_sha256": "3fa2725076b55c38ced9c41c07faf0e7d48d90e17fe66954078b0281fdb2caf2"
+      },
+      {
+        "system_id": "SYS-MES",
+        "name": "Production tracking system",
+        "installed_version": "8.0.4",
+        "installed_utc": "2026-09-16T08:00:00Z",
+        "installation_checked_utc": "2026-09-16T15:30:00Z",
+        "installation_check_result": "PASS",
+        "record_sha256": "55811fd076a723713476c830159addf5a3819ed488032b07c35af8aa2798c5d9"
+      },
+      {
+        "system_id": "SYS-QMS",
+        "name": "Quality management system",
+        "installed_version": "11.2.0",
+        "installed_utc": "2026-09-14T08:00:00Z",
+        "installation_checked_utc": "2026-09-14T15:30:00Z",
+        "installation_check_result": "PASS",
+        "record_sha256": "21990b3ef975f199fec64e6fcb5323ee08bfd4e0a82e34dbc568ca368e66a8c6"
+      }
+    ],
+    "functions": [
+      {
+        "function_id": "FN-01",
+        "system_id": "SYS-QMS",
+        "name": "Training matrix",
+        "record_sha256": "1412cc4ff47a0b41c15e615f2953ca7c0bc20e153f62487ade25c8f7dae5c19e"
+      },
+      {
+        "function_id": "FN-02",
+        "system_id": "SYS-GAU",
+        "name": "Seal width acceptance",
+        "record_sha256": "09fee3057d709e06e33d8e4ce8f9047d4e964817b26bbd27837f9bb008bfdb4e"
+      },
+      {
+        "function_id": "FN-03",
+        "system_id": "SYS-QMS",
+        "name": "Supplier certificate reminder",
+        "record_sha256": "031c93e6fe3b20ae7631eaae21ad09f79d9ecd36fd6f834b7a06706f0488847c"
+      },
+      {
+        "function_id": "FN-04",
+        "system_id": "SYS-QMS",
+        "name": "Complaint duplicate check",
+        "record_sha256": "c1c33111e6053649fa3f561b460061cc595b9b52bdb917c35c5ab00ed910f71c"
+      },
+      {
+        "function_id": "FN-05",
+        "system_id": "SYS-LBL",
+        "name": "Label archive search",
+        "record_sha256": "44d95d4ce18d9fa57a7f7648f63b196f1def502c3c5f477a4492128772c3c76b"
+      },
+      {
+        "function_id": "FN-06",
+        "system_id": "SYS-LBL",
+        "name": "Pouch label reprint",
+        "record_sha256": "27cbd546568007e38bb0dab678b3553ef8f36945f0d02ea342f30f36a89dbc81"
+      },
+      {
+        "function_id": "FN-07",
+        "system_id": "SYS-MES",
+        "name": "Sterilizer load release",
+        "record_sha256": "3f9a606975ef678187d8d97bebde2a976842bd19c956361cff9de9d24ef9ac79"
+      },
+      {
+        "function_id": "FN-08",
+        "system_id": "SYS-INS",
+        "name": "Open seal camera",
+        "record_sha256": "f1aa3ae7b25e318d7cdaba708e86b7e3d8c4811cabc0b2fdd9f9e59604fe3cf5"
+      },
+      {
+        "function_id": "FN-09",
+        "system_id": "SYS-QMS",
+        "name": "Procedure review reminder",
+        "record_sha256": "f677fb50702cebd2da9b8bb4693a9693335faea3178f2c99898cf84ee34b645d"
+      },
+      {
+        "function_id": "FN-10",
+        "system_id": "SYS-MES",
+        "name": "Component expiry block",
+        "record_sha256": "6aa20805fa5b5ff149ebe957c6106a0b7aeb0df5676fd48525bbabdfaafce3d6"
+      },
+      {
+        "function_id": "FN-11",
+        "system_id": "SYS-LBL",
+        "name": "Pouch label print",
+        "record_sha256": "688b67883abccc8f9d0d2da922778b0710f6ff9e4c84f406e47f170c56637179"
+      },
+      {
+        "function_id": "FN-12",
+        "system_id": "SYS-MES",
+        "name": "Step order lock",
+        "record_sha256": "90a6b3c04bee79074484de8e729da0dd72f2aea95542bd291be4cf58a02ad34d"
+      }
+    ],
+    "risk_analyses": [
+      {
+        "risk_analysis_id": "RA-01",
+        "function_id": "FN-01",
+        "worst_foreseeable_failure": "Training that is due is shown late.",
+        "result": "NOT_HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-22T14:00:00Z",
+        "record_sha256": "c438b5428592d85cd25d71068fa1716c9afb8829f5e3646acddf789c8f76ded3"
+      },
+      {
+        "risk_analysis_id": "RA-02",
+        "function_id": "FN-02",
+        "worst_foreseeable_failure": "A pouch with a narrow seal is accepted.",
+        "result": "HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-22T14:00:00Z",
+        "record_sha256": "e71882dd81781ad4b9d61125b1662d811f8c3817cdec7c1681af36d714b660f1"
+      },
+      {
+        "risk_analysis_id": "RA-03",
+        "function_id": "FN-03",
+        "worst_foreseeable_failure": "A request for a new certificate goes out late.",
+        "result": "NOT_HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-25T14:00:00Z",
+        "record_sha256": "67222870d6d242dd70d5d2d89789c0575774772fe3c6e7e0ae866b861922612b"
+      },
+      {
+        "risk_analysis_id": "RA-04",
+        "function_id": "FN-04",
+        "worst_foreseeable_failure": "Two complaints about one event are handled apart.",
+        "result": "NOT_HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-24T14:00:00Z",
+        "record_sha256": "77427307eab74bcd7c5ee39915e0a65c13f8e78d4639ccc449c25b193f7e936c"
+      },
+      {
+        "risk_analysis_id": "RA-05",
+        "function_id": "FN-05",
+        "worst_foreseeable_failure": "A search takes longer or has to be repeated.",
+        "result": "NOT_HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-23T14:00:00Z",
+        "record_sha256": "59cb6fbc7b4cbd8aae7e613d149ded86d7bb15b69073b253bdfb1b0b51d3e2ab"
+      },
+      {
+        "risk_analysis_id": "RA-06",
+        "function_id": "FN-06",
+        "worst_foreseeable_failure": "A pouch carries the wrong size or expiry date.",
+        "result": "HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-24T14:00:00Z",
+        "record_sha256": "63747a894b585a803085db280cc772fd9e8c141929a3aab03ad03bb1e18d6320"
+      },
+      {
+        "risk_analysis_id": "RA-07",
+        "function_id": "FN-07",
+        "worst_foreseeable_failure": "A load that was not sterilized is released.",
+        "result": "HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-21T14:00:00Z",
+        "record_sha256": "743dddd2f180a8f6a378661f0cf0fba49415fbe278915d99ea8903821f6c10c7"
+      },
+      {
+        "risk_analysis_id": "RA-08",
+        "function_id": "FN-08",
+        "worst_foreseeable_failure": "A pouch with an open seal is accepted.",
+        "result": "HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-25T14:00:00Z",
+        "record_sha256": "a2e794cbefab862ff4372e9e458de6bd707f7e33a177e887eb363cd9e4ca4c0b"
+      },
+      {
+        "risk_analysis_id": "RA-09",
+        "function_id": "FN-09",
+        "worst_foreseeable_failure": "A regular review of a procedure is done late.",
+        "result": "NOT_HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-21T14:00:00Z",
+        "record_sha256": "e1613de06e6207feefcd93077a49d0a39935e8cb7b26ee9309ffb8ceecf410cf"
+      },
+      {
+        "risk_analysis_id": "RA-10",
+        "function_id": "FN-10",
+        "worst_foreseeable_failure": "An expired component is built into a catheter set.",
+        "result": "HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-21T14:00:00Z",
+        "record_sha256": "9f0d9a3f998a1820250e8d4c17da7aea8a363a66e585b9dbb3795285f3e0fbaa"
+      },
+      {
+        "risk_analysis_id": "RA-11",
+        "function_id": "FN-11",
+        "worst_foreseeable_failure": "A pouch carries the wrong size or expiry date.",
+        "result": "HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-23T14:00:00Z",
+        "record_sha256": "9d94110521f26bf264b446a7f45d1935a16ff68501fac32bfcbed451b08b25b7"
+      },
+      {
+        "risk_analysis_id": "RA-12",
+        "function_id": "FN-12",
+        "worst_foreseeable_failure": "A tray that was not leak tested is packed.",
+        "result": "HIGH_PROCESS_RISK",
+        "completed_utc": "2026-09-22T14:00:00Z",
+        "record_sha256": "ec79acaeace3e56961d59dfa364cf310fa66eebf498f296605923732a1068772"
+      }
+    ],
+    "supplier_assessments": [
+      {
+        "assessment_id": "SA-01",
+        "system_id": "SYS-QMS",
+        "method": "Review of the supplier's development and test records",
+        "outcome": "ACCEPTED",
+        "assessed_by_account_id": "AC-05",
+        "completed_utc": "2026-08-20T15:00:00Z",
+        "next_due_utc": "2028-08-20T00:00:00Z",
+        "record_sha256": "bdea81f57a96167aa8d43d314241c897458c2915298218689f1e73e0f3f7e127"
+      }
+    ],
+    "assurance_records": [
+      {
+        "assurance_record_id": "AR-01",
+        "function_id": "FN-01",
+        "version": "11.2.0",
+        "intended_use": "Shows supervisors which training is due.",
+        "risk_analysis_id": "RA-01",
+        "supplier_assessment_id": null,
+        "method": "UNSCRIPTED",
+        "activity": "The matrix was explored with new, changed and expired training.",
+        "issue_ids": [],
+        "conclusion": "The training matrix is acceptable for its intended use.",
+        "performed_by_account_id": "AC-03",
+        "performed_utc": "2026-10-07T10:10:00Z",
+        "approval_signature_id": null,
+        "project_state": "FINISHED",
+        "record_sha256": "1e1255eacf2023e664a7540340e28003f35a403914070d224a805b5a10a112a4"
+      },
+      {
+        "assurance_record_id": "AR-02",
+        "function_id": "FN-02",
+        "version": "1.9.2",
+        "intended_use": "Compares each seal width reading with its limit and accepts or rejects the pouch.",
+        "risk_analysis_id": "RA-02",
+        "supplier_assessment_id": null,
+        "method": "MIXED",
+        "activity": "Scripted readings around the limit, then an unscripted session at full line speed.",
+        "issue_ids": [],
+        "conclusion": "The seal width acceptance is acceptable for its intended use.",
+        "performed_by_account_id": "AC-04",
+        "performed_utc": "2026-10-16T11:30:00Z",
+        "approval_signature_id": "SIG-03",
+        "project_state": "FINISHED",
+        "record_sha256": "a2ab8869b2291072a987de7110bd923cd0466c701204beb1d8759e9ea92c8aeb"
+      },
+      {
+        "assurance_record_id": "AR-03",
+        "function_id": "FN-03",
+        "version": "11.2.0",
+        "intended_use": "Sends an e-mail before a supplier certificate expires.",
+        "risk_analysis_id": "RA-03",
+        "supplier_assessment_id": null,
+        "method": "UNSCRIPTED",
+        "activity": "Certificates entered with expiry dates near and far, and the e-mails read.",
+        "issue_ids": [],
+        "conclusion": "The certificate reminder is acceptable for its intended use.",
+        "performed_by_account_id": "AC-20",
+        "performed_utc": "2026-10-13T09:50:00Z",
+        "approval_signature_id": null,
+        "project_state": "FINISHED",
+        "record_sha256": "3e008ff6832baef008abd2bf75e9a70f11ef57b9bffb82bceeee28ed7294dd5d"
+      },
+      {
+        "assurance_record_id": "AR-04",
+        "function_id": "FN-04",
+        "version": "11.2.0",
+        "intended_use": "Suggests complaints that may be about the same event. A person decides.",
+        "risk_analysis_id": "RA-04",
+        "supplier_assessment_id": null,
+        "method": "UNSCRIPTED",
+        "activity": "Complaints entered with typing errors, missing fields and changed names.",
+        "issue_ids": [
+          "IS-02"
+        ],
+        "conclusion": "One issue was corrected and passed when tested again. The duplicate check is acceptable for its intended use.",
+        "performed_by_account_id": "AC-03",
+        "performed_utc": "2026-10-12T14:05:00Z",
+        "approval_signature_id": null,
+        "project_state": "FINISHED",
+        "record_sha256": "ed97ddf95eb7742442990fb3c2990a01fb8ee4cac75d0f3ab733a435d88ce9bc"
+      },
+      {
+        "assurance_record_id": "AR-05",
+        "function_id": "FN-05",
+        "version": "5.3.1",
+        "intended_use": "Finds an image of a label that was printed earlier, by lot number.",
+        "risk_analysis_id": "RA-05",
+        "supplier_assessment_id": null,
+        "method": "UNSCRIPTED",
+        "activity": "Labels from several months were looked up by lot number.",
+        "issue_ids": [
+          "IS-03"
+        ],
+        "conclusion": "One issue stays open. Users find a label by its lot number and not by its place in the list, so the sort order does not affect the intended use. The archive search is acceptable for its intended use.",
+        "performed_by_account_id": "AC-03",
+        "performed_utc": "2026-10-19T10:25:00Z",
+        "approval_signature_id": null,
+        "project_state": "FINISHED",
+        "record_sha256": "19efad67819d26d32cd5e823139f9427fdf62b7c544bf6b1cc56466bd38c401b"
+      },
+      {
+        "assurance_record_id": "AR-06",
+        "function_id": "FN-06",
+        "version": "5.3.1",
+        "intended_use": "Prints a new pouch label when the first one is damaged.",
+        "risk_analysis_id": "RA-05",
+        "supplier_assessment_id": null,
+        "method": "SCRIPTED",
+        "activity": "Damaged labels reprinted for every pouch size and compared with the first print.",
+        "issue_ids": [],
+        "conclusion": "The label reprint is acceptable for its intended use.",
+        "performed_by_account_id": "AC-02",
+        "performed_utc": "2026-10-20T15:15:00Z",
+        "approval_signature_id": "SIG-04",
+        "project_state": "FINISHED",
+        "record_sha256": "cee67a164c0ebb7bba7d9f0c537b57deb8be77de456eb48546b5df6114a89898"
+      },
+      {
+        "assurance_record_id": "AR-07",
+        "function_id": "FN-07",
+        "version": "8.0.4",
+        "intended_use": "Compares each sterilizer cycle with its limits and releases or blocks the load.",
+        "risk_analysis_id": "RA-07",
+        "supplier_assessment_id": null,
+        "method": "SCRIPTED",
+        "activity": "64 scripted steps with cycles inside, at and outside each limit.",
+        "issue_ids": [],
+        "conclusion": null,
+        "performed_by_account_id": "AC-02",
+        "performed_utc": "2026-10-06T15:40:00Z",
+        "approval_signature_id": "SIG-01",
+        "project_state": "FINISHED",
+        "record_sha256": "e264ec145052f01228737d1282f944aa5a3437a8a0cc153090864afe21be35cd"
+      },
+      {
+        "assurance_record_id": "AR-08",
+        "function_id": "FN-08",
+        "version": "2.6.0",
+        "intended_use": "Finds open seals and rejects the pouch. Nobody inspects the pouch again.",
+        "risk_analysis_id": "RA-08",
+        "supplier_assessment_id": null,
+        "method": "SCRIPTED",
+        "activity": "Good pouches and pouches with open seals passed through the station, in two sessions.",
+        "issue_ids": [
+          "IS-04"
+        ],
+        "conclusion": "One issue was corrected and passed when tested again. The camera is acceptable for its intended use.",
+        "performed_by_account_id": "AC-04",
+        "performed_utc": "2026-10-28T10:30:00Z",
+        "approval_signature_id": "SIG-05",
+        "project_state": "FINISHED",
+        "record_sha256": "c6a57e1fcbd56c238877948349510ad87b6a206d5e00262ba38b7a9da5069a80"
+      },
+      {
+        "assurance_record_id": "AR-09",
+        "function_id": "FN-09",
+        "version": "11.2.0",
+        "intended_use": "Reminds the owner when a procedure is due for its regular review.",
+        "risk_analysis_id": "RA-09",
+        "supplier_assessment_id": "SA-01",
+        "method": "SUPPLIER_ASSESSMENT",
+        "activity": "The supplier assessment and the installation check were reviewed. No site testing.",
+        "issue_ids": [],
+        "conclusion": "Both checks found no issue. The review reminder is acceptable for its intended use.",
+        "performed_by_account_id": "AC-03",
+        "performed_utc": "2026-09-28T11:30:00Z",
+        "approval_signature_id": null,
+        "project_state": "FINISHED",
+        "record_sha256": "a58c89d82591bb35856034e06d86a15b37a46b49199d9af53f6262428a096226"
+      },
+      {
+        "assurance_record_id": "AR-10",
+        "function_id": "FN-10",
+        "version": "8.0.4",
+        "intended_use": "Stops an expired component from being issued. Nobody checks the date again.",
+        "risk_analysis_id": "RA-10",
+        "supplier_assessment_id": null,
+        "method": "SCRIPTED",
+        "activity": "212 cases run by the test tool, with lots before, on and after their expiry date.",
+        "issue_ids": [],
+        "conclusion": "The expiry block is acceptable for its intended use.",
+        "performed_by_account_id": "AC-02",
+        "performed_utc": "2026-11-03T06:18:00Z",
+        "approval_signature_id": "SIG-06",
+        "project_state": "FINISHED",
+        "record_sha256": "1252fe8beec357f90d7a82a050a0169061b505fe009583621ad865f4b8a81d08"
+      },
+      {
+        "assurance_record_id": "AR-11",
+        "function_id": "FN-11",
+        "version": "5.3.1",
+        "intended_use": "Prints the size, lot and expiry date on each pouch.",
+        "risk_analysis_id": "RA-11",
+        "supplier_assessment_id": null,
+        "method": "SCRIPTED",
+        "activity": "Labels printed for every pouch size and shelf life, in two sessions.",
+        "issue_ids": [],
+        "conclusion": "The pouch label print is acceptable for its intended use.",
+        "performed_by_account_id": "AC-02",
+        "performed_utc": "2026-10-09T11:20:00Z",
+        "approval_signature_id": "SIG-02",
+        "project_state": "FINISHED",
+        "record_sha256": "544ff54c69d5c640e6cdd51813aa7d29feece0ae9788c310c83e1212f6e526b0"
+      },
+      {
+        "assurance_record_id": "AR-12",
+        "function_id": "FN-12",
+        "version": "8.0.4",
+        "intended_use": "Stops a tray that has missed a step from moving on.",
+        "risk_analysis_id": "RA-12",
+        "supplier_assessment_id": null,
+        "method": "UNSCRIPTED",
+        "activity": "22 attempts to move a tray on with a step missing, each in a different way.",
+        "issue_ids": [],
+        "conclusion": "The step order lock is acceptable for its intended use.",
+        "performed_by_account_id": "AC-04",
+        "performed_utc": "2026-11-05T16:00:00Z",
+        "approval_signature_id": "SIG-07",
+        "project_state": "FINISHED",
+        "record_sha256": "a09e3db89acc7c87dde694df12d30b9c30e1b5f1c7d8e3e4029a5e3497df357d"
+      }
+    ],
+    "test_sessions": [
+      {
+        "session_id": "TS-01",
+        "assurance_record_id": "AR-07",
+        "run_by_account_id": "AC-02",
+        "started_by_account_id": "AC-02",
+        "started_utc": "2026-10-06T08:15:00Z",
+        "ended_utc": "2026-10-06T15:40:00Z",
+        "script_steps": 64,
+        "screenshots": 64,
+        "log_id": "LG-01",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "A cycle inside its limits is released",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "A cycle at a limit is released",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 3,
+            "objective": "A cycle outside a limit is blocked",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 4,
+            "objective": "A cycle with a missing reading is blocked",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "e5a773715a6cbaa3a1b3cbc2393a7f45ad02c51193d85a277bb0861d55988ceb"
+      },
+      {
+        "session_id": "TS-02",
+        "assurance_record_id": "AR-01",
+        "run_by_account_id": "AC-03",
+        "started_by_account_id": "AC-03",
+        "started_utc": "2026-10-07T09:00:00Z",
+        "ended_utc": "2026-10-07T10:10:00Z",
+        "script_steps": 0,
+        "screenshots": 0,
+        "log_id": "LG-02",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "New training appears",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "Changed training appears",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 3,
+            "objective": "Expired training is shown as due",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "89d57b6904fa54065b6663aa9ee1c2f50ddad76ffa10e027532d1c74b71d34ba"
+      },
+      {
+        "session_id": "TS-03",
+        "assurance_record_id": "AR-11",
+        "run_by_account_id": "AC-02",
+        "started_by_account_id": "AC-02",
+        "started_utc": "2026-10-08T08:30:00Z",
+        "ended_utc": "2026-10-08T10:05:00Z",
+        "script_steps": 18,
+        "screenshots": 0,
+        "log_id": "LG-03",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "Product code matches the order",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "Lot number matches the order",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 3,
+            "objective": "Size matches the order",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 4,
+            "objective": "Expiry date is right for every shelf life",
+            "result": "FAIL"
+          },
+          {
+            "objective_no": 5,
+            "objective": "Barcode reads back as printed",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "8f7dd57c316b515f8f8ffd9ff74ae442e3ac2691517503b55cc0eae23c95e73b"
+      },
+      {
+        "session_id": "TS-04",
+        "assurance_record_id": "AR-11",
+        "run_by_account_id": "AC-02",
+        "started_by_account_id": "AC-02",
+        "started_utc": "2026-10-09T09:45:00Z",
+        "ended_utc": "2026-10-09T11:20:00Z",
+        "script_steps": 18,
+        "screenshots": 0,
+        "log_id": "LG-04",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "Product code matches the order",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "Lot number matches the order",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 3,
+            "objective": "Size matches the order",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 4,
+            "objective": "Expiry date is right for every shelf life",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 5,
+            "objective": "Barcode reads back as printed",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "0c4188fbd795c9fa638e2d643f76194c1c3aef3522378b5dc1509558c2fd4bd2"
+      },
+      {
+        "session_id": "TS-05",
+        "assurance_record_id": "AR-04",
+        "run_by_account_id": "AC-03",
+        "started_by_account_id": "AC-03",
+        "started_utc": "2026-10-12T08:20:00Z",
+        "ended_utc": "2026-10-12T09:35:00Z",
+        "script_steps": 0,
+        "screenshots": 0,
+        "log_id": "LG-05",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "Two complaints for one lot are linked",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "Complaints with different spelling are linked",
+            "result": "FAIL"
+          },
+          {
+            "objective_no": 3,
+            "objective": "Unrelated complaints stay apart",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "5f5fb279ae58f8967ddf742f33468c9662e8a3cea538727842b417e09c2f0dc4"
+      },
+      {
+        "session_id": "TS-06",
+        "assurance_record_id": "AR-04",
+        "run_by_account_id": "AC-03",
+        "started_by_account_id": "AC-03",
+        "started_utc": "2026-10-12T13:10:00Z",
+        "ended_utc": "2026-10-12T14:05:00Z",
+        "script_steps": 0,
+        "screenshots": 0,
+        "log_id": "LG-06",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "Two complaints for one lot are linked",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "Complaints with different spelling are linked",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 3,
+            "objective": "Unrelated complaints stay apart",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "9cc8a7a07120e33a86ef306da0dee5fe18fc6c16b8f03c6fcb95b61c5344afcd"
+      },
+      {
+        "session_id": "TS-07",
+        "assurance_record_id": "AR-03",
+        "run_by_account_id": "AC-20",
+        "started_by_account_id": "AC-20",
+        "started_utc": "2026-10-13T09:05:00Z",
+        "ended_utc": "2026-10-13T09:50:00Z",
+        "script_steps": 0,
+        "screenshots": 0,
+        "log_id": "LG-07",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "A certificate near its expiry date gives an e-mail",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "A renewed certificate gives none",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "0f9ad19d27d680735fdf19006066d4939cd4bbfeb22b563306adf44c0ee09e7f"
+      },
+      {
+        "session_id": "TS-08",
+        "assurance_record_id": "AR-02",
+        "run_by_account_id": "AC-04",
+        "started_by_account_id": "AC-04",
+        "started_utc": "2026-10-14T08:00:00Z",
+        "ended_utc": "2026-10-14T13:25:00Z",
+        "script_steps": 24,
+        "screenshots": 0,
+        "log_id": "LG-08",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "A reading below the limit is rejected",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "A reading at the limit is accepted",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 3,
+            "objective": "A missing reading stops the station",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "79b7b94a87d5b901bec1f9116a29660f511630e2ce924cd42c956d8b4dba4297"
+      },
+      {
+        "session_id": "TS-09",
+        "assurance_record_id": "AR-02",
+        "run_by_account_id": "AC-04",
+        "started_by_account_id": "AC-04",
+        "started_utc": "2026-10-16T09:00:00Z",
+        "ended_utc": "2026-10-16T11:30:00Z",
+        "script_steps": 0,
+        "screenshots": 0,
+        "log_id": "LG-09",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "Every reading belongs to the right pouch at full line speed",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "Rejected pouches leave the line",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "71819845ca3839f9b515cdbcd926e4f7415e48a6472a92bcbb5845234075a6ea"
+      },
+      {
+        "session_id": "TS-10",
+        "assurance_record_id": "AR-05",
+        "run_by_account_id": "AC-03",
+        "started_by_account_id": "AC-03",
+        "started_utc": "2026-10-19T09:30:00Z",
+        "ended_utc": "2026-10-19T10:25:00Z",
+        "script_steps": 0,
+        "screenshots": 0,
+        "log_id": "LG-10",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "The right label is found by its lot number",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "The list keeps its sort order",
+            "result": "FAIL"
+          }
+        ],
+        "record_sha256": "397b4036811460ba925a86c73c0c3192d9bb6dc8ddde9da02be4c12fe4d74cc1"
+      },
+      {
+        "session_id": "TS-11",
+        "assurance_record_id": "AR-06",
+        "run_by_account_id": "AC-02",
+        "started_by_account_id": "AC-02",
+        "started_utc": "2026-10-20T13:30:00Z",
+        "ended_utc": "2026-10-20T15:15:00Z",
+        "script_steps": 12,
+        "screenshots": 0,
+        "log_id": "LG-11",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "The reprint equals the first print",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "A reprint for another lot is refused",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "7c0dd0aca0f70e7fa42391bf7316de1605cb9bbbf47aca931debab5e4fad5daf"
+      },
+      {
+        "session_id": "TS-12",
+        "assurance_record_id": "AR-08",
+        "run_by_account_id": "AC-04",
+        "started_by_account_id": "AC-04",
+        "started_utc": "2026-10-27T08:10:00Z",
+        "ended_utc": "2026-10-27T11:00:00Z",
+        "script_steps": 15,
+        "screenshots": 0,
+        "log_id": "LG-12",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "Every good pouch is accepted",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "Every pouch with an open seal is rejected",
+            "result": "FAIL"
+          },
+          {
+            "objective_no": 3,
+            "objective": "A dirty lens stops the station",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "a316495aa4ef34f3e3319ba8a3c83cf3c3c34a7835492aa39e17790896bc5bcb"
+      },
+      {
+        "session_id": "TS-13",
+        "assurance_record_id": "AR-08",
+        "run_by_account_id": "AC-04",
+        "started_by_account_id": "AC-04",
+        "started_utc": "2026-10-28T08:05:00Z",
+        "ended_utc": "2026-10-28T10:30:00Z",
+        "script_steps": 15,
+        "screenshots": 0,
+        "log_id": "LG-13",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "Every good pouch is accepted",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "Every pouch with an open seal is rejected",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 3,
+            "objective": "A dirty lens stops the station",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "3978506fdf56bda908694d5855a3f9b775b1ba6944963139e775dea835f35b8a"
+      },
+      {
+        "session_id": "TS-14",
+        "assurance_record_id": "AR-10",
+        "run_by_account_id": "AC-90",
+        "started_by_account_id": "AC-02",
+        "started_utc": "2026-11-03T06:00:00Z",
+        "ended_utc": "2026-11-03T06:18:00Z",
+        "script_steps": 212,
+        "screenshots": 0,
+        "log_id": "LG-14",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "A lot before its expiry date is issued",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "A lot on or after its expiry date is blocked",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 3,
+            "objective": "A lot with no expiry date is blocked",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "360d3a35a2ac84fe17d31a1f8966363f35d2b76a7eb46085a9285e6df812bd61"
+      },
+      {
+        "session_id": "TS-15",
+        "assurance_record_id": "AR-12",
+        "run_by_account_id": "AC-04",
+        "started_by_account_id": "AC-04",
+        "started_utc": "2026-11-05T13:00:00Z",
+        "ended_utc": "2026-11-05T16:00:00Z",
+        "script_steps": 0,
+        "screenshots": 0,
+        "log_id": "LG-15",
+        "objectives": [
+          {
+            "objective_no": 1,
+            "objective": "No tray moves on with a step missing",
+            "result": "PASS"
+          },
+          {
+            "objective_no": 2,
+            "objective": "A tray with every step done moves on",
+            "result": "PASS"
+          }
+        ],
+        "record_sha256": "1e093b9582a708147e8bb00a4c34c59cfd40d9b704fd552cff50c7db571af073"
+      }
+    ],
+    "issues": [
+      {
+        "issue_id": "IS-01",
+        "session_id": "TS-03",
+        "objective_no": 4,
+        "what_happened": "The expiry date was a month short for the three-year shelf life.",
+        "correction": "Date rule corrected in the label settings.",
+        "correction_installed_utc": "2026-10-08T15:30:00Z",
+        "ticket_state": "CLOSED",
+        "record_sha256": "4cd98c907ea042074328e36230f8decf480ffcd14bd43aaff5b7bb9b4b0f6d79"
+      },
+      {
+        "issue_id": "IS-02",
+        "session_id": "TS-05",
+        "objective_no": 2,
+        "what_happened": "A name with a hyphen was not matched.",
+        "correction": "Hyphens are now ignored in the match settings.",
+        "correction_installed_utc": "2026-10-12T11:40:00Z",
+        "ticket_state": "CLOSED",
+        "record_sha256": "63afb36a292f334ef105c757665e804916a0b41baf83c4d6b925455177f22ec8"
+      },
+      {
+        "issue_id": "IS-03",
+        "session_id": "TS-10",
+        "objective_no": 2,
+        "what_happened": "The list goes back to its first order after a page is printed.",
+        "correction": null,
+        "correction_installed_utc": null,
+        "ticket_state": "OPEN",
+        "record_sha256": "9b8ee158a6550c3e4bac0219247b2a261b482250952587df1b69dff55561f9e2"
+      },
+      {
+        "issue_id": "IS-04",
+        "session_id": "TS-12",
+        "objective_no": 2,
+        "what_happened": "One of 40 pouches with an open seal was accepted.",
+        "correction": "Lamp level raised and locked in the station settings.",
+        "correction_installed_utc": "2026-10-28T15:20:00Z",
+        "ticket_state": "CLOSED",
+        "record_sha256": "960686b20a97e1afca5d88cdfaf4320bb634ca5fe5c54bf673a5712673c56507"
+      }
+    ],
+    "signatures": [
+      {
+        "signature_id": "SIG-01",
+        "assurance_record_id": "AR-07",
+        "account_id": "AC-31",
+        "meaning": "Approval of the assurance record",
+        "signed_utc": "2026-10-08T09:10:00Z",
+        "record_sha256": "6843e29cb176144e33c244dcd52e6f8311ac5a110a966020af9c74bff69ad77e"
+      },
+      {
+        "signature_id": "SIG-02",
+        "assurance_record_id": "AR-11",
+        "account_id": "AC-31",
+        "meaning": "Approval of the assurance record",
+        "signed_utc": "2026-10-12T08:40:00Z",
+        "record_sha256": "f526eaa4119e93168ff2b114f99dbc61f2534aaf696c4ce8f06da7b54567e5b8"
+      },
+      {
+        "signature_id": "SIG-03",
+        "assurance_record_id": "AR-02",
+        "account_id": "AC-32",
+        "meaning": "Approval of the assurance record",
+        "signed_utc": "2026-10-15T14:20:00Z",
+        "record_sha256": "4742478304550f4e597caf7feeeac614c0cee2959dfabfecaa8b29d9f4d0bfbd"
+      },
+      {
+        "signature_id": "SIG-04",
+        "assurance_record_id": "AR-06",
+        "account_id": "AC-31",
+        "meaning": "Approval of the assurance record",
+        "signed_utc": "2026-10-21T09:30:00Z",
+        "record_sha256": "d1f1d341005071ecb6f9cb220e4bd7d5cf4bdb36a17ebe6d567458bb01593e65"
+      },
+      {
+        "signature_id": "SIG-05",
+        "assurance_record_id": "AR-08",
+        "account_id": "AC-32",
+        "meaning": "Approval of the assurance record",
+        "signed_utc": "2026-10-29T13:05:00Z",
+        "record_sha256": "c02bd49b4d8d5fb0c2861a975de66fcc3a3613ec93f171c213945b0b018ebf45"
+      },
+      {
+        "signature_id": "SIG-06",
+        "assurance_record_id": "AR-10",
+        "account_id": "AC-31",
+        "meaning": "Approval of the assurance record",
+        "signed_utc": "2026-11-04T10:00:00Z",
+        "record_sha256": "9e8497481ea56ea0a418747d1ee308a9bf2cef949efd996a7f909184c50596f4"
+      },
+      {
+        "signature_id": "SIG-07",
+        "assurance_record_id": "AR-12",
+        "account_id": "AC-32",
+        "meaning": "Approval of the assurance record",
+        "signed_utc": "2026-11-06T09:15:00Z",
+        "record_sha256": "66003ffaded4c445b6b638f233936348fa3c33c54766fdc7e763a084b4673496"
+      }
+    ],
+    "accounts": [
+      {
+        "account_id": "AC-02",
+        "type": "USER",
+        "description": "Validation engineer",
+        "people_who_use_it": 1,
+        "approval_authority": false,
+        "record_sha256": "f2454ab1d82f8775c64235fc1321089349cc4f188782746a4656f2a8e55d9eb2"
+      },
+      {
+        "account_id": "AC-03",
+        "type": "USER",
+        "description": "Quality systems analyst",
+        "people_who_use_it": 1,
+        "approval_authority": false,
+        "record_sha256": "79a84d72cec1250e86b20359443892ef737379e53e2d2404fb9ecc82dffb3d89"
+      },
+      {
+        "account_id": "AC-04",
+        "type": "USER",
+        "description": "Process engineer",
+        "people_who_use_it": 1,
+        "approval_authority": false,
+        "record_sha256": "d469d7977bb3f7384b240f23e750eef867833a0672017dcfb69c704177dd6a27"
+      },
+      {
+        "account_id": "AC-05",
+        "type": "USER",
+        "description": "Supplier quality engineer",
+        "people_who_use_it": 1,
+        "approval_authority": false,
+        "record_sha256": "281e8c9ccedcde689a07648d22aa81882d9f98f29fd7a77e479a6ce15d629078"
+      },
+      {
+        "account_id": "AC-20",
+        "type": "USER",
+        "description": "Purchasing desk",
+        "people_who_use_it": 5,
+        "approval_authority": false,
+        "record_sha256": "c11f6f33d410344db319737b1df16bce9b102a1a7fc12784ecea1d3471b36e89"
+      },
+      {
+        "account_id": "AC-31",
+        "type": "USER",
+        "description": "Quality manager",
+        "people_who_use_it": 1,
+        "approval_authority": true,
+        "record_sha256": "043699ec547d4b9e431c3f3bb047952451a9fee01aded29d3f9039da6fa0cd2e"
+      },
+      {
+        "account_id": "AC-32",
+        "type": "USER",
+        "description": "Head of quality engineering",
+        "people_who_use_it": 1,
+        "approval_authority": true,
+        "record_sha256": "db4295df79c49037d5a4b052560bad9037954bf90b6caddf61e739f850f32b51"
+      },
+      {
+        "account_id": "AC-90",
+        "type": "SERVICE",
+        "description": "Test tool",
+        "people_who_use_it": 0,
+        "approval_authority": false,
+        "record_sha256": "62958ffc52ce5e4df890ab5c30c0d5605a3fa3318371dff1e3deee757acee1b7"
+      }
+    ],
+    "system_logs": [
+      {
+        "log_id": "LG-01",
+        "system_id": "SYS-MES",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "0234000b52a1b8255ac6897c5346fffeaf85578a845fd9a32f9ca9dfcafafda8"
+      },
+      {
+        "log_id": "LG-02",
+        "system_id": "SYS-QMS",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "6ba951943ffebea74bc21d325710c9b4ed71ad1e293999b766579e9013bdda3a"
+      },
+      {
+        "log_id": "LG-03",
+        "system_id": "SYS-LBL",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "01d76be028c172a1b2ea217ad1ddd1e10018362d5b2367a19d6e582c13e70432"
+      },
+      {
+        "log_id": "LG-04",
+        "system_id": "SYS-LBL",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "1e5afc2fc2e9e1cd1b691bc0a6ff63ec0491b0f1f619072b0c5dc2aea042b7d5"
+      },
+      {
+        "log_id": "LG-05",
+        "system_id": "SYS-QMS",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "866ee6ba6cb4acf69090dbf6cfeb18def87689586795d920e0ee530d27f76f70"
+      },
+      {
+        "log_id": "LG-06",
+        "system_id": "SYS-QMS",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "4417bb3323995fb9f4fdb86d7b8fa83765573975729ee7833557df4fd50bbba7"
+      },
+      {
+        "log_id": "LG-07",
+        "system_id": "SYS-QMS",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "065946369457fa563c0835308ffd4c9ab2d42c0e075d3591bd3eb679bee83c58"
+      },
+      {
+        "log_id": "LG-08",
+        "system_id": "SYS-GAU",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "f90d8e4f54bd6c5660f557c36b850df1ed52db21921e173b8c0a5300267345e8"
+      },
+      {
+        "log_id": "LG-09",
+        "system_id": "SYS-GAU",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "eca2b2b701b8ca524ce5a02c611dcd343f137c210fa20551b57b37f5fcd206a1"
+      },
+      {
+        "log_id": "LG-10",
+        "system_id": "SYS-LBL",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "38fcc4f4f8a1a45a89f6a5ca778244d113cf2a386a793790dfeb0df1e9a234b6"
+      },
+      {
+        "log_id": "LG-11",
+        "system_id": "SYS-LBL",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "c38a500497a5cdbccf2090758fd7c9697b0d1129c68b108520e7f120fd49c527"
+      },
+      {
+        "log_id": "LG-12",
+        "system_id": "SYS-INS",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "d34c725e6bc82136685fd229a2fcc29f9962ac093bb76ad00746ce3697dea557"
+      },
+      {
+        "log_id": "LG-13",
+        "system_id": "SYS-INS",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "66b61e2645505d624c26823509c37c80da153d0bb643c5c9a6b8a602b1a33410"
+      },
+      {
+        "log_id": "LG-14",
+        "system_id": "SYS-MES",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "e9339697996fbeb851ae98e3fa72bd90df8678a8583aa5c7f7acb1fdc61472ae"
+      },
+      {
+        "log_id": "LG-15",
+        "system_id": "SYS-MES",
+        "content": "User actions, inputs and results",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "25ebcfac7eb84579fbcb5686a0b5ff082d19d8fdc8b6514e22b876f840a4fe52"
+      },
+      {
+        "log_id": "LG-31",
+        "system_id": "SYS-LBL",
+        "content": "Messages written at each start of the application",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "94cafa5787aa5fc195cb696420c88c0f7b0745c6a5196285e96eb7be55e3a294"
+      },
+      {
+        "log_id": "LG-32",
+        "system_id": "SYS-LBL",
+        "content": "Paper and ribbon levels",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "3619e3a4884cc24019c500aa787da91e9b49d0bb97e353b99000ac2f3d011c29"
+      },
+      {
+        "log_id": "LG-33",
+        "system_id": "SYS-MES",
+        "content": "Messages written at each start of the application",
+        "stored_as": "ELECTRONIC",
+        "record_sha256": "41eca1e12ae8eb46391e9173d2f2fb1b282ea00ec7e247694c0a0892ca6cd52b"
+      }
+    ]
+  }
+}
