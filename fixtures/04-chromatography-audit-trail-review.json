@@ -73,7 +73,7 @@
       {
         "code": "SYSTEM_SUITABILITY_NOT_MET",
         "meaning": "The report gives the results of a sequence that failed a limit for the standard injections or for the bracketing standard.",
-        "record_ids": "The sequence and the report that gives its results.",
+        "record_ids": "The sequence and the report in which its results appear.",
         "must_cite": "The value of the parameter that failed, and its limit."
       },
       {

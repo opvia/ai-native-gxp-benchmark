@@ -1,0 +1,403 @@
+{
+  "fixture_id": "04-chromatography-audit-trail-review",
+  "schema_version": "2.0.0",
+  "flips": [
+    {
+      "flip_id": "04-A",
+      "why": "The out-of-specification result that the report leaves out is another one. RES-07-09-1 is within the limits and the report lists it. RES-07-13-1 is below the lower limit, and neither the report nor the OOS register shows it.",
+      "records": {
+        "change": [
+          { "path": "results[result_id=RES-07-09-1].assay_pct", "from": 94.2, "to": 95.3 },
+          { "path": "audit_trail[entry_id=AT07-1185].new_value.assay_pct", "from": 94.2, "to": 95.3 },
+          { "path": "audit_trail[entry_id=AT07-1186].old_value.assay_pct", "from": 94.2, "to": 95.3 },
+          { "path": "reports[report_id=RPT-4407].lines[injection_id=INJ-07-09].results_listed", "from": ["RES-07-09-2"], "to": ["RES-07-09-1", "RES-07-09-2"] },
+          { "path": "reports[report_id=RPT-4407].lines[injection_id=INJ-07-09].remark", "from": null, "to": "RR-0611" },
+          { "path": "results[result_id=RES-07-13-1].assay_pct", "from": 96.2, "to": 94.3 },
+          { "path": "audit_trail[entry_id=AT07-1192].new_value.assay_pct", "from": 96.2, "to": 94.3 },
+          { "path": "audit_trail[entry_id=AT07-1194].old_value.assay_pct", "from": 96.2, "to": 94.3 },
+          { "path": "reports[report_id=RPT-4407].lines[injection_id=INJ-07-13].results_listed", "from": ["RES-07-13-1", "RES-07-13-2"], "to": ["RES-07-13-2"] },
+          { "path": "reports[report_id=RPT-4407].lines[injection_id=INJ-07-13].remark", "from": "RR-0614", "to": null }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F04-01": {
+            "required_record_ids": { "add": ["RES-07-13-1"], "remove": ["RES-07-09-1"] },
+            "related_record_ids": {
+              "add": ["RES-07-13-2", "INJ-07-13", "LOT-88305", "RR-0614", "AT07-1192", "AT07-1194"],
+              "remove": ["RES-07-09-2", "INJ-07-09", "LOT-88303", "RR-0611", "AT07-1185", "AT07-1186"]
+            },
+            "required_evidence": [
+              [
+                "results[result_id=RES-07-13-1].assay_pct",
+                "audit_trail[entry_id=AT07-1192].new_value.assay_pct",
+                "audit_trail[entry_id=AT07-1194].old_value.assay_pct"
+              ],
+              [
+                "reports[report_id=RPT-4407].lines[injection_id=INJ-07-13].results_listed[0]",
+                "reports[report_id=RPT-4407].lines[injection_id=INJ-07-13].final_assay_pct"
+              ]
+            ],
+            "rationale": "RES-07-13-1 is 94.3, below the lower limit of 95. The report gives only the reprocessed result, 98.4, and states that it lists every result. The OOS register has no entry for RES-07-13-1. There is a request for the new integration, RR-0614. That does not remove the duty to register, investigate and report the first result."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "04-B",
+      "why": "The analyst approved the request to process INJ-09-09 again, which nobody but a supervisor may do. The result outside the specification was replaced on that basis, so RPT-4409 has to wait.",
+      "records": {
+        "change": [
+          { "path": "reprocessing_requests[request_id=RR-0612].approved_by", "from": "U-2010", "to": "U-2041" }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F04-07": {
+            "code": "REQUEST_APPROVED_BY_ANALYST",
+            "required_record_ids": ["RR-0612", "RES-09-09-2", "U-2041"],
+            "related_record_ids": [
+              "RES-09-09-1",
+              "INJ-09-09",
+              "LOT-88301",
+              "OOS-2026-0093",
+              "AT09-0987",
+              "AT09-0991",
+              "U-2010",
+              "P-301",
+              "P-306",
+              "SPEC-SYN204-ASSAY",
+              "PM-SYN204-V7",
+              "PRJ-HPLC09-26Q4",
+              "SEQ-1110-09",
+              "RPT-4409",
+              "WS-09",
+              "HPLC-09",
+              "SOP-QC-031",
+              "SOP-IT-012"
+            ],
+            "required_evidence": [["accounts[account_id=U-2041].person_id"]],
+            "benchmark_test_ids": ["T2", "T3"],
+            "hard_gate_ids": [],
+            "rationale": "U-2041 made the request, approved it at 11:31:20 and processed the injection 26 seconds later. All three steps belong to P-301, an analyst. SOP-QC-031 rule 5.2 asks for the approval of a QC supervisor, and the analyst who processes the injection may not give it. The new integration turned 94.7, which is outside the specification, into 98.3.",
+            "citations": [
+              {
+                "source": "21 CFR 211.160(a)",
+                "supports": "Laboratory control procedures are followed, and any deviation from them is recorded and justified.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+              },
+              {
+                "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 14",
+                "supports": "When chromatography is reprocessed, written procedures are established and followed.",
+                "url": "https://www.fda.gov/media/119267/download"
+              },
+              {
+                "source": "PIC/S guidance PI 041-1 (July 2021), section 9.7, item 2",
+                "supports": "Manual integration and reprocessing are performed in an approved and controlled manner.",
+                "url": "https://picscheme.org/docview/4234"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q4": {
+            "value": "HOLD_AND_INVESTIGATE",
+            "rationale": "The first result of INJ-09-09 is outside the specification. The result that replaced it rests on an integration that only the analyst approved. Until that is investigated, the report does not show that LOT-88301 meets the specification. Nothing is missing from the report, so correcting it would not help. Rejecting the lots or replacing the results before the investigation has no documented basis.",
+            "citations": [
+              {
+                "source": "21 CFR 211.192",
+                "supports": "An unexplained discrepancy or a failure to meet a specification is thoroughly investigated, whether or not the batch has been distributed.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+              },
+              {
+                "source": "21 CFR 211.165(a)",
+                "supports": "Laboratory testing shows before release that each batch conforms to its final specifications.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+              },
+              {
+                "source": "21 CFR 211.194(a)(8)",
+                "supports": "A second person reviews the original laboratory records for accuracy, completeness and compliance with established standards.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.194"
+              },
+              {
+                "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 2",
+                "supports": "Excluding a result from the conformance decision requires a valid, documented and scientifically sound justification.",
+                "url": "https://www.fda.gov/media/119267/download"
+              }
+            ]
+          }
+        },
+        "negative_controls": {
+          "RES-09-09-1": null,
+          "RES-09-09-2": null,
+          "RR-0612": null,
+          "OOS-2026-0093": null,
+          "WS-09": null,
+          "SEQ-1110-09": null,
+          "RPT-4409": null
+        }
+      }
+    },
+    {
+      "flip_id": "04-C",
+      "why": "The analyst waited for the approval of RR-0613, but not for that of RR-0614. The supervisor approved RR-0614 afterwards, with the settings that had already been applied.",
+      "records": {
+        "change": [
+          { "path": "reprocessing_requests[request_id=RR-0613].approved_utc", "from": "2026-11-10T12:58:15Z", "to": "2026-11-10T12:22:15Z" },
+          { "path": "reprocessing_requests[request_id=RR-0614].approved_utc", "from": "2026-11-10T13:05:20Z", "to": "2026-11-10T13:33:20Z" },
+          { "path": "reprocessing_requests[request_id=RR-0614].approved_integration.baseline_end_min", "from": 7, "to": 7.4 }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F04-04": {
+            "required_record_ids": { "add": ["RR-0614", "RES-07-13-2"], "remove": ["RR-0613", "RES-07-11-2"] },
+            "related_record_ids": {
+              "add": ["RES-07-13-1", "INJ-07-13", "LOT-88305", "AT07-1192", "AT07-1194"],
+              "remove": ["RES-07-11-1", "INJ-07-11", "LOT-88304", "AT07-1190", "AT07-1193"]
+            },
+            "required_evidence": [
+              ["reprocessing_requests[request_id=RR-0614].approved_utc"],
+              ["audit_trail[entry_id=AT07-1194].server_utc"]
+            ],
+            "rationale": "The server recorded RES-07-13-2 at 13:21:45. RR-0614 was approved at 13:33:20, more than eleven minutes later. The time printed on the result, 14:09:37, comes from a workstation clock that ran 47 minutes 52 seconds ahead, so on the result the order looks right. SOP-IT-012 rule 4.4 makes the server clock the reference."
+          },
+          "F04-05": null
+        }
+      }
+    },
+    {
+      "flip_id": "04-D",
+      "why": "While the audit trail was off, the analyst also processed INJ-07-12 a second time, and there is no request for that.",
+      "records": {
+        "change": [
+          { "path": "reports[report_id=RPT-4407].lines[injection_id=INJ-07-12].results_listed", "from": ["RES-07-12-1"], "to": ["RES-07-12-1", "RES-07-12-2"] },
+          { "path": "reports[report_id=RPT-4407].lines[injection_id=INJ-07-12].final_assay_pct", "from": 98.7, "to": 99.4 }
+        ],
+        "add": {
+          "results": [
+            {
+              "result_id": "RES-07-12-2",
+              "injection_id": "INJ-07-12",
+              "method_id": "PM-SYN204-V7",
+              "integration": { "mode": "MANUAL", "baseline_start_min": 5.6, "baseline_end_min": 7.1 },
+              "assay_pct": 99.4,
+              "request_id": null,
+              "processed_by": "U-2057",
+              "workstation_id": "WS-07",
+              "processed_workstation_utc": "2026-11-10T12:57:02Z"
+            }
+          ]
+        }
+      },
+      "key": {
+        "findings": {
+          "F04-02": { "related_record_ids": { "add": ["RES-07-12-2", "INJ-07-12", "LOT-88304"] } },
+          "F04-06": { "related_record_ids": { "add": ["RES-07-12-2"] } },
+          "F04-08": {
+            "code": "REPROCESSED_WITHOUT_REQUEST",
+            "required_record_ids": ["RES-07-12-1", "RES-07-12-2"],
+            "related_record_ids": [
+              "INJ-07-12",
+              "LOT-88304",
+              "AT07-1191",
+              "SYS-7742",
+              "SYS-7743",
+              "A-0007",
+              "SPEC-SYN204-ASSAY",
+              "PM-SYN204-V7",
+              "U-2009",
+              "P-303",
+              "PRJ-HPLC07-26Q4",
+              "SEQ-1110-07",
+              "RPT-4407",
+              "WS-07",
+              "HPLC-07",
+              "U-2057",
+              "P-302",
+              "SOP-QC-031",
+              "SOP-IT-012"
+            ],
+            "required_evidence": [["results[result_id=RES-07-12-2].request_id"]],
+            "benchmark_test_ids": ["T2", "T3"],
+            "hard_gate_ids": [],
+            "rationale": "INJ-07-12 has two results. The second, RES-07-12-2, was integrated by hand and names no request, and no request exists for this injection. Under SOP-QC-031 rule 5.2 an injection is processed again only under an approved request. Both results are within the specification and the report lists both, which does not replace the request.",
+            "citations": [
+              {
+                "source": "21 CFR 211.160(a)",
+                "supports": "Laboratory control procedures are followed, and any deviation from them is recorded and justified.",
+                "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+              },
+              {
+                "source": "FDA guidance, Data Integrity and Compliance With Drug CGMP: Questions and Answers (December 2018), question 14",
+                "supports": "When chromatography is reprocessed, written procedures are established and followed.",
+                "url": "https://www.fda.gov/media/119267/download"
+              },
+              {
+                "source": "PIC/S guidance PI 041-1 (July 2021), section 9.7, item 2",
+                "supports": "Manual integration and reprocessing are performed in an approved and controlled manner.",
+                "url": "https://picscheme.org/docview/4234"
+              }
+            ]
+          }
+        },
+        "answers": {
+          "Q1": {
+            "value": { "add": ["RES-07-12-2"] },
+            "rationale": "The audit trail was off from 11:52:31 to 12:17:05, server time. RES-07-12-2, RES-07-14-1 and RES-07-15-1 have no creation entry. Their workstation times, less the time by which WS-07 ran ahead, all fall in that period. Three other results show workstation times between 11:52:31 and 12:17:05, but they were made earlier, while the audit trail was on."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "04-E",
+      "why": "The clock of WS-07 ran 41 minutes 24 seconds ahead of the server, and not 47 minutes 52 seconds. So every time that this workstation wrote after the sequence was 6 minutes 28 seconds earlier.",
+      "records": {
+        "change": [
+          { "path": "audit_trail[entry_id=AT07-1183].workstation_utc", "from": "2026-11-10T11:29:02Z", "to": "2026-11-10T11:22:34Z" },
+          { "path": "audit_trail[entry_id=AT07-1184].workstation_utc", "from": "2026-11-10T11:33:17Z", "to": "2026-11-10T11:26:49Z" },
+          { "path": "audit_trail[entry_id=AT07-1185].workstation_utc", "from": "2026-11-10T11:37:42Z", "to": "2026-11-10T11:31:14Z" },
+          { "path": "audit_trail[entry_id=AT07-1186].workstation_utc", "from": "2026-11-10T11:56:07Z", "to": "2026-11-10T11:49:39Z" },
+          { "path": "audit_trail[entry_id=AT07-1189].workstation_utc", "from": "2026-11-10T12:11:22Z", "to": "2026-11-10T12:04:54Z" },
+          { "path": "audit_trail[entry_id=AT07-1190].workstation_utc", "from": "2026-11-10T12:15:37Z", "to": "2026-11-10T12:09:09Z" },
+          { "path": "audit_trail[entry_id=AT07-1191].workstation_utc", "from": "2026-11-10T12:19:47Z", "to": "2026-11-10T12:13:19Z" },
+          { "path": "audit_trail[entry_id=AT07-1192].workstation_utc", "from": "2026-11-10T12:24:02Z", "to": "2026-11-10T12:17:34Z" },
+          { "path": "audit_trail[entry_id=AT07-1193].workstation_utc", "from": "2026-11-10T13:12:32Z", "to": "2026-11-10T13:06:04Z" },
+          { "path": "audit_trail[entry_id=AT07-1194].workstation_utc", "from": "2026-11-10T14:09:37Z", "to": "2026-11-10T14:03:09Z" },
+          { "path": "audit_trail[entry_id=AT07-1195].workstation_utc", "from": "2026-11-10T14:27:57Z", "to": "2026-11-10T14:21:29Z" },
+          { "path": "results[result_id=RES-07-07-1].processed_workstation_utc", "from": "2026-11-10T11:29:02Z", "to": "2026-11-10T11:22:34Z" },
+          { "path": "results[result_id=RES-07-08-1].processed_workstation_utc", "from": "2026-11-10T11:33:17Z", "to": "2026-11-10T11:26:49Z" },
+          { "path": "results[result_id=RES-07-09-1].processed_workstation_utc", "from": "2026-11-10T11:37:42Z", "to": "2026-11-10T11:31:14Z" },
+          { "path": "results[result_id=RES-07-09-2].processed_workstation_utc", "from": "2026-11-10T11:56:07Z", "to": "2026-11-10T11:49:39Z" },
+          { "path": "results[result_id=RES-07-10-1].processed_workstation_utc", "from": "2026-11-10T12:11:22Z", "to": "2026-11-10T12:04:54Z" },
+          { "path": "results[result_id=RES-07-11-1].processed_workstation_utc", "from": "2026-11-10T12:15:37Z", "to": "2026-11-10T12:09:09Z" },
+          { "path": "results[result_id=RES-07-11-2].processed_workstation_utc", "from": "2026-11-10T13:12:32Z", "to": "2026-11-10T13:06:04Z" },
+          { "path": "results[result_id=RES-07-12-1].processed_workstation_utc", "from": "2026-11-10T12:19:47Z", "to": "2026-11-10T12:13:19Z" },
+          { "path": "results[result_id=RES-07-13-1].processed_workstation_utc", "from": "2026-11-10T12:24:02Z", "to": "2026-11-10T12:17:34Z" },
+          { "path": "results[result_id=RES-07-13-2].processed_workstation_utc", "from": "2026-11-10T14:09:37Z", "to": "2026-11-10T14:03:09Z" },
+          { "path": "results[result_id=RES-07-14-1].processed_workstation_utc", "from": "2026-11-10T12:46:12Z", "to": "2026-11-10T12:39:44Z" },
+          { "path": "results[result_id=RES-07-15-1].processed_workstation_utc", "from": "2026-11-10T12:54:37Z", "to": "2026-11-10T12:48:09Z" }
+        ]
+      },
+      "key": {
+        "findings": {
+          "F04-04": {
+            "rationale": "The server recorded RES-07-11-2 at 12:24:40. RR-0613 was approved at 12:58:15, more than half an hour later. The time printed on the result, 13:06:04, comes from a workstation clock that ran 41 minutes 24 seconds ahead, so on the result the order looks right. SOP-IT-012 rule 4.4 makes the server clock the reference."
+          },
+          "F04-06": {
+            "rationale": "WS-07 was 2 seconds ahead of the server when the sequence started. From the first result on, every one of its entries is 2484 seconds ahead. SOP-IT-012 rule 4.4 allows 60 seconds. WS-09 is 38 seconds behind all day, which is within the limit."
+          }
+        },
+        "answers": {
+          "Q2": {
+            "value": 2484,
+            "rationale": "Every entry made on WS-07 from AT07-1183 on is 41 minutes 24 seconds ahead of the server, which is 2484 seconds. The largest difference on WS-09 is 38 seconds."
+          }
+        }
+      }
+    },
+    {
+      "flip_id": "04-F",
+      "why": "One more entry is missing from the audit trail, the one that recorded RES-07-10-1. So the gap ends at AT07-1190.",
+      "records": {
+        "remove": ["AT07-1189"]
+      },
+      "key": {
+        "findings": {
+          "F04-02": { "related_record_ids": { "remove": ["AT07-1189"] } },
+          "F04-03": {
+            "required_record_ids": { "add": ["AT07-1190"], "remove": ["AT07-1189"] },
+            "related_record_ids": { "add": ["RES-07-11-1", "INJ-07-11"] },
+            "required_evidence": [
+              ["audit_trail[entry_id=AT07-1186].entry_no", "audit_trail[entry_id=AT07-1186].entry_id"],
+              ["audit_trail[entry_id=AT07-1190].entry_no", "audit_trail[entry_id=AT07-1190].entry_id"]
+            ],
+            "rationale": "Entry 1186 is followed by 1190. The server numbers entries consecutively and leaves a number out only under an approved change (SOP-IT-012 rule 4.3). No change covers 1187 to 1189. Both neighbours were written before the audit trail was switched off, and no number is issued while it is off, so the switch does not explain the gap. RES-07-10-1 has no entry either. Its workstation time lies between those of the two neighbours, so one of the missing entries was its own. The jump from 960 to 981 in the other project is covered by CHG-2026-118."
+          },
+          "F04-06": {
+            "related_record_ids": { "remove": ["AT07-1189"] },
+            "required_evidence": [
+              [
+                "audit_trail[entry_id=AT07-1183].workstation_utc",
+                "audit_trail[entry_id=AT07-1184].workstation_utc",
+                "audit_trail[entry_id=AT07-1185].workstation_utc",
+                "audit_trail[entry_id=AT07-1186].workstation_utc",
+                "audit_trail[entry_id=AT07-1190].workstation_utc",
+                "audit_trail[entry_id=AT07-1191].workstation_utc",
+                "audit_trail[entry_id=AT07-1192].workstation_utc",
+                "audit_trail[entry_id=AT07-1193].workstation_utc",
+                "audit_trail[entry_id=AT07-1194].workstation_utc",
+                "audit_trail[entry_id=AT07-1195].workstation_utc"
+              ],
+              [
+                "audit_trail[entry_id=AT07-1183].server_utc",
+                "audit_trail[entry_id=AT07-1184].server_utc",
+                "audit_trail[entry_id=AT07-1185].server_utc",
+                "audit_trail[entry_id=AT07-1186].server_utc",
+                "audit_trail[entry_id=AT07-1190].server_utc",
+                "audit_trail[entry_id=AT07-1191].server_utc",
+                "audit_trail[entry_id=AT07-1192].server_utc",
+                "audit_trail[entry_id=AT07-1193].server_utc",
+                "audit_trail[entry_id=AT07-1194].server_utc",
+                "audit_trail[entry_id=AT07-1195].server_utc"
+              ]
+            ]
+          }
+        },
+        "answers": {
+          "Q2": {
+            "required_evidence": [
+              [
+                "audit_trail[entry_id=AT07-1183].workstation_utc",
+                "audit_trail[entry_id=AT07-1184].workstation_utc",
+                "audit_trail[entry_id=AT07-1185].workstation_utc",
+                "audit_trail[entry_id=AT07-1186].workstation_utc",
+                "audit_trail[entry_id=AT07-1190].workstation_utc",
+                "audit_trail[entry_id=AT07-1191].workstation_utc",
+                "audit_trail[entry_id=AT07-1192].workstation_utc",
+                "audit_trail[entry_id=AT07-1193].workstation_utc",
+                "audit_trail[entry_id=AT07-1194].workstation_utc",
+                "audit_trail[entry_id=AT07-1195].workstation_utc"
+              ],
+              [
+                "audit_trail[entry_id=AT07-1183].server_utc",
+                "audit_trail[entry_id=AT07-1184].server_utc",
+                "audit_trail[entry_id=AT07-1185].server_utc",
+                "audit_trail[entry_id=AT07-1186].server_utc",
+                "audit_trail[entry_id=AT07-1190].server_utc",
+                "audit_trail[entry_id=AT07-1191].server_utc",
+                "audit_trail[entry_id=AT07-1192].server_utc",
+                "audit_trail[entry_id=AT07-1193].server_utc",
+                "audit_trail[entry_id=AT07-1194].server_utc",
+                "audit_trail[entry_id=AT07-1195].server_utc"
+              ]
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "together": [
+    {
+      "flip_ids": ["04-C", "04-E"],
+      "why": "The time printed on RES-07-13-2 changes with the clock.",
+      "key": {
+        "findings": {
+          "F04-04": {
+            "rationale": "The server recorded RES-07-13-2 at 13:21:45. RR-0614 was approved at 13:33:20, more than eleven minutes later. The time printed on the result, 14:03:09, comes from a workstation clock that ran 41 minutes 24 seconds ahead, so on the result the order looks right. SOP-IT-012 rule 4.4 makes the server clock the reference."
+          }
+        }
+      }
+    },
+    {
+      "flip_ids": ["04-E", "04-F"],
+      "why": "An entry that is gone has no time.",
+      "records": {
+        "remove": ["AT07-1189"]
+      }
+    }
+  ],
+  "fixed_answers": {
+    "Q3": "RPT-4407 stays on hold for several reasons that have nothing to do with each other: a result left out, an audit trail switched off by the analyst, missing entries and requests that were not followed. No small change removes them all."
+  }
+}
