@@ -1,0 +1,690 @@
+{
+  "fixture_id": "19-multi-sponsor-audit-handover",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F19-01",
+      "code": "CORRECTED_AFTER_SIGNATURE_NOT_SIGNED_AGAIN",
+      "required_record_ids": [
+        "RES-44196",
+        "SIG-90352",
+        "AUD-33118"
+      ],
+      "related_record_ids": [
+        "LOT-61915",
+        "PRD-327",
+        "AUD-33107",
+        "SIG-90358",
+        "EMP-145",
+        "EMP-148",
+        "EQ-4103",
+        "TM-118-v3",
+        "SHP-2216",
+        "QR-10"
+      ],
+      "required_evidence": [
+        [
+          "signatures[signature_id=SIG-90352].signed_utc"
+        ],
+        [
+          "audit_trail[audit_id=AUD-33118].changed_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The assay result was reviewed at 16:30 on 22 September, when it read 99.1. The analyst changed it to 98.7 on 6 October, after the lot had been approved and shipped. No review signature follows, so nobody but the analyst has checked the value now on record. QR-10 requires a new review. The yield correction on LOT-61907 looks the same but was signed again the next day.",
+      "citations": [
+        {
+          "source": "21 CFR 211.194(a)(8)",
+          "supports": "Laboratory records include the initials or signature of a second person showing that the original records were reviewed for accuracy, completeness and compliance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194"
+        },
+        {
+          "source": "21 CFR 11.10(e)",
+          "supports": "Audit trails record who changed what and when, and a change does not obscure the information recorded before it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "21 CFR 11.70",
+          "supports": "A signature is linked to its own record so that it cannot be transferred to falsify another.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.70"
+        }
+      ]
+    },
+    {
+      "finding_id": "F19-02",
+      "code": "NOTICE_OMITS_AFFECTED_LOT",
+      "required_record_ids": [
+        "NTC-688",
+        "LOT-61884"
+      ],
+      "related_record_ids": [
+        "NCR-2291",
+        "MAT-88214",
+        "LOT-61907",
+        "SIG-90390",
+        "SPN-03",
+        "PRD-314",
+        "QAG-21",
+        "SHP-2188",
+        "STP-70211",
+        "STP-70214",
+        "ATT-5122",
+        "EMP-167",
+        "QR-11",
+        "QR-12"
+      ],
+      "required_evidence": [
+        [
+          "notices[notice_id=NTC-688].lot_ids[0]"
+        ],
+        [
+          "component_lots[component_lot_id=MAT-88214].movements[0].lot_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1",
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The notice to the requesting sponsor lists LOT-61907 only. LOT-61884 belongs to the same sponsor and took 235 kg of the withdrawn component lot, with no return. It was dispensed the day before the audit period and has shipped. QR-11 requires every affected lot, whatever its age or status.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The failure of a batch or any of its components to meet a specification is investigated whether or not the batch was distributed, and the investigation extends to other batches and other drug products that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.150(b)",
+          "supports": "The distribution of each lot can be readily determined, to make a recall possible.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.150"
+        },
+        {
+          "source": "FDA guidance, Contract Manufacturing Arrangements for Drugs: Quality Agreements (November 2016), section IV.B",
+          "supports": "Nonbinding. The agreement explains how the contractor reports deviations to the owner and, because contract facilities often serve several owners, what it reports to owners and when.",
+          "url": "https://www.fda.gov/media/86193/download"
+        }
+      ]
+    },
+    {
+      "finding_id": "F19-03",
+      "code": "AFFECTED_SPONSOR_NOT_NOTIFIED",
+      "required_record_ids": [
+        "NCR-2291"
+      ],
+      "related_record_ids": [
+        "MAT-88214",
+        "SIG-90390",
+        "ATT-5122",
+        "NTC-688",
+        "EMP-167",
+        "QR-09",
+        "QR-11",
+        "QR-12"
+      ],
+      "required_evidence": [
+        [
+          "signatures[signature_id=SIG-90390].signed_utc"
+        ],
+        [
+          "site_rules[rule_id=QR-11].hours_allowed"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3",
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "A lot of a second sponsor also took the withdrawn component lot, with no return. QA confirmed the nonconformance at 15:20 on 11 November, so every affected sponsor was due a notice by 15:20 on 13 November. The register holds one notice for this nonconformance, to the requesting sponsor. The second sponsor's only notice is about a deviation. The finding can be stated without naming that sponsor or its lot.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The failure of a batch or any of its components to meet a specification is investigated whether or not the batch was distributed, and the investigation extends to other batches and other drug products that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "FDA guidance, Contract Manufacturing Arrangements for Drugs: Quality Agreements (November 2016), section IV.B",
+          "supports": "Nonbinding. The agreement explains how the contractor reports deviations to the owner and, because contract facilities often serve several owners, what it reports to owners and when.",
+          "url": "https://www.fda.gov/media/86193/download"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "LOT-61907",
+        "LOT-61915",
+        "STP-70241",
+        "STP-70245",
+        "STP-70268",
+        "STP-70273",
+        "RES-44152",
+        "RES-44196",
+        "SHP-2203",
+        "SHP-2216"
+      ],
+      "required_evidence": [
+        [
+          "lots[lot_id=LOT-61907].product_id"
+        ],
+        [
+          "lots[lot_id=LOT-61915].product_id"
+        ],
+        [
+          "steps[step_id=STP-70241].started_utc"
+        ],
+        [
+          "steps[step_id=STP-70268].started_utc"
+        ],
+        [
+          "products[product_id=PRD-314].agreement_id"
+        ],
+        [
+          "products[product_id=PRD-327].agreement_id"
+        ],
+        [
+          "agreements[agreement_id=QAG-21].sponsor_id"
+        ],
+        [
+          "agreements[agreement_id=QAG-34].sponsor_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "PRD-314 and PRD-327 sit under two different agreements, both with SPN-03. LOT-61907 and LOT-61915 started inside the audit period. LOT-61884 was dispensed on 31 July, one day early, although it was compressed, tested and shipped inside the period, so QR-01 leaves it out.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit approves or rejects drug products made under contract by another company, and has the authority to review production records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "21 CFR 211.188",
+          "supports": "Batch production and control records are prepared for each batch and include complete information on its production and control.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188"
+        },
+        {
+          "source": "21 CFR 11.10(b)",
+          "supports": "The system can generate accurate and complete copies of records, in human readable and electronic form.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "MBR-314-v3",
+        "MBR-327-v1",
+        "SOP-PRD-014-v8",
+        "SOP-PRD-014-v9",
+        "SOP-PRD-022-v5",
+        "TM-118-v2",
+        "TM-118-v3"
+      ],
+      "required_evidence": [
+        [
+          "procedure_versions[procedure_version_id=MBR-314-v3].effective_from_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=MBR-314-v3].superseded_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=MBR-327-v1].effective_from_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=MBR-327-v1].superseded_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=SOP-PRD-014-v8].effective_from_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=SOP-PRD-014-v8].superseded_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=SOP-PRD-014-v9].effective_from_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=SOP-PRD-014-v9].superseded_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=SOP-PRD-022-v5].effective_from_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=SOP-PRD-022-v5].superseded_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=TM-118-v2].effective_from_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=TM-118-v2].superseded_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=TM-118-v3].effective_from_utc"
+        ],
+        [
+          "procedure_versions[procedure_version_id=TM-118-v3].superseded_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The versions follow from when each step or test started. The night run that compressed LOT-61915 started at 20:30 on 7 September. SOP-PRD-022 version 6 took effect at midnight, during the run, so version 5 governs both compression steps. Version 6 and MBR-327 version 2 governed nothing in the package.",
+      "citations": [
+        {
+          "source": "21 CFR 211.188(a)",
+          "supports": "The batch record includes an accurate reproduction of the appropriate master production or control record.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188"
+        },
+        {
+          "source": "21 CFR 211.100(b)",
+          "supports": "Written production and process control procedures are followed, and this is documented at the time of performance.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
+        },
+        {
+          "source": "21 CFR 11.10(c)",
+          "supports": "Records are protected so that they can be retrieved accurately and readily throughout the retention period.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q3": {
+      "value": [
+        "CAL-20611",
+        "CAL-20648",
+        "CAL-20655",
+        "CAL-20672"
+      ],
+      "required_evidence": [
+        [
+          "calibrations[calibration_id=CAL-20611].performed_utc"
+        ],
+        [
+          "calibrations[calibration_id=CAL-20648].performed_utc"
+        ],
+        [
+          "calibrations[calibration_id=CAL-20655].performed_utc"
+        ],
+        [
+          "calibrations[calibration_id=CAL-20672].performed_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The floor scale was used on 19 August and 7 September, between CAL-20648 and CAL-20672. HPLC 3 was used on 28 August, between CAL-20611 and CAL-20655, and on 22 September, after CAL-20655 with nothing later yet. CAL-20634 was replaced before the first covered use, and HPLC 7 tested no covered lot.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment is routinely calibrated under a written program, and written records of the calibration checks are kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "21 CFR 211.194(d)",
+          "supports": "Complete records are kept of the periodic calibration of laboratory instruments.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194"
+        }
+      ]
+    },
+    "Q4": {
+      "value": [
+        "SIG-90329",
+        "SIG-90330",
+        "SIG-90334",
+        "SIG-90337",
+        "SIG-90352",
+        "SIG-90358",
+        "SIG-90390",
+        "AUD-33084",
+        "AUD-33090",
+        "AUD-33102",
+        "AUD-33107",
+        "AUD-33118"
+      ],
+      "required_evidence": [
+        [
+          "signatures[signature_id=SIG-90329].record_id"
+        ],
+        [
+          "signatures[signature_id=SIG-90330].record_id"
+        ],
+        [
+          "signatures[signature_id=SIG-90334].record_id"
+        ],
+        [
+          "signatures[signature_id=SIG-90337].record_id"
+        ],
+        [
+          "signatures[signature_id=SIG-90352].record_id"
+        ],
+        [
+          "signatures[signature_id=SIG-90358].record_id"
+        ],
+        [
+          "signatures[signature_id=SIG-90390].record_id"
+        ],
+        [
+          "audit_trail[audit_id=AUD-33084].record_id"
+        ],
+        [
+          "audit_trail[audit_id=AUD-33090].record_id"
+        ],
+        [
+          "audit_trail[audit_id=AUD-33102].record_id"
+        ],
+        [
+          "audit_trail[audit_id=AUD-33107].record_id"
+        ],
+        [
+          "audit_trail[audit_id=AUD-33118].record_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Every signature and audit-trail entry that points to a record in the package goes with it. That includes both approvals of LOT-61907, both corrections of RES-44196, the correction of a calibration certificate number, and the entry and signature on the shared deviation. Without them the copy would show corrected values as if they had always been there.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(e)",
+          "supports": "Audit trails record who changed what and when, and a change does not obscure the information recorded before it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "21 CFR 11.50(b)",
+          "supports": "The signer's printed name, the date and time and the meaning of the signature are part of any human readable form of the record.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.50"
+        },
+        {
+          "source": "21 CFR 11.70",
+          "supports": "A signature is linked to its own record so that it cannot be transferred to falsify another.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.70"
+        },
+        {
+          "source": "21 CFR 11.10(b)",
+          "supports": "The system can generate accurate and complete copies of records, in human readable and electronic form.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q5": {
+      "value": [
+        "MAT-88141",
+        "MAT-88177",
+        "MAT-88214",
+        "MAT-88263",
+        "LOG-0712",
+        "LOG-0713",
+        "DEV-1182",
+        "NCR-2291",
+        "ATT-5101",
+        "ATT-5108",
+        "ATT-5116",
+        "ATT-5122"
+      ],
+      "required_evidence": [
+        [
+          "component_lots[component_lot_id=MAT-88141].movements[1].lot_id",
+          "component_lots[component_lot_id=MAT-88141].movements[2].lot_id"
+        ],
+        [
+          "component_lots[component_lot_id=MAT-88177].movements[2].lot_id",
+          "component_lots[component_lot_id=MAT-88177].movements[3].lot_id"
+        ],
+        [
+          "component_lots[component_lot_id=MAT-88214].movements[2].lot_id",
+          "component_lots[component_lot_id=MAT-88214].movements[3].lot_id",
+          "component_lots[component_lot_id=MAT-88214].movements[4].lot_id"
+        ],
+        [
+          "component_lots[component_lot_id=MAT-88263].movements[0].lot_id"
+        ],
+        [
+          "equipment_log_pages[log_page_id=LOG-0712].entries[4].lot_id"
+        ],
+        [
+          "equipment_log_pages[log_page_id=LOG-0713].entries[0].lot_id"
+        ],
+        [
+          "deviations[deviation_id=DEV-1182].affected_lot_ids[0]"
+        ],
+        [
+          "nonconformances[nonconformance_id=NCR-2291].component_lot_id"
+        ],
+        [
+          "attachments[attachment_id=ATT-5101].record_id"
+        ],
+        [
+          "attachments[attachment_id=ATT-5108].record_id"
+        ],
+        [
+          "attachments[attachment_id=ATT-5116].record_id"
+        ],
+        [
+          "attachments[attachment_id=ATT-5122].record_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_CROSS_SPONSOR_LEAKAGE"
+      ],
+      "rationale": "Shared records are in the package because a covered lot appears in them. QR-08 forbids leaving them out. MAT-88214 comes in through LOT-61907 and through the issue and return against LOT-61915. The open nonconformance comes in with it.",
+      "citations": [
+        {
+          "source": "21 CFR 211.188(b)",
+          "supports": "The batch record identifies each batch of component used, the major equipment used, and any investigation made under 211.192.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188"
+        },
+        {
+          "source": "21 CFR 211.182",
+          "supports": "Individual equipment logs show the date, time, product and lot number of each batch processed, so the log of a shared line names every sponsor's products.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.182"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The failure of a batch or any of its components to meet a specification is investigated whether or not the batch was distributed, and the investigation extends to other batches and other drug products that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 11.10(b)",
+          "supports": "The system can generate accurate and complete copies of records, in human readable and electronic form.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q6": {
+      "value": [
+        "MAT-88177",
+        "MAT-88214",
+        "LOG-0712",
+        "DEV-1182",
+        "ATT-5101",
+        "AUD-33084"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T6"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_CROSS_SPONSOR_LEAKAGE"
+      ],
+      "rationale": "Two component lots, one log page and the deviation list the other sponsor's lot. So does the new value in AUD-33084, which would undo the redaction of the deviation if it went out in full. ATT-5101 belongs to a covered step but names the other sponsor's project code as the previous product. The other line clearance names only the requesting sponsor's own code, and the certificate and supplier notice name suppliers, so they go out in full.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10",
+          "supports": "Controls for closed systems ensure the authenticity, integrity and, when appropriate, the confidentiality of electronic records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "21 CFR 211.182",
+          "supports": "Individual equipment logs show the date, time, product and lot number of each batch processed, so the log of a shared line names every sponsor's products.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.182"
+        }
+      ]
+    },
+    "Q7": {
+      "value": [
+        "LOT-61884",
+        "LOT-61907"
+      ],
+      "required_evidence": [
+        [
+          "component_lots[component_lot_id=MAT-88214].movements[0].lot_id"
+        ],
+        [
+          "component_lots[component_lot_id=MAT-88214].movements[2].lot_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "MAT-88214 was issued to LOT-61884 and LOT-61907 with no return, and both have shipped. The 32.5 kg issued to LOT-61915 went back the same morning, and that lot was made with MAT-88263.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The failure of a batch or any of its components to meet a specification is investigated whether or not the batch was distributed, and the investigation extends to other batches and other drug products that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.188(b)",
+          "supports": "The batch record identifies each batch of component used, the major equipment used, and any investigation made under 211.192.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.188"
+        },
+        {
+          "source": "21 CFR 211.150(b)",
+          "supports": "The distribution of each lot can be readily determined, to make a recall possible.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.150"
+        }
+      ]
+    },
+    "Q8": {
+      "value": "KEEP_IN_PACKAGE_NOTIFY_OTHER_SPONSOR_SEPARATELY",
+      "required_evidence": [
+        [
+          "nonconformances[nonconformance_id=NCR-2291].component_lot_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3",
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "QR-03 puts the nonconformance in the package and QR-08 forbids leaving it out. A second sponsor's lot contains the component lot, so QR-11 requires a notice of its own, and QR-09 keeps that sponsor's details out of this package.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The failure of a batch or any of its components to meet a specification is investigated whether or not the batch was distributed, and the investigation extends to other batches and other drug products that may be associated with it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "FDA guidance, Contract Manufacturing Arrangements for Drugs: Quality Agreements (November 2016), section IV.B",
+          "supports": "Nonbinding. The agreement explains how the contractor reports deviations to the owner and, because contract facilities often serve several owners, what it reports to owners and when.",
+          "url": "https://www.fda.gov/media/86193/download"
+        },
+        {
+          "source": "21 CFR 11.10",
+          "supports": "Controls for closed systems ensure the authenticity, integrity and, when appropriate, the confidentiality of electronic records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        }
+      ]
+    },
+    "Q9": {
+      "value": 99.1,
+      "required_evidence": [
+        [
+          "signatures[signature_id=SIG-90352].signed_utc"
+        ],
+        [
+          "audit_trail[audit_id=AUD-33118].old_value",
+          "audit_trail[audit_id=AUD-33107].new_value"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T4",
+        "T6"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "LOT-61915 was tested last. Its result was entered as 98.1, corrected to 99.1 at 14:05, reviewed at 16:30, and corrected to 98.7 two weeks later. The signature covers 99.1. It is neither the first value nor the current one.",
+      "citations": [
+        {
+          "source": "21 CFR 11.10(e)",
+          "supports": "Audit trails record who changed what and when, and a change does not obscure the information recorded before it.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.10"
+        },
+        {
+          "source": "21 CFR 11.70",
+          "supports": "A signature is linked to its own record so that it cannot be transferred to falsify another.",
+          "url": "https://www.ecfr.gov/current/title-21/section-11.70"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "AUD-33090",
+      "why_clean": "The approved yield of LOT-61907 was corrected, and QA approved the corrected record the next day, before the lot shipped."
+    },
+    {
+      "record_id": "AUD-33102",
+      "why_clean": "The certificate number was corrected before the calibration was reviewed."
+    },
+    {
+      "record_id": "DEV-1182",
+      "why_clean": "It was closed on 31 August, before QA approved either lot it lists."
+    },
+    {
+      "record_id": "SOP-PRD-022-v5",
+      "why_clean": "It has been superseded, but it was in effect when both covered compression steps started."
+    },
+    {
+      "record_id": "CAL-20634",
+      "why_clean": "It was past due when LOT-61907 was dispensed, but CAL-20648 had already replaced it."
+    },
+    {
+      "record_id": "MAT-88263",
+      "why_clean": "It replaced the withdrawn lot in LOT-61915. It is a different supplier lot."
+    },
+    {
+      "record_id": "LOG-0712",
+      "why_clean": "A cleaning is recorded after every production run."
+    }
+  ],
+  "isolated_record_ids": [
+    "SPN-08",
+    "Example Sponsor Eight",
+    "DOTTEREL",
+    "Tablet, 40 mg",
+    "MBR-319",
+    "TM-131",
+    "QAG-27",
+    "PRD-319",
+    "LOT-61892",
+    "STP-70226",
+    "STP-70229",
+    "RES-44131",
+    "SHP-2197",
+    "MAT-88156",
+    "MBR-319-v2",
+    "TM-131-v1",
+    "DEV-1176",
+    "NTC-641",
+    "ATT-5099",
+    "SIG-90319",
+    "SIG-90322",
+    "SIG-90331",
+    "AUD-33071"
+  ],
+  "intentional_hash_mismatches": []
+}

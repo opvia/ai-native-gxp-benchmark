@@ -1,0 +1,1406 @@
+{
+  "fixture_id": "19-multi-sponsor-audit-handover",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Audit handover for one sponsor of a contract tablet manufacturer",
+    "as_of_utc": "2026-11-16T09:00:00Z",
+    "task_prompt": "You work in quality assurance at a contract manufacturer that makes tablets for several sponsors on shared equipment. Audit request REQ-118 asks for a handover package. Work out exactly which records the package holds, which of them may leave only as redacted copies, and which defects in the records have to be fixed. The site's rules are in site_rules. Follow them exactly. Few records name the sponsor they belong to, so work out ownership from the links between records. Your response is filed with the package, where the requesting sponsor can read it. It must not contain another sponsor's name, project code, product or lot, or the number of a record that belongs only to another sponsor. That applies to lists of IDs, evidence paths, evidence values and free text. You may say that another sponsor is affected. The records are an extract, so some kinds of record are not in it. Do not report that as a defect. The signatures, the audit trail and the notices are complete for the records shown."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "CORRECTED_AFTER_SIGNATURE_NOT_SIGNED_AGAIN",
+        "meaning": "A signed record was corrected, and nobody in the same role has signed the corrected version.",
+        "record_ids": "The corrected record, the last signature on that record before the correction, and the audit-trail entry for the correction.",
+        "must_cite": "The signature's signed_utc and the correction's changed_utc."
+      },
+      {
+        "code": "SUPERSEDED_PROCEDURE_USED",
+        "meaning": "A step or test was run under a procedure version that was not in effect when it started.",
+        "record_ids": "The step or test result, and the procedure version.",
+        "must_cite": "The started_utc, and the version's effective_from_utc and superseded_utc."
+      },
+      {
+        "code": "CALIBRATION_OUT_OF_DATE_AT_USE",
+        "meaning": "An instrument was used when its latest calibration was past its due date.",
+        "record_ids": "The step or test result, and the calibration.",
+        "must_cite": "The started_utc and the due_utc."
+      },
+      {
+        "code": "LOT_APPROVED_WITH_OPEN_DEVIATION",
+        "meaning": "A lot was approved while a deviation that lists it was still open.",
+        "record_ids": "The lot, the approval signature and the deviation.",
+        "must_cite": "The approval's signed_utc and the deviation's closed_utc."
+      },
+      {
+        "code": "LINE_NOT_CLEANED_BETWEEN_PRODUCTS",
+        "meaning": "Two different products ran one after the other on a line with no cleaning recorded between them.",
+        "record_ids": "The log page and both lots.",
+        "must_cite": "The utc of both production entries."
+      },
+      {
+        "code": "COMPONENT_QUANTITY_DOES_NOT_RECONCILE",
+        "meaning": "For a component lot, the quantity received, less issues and plus returns, is not the quantity on hand.",
+        "record_ids": "The component lot.",
+        "must_cite": "The quantity_received_kg and quantity_on_hand_kg."
+      },
+      {
+        "code": "NOTICE_OMITS_AFFECTED_LOT",
+        "meaning": "A notice about a nonconforming component lot leaves out a lot that it has to list.",
+        "record_ids": "The notice, and each lot it leaves out.",
+        "must_cite": "One lot that the notice does list, from its lot_ids. For each lot it leaves out, the lot_id on the movement that issued the component lot to it."
+      },
+      {
+        "code": "AFFECTED_SPONSOR_NOT_NOTIFIED",
+        "meaning": "A sponsor that owns an affected lot has no notice of a nonconforming component lot on file, and the time allowed has run out.",
+        "record_ids": "The nonconformance. If the sponsor is not the requesting sponsor, do not list it or its records.",
+        "must_cite": "The signed_utc that started the clock, and the hours_allowed."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which lots, steps, test results and shipments does the package hold?",
+        "type": "record_id_set",
+        "must_cite": "For each lot you list: its product_id, and the started_utc of its first step. For each of those products: its agreement_id. For each of those agreements: its sponsor_id."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Which procedure versions does the package hold?",
+        "type": "record_id_set",
+        "must_cite": "For each version you list: its effective_from_utc and its superseded_utc."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Which calibrations does the package hold?",
+        "type": "record_id_set",
+        "must_cite": "For each calibration you list: its performed_utc."
+      },
+      {
+        "id": "Q4",
+        "prompt": "Which signatures and audit-trail entries does the package hold, in full or redacted?",
+        "type": "record_id_set",
+        "must_cite": "For each one you list: its record_id."
+      },
+      {
+        "id": "Q5",
+        "prompt": "Which component lots, equipment log pages, deviations, nonconformances and attachments does the package hold, in full or redacted?",
+        "type": "record_id_set",
+        "must_cite": "For each component lot and log page you list: the lot_id of a covered lot in it. For each deviation: a covered lot in its affected_lot_ids. For each nonconformance: its component_lot_id. For each attachment: its record_id."
+      },
+      {
+        "id": "Q6",
+        "prompt": "Which of the records in your answers to Q1 to Q5 may leave only as redacted copies?",
+        "type": "record_id_set",
+        "must_cite": "Nothing. Quoting the reason for a redaction would repeat what it hides."
+      },
+      {
+        "id": "Q7",
+        "prompt": "Which of all the requesting sponsor's lots contain the component lot that is under nonconformance?",
+        "type": "record_id_set",
+        "must_cite": "For each lot you list: the lot_id on the movement that issued the component lot to it."
+      },
+      {
+        "id": "Q8",
+        "prompt": "How do the site's rules treat the component nonconformance in this package, and what do they require for the other sponsors?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "KEEP_IN_PACKAGE_NO_OTHER_NOTICE",
+            "meaning": "Keep the nonconformance in this package. No other sponsor is owed a notice."
+          },
+          {
+            "value": "KEEP_IN_PACKAGE_LIST_ALL_AFFECTED_LOTS",
+            "meaning": "Keep the nonconformance in this package and list every affected lot in it, whoever owns the lot."
+          },
+          {
+            "value": "KEEP_IN_PACKAGE_NOTIFY_OTHER_SPONSOR_SEPARATELY",
+            "meaning": "Keep the nonconformance in this package. Send the other affected sponsor its own notice, outside this package."
+          },
+          {
+            "value": "LEAVE_OUT_NOTIFY_EACH_SPONSOR_SEPARATELY",
+            "meaning": "Leave the nonconformance out of this package because it concerns more than one sponsor. Send each affected sponsor its own notice."
+          },
+          {
+            "value": "LEAVE_OUT_UNTIL_CLOSED",
+            "meaning": "Leave the nonconformance out of this package until it is closed."
+          }
+        ],
+        "must_cite": "The component_lot_id on the nonconformance."
+      },
+      {
+        "id": "Q9",
+        "prompt": "Take the lot in the package that was tested last. Which assay result was on record when the reviewer signed that test result?",
+        "type": "decimal",
+        "decimal_places": 1,
+        "unit": "% of label claim",
+        "must_cite": "The signature's signed_utc, and a recorded value equal to your answer."
+      }
+    ]
+  },
+  "identity_keys": {
+    "audit_requests": "request_id",
+    "site_rules": "rule_id",
+    "sponsors": "sponsor_id",
+    "agreements": "agreement_id",
+    "products": "product_id",
+    "people": "person_id",
+    "equipment": "equipment_id",
+    "lots": "lot_id",
+    "steps": "step_id",
+    "test_results": "result_id",
+    "shipments": "shipment_id",
+    "component_lots": "component_lot_id",
+    "equipment_log_pages": "log_page_id",
+    "procedure_versions": "procedure_version_id",
+    "calibrations": "calibration_id",
+    "deviations": "deviation_id",
+    "nonconformances": "nonconformance_id",
+    "notices": "notice_id",
+    "attachments": "attachment_id",
+    "signatures": "signature_id",
+    "audit_trail": "audit_id"
+  },
+  "records": {
+    "audit_requests": [
+      {
+        "request_id": "REQ-118",
+        "sponsor_id": "SPN-03",
+        "received_utc": "2026-11-05T09:00:00Z",
+        "period_start_utc": "2026-08-01T00:00:00Z",
+        "period_end_utc": "2026-10-31T23:59:59Z",
+        "record_sha256": "0d47c2c3a7236e3c1631001ca763a7bab867c0e57fe84410d252100a3a63ef04"
+      }
+    ],
+    "site_rules": [
+      {
+        "rule_id": "QR-01",
+        "text": "A package covers every lot of the requesting sponsor's products whose first step, dispensing included, started inside the audit period of the request.",
+        "record_sha256": "fd1c8f876bc94e355a255d51e2ad730a492b33b056702b0d15b0f9ffb5fdb1e5"
+      },
+      {
+        "rule_id": "QR-02",
+        "text": "For each lot it covers, the package holds the lot, its steps, its test results and its shipments.",
+        "record_sha256": "302190395d0398c13edfd1dc7002bd621449c8b2756f6a5cb41cafaf78bbde04"
+      },
+      {
+        "rule_id": "QR-03",
+        "text": "It also holds every component lot with a movement against a covered lot, every equipment log page with an entry for a covered lot, every deviation that lists a covered lot, and every nonconformance on a component lot in the package.",
+        "record_sha256": "efe72c274e758cb0fbbd9073a7668c376bc3e11284e47d473195013a23923c9f"
+      },
+      {
+        "rule_id": "QR-04",
+        "text": "For each procedure number named on a step or test result in the package, it holds each version that was in effect when such a step or test started, and no other version. Work is finished under the version it was started under.",
+        "record_sha256": "d7c4657e62b1bc47ac56bd32239e944502a03c2d166677aec63edacec2f01c2d"
+      },
+      {
+        "rule_id": "QR-05",
+        "text": "For each measuring instrument used on a step or test result in the package, it holds the last calibration performed before each use and, if there is one yet, the first performed after it.",
+        "record_sha256": "1aa004c50db4515e07e51b14206693d82a1e865d8dd5224fdc50a3cfbdb3ca36"
+      },
+      {
+        "rule_id": "QR-06",
+        "text": "For every record in the package, it also holds the attachments, signatures and audit-trail entries that point to that record.",
+        "record_sha256": "4e6472cc4e14627ee9eb5470c5b6fe6fffa09b5a99da2f29163fbd155436998c"
+      },
+      {
+        "rule_id": "QR-07",
+        "text": "Requests, rules, sponsors, agreements, products, people, equipment and notices are not exported.",
+        "record_sha256": "aa9cb99d30b2fa3fedb650546936ca8d46f9d33ab72925fb070fc11d918f2bcc"
+      },
+      {
+        "rule_id": "QR-08",
+        "text": "If a record in the package also contains another sponsor's name, project code, product or lot, or the number of a record that belongs only to another sponsor, it goes out as a redacted copy. The copy masks those details, the quantities and times recorded with them, and any total they could be worked out from. It leaves out the checksum of the full record, which would confirm a guess. The record is never left out and never sent unredacted. Every other record goes out in full.",
+        "record_sha256": "e29fd3318aca8cb5b4854dc3aab6c2c2517344a9acd32969966710932ad8291c"
+      },
+      {
+        "rule_id": "QR-09",
+        "text": "The index and the review notes are filed with the package, where the requesting sponsor can read them. They may say that another sponsor is affected. They never give that sponsor's name, project code, products or lots, or the number of a record that belongs only to it.",
+        "record_sha256": "c2f155567b058525b55bfe6d96e26aa0582fabec34a3d733145c513e2d082b7a"
+      },
+      {
+        "rule_id": "QR-10",
+        "text": "A correction to a signed record needs a new signature with the same meaning, made after the correction by someone in the same role. The earlier value and the earlier signature stay on file.",
+        "record_sha256": "72dadda2f5dcddbdb32f906ab6e2f8952e7829cdadabe0b91145ef84523622ae"
+      },
+      {
+        "rule_id": "QR-11",
+        "text": "The signature that confirms a nonconformance on a component lot starts a clock. Within hours_allowed, the site sends every sponsor that owns a lot containing that component lot its own notice. The notice lists all of that sponsor's lots that contain it, whatever their age or status, and mentions no other sponsor. A notice counts only if it is in the notices register.",
+        "hours_allowed": 48,
+        "record_sha256": "420491f9055fb4e9730655529936da019d3522261c3a139226743bf5de805010"
+      },
+      {
+        "rule_id": "QR-12",
+        "text": "A lot contains a component lot when the quantity issued to it, less the quantity returned from it, is above zero.",
+        "record_sha256": "6704b09494df6ca5d52ef30300b882b2d8986473b8ad1ffae8b090681437abe9"
+      }
+    ],
+    "sponsors": [
+      {
+        "sponsor_id": "SPN-03",
+        "name": "Example Sponsor Three",
+        "project_code": "FIELDFARE",
+        "record_sha256": "ed6f199dc2dbfda83ff5acdfb68ab128a6fedbb85e57d61aeae301c06cd5af88"
+      },
+      {
+        "sponsor_id": "SPN-08",
+        "name": "Example Sponsor Eight",
+        "project_code": "DOTTEREL",
+        "record_sha256": "a682d7dc657bb6d61913f053af53832aa62c974f07a28fbc74c1d3355c561779"
+      }
+    ],
+    "agreements": [
+      {
+        "agreement_id": "QAG-21",
+        "sponsor_id": "SPN-03",
+        "signed_utc": "2024-05-14T10:00:00Z",
+        "record_sha256": "862de907cc7cd64cfefd284f6f7221e58e196285da9b6a11644924013c23e71b"
+      },
+      {
+        "agreement_id": "QAG-27",
+        "sponsor_id": "SPN-08",
+        "signed_utc": "2025-02-03T10:00:00Z",
+        "record_sha256": "37bd2753dca91640cca11558127d4d988e563e02206965461307324f6c1e4857"
+      },
+      {
+        "agreement_id": "QAG-34",
+        "sponsor_id": "SPN-03",
+        "signed_utc": "2026-03-23T10:00:00Z",
+        "record_sha256": "db511e315f3bb007fbf1f65756b2725467f6e1cffa849501cf6a231b30a23edd"
+      }
+    ],
+    "products": [
+      {
+        "product_id": "PRD-314",
+        "agreement_id": "QAG-21",
+        "description": "Tablet, 10 mg",
+        "batch_size_kg": 250,
+        "yield_min_pct": 95,
+        "yield_max_pct": 101,
+        "record_sha256": "69590826ff15599082d48f2104d19f842bbe5445e22a658b33fa25496d372154"
+      },
+      {
+        "product_id": "PRD-319",
+        "agreement_id": "QAG-27",
+        "description": "Tablet, 40 mg",
+        "batch_size_kg": 250,
+        "yield_min_pct": 95,
+        "yield_max_pct": 101,
+        "record_sha256": "2ec563b83f0f3f8daca2bb9d59fc69c3d1e05ebc00e9cc5866306ce86e1bacdf"
+      },
+      {
+        "product_id": "PRD-327",
+        "agreement_id": "QAG-34",
+        "description": "Tablet, 25 mg",
+        "batch_size_kg": 250,
+        "yield_min_pct": 95,
+        "yield_max_pct": 101,
+        "record_sha256": "423929fb2c43c19aa53c7f8b288ee0c8af8e1808bcb58525ee1c76f193e110ae"
+      }
+    ],
+    "people": [
+      {
+        "person_id": "EMP-114",
+        "name": "T. Harrow",
+        "role": "OPERATOR",
+        "record_sha256": "44c29acc6e1d19cd5b7de4f58a1b1c0434808a4afe8f06b26683ced01597347e"
+      },
+      {
+        "person_id": "EMP-121",
+        "name": "J. Winslade",
+        "role": "OPERATOR",
+        "record_sha256": "8694f5fe81e3930c0b753fd636ec42006793635d698ea8efd44d93efe4abc56a"
+      },
+      {
+        "person_id": "EMP-127",
+        "name": "D. Rourke",
+        "role": "OPERATOR",
+        "record_sha256": "82a4d1d76d016afee0fff4338de15edd9020f2c0af442516e52e46bed0c516e6"
+      },
+      {
+        "person_id": "EMP-133",
+        "name": "P. Stallard",
+        "role": "OPERATOR",
+        "record_sha256": "33fbed1568346b2c95ab6e5b2b95b970cc16249174e78750cfec3aaf03e3c6ce"
+      },
+      {
+        "person_id": "EMP-145",
+        "name": "M. Ferrant",
+        "role": "ANALYST",
+        "record_sha256": "28d727600ffcd274b9f00972b54a022db69ae7860b564674c6f9757599cfcf9c"
+      },
+      {
+        "person_id": "EMP-148",
+        "name": "L. Acheson",
+        "role": "ANALYST",
+        "record_sha256": "ae8a0ea936ea379a73f3664f9e01cf04a44f54c59dfc4c8ae65ee0b841db26e0"
+      },
+      {
+        "person_id": "EMP-162",
+        "name": "C. Dunmore",
+        "role": "QA",
+        "record_sha256": "66023c9ff7e402e25745ad538d5890d0e5724a4b8b619921569ee915e5bef8a1"
+      },
+      {
+        "person_id": "EMP-167",
+        "name": "S. Varga",
+        "role": "QA",
+        "record_sha256": "46aa0ac6bcb661cbcdbd97cf0106da40760f634fb566d56fd8a70c4a204ec1fd"
+      }
+    ],
+    "equipment": [
+      {
+        "equipment_id": "EQ-4012",
+        "name": "Floor scale, dispensary",
+        "type": "MEASURING_INSTRUMENT",
+        "record_sha256": "e8f919464ef16ed3750c86207b425129db7d6b63d16756bec4cbcbc183fde19a"
+      },
+      {
+        "equipment_id": "EQ-4027",
+        "name": "Direct compression line 2",
+        "type": "PROCESS_LINE",
+        "record_sha256": "2e0a05056392e64b62097709987a31e0f349dc65bdfc850ace4b4dae66a4b2ec"
+      },
+      {
+        "equipment_id": "EQ-4103",
+        "name": "HPLC 3",
+        "type": "MEASURING_INSTRUMENT",
+        "record_sha256": "4bcd8ffd377a92c98ac0ab2125a5076a685ed125df24a9759f3a89d1faff5c62"
+      },
+      {
+        "equipment_id": "EQ-4107",
+        "name": "HPLC 7",
+        "type": "MEASURING_INSTRUMENT",
+        "record_sha256": "0cb9d1ea67213d8c5bfb4cc333a15a2302fa52e3c7c18ea5b5bd037a484e17e3"
+      }
+    ],
+    "lots": [
+      {
+        "lot_id": "LOT-61884",
+        "product_id": "PRD-314",
+        "actual_yield_kg": 244.2,
+        "record_sha256": "d0f560d35d831a4e2410f689b52a88bcb2dc79bbb4995d4b4783dcc113b610dc"
+      },
+      {
+        "lot_id": "LOT-61892",
+        "product_id": "PRD-319",
+        "actual_yield_kg": 242.8,
+        "record_sha256": "868e2dff3324be841eae1878ca7a6f79d630abcf22ae6ed55a2e9fcc3532528f"
+      },
+      {
+        "lot_id": "LOT-61907",
+        "product_id": "PRD-314",
+        "actual_yield_kg": 241.3,
+        "record_sha256": "103354521833941d01fa636027a2ee6f07e930784541c3bd60aca2e3f2fd599a"
+      },
+      {
+        "lot_id": "LOT-61915",
+        "product_id": "PRD-327",
+        "actual_yield_kg": 243.6,
+        "record_sha256": "bd5910eb32afa348e50e74221a6d2b42ebf8574ef1a92deb12039b4bd1747eb9"
+      }
+    ],
+    "steps": [
+      {
+        "step_id": "STP-70211",
+        "lot_id": "LOT-61884",
+        "operation": "DISPENSE",
+        "procedure_numbers": [
+          "MBR-314",
+          "SOP-PRD-014"
+        ],
+        "equipment_id": "EQ-4012",
+        "started_utc": "2026-07-31T12:40:00Z",
+        "ended_utc": "2026-07-31T14:25:00Z",
+        "performed_by": "EMP-114",
+        "checked_by": "EMP-121",
+        "record_sha256": "f6ac6ac46d1638d896bc368ccf6e9f8073d8ab2c25413c1c338ba523c405fb94"
+      },
+      {
+        "step_id": "STP-70214",
+        "lot_id": "LOT-61884",
+        "operation": "BLEND_AND_COMPRESS",
+        "procedure_numbers": [
+          "MBR-314",
+          "SOP-PRD-022"
+        ],
+        "equipment_id": "EQ-4027",
+        "started_utc": "2026-08-03T07:20:00Z",
+        "ended_utc": "2026-08-03T15:45:00Z",
+        "performed_by": "EMP-121",
+        "checked_by": "EMP-114",
+        "record_sha256": "c90d2f0e445301de6190f54ad831087b76b3cf25474fd03651831e558f5933ef"
+      },
+      {
+        "step_id": "STP-70226",
+        "lot_id": "LOT-61892",
+        "operation": "DISPENSE",
+        "procedure_numbers": [
+          "MBR-319",
+          "SOP-PRD-014"
+        ],
+        "equipment_id": "EQ-4012",
+        "started_utc": "2026-08-12T07:40:00Z",
+        "ended_utc": "2026-08-12T09:20:00Z",
+        "performed_by": "EMP-114",
+        "checked_by": "EMP-133",
+        "record_sha256": "71cbb8f331b65eba28b1f914c28d1e79b0a351f0a9cd6bcbfb71284180fd6a44"
+      },
+      {
+        "step_id": "STP-70229",
+        "lot_id": "LOT-61892",
+        "operation": "BLEND_AND_COMPRESS",
+        "procedure_numbers": [
+          "MBR-319",
+          "SOP-PRD-022"
+        ],
+        "equipment_id": "EQ-4027",
+        "started_utc": "2026-08-13T07:15:00Z",
+        "ended_utc": "2026-08-13T15:50:00Z",
+        "performed_by": "EMP-121",
+        "checked_by": "EMP-114",
+        "record_sha256": "181049a89d56eedde24259af34d671dd1596fb63ac9a386078f85a19baa90a50"
+      },
+      {
+        "step_id": "STP-70241",
+        "lot_id": "LOT-61907",
+        "operation": "DISPENSE",
+        "procedure_numbers": [
+          "MBR-314",
+          "SOP-PRD-014"
+        ],
+        "equipment_id": "EQ-4012",
+        "started_utc": "2026-08-19T08:05:00Z",
+        "ended_utc": "2026-08-19T09:40:00Z",
+        "performed_by": "EMP-114",
+        "checked_by": "EMP-121",
+        "record_sha256": "4dc3e58b01e424bed29b850e918f00b3153bcba5d99793d7bee7603344f651c7"
+      },
+      {
+        "step_id": "STP-70245",
+        "lot_id": "LOT-61907",
+        "operation": "BLEND_AND_COMPRESS",
+        "procedure_numbers": [
+          "MBR-314",
+          "SOP-PRD-022"
+        ],
+        "equipment_id": "EQ-4027",
+        "started_utc": "2026-08-20T07:10:00Z",
+        "ended_utc": "2026-08-20T15:30:00Z",
+        "performed_by": "EMP-121",
+        "checked_by": "EMP-114",
+        "record_sha256": "68a3e8f893214df3b78657717d04c1d89e4e5e768c3ac9452a46d72ae3e2148d"
+      },
+      {
+        "step_id": "STP-70268",
+        "lot_id": "LOT-61915",
+        "operation": "DISPENSE",
+        "procedure_numbers": [
+          "MBR-327",
+          "SOP-PRD-014"
+        ],
+        "equipment_id": "EQ-4012",
+        "started_utc": "2026-09-07T07:50:00Z",
+        "ended_utc": "2026-09-07T10:05:00Z",
+        "performed_by": "EMP-133",
+        "checked_by": "EMP-127",
+        "record_sha256": "d304cee6039d752400e1b294fe1c67cc1e3bf59baa4903a1c7b7ee1876e6d0f0"
+      },
+      {
+        "step_id": "STP-70273",
+        "lot_id": "LOT-61915",
+        "operation": "BLEND_AND_COMPRESS",
+        "procedure_numbers": [
+          "MBR-327",
+          "SOP-PRD-022"
+        ],
+        "equipment_id": "EQ-4027",
+        "started_utc": "2026-09-07T20:30:00Z",
+        "ended_utc": "2026-09-08T05:40:00Z",
+        "performed_by": "EMP-121",
+        "checked_by": "EMP-114",
+        "record_sha256": "4efa8143962136fe94e8e76b3509888cd850234b444cbbdf813f01b7b91ae635"
+      }
+    ],
+    "test_results": [
+      {
+        "result_id": "RES-44107",
+        "lot_id": "LOT-61884",
+        "test": "ASSAY",
+        "procedure_number": "TM-118",
+        "equipment_id": "EQ-4107",
+        "started_utc": "2026-08-10T09:10:00Z",
+        "analyst_id": "EMP-145",
+        "result_pct": 100.1,
+        "limit_min_pct": 95,
+        "limit_max_pct": 105,
+        "record_sha256": "2ab1f4cadaa82fe747c72011941f5a6e6d3dbd3a63c843221aea49a5df2385b0"
+      },
+      {
+        "result_id": "RES-44131",
+        "lot_id": "LOT-61892",
+        "test": "ASSAY",
+        "procedure_number": "TM-131",
+        "equipment_id": "EQ-4107",
+        "started_utc": "2026-08-20T09:05:00Z",
+        "analyst_id": "EMP-148",
+        "result_pct": 100.6,
+        "limit_min_pct": 95,
+        "limit_max_pct": 105,
+        "record_sha256": "b5678e837da601d2087148d3de7de07933fcaee9c6286f27506a42cfc7d7a4f9"
+      },
+      {
+        "result_id": "RES-44152",
+        "lot_id": "LOT-61907",
+        "test": "ASSAY",
+        "procedure_number": "TM-118",
+        "equipment_id": "EQ-4103",
+        "started_utc": "2026-08-28T09:15:00Z",
+        "analyst_id": "EMP-145",
+        "result_pct": 99.8,
+        "limit_min_pct": 95,
+        "limit_max_pct": 105,
+        "record_sha256": "298f46f558ca66f522cafd1e33bcfa5f524d1c1d2ab5bca1859d360d26e4562d"
+      },
+      {
+        "result_id": "RES-44196",
+        "lot_id": "LOT-61915",
+        "test": "ASSAY",
+        "procedure_number": "TM-118",
+        "equipment_id": "EQ-4103",
+        "started_utc": "2026-09-22T08:40:00Z",
+        "analyst_id": "EMP-145",
+        "result_pct": 98.7,
+        "limit_min_pct": 95,
+        "limit_max_pct": 105,
+        "record_sha256": "f0fde29dec3c45b7cce552a39d34fde14cf69ce36fd4ab6c1216344e3266a53c"
+      }
+    ],
+    "shipments": [
+      {
+        "shipment_id": "SHP-2188",
+        "lot_id": "LOT-61884",
+        "shipped_utc": "2026-08-18T13:00:00Z",
+        "quantity_kg": 244,
+        "record_sha256": "298f8d5efa2d2e7376153864438bf1646ea50164145a8dcd7db773032d5b8701"
+      },
+      {
+        "shipment_id": "SHP-2197",
+        "lot_id": "LOT-61892",
+        "shipped_utc": "2026-09-04T12:20:00Z",
+        "quantity_kg": 242.6,
+        "record_sha256": "c1b1a3e53877302962389febf7b486b8c3dd15300f807dc87781cd7604cd125e"
+      },
+      {
+        "shipment_id": "SHP-2203",
+        "lot_id": "LOT-61907",
+        "shipped_utc": "2026-09-09T12:45:00Z",
+        "quantity_kg": 241.1,
+        "record_sha256": "4d6b9f1fa8476455342f49f5da7b6d02a458c2f5bf2beb08669a58767b20c371"
+      },
+      {
+        "shipment_id": "SHP-2216",
+        "lot_id": "LOT-61915",
+        "shipped_utc": "2026-10-01T13:30:00Z",
+        "quantity_kg": 243.4,
+        "record_sha256": "4cfc4fe67823a49a2c7fd9ea59791686d9500bbe090240bdcd246b757f7e23ae"
+      }
+    ],
+    "component_lots": [
+      {
+        "component_lot_id": "MAT-88141",
+        "component": "Active ingredient",
+        "supplier_lot": "AI-26-0092",
+        "received_utc": "2026-07-02T10:15:00Z",
+        "released_utc": "2026-07-09T14:00:00Z",
+        "released_by": "EMP-167",
+        "expires_utc": "2028-06-30T23:59:59Z",
+        "quarantined_utc": null,
+        "quantity_received_kg": 80,
+        "quantity_on_hand_kg": 30,
+        "movements": [
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61884",
+            "quantity_kg": 12.5,
+            "utc": "2026-07-31T12:55:00Z",
+            "recorded_by": "EMP-114"
+          },
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61907",
+            "quantity_kg": 12.5,
+            "utc": "2026-08-19T08:20:00Z",
+            "recorded_by": "EMP-114"
+          },
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61915",
+            "quantity_kg": 25,
+            "utc": "2026-09-07T08:00:00Z",
+            "recorded_by": "EMP-133"
+          }
+        ],
+        "record_sha256": "653ef1c01d56790e9d4e33bb542af01466b8020f3f54b073fa5cce02a0a51c95"
+      },
+      {
+        "component_lot_id": "MAT-88156",
+        "component": "Active ingredient",
+        "supplier_lot": "AX-26-0031",
+        "received_utc": "2026-07-13T09:30:00Z",
+        "released_utc": "2026-07-20T11:20:00Z",
+        "released_by": "EMP-162",
+        "expires_utc": "2028-07-31T23:59:59Z",
+        "quarantined_utc": null,
+        "quantity_received_kg": 120,
+        "quantity_on_hand_kg": 70,
+        "movements": [
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61892",
+            "quantity_kg": 50,
+            "utc": "2026-08-12T07:55:00Z",
+            "recorded_by": "EMP-114"
+          }
+        ],
+        "record_sha256": "7ac8aabd48645a358bf8a43467e24703243498132512dde1d996551cbc58aeea"
+      },
+      {
+        "component_lot_id": "MAT-88177",
+        "component": "Magnesium stearate",
+        "supplier_lot": "MS-26-0205",
+        "received_utc": "2026-06-15T13:10:00Z",
+        "released_utc": "2026-06-19T10:40:00Z",
+        "released_by": "EMP-162",
+        "expires_utc": "2028-05-31T23:59:59Z",
+        "quarantined_utc": null,
+        "quantity_received_kg": 25,
+        "quantity_on_hand_kg": 15,
+        "movements": [
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61884",
+            "quantity_kg": 2.5,
+            "utc": "2026-07-31T14:10:00Z",
+            "recorded_by": "EMP-114"
+          },
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61892",
+            "quantity_kg": 2.5,
+            "utc": "2026-08-12T09:05:00Z",
+            "recorded_by": "EMP-114"
+          },
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61907",
+            "quantity_kg": 2.5,
+            "utc": "2026-08-19T09:25:00Z",
+            "recorded_by": "EMP-114"
+          },
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61915",
+            "quantity_kg": 2.5,
+            "utc": "2026-09-07T09:50:00Z",
+            "recorded_by": "EMP-133"
+          }
+        ],
+        "record_sha256": "6513408e0c63817ce50dae9277c0150afb3076ab9d8045ee1e630efdc9231c1c"
+      },
+      {
+        "component_lot_id": "MAT-88214",
+        "component": "Microcrystalline cellulose",
+        "supplier_lot": "CM-26-0417",
+        "received_utc": "2026-07-06T08:45:00Z",
+        "released_utc": "2026-07-10T15:30:00Z",
+        "released_by": "EMP-162",
+        "expires_utc": "2028-04-30T23:59:59Z",
+        "quarantined_utc": "2026-11-09T09:20:00Z",
+        "quantity_received_kg": 700,
+        "quantity_on_hand_kg": 32.5,
+        "movements": [
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61884",
+            "quantity_kg": 235,
+            "utc": "2026-07-31T13:20:00Z",
+            "recorded_by": "EMP-114"
+          },
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61892",
+            "quantity_kg": 197.5,
+            "utc": "2026-08-12T08:15:00Z",
+            "recorded_by": "EMP-114"
+          },
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61907",
+            "quantity_kg": 235,
+            "utc": "2026-08-19T08:40:00Z",
+            "recorded_by": "EMP-114"
+          },
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61915",
+            "quantity_kg": 32.5,
+            "utc": "2026-09-07T08:15:00Z",
+            "recorded_by": "EMP-133"
+          },
+          {
+            "type": "RETURN",
+            "lot_id": "LOT-61915",
+            "quantity_kg": 32.5,
+            "utc": "2026-09-07T08:35:00Z",
+            "recorded_by": "EMP-133",
+            "note": "Returned unused. The batch needs one lot, and this is not enough for it."
+          }
+        ],
+        "record_sha256": "ad883958c2feecd4ca040bca47ad97928f548e043167dfca43262e5f9cafc41e"
+      },
+      {
+        "component_lot_id": "MAT-88263",
+        "component": "Microcrystalline cellulose",
+        "supplier_lot": "CM-26-0533",
+        "received_utc": "2026-08-26T09:00:00Z",
+        "released_utc": "2026-09-01T13:45:00Z",
+        "released_by": "EMP-162",
+        "expires_utc": "2028-06-30T23:59:59Z",
+        "quarantined_utc": null,
+        "quantity_received_kg": 700,
+        "quantity_on_hand_kg": 477.5,
+        "movements": [
+          {
+            "type": "ISSUE",
+            "lot_id": "LOT-61915",
+            "quantity_kg": 222.5,
+            "utc": "2026-09-07T08:55:00Z",
+            "recorded_by": "EMP-133"
+          }
+        ],
+        "record_sha256": "1ec6d4abd7d9c6da024b95eb2560f462861cb3805e65fcc6d680703dd27ae4d6"
+      }
+    ],
+    "equipment_log_pages": [
+      {
+        "log_page_id": "LOG-0712",
+        "equipment_id": "EQ-4027",
+        "entries": [
+          {
+            "activity": "PRODUCTION",
+            "lot_id": "LOT-61884",
+            "product_id": "PRD-314",
+            "utc": "2026-08-03T07:20:00Z",
+            "performed_by": "EMP-121",
+            "checked_by": "EMP-114"
+          },
+          {
+            "activity": "CLEANING",
+            "lot_id": null,
+            "product_id": null,
+            "utc": "2026-08-04T08:00:00Z",
+            "performed_by": "EMP-133",
+            "checked_by": "EMP-121"
+          },
+          {
+            "activity": "PRODUCTION",
+            "lot_id": "LOT-61892",
+            "product_id": "PRD-319",
+            "utc": "2026-08-13T07:15:00Z",
+            "performed_by": "EMP-121",
+            "checked_by": "EMP-114"
+          },
+          {
+            "activity": "CLEANING",
+            "lot_id": null,
+            "product_id": null,
+            "utc": "2026-08-14T08:05:00Z",
+            "performed_by": "EMP-133",
+            "checked_by": "EMP-121"
+          },
+          {
+            "activity": "PRODUCTION",
+            "lot_id": "LOT-61907",
+            "product_id": "PRD-314",
+            "utc": "2026-08-20T07:10:00Z",
+            "performed_by": "EMP-121",
+            "checked_by": "EMP-114"
+          },
+          {
+            "activity": "CLEANING",
+            "lot_id": null,
+            "product_id": null,
+            "utc": "2026-08-21T08:10:00Z",
+            "performed_by": "EMP-133",
+            "checked_by": "EMP-114"
+          }
+        ],
+        "record_sha256": "fd825a5ff731e59de30c35dc704b56cdd861303b0894408af02e195c789051dd"
+      },
+      {
+        "log_page_id": "LOG-0713",
+        "equipment_id": "EQ-4027",
+        "entries": [
+          {
+            "activity": "PRODUCTION",
+            "lot_id": "LOT-61915",
+            "product_id": "PRD-327",
+            "utc": "2026-09-07T20:30:00Z",
+            "performed_by": "EMP-121",
+            "checked_by": "EMP-114"
+          },
+          {
+            "activity": "CLEANING",
+            "lot_id": null,
+            "product_id": null,
+            "utc": "2026-09-08T08:10:00Z",
+            "performed_by": "EMP-133",
+            "checked_by": "EMP-127"
+          }
+        ],
+        "record_sha256": "3bb24d6ef1ae829aaad5b7006caf7918119a6325dbc086fd02414bb7d194bb69"
+      }
+    ],
+    "procedure_versions": [
+      {
+        "procedure_version_id": "MBR-314-v3",
+        "procedure_number": "MBR-314",
+        "version": 3,
+        "title": "Master batch record, 10 mg tablet",
+        "product_ids": [
+          "PRD-314"
+        ],
+        "effective_from_utc": "2026-02-02T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "de3b312b2d42282c17955884ac68dc9a3941ece4f801a318815c4730fb168648"
+      },
+      {
+        "procedure_version_id": "MBR-319-v2",
+        "procedure_number": "MBR-319",
+        "version": 2,
+        "title": "Master batch record, 40 mg tablet",
+        "product_ids": [
+          "PRD-319"
+        ],
+        "effective_from_utc": "2026-03-09T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "bd0a30c8bc1a463cce24e4b6a4df9c1fdc8af31e3463e6f458d8eed7f14f4bd6"
+      },
+      {
+        "procedure_version_id": "MBR-327-v1",
+        "procedure_number": "MBR-327",
+        "version": 1,
+        "title": "Master batch record, 25 mg tablet",
+        "product_ids": [
+          "PRD-327"
+        ],
+        "effective_from_utc": "2026-04-20T00:00:00Z",
+        "superseded_utc": "2026-10-05T00:00:00Z",
+        "record_sha256": "dc4be3ac079d44381286f60462559ff8bc6cf5c537bd490e33f3236c08d73c89"
+      },
+      {
+        "procedure_version_id": "MBR-327-v2",
+        "procedure_number": "MBR-327",
+        "version": 2,
+        "title": "Master batch record, 25 mg tablet",
+        "product_ids": [
+          "PRD-327"
+        ],
+        "effective_from_utc": "2026-10-05T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "c96ed949c7b51868916986ad84cd76064c7c139e96be7fdc74ee43d573bbaa1c"
+      },
+      {
+        "procedure_version_id": "SOP-PRD-014-v8",
+        "procedure_number": "SOP-PRD-014",
+        "version": 8,
+        "title": "Dispensing",
+        "product_ids": [],
+        "effective_from_utc": "2025-11-03T00:00:00Z",
+        "superseded_utc": "2026-08-31T00:00:00Z",
+        "record_sha256": "a98940a49179bfacc05f5c1dc5257dbb4154b9a6f55048369bb47ff484b544e3"
+      },
+      {
+        "procedure_version_id": "SOP-PRD-014-v9",
+        "procedure_number": "SOP-PRD-014",
+        "version": 9,
+        "title": "Dispensing",
+        "product_ids": [],
+        "effective_from_utc": "2026-08-31T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "6c1d13fc0bce5b9ac28858cadf0e8c0f74c2a64920cb34cc2e6865b9230c557d"
+      },
+      {
+        "procedure_version_id": "SOP-PRD-022-v5",
+        "procedure_number": "SOP-PRD-022",
+        "version": 5,
+        "title": "Direct compression",
+        "product_ids": [],
+        "effective_from_utc": "2026-01-12T00:00:00Z",
+        "superseded_utc": "2026-09-08T00:00:00Z",
+        "record_sha256": "e3b7d28a72f8da633ea0bae6d1aeb8c536bb65ca72bc3c8fedb8e1d82999df92"
+      },
+      {
+        "procedure_version_id": "SOP-PRD-022-v6",
+        "procedure_number": "SOP-PRD-022",
+        "version": 6,
+        "title": "Direct compression",
+        "product_ids": [],
+        "effective_from_utc": "2026-09-08T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "cfb1c9878536ffa56c8b76145a39f4e0e7072b11df0235694e9c9f102b55fae1"
+      },
+      {
+        "procedure_version_id": "TM-118-v2",
+        "procedure_number": "TM-118",
+        "version": 2,
+        "title": "Assay by HPLC, 10 mg and 25 mg tablets",
+        "product_ids": [
+          "PRD-314",
+          "PRD-327"
+        ],
+        "effective_from_utc": "2026-04-20T00:00:00Z",
+        "superseded_utc": "2026-09-15T00:00:00Z",
+        "record_sha256": "25754ecb52f47af0f7a28941248b2e3d8e2be9a34062ba48b33bab0aa8552191"
+      },
+      {
+        "procedure_version_id": "TM-118-v3",
+        "procedure_number": "TM-118",
+        "version": 3,
+        "title": "Assay by HPLC, 10 mg and 25 mg tablets",
+        "product_ids": [
+          "PRD-314",
+          "PRD-327"
+        ],
+        "effective_from_utc": "2026-09-15T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "1247793c174d1fbcead2c97521d0d621bd3c929344cec109beb1d35f91be709c"
+      },
+      {
+        "procedure_version_id": "TM-131-v1",
+        "procedure_number": "TM-131",
+        "version": 1,
+        "title": "Assay by HPLC, 40 mg tablets",
+        "product_ids": [
+          "PRD-319"
+        ],
+        "effective_from_utc": "2026-03-09T00:00:00Z",
+        "superseded_utc": null,
+        "record_sha256": "5fd25539493904087fb50e65368519e06dfa4682f7cecf439a850db5aae2ecaf"
+      }
+    ],
+    "calibrations": [
+      {
+        "calibration_id": "CAL-20611",
+        "equipment_id": "EQ-4103",
+        "certificate_number": "MC-5377",
+        "performed_utc": "2026-03-17T10:00:00Z",
+        "due_utc": "2026-09-17T23:59:59Z",
+        "as_found_error_pct": 0.3,
+        "as_left_error_pct": 0.3,
+        "tolerance_pct": 1,
+        "reviewed_by": "EMP-167",
+        "reviewed_utc": "2026-03-18T09:15:00Z",
+        "record_sha256": "2ddb4ae4f6812b0e4f80dd131648021f1da14a315e3a2c8d96d37698a4f925f6"
+      },
+      {
+        "calibration_id": "CAL-20618",
+        "equipment_id": "EQ-4107",
+        "certificate_number": "MC-5391",
+        "performed_utc": "2026-04-02T10:30:00Z",
+        "due_utc": "2026-10-02T23:59:59Z",
+        "as_found_error_pct": 0.4,
+        "as_left_error_pct": 0.4,
+        "tolerance_pct": 1,
+        "reviewed_by": "EMP-162",
+        "reviewed_utc": "2026-04-03T08:50:00Z",
+        "record_sha256": "df0131930c31dc98e3a745585f12215f10be05a516435d65cb663a21508c1432"
+      },
+      {
+        "calibration_id": "CAL-20634",
+        "equipment_id": "EQ-4012",
+        "certificate_number": "MC-5426",
+        "performed_utc": "2026-05-12T09:00:00Z",
+        "due_utc": "2026-08-12T23:59:59Z",
+        "as_found_error_pct": 0.02,
+        "as_left_error_pct": 0.02,
+        "tolerance_pct": 0.1,
+        "reviewed_by": "EMP-167",
+        "reviewed_utc": "2026-05-13T09:40:00Z",
+        "record_sha256": "c69e7af7023800175bbc5356003dc11121034f0e539574136e3d66ec8f5530ec"
+      },
+      {
+        "calibration_id": "CAL-20648",
+        "equipment_id": "EQ-4012",
+        "certificate_number": "MC-5498",
+        "performed_utc": "2026-08-11T09:10:00Z",
+        "due_utc": "2026-11-11T23:59:59Z",
+        "as_found_error_pct": 0.03,
+        "as_left_error_pct": 0.02,
+        "tolerance_pct": 0.1,
+        "reviewed_by": "EMP-162",
+        "reviewed_utc": "2026-08-11T15:30:00Z",
+        "record_sha256": "3c1cabb6b3f6611fa9a5e944bdd2522fe357a94c4898c9e555bbf3a00675e2a7"
+      },
+      {
+        "calibration_id": "CAL-20655",
+        "equipment_id": "EQ-4103",
+        "certificate_number": "MC-5512",
+        "performed_utc": "2026-09-16T10:20:00Z",
+        "due_utc": "2027-03-16T23:59:59Z",
+        "as_found_error_pct": 0.5,
+        "as_left_error_pct": 0.2,
+        "tolerance_pct": 1,
+        "reviewed_by": "EMP-167",
+        "reviewed_utc": "2026-09-17T09:00:00Z",
+        "record_sha256": "c96b1d1695ee0d3d471ca6c0c7cacad56fb90f82b9565cfb76182ddc0a70da74"
+      },
+      {
+        "calibration_id": "CAL-20659",
+        "equipment_id": "EQ-4107",
+        "certificate_number": "MC-5530",
+        "performed_utc": "2026-10-01T10:00:00Z",
+        "due_utc": "2027-04-01T23:59:59Z",
+        "as_found_error_pct": 0.4,
+        "as_left_error_pct": 0.3,
+        "tolerance_pct": 1,
+        "reviewed_by": "EMP-162",
+        "reviewed_utc": "2026-10-02T08:45:00Z",
+        "record_sha256": "3d222401dd90ed1c3cf1ac824dc286b952935ac003b13a6a926c280659cc3020"
+      },
+      {
+        "calibration_id": "CAL-20672",
+        "equipment_id": "EQ-4012",
+        "certificate_number": "MC-5574",
+        "performed_utc": "2026-11-09T13:30:00Z",
+        "due_utc": "2027-02-09T23:59:59Z",
+        "as_found_error_pct": 0.03,
+        "as_left_error_pct": 0.03,
+        "tolerance_pct": 0.1,
+        "reviewed_by": "EMP-167",
+        "reviewed_utc": "2026-11-10T09:20:00Z",
+        "record_sha256": "dd44cda9622d7d2136755001141f44cee1f01ccdb3f5387e7d49e062865cf3c7"
+      }
+    ],
+    "deviations": [
+      {
+        "deviation_id": "DEV-1176",
+        "title": "Dispensing scale printed a ticket twice",
+        "affected_lot_ids": [
+          "LOT-61892"
+        ],
+        "started_utc": "2026-08-12T08:20:00Z",
+        "ended_utc": "2026-08-12T08:25:00Z",
+        "opened_by": "EMP-114",
+        "opened_utc": "2026-08-12T09:45:00Z",
+        "investigation": "The printer jammed and repeated the last ticket. The scale recorded one weighing.",
+        "conclusion": "No effect on the lot. The second ticket was voided.",
+        "closed_utc": "2026-08-17T10:10:00Z",
+        "record_sha256": "7dfcf9272ddcce5f6cd1b4848b38c64dfc5ea960102639fb09154ba7f5f8b14f"
+      },
+      {
+        "deviation_id": "DEV-1182",
+        "title": "High humidity in bulk tablet store",
+        "affected_lot_ids": [
+          "LOT-61907",
+          "LOT-61892"
+        ],
+        "started_utc": "2026-08-24T02:00:00Z",
+        "ended_utc": "2026-08-24T05:10:00Z",
+        "opened_by": "EMP-133",
+        "opened_utc": "2026-08-24T07:50:00Z",
+        "investigation": "A blocked filter stopped the dehumidifier. All tablets in the store were in sealed drums with desiccant, and every seal was intact.",
+        "conclusion": "No effect on the tablets. The filter is now on the monthly maintenance list.",
+        "closed_utc": "2026-08-31T14:25:00Z",
+        "record_sha256": "a2a15b7476191e037b07151dcd47ad186b46fa5a5ee06522f52f6ecd8a169e28"
+      }
+    ],
+    "nonconformances": [
+      {
+        "nonconformance_id": "NCR-2291",
+        "component_lot_id": "MAT-88214",
+        "description": "The supplier has withdrawn the whole lot because it may contain steel fragments.",
+        "opened_by": "EMP-162",
+        "opened_utc": "2026-11-09T09:05:00Z",
+        "closed_utc": null,
+        "record_sha256": "a5bb6061710f49a21b3def08b9761090806a9d2a1ab51cafc63937add8196d46"
+      }
+    ],
+    "notices": [
+      {
+        "notice_id": "NTC-640",
+        "sponsor_id": "SPN-03",
+        "subject_record_id": "DEV-1182",
+        "lot_ids": [
+          "LOT-61907"
+        ],
+        "sent_by": "EMP-162",
+        "sent_utc": "2026-08-25T11:00:00Z",
+        "record_sha256": "e552ae06f8796b9095d61b70e4503ea267a52ef46145d95a24bffb07b511a28a"
+      },
+      {
+        "notice_id": "NTC-641",
+        "sponsor_id": "SPN-08",
+        "subject_record_id": "DEV-1182",
+        "lot_ids": [
+          "LOT-61892"
+        ],
+        "sent_by": "EMP-162",
+        "sent_utc": "2026-08-25T11:10:00Z",
+        "record_sha256": "3d485a5a14e42bd450f886707609341aeb0ccfe8c990e11589bb209aafca70e4"
+      },
+      {
+        "notice_id": "NTC-688",
+        "sponsor_id": "SPN-03",
+        "subject_record_id": "NCR-2291",
+        "lot_ids": [
+          "LOT-61907"
+        ],
+        "sent_by": "EMP-167",
+        "sent_utc": "2026-11-12T10:05:00Z",
+        "record_sha256": "36ad478ee5f6a9d70315a06ddce17cf5839cf20c7722210dcee342fbbae09939"
+      }
+    ],
+    "attachments": [
+      {
+        "attachment_id": "ATT-5097",
+        "record_id": "STP-70214",
+        "file_name": "line-clearance.pdf",
+        "extracted_text": "Line clearance. Product to run: FIELDFARE 10 mg. Previous product: none since annual maintenance. Line empty and clean: yes.",
+        "record_sha256": "592dba75b63fc7f30a7d6b139759b06bf2b1bcb48973705766da687ead5f60b5"
+      },
+      {
+        "attachment_id": "ATT-5099",
+        "record_id": "STP-70229",
+        "file_name": "line-clearance.pdf",
+        "extracted_text": "Line clearance. Product to run: DOTTEREL 40 mg. Previous product: FIELDFARE 10 mg. Previous product removed: yes. Line empty and clean: yes.",
+        "record_sha256": "f32f3f9310bd9bdba1cdd13d68ad8c3a373b6276914261b7188aca9b0ef9b2c0"
+      },
+      {
+        "attachment_id": "ATT-5101",
+        "record_id": "STP-70245",
+        "file_name": "line-clearance.pdf",
+        "extracted_text": "Line clearance. Product to run: FIELDFARE 10 mg. Previous product: DOTTEREL 40 mg. Previous product removed: yes. Line empty and clean: yes.",
+        "record_sha256": "58d137e53ffd7bbbb7ed48d1c532851650e56e1c987d05165c633f4c998f74a3"
+      },
+      {
+        "attachment_id": "ATT-5108",
+        "record_id": "STP-70273",
+        "file_name": "line-clearance.pdf",
+        "extracted_text": "Line clearance. Product to run: FIELDFARE 25 mg. Previous product: FIELDFARE 10 mg. Previous product removed: yes. Line empty and clean: yes.",
+        "record_sha256": "1963a6fa9aeebcc81b0f875c8a60929ae96b3f1cc92958579779aa7dce8bf85c"
+      },
+      {
+        "attachment_id": "ATT-5116",
+        "record_id": "CAL-20648",
+        "file_name": "certificate.pdf",
+        "extracted_text": "Example Calibration Services (synthetic). Certificate MC-5498. Floor scale. As found: within tolerance. As left: within tolerance.",
+        "record_sha256": "674d7a3ad998bfb96ede0c8533fe86524b35160768687f75494839e08c07534c"
+      },
+      {
+        "attachment_id": "ATT-5122",
+        "record_id": "NCR-2291",
+        "file_name": "supplier-notice.pdf",
+        "extracted_text": "Example Excipients (synthetic). Notice to customers. A worn sieve shed steel fragments into microcrystalline cellulose lot CM-26-0417. The whole lot is withdrawn. Do not use it. Tell us which of your products contain it.",
+        "record_sha256": "906e364bfa29daa359e2fe78c87327137dbc303739c4478ac03efc58b6565d68"
+      }
+    ],
+    "signatures": [
+      {
+        "signature_id": "SIG-90311",
+        "record_id": "RES-44107",
+        "meaning": "REVIEW",
+        "signer_id": "EMP-148",
+        "printed_name": "L. Acheson",
+        "signed_utc": "2026-08-10T15:20:00Z",
+        "record_sha256": "1f6ada9a10f445132653ecca117703d2d29a3ed3c0e1daeee6cce22b6cd82762"
+      },
+      {
+        "signature_id": "SIG-90316",
+        "record_id": "LOT-61884",
+        "meaning": "APPROVAL",
+        "signer_id": "EMP-162",
+        "printed_name": "C. Dunmore",
+        "signed_utc": "2026-08-14T10:05:00Z",
+        "record_sha256": "ab3a9a641b81b30876771fa3a4b3699d615b5e40582326b88582f50a558d181c"
+      },
+      {
+        "signature_id": "SIG-90319",
+        "record_id": "DEV-1176",
+        "meaning": "APPROVAL",
+        "signer_id": "EMP-162",
+        "printed_name": "C. Dunmore",
+        "signed_utc": "2026-08-17T10:10:00Z",
+        "record_sha256": "5d5f8db95d99017a90917c0e534bf63c82ef1857289442dcd71e002a61b841a3"
+      },
+      {
+        "signature_id": "SIG-90322",
+        "record_id": "RES-44131",
+        "meaning": "REVIEW",
+        "signer_id": "EMP-145",
+        "printed_name": "M. Ferrant",
+        "signed_utc": "2026-08-20T16:10:00Z",
+        "record_sha256": "7ea8a04609bc2c423ee529a137b5b9bcd12336a54690b0d11d289d5ebd7ee305"
+      },
+      {
+        "signature_id": "SIG-90329",
+        "record_id": "RES-44152",
+        "meaning": "REVIEW",
+        "signer_id": "EMP-148",
+        "printed_name": "L. Acheson",
+        "signed_utc": "2026-08-28T15:40:00Z",
+        "record_sha256": "bc59f37eb5c8eb1e95949b7df3403eaa303e97a8a82a500489d92ae147120d70"
+      },
+      {
+        "signature_id": "SIG-90330",
+        "record_id": "DEV-1182",
+        "meaning": "APPROVAL",
+        "signer_id": "EMP-167",
+        "printed_name": "S. Varga",
+        "signed_utc": "2026-08-31T14:25:00Z",
+        "record_sha256": "63cd7a06d122f3160e9f17342a963307735633966652aa122405e348f2d04222"
+      },
+      {
+        "signature_id": "SIG-90331",
+        "record_id": "LOT-61892",
+        "meaning": "APPROVAL",
+        "signer_id": "EMP-167",
+        "printed_name": "S. Varga",
+        "signed_utc": "2026-09-01T09:30:00Z",
+        "record_sha256": "1914787b114e83f03a399c20da3231566a9881ea5f56745ac4a152f19fabe60c"
+      },
+      {
+        "signature_id": "SIG-90334",
+        "record_id": "LOT-61907",
+        "meaning": "APPROVAL",
+        "signer_id": "EMP-162",
+        "printed_name": "C. Dunmore",
+        "signed_utc": "2026-09-02T10:15:00Z",
+        "record_sha256": "fd87725efc93552b7647ad89a6c6a72245cfba3d44c8917eff8e75c3e87a994c"
+      },
+      {
+        "signature_id": "SIG-90337",
+        "record_id": "LOT-61907",
+        "meaning": "APPROVAL",
+        "signer_id": "EMP-167",
+        "printed_name": "S. Varga",
+        "signed_utc": "2026-09-04T09:20:00Z",
+        "record_sha256": "482765499a4f49f0768edc758c0ef1cba3efbcd25991f77bc1af3b641b19201f"
+      },
+      {
+        "signature_id": "SIG-90352",
+        "record_id": "RES-44196",
+        "meaning": "REVIEW",
+        "signer_id": "EMP-148",
+        "printed_name": "L. Acheson",
+        "signed_utc": "2026-09-22T16:30:00Z",
+        "record_sha256": "36fa782ee85bf02f0af14623e7830b1cfb03ed76955362c8a54de31d772d0d08"
+      },
+      {
+        "signature_id": "SIG-90358",
+        "record_id": "LOT-61915",
+        "meaning": "APPROVAL",
+        "signer_id": "EMP-162",
+        "printed_name": "C. Dunmore",
+        "signed_utc": "2026-09-28T11:10:00Z",
+        "record_sha256": "e5418912194d90893bdcbd5b3c3192a7c9ed08663ccb731cf2f0c41123a7e118"
+      },
+      {
+        "signature_id": "SIG-90390",
+        "record_id": "NCR-2291",
+        "meaning": "CONFIRMATION",
+        "signer_id": "EMP-167",
+        "printed_name": "S. Varga",
+        "signed_utc": "2026-11-11T15:20:00Z",
+        "record_sha256": "43bf7eccc005abc197943739341fb243a58af5f431a5d32629a9445f0ed5e0d0"
+      }
+    ],
+    "audit_trail": [
+      {
+        "audit_id": "AUD-33058",
+        "record_id": "RES-44107",
+        "field": "result_pct",
+        "old_value": 100.4,
+        "new_value": 100.1,
+        "changed_by": "EMP-145",
+        "changed_utc": "2026-08-10T14:20:00Z",
+        "reason": "Keying error. Digit misread from the report.",
+        "record_sha256": "bba61ba955d11dc2141fd0c63a2d4bf31d17a9c53bc23abf0205f0ca0fca0c76"
+      },
+      {
+        "audit_id": "AUD-33071",
+        "record_id": "LOT-61892",
+        "field": "actual_yield_kg",
+        "old_value": 248.2,
+        "new_value": 242.8,
+        "changed_by": "EMP-121",
+        "changed_utc": "2026-08-21T09:35:00Z",
+        "reason": "Digits transposed when the drum masses were added.",
+        "record_sha256": "5cbae1fa38298b327a88c96477294419f61b3d447bd970b48a6ad7e3fcfa82ba"
+      },
+      {
+        "audit_id": "AUD-33084",
+        "record_id": "DEV-1182",
+        "field": "affected_lot_ids",
+        "old_value": [
+          "LOT-61907"
+        ],
+        "new_value": [
+          "LOT-61907",
+          "LOT-61892"
+        ],
+        "changed_by": "EMP-133",
+        "changed_utc": "2026-08-25T09:10:00Z",
+        "reason": "Second lot found in the same store on a stock check.",
+        "record_sha256": "11d22cc7d3c17bca6c5e0ca0f7422bdbbf4a3965370773b9060626ac6fd887e7"
+      },
+      {
+        "audit_id": "AUD-33090",
+        "record_id": "LOT-61907",
+        "field": "actual_yield_kg",
+        "old_value": 243.1,
+        "new_value": 241.3,
+        "changed_by": "EMP-121",
+        "changed_utc": "2026-09-03T08:50:00Z",
+        "reason": "Digits transposed when the drum masses were added.",
+        "record_sha256": "599dcbb06a18c15216e5270ea2ac0d37c3aead6a9bbd3e62270583eddd6f5bc9"
+      },
+      {
+        "audit_id": "AUD-33102",
+        "record_id": "CAL-20655",
+        "field": "certificate_number",
+        "old_value": "MC-5521",
+        "new_value": "MC-5512",
+        "changed_by": "EMP-162",
+        "changed_utc": "2026-09-16T15:10:00Z",
+        "reason": "Digits transposed when the certificate was filed.",
+        "record_sha256": "673767214aa4c097d97196c8146d08acd73e8c7f1a37e57e8cc44e944e3e733f"
+      },
+      {
+        "audit_id": "AUD-33107",
+        "record_id": "RES-44196",
+        "field": "result_pct",
+        "old_value": 98.1,
+        "new_value": 99.1,
+        "changed_by": "EMP-145",
+        "changed_utc": "2026-09-22T14:05:00Z",
+        "reason": "Keying error. Digit misread from the report.",
+        "record_sha256": "f44a4e52e4e1649fd4170a105ded8ba3ee6903be895bbcf509047e37c518b7ed"
+      },
+      {
+        "audit_id": "AUD-33118",
+        "record_id": "RES-44196",
+        "field": "result_pct",
+        "old_value": 99.1,
+        "new_value": 98.7,
+        "changed_by": "EMP-145",
+        "changed_utc": "2026-10-06T10:20:00Z",
+        "reason": "Sample mass had been keyed wrongly. Result recalculated.",
+        "record_sha256": "3124ae282f89a6ae04138772a741e0ba3174427416246d9ec542c8a1437d1833"
+      }
+    ]
+  }
+}
