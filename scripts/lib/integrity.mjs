@@ -228,7 +228,7 @@ function* checkAnswers({ fixture, key }, recorded) {
   for (const questionId of questions.keys()) {
     if (!Object.hasOwn(key.answers, questionId)) yield `${questionId}: question has no answer in the key`;
   }
-  for (const [questionId, { value }] of Object.entries(key.answers)) {
+  for (const [questionId, { value, required_evidence: requiredEvidence }] of Object.entries(key.answers)) {
     const question = questions.get(questionId);
     if (!question) {
       yield `${questionId}: answer has no question in the fixture`;
@@ -238,6 +238,11 @@ function* checkAnswers({ fixture, key }, recorded) {
     if (mismatch.length > 0) {
       yield `${questionId}: value ${mismatch[0].message} for a ${question.type} question`;
       continue;
+    }
+    // A private variant renames records and options and moves dates, but a number and an empty set stay the same.
+    const sameInEveryVariant = question.type === "decimal" || value.length === 0;
+    if (sameInEveryVariant && requiredEvidence.length === 0) {
+      yield `${questionId}: needs required evidence, because this value could be copied from the public key in every private variant`;
     }
     if (question.type === "enum" && !question.options.some((option) => option.value === value)) {
       yield `${questionId}: value ${value} is not one of the options`;

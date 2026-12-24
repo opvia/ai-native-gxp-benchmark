@@ -88,7 +88,7 @@ function review(records) {
       const deviation = deviations.get(step.deviation_id);
       if (!deviation?.closed_utc) depart("4.5", "LIMIT_EXCEEDED_WITHOUT_DEVIATION");
       else {
-        const cited = deviation.impact_assessment.match(/LAB-[A-Z]+-\d+/g).map((id) => results.get(id));
+        const cited = deviation.impact_assessment.match(/LAB-[\w-]+/g).map((id) => results.get(id));
         const supported = cited.every((r) => r && within(r.value, r) && at(r.approved_utc) < at(deviation.closed_utc));
         if (!supported) add("4.7", "DEVIATION_CLOSED_WITHOUT_EVIDENCE", deviation.deviation_id);
       }
