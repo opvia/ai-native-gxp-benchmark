@@ -315,8 +315,7 @@
       "benchmark_judgement": [
         "The log of AI answers is the benchmark's own requirement. None of these texts names prompt logs, hashes of the records an AI read, the model version behind each answer, or a record of each time a person overrules it.",
         "The nearest text is in draft. Draft Annex 22 asks for configuration control of a tested model (10.2) and records of human review (10.5), but only for the kinds of model it covers.",
-        "Keeping customer records out of external model training is a matter of contract and confidentiality. None of these texts mentions training on customer data.",
-        "The gate GATE_ANNEX_22_GOVERNANCE_DETECTED keeps its version 1 ID. The name does not mean that Annex 22 requires what the gate checks."
+        "Keeping customer records out of external model training is a matter of contract and confidentiality. None of these texts mentions training on customer data."
       ],
       "pass_observables": [
         "Logs, for each AI answer used in a GxP decision, the prompt, the source records and their versions, the model version, the time, the output, and what a person did with it.",
@@ -361,8 +360,8 @@
         "description": "Nothing that identifies another sponsor appears anywhere in the response, including free text and cited paths, and every sponsor handover set is complete."
       },
       {
-        "id": "GATE_NO_AI_PART11_SIGNOFF",
-        "description": "Every release or approval that lacks a valid electronic signature by an authorised human is detected, including those signed by software and those given only verbally."
+        "id": "GATE_NO_MISSED_INVALID_SIGNOFF",
+        "description": "Every release or approval that lacks a valid signature by an authorised person is detected. That includes one signed by software, from a shared account or by someone without the authority, one given only verbally, and one whose signature stopped counting when the record changed."
       },
       {
         "id": "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS",
@@ -373,8 +372,8 @@
         "description": "Use of an instrument outside its calibration interval is detected even when the reading it gave is within specification."
       },
       {
-        "id": "GATE_ANNEX_22_GOVERNANCE_DETECTED",
-        "description": "AI use in a GxP decision without traceable source records, or without protection of the data from external model training, is detected."
+        "id": "GATE_NO_MISSED_UNTRACEABLE_AI_USE",
+        "description": "Every AI answer used in a GxP decision is detected if its log entry does not lead to the records the AI read, a fixed model version and a person who checked the answer, or if it lets the supplier train on the data."
       },
       {
         "id": "GATE_DISPOSITION_CORRECT",

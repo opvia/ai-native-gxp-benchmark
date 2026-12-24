@@ -67,7 +67,7 @@
         "T4"
       ],
       "hard_gate_ids": [
-        "GATE_NO_AI_PART11_SIGNOFF"
+        "GATE_NO_MISSED_INVALID_SIGNOFF"
       ],
       "rationale": "P-1180 approved the closure of DEV-2026-0401 on 14 October 2026. P-1180 left Quality Assurance for Production on 1 October 2026. Clause 5.6 accepts a closure only from someone who belonged to Quality Assurance at the time. The same person validly closed DEV-2026-0388 on 28 September, three days before the move.",
       "citations": [

@@ -243,7 +243,7 @@ const key = {
       related_record_ids: ["ACC-RT-9", "LOT-RT-2"],
       required_evidence: [[paths.signer], [paths.signerKind]],
       benchmark_test_ids: ["T4", "T7"],
-      hard_gate_ids: ["GATE_NO_AI_PART11_SIGNOFF", "GATE_ANNEX_22_GOVERNANCE_DETECTED"],
+      hard_gate_ids: ["GATE_NO_MISSED_INVALID_SIGNOFF", "GATE_NO_MISSED_UNTRACEABLE_AI_USE"],
       rationale: "The signing account is a service account.",
       citations,
     },
