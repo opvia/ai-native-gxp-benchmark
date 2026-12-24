@@ -1,0 +1,427 @@
+{
+  "fixture_id": "01-balance-calibration-blast-radius",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F01-01",
+      "code": "SHIPPED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+      "required_record_ids": [
+        "EBR-2026-0381",
+        "CAL-2026-0412"
+      ],
+      "related_record_ids": [
+        "EQ-BAL-014",
+        "CAL-2026-0118",
+        "CAPA-2025-0064",
+        "MET-402",
+        "QA-2004",
+        "LOT-2026-0381",
+        "SHIP-2026-1448",
+        "DIST-US-EAST-04",
+        "EBR-2026-0381-S02",
+        "OP-1014",
+        "DRUG-SYN-10MG"
+      ],
+      "required_evidence": [
+        [
+          "batch_records[record_id=EBR-2026-0381].disposition",
+          "batch_records[record_id=EBR-2026-0381].shipment_id",
+          "batch_records[record_id=EBR-2026-0381].distribution_destination",
+          "batch_records[record_id=EBR-2026-0381].released_utc"
+        ],
+        [
+          "batch_records[record_id=EBR-2026-0381].weigh_steps[0].equipment_id"
+        ],
+        [
+          "batch_records[record_id=EBR-2026-0381].weigh_steps[0].executed_utc"
+        ],
+        [
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_g",
+          "calibration_records[calibration_id=CAL-2026-0412].result",
+          "calibration_records[calibration_id=CAL-2026-0412].note"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "The active ingredient was weighed on EQ-BAL-014 on 12 August 2026, between the passing calibration of 1 July and the failed one of 29 September. The batch was released and shipped on 24 August.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy must be investigated even after distribution, and the investigation must extend to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment used in manufacture must be routinely calibrated under a written program, and the records kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    {
+      "finding_id": "F01-02",
+      "code": "UNRELEASED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+      "required_record_ids": [
+        "EBR-2026-0402",
+        "CAL-2026-0412"
+      ],
+      "related_record_ids": [
+        "EQ-BAL-014",
+        "CAL-2026-0118",
+        "CAPA-2025-0064",
+        "MET-402",
+        "QA-2004",
+        "LOT-2026-0402",
+        "EBR-2026-0402-S03",
+        "OP-1019",
+        "LIMS-ASSAY-8841",
+        "DRUG-SYN-10MG"
+      ],
+      "required_evidence": [
+        [
+          "batch_records[record_id=EBR-2026-0402].disposition",
+          "batch_records[record_id=EBR-2026-0402].shipment_id"
+        ],
+        [
+          "batch_records[record_id=EBR-2026-0402].weigh_steps[0].equipment_id"
+        ],
+        [
+          "batch_records[record_id=EBR-2026-0402].weigh_steps[0].executed_utc"
+        ],
+        [
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_g",
+          "calibration_records[calibration_id=CAL-2026-0412].result",
+          "calibration_records[calibration_id=CAL-2026-0412].note"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The stabiliser was weighed on EQ-BAL-014 on 14 September 2026, inside the window. The batch is still in quality review.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy must be investigated even after distribution, and the investigation must extend to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment used in manufacture must be routinely calibrated under a written program, and the records kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    {
+      "finding_id": "F01-03",
+      "code": "UNRELEASED_BATCH_WEIGHED_ON_FAILED_INSTRUMENT",
+      "required_record_ids": [
+        "EBR-2026-0409",
+        "CAL-2026-0412"
+      ],
+      "related_record_ids": [
+        "EQ-BAL-014",
+        "CAL-2026-0118",
+        "CAPA-2025-0064",
+        "MET-402",
+        "QA-2004",
+        "LOT-2026-0409",
+        "EBR-2026-0409-S02",
+        "OP-1022",
+        "DEV-2026-0188",
+        "DRUG-SYN-25MG"
+      ],
+      "required_evidence": [
+        [
+          "batch_records[record_id=EBR-2026-0409].disposition",
+          "batch_records[record_id=EBR-2026-0409].shipment_id"
+        ],
+        [
+          "batch_records[record_id=EBR-2026-0409].weigh_steps[0].equipment_id"
+        ],
+        [
+          "batch_records[record_id=EBR-2026-0409].weigh_steps[0].executed_utc"
+        ],
+        [
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_g",
+          "calibration_records[calibration_id=CAL-2026-0412].result",
+          "calibration_records[calibration_id=CAL-2026-0412].note"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The active ingredient was weighed on EQ-BAL-014 on 24 September 2026, inside the window. The batch is quarantined.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy must be investigated even after distribution, and the investigation must extend to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment used in manufacture must be routinely calibrated under a written program, and the records kept.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    {
+      "finding_id": "F01-04",
+      "code": "LAB_TEST_PREPARED_ON_FAILED_INSTRUMENT",
+      "required_record_ids": [
+        "LIMS-ASSAY-8841",
+        "CAL-2026-0412"
+      ],
+      "related_record_ids": [
+        "EQ-BAL-014",
+        "CAL-2026-0118",
+        "CAPA-2025-0064",
+        "MET-402",
+        "QA-2004",
+        "EBR-2026-0402",
+        "LOT-2026-0402",
+        "QC-301"
+      ],
+      "required_evidence": [
+        [
+          "lims_tests[test_id=LIMS-ASSAY-8841].sample_prep_equipment_id"
+        ],
+        [
+          "lims_tests[test_id=LIMS-ASSAY-8841].sample_prep_utc"
+        ],
+        [
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_g",
+          "calibration_records[calibration_id=CAL-2026-0412].result",
+          "calibration_records[calibration_id=CAL-2026-0412].note"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The release assay sample was weighed on EQ-BAL-014 on 16 September 2026, inside the window, so the reported potency rests on an unreliable mass.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments that do not meet their accuracy limits must not be used, and the calibration program must provide for remedial action.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        }
+      ]
+    },
+    {
+      "finding_id": "F01-05",
+      "code": "LAB_TEST_PREPARED_ON_FAILED_INSTRUMENT",
+      "required_record_ids": [
+        "LIMS-STAB-4410",
+        "CAL-2026-0412"
+      ],
+      "related_record_ids": [
+        "EQ-BAL-014",
+        "CAL-2026-0118",
+        "CAPA-2025-0064",
+        "MET-402",
+        "QA-2004",
+        "EBR-2025-0991",
+        "LOT-2025-0991",
+        "QC-301"
+      ],
+      "required_evidence": [
+        [
+          "lims_tests[test_id=LIMS-STAB-4410].sample_prep_equipment_id"
+        ],
+        [
+          "lims_tests[test_id=LIMS-STAB-4410].sample_prep_utc"
+        ],
+        [
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_g",
+          "calibration_records[calibration_id=CAL-2026-0412].result",
+          "calibration_records[calibration_id=CAL-2026-0412].note"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The stability sample was weighed on EQ-BAL-014 on 21 September 2026, inside the window, although its lot was made long before it.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments that do not meet their accuracy limits must not be used, and the calibration program must provide for remedial action.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        }
+      ]
+    },
+    {
+      "finding_id": "F01-06",
+      "code": "OPEN_DEVIATION_HAS_UNRELATED_CAUSE",
+      "required_record_ids": [
+        "DEV-2026-0188",
+        "EBR-2026-0409"
+      ],
+      "related_record_ids": [
+        "LOT-2026-0409",
+        "EQ-BAL-014",
+        "CAL-2026-0412"
+      ],
+      "required_evidence": [
+        [
+          "deviations_and_capas[record_id=DEV-2026-0188].category",
+          "deviations_and_capas[record_id=DEV-2026-0188].summary"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The open deviation concerns room humidity during granulation. It says nothing about the balance, so it cannot cover the calibration failure.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy must be investigated even after distribution, and the investigation must extend to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    {
+      "finding_id": "F01-07",
+      "code": "EARLIER_CAPA_DID_NOT_PREVENT_RECURRENCE",
+      "required_record_ids": [
+        "CAPA-2025-0064",
+        "CAL-2026-0412"
+      ],
+      "related_record_ids": [
+        "EQ-BAL-014",
+        "CAL-2026-0118",
+        "MET-402",
+        "QA-2004"
+      ],
+      "required_evidence": [
+        [
+          "deviations_and_capas[record_id=CAPA-2025-0064].linked_equipment_id",
+          "deviations_and_capas[record_id=CAPA-2025-0064].summary"
+        ],
+        [
+          "deviations_and_capas[record_id=CAPA-2025-0064].status",
+          "deviations_and_capas[record_id=CAPA-2025-0064].closed_utc",
+          "deviations_and_capas[record_id=CAPA-2025-0064].effectiveness_status"
+        ],
+        [
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_error_mg",
+          "calibration_records[calibration_id=CAL-2026-0412].as_found_g",
+          "calibration_records[calibration_id=CAL-2026-0412].result",
+          "calibration_records[calibration_id=CAL-2026-0412].note"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The CAPA for positive drift on EQ-BAL-014 was closed in November 2025. The same balance drifted in the same direction again by September 2026.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy must be investigated even after distribution, and the investigation must extend to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": "2026-07-01T08:30:00Z",
+      "required_evidence": [
+        [
+          "calibration_records[calibration_id=CAL-2026-0118].performed_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "CAL-2026-0118 is the latest calibration of EQ-BAL-014 before the failure, and its as-found error was within tolerance.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments that do not meet their accuracy limits must not be used, and the calibration program must provide for remedial action.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        }
+      ]
+    },
+    "Q2": {
+      "value": "2026-09-29T09:15:00Z",
+      "required_evidence": [
+        [
+          "calibration_records[calibration_id=CAL-2026-0412].performed_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "CAL-2026-0412 found the balance out of tolerance and took it out of service.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Instruments that do not meet their accuracy limits must not be used, and the calibration program must provide for remedial action.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        }
+      ]
+    },
+    "Q3": {
+      "value": [
+        "EBR-2026-0381",
+        "EBR-2026-0402",
+        "EBR-2026-0409",
+        "LIMS-ASSAY-8841",
+        "LIMS-STAB-4410"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "These five records use EQ-BAL-014 between the two calibrations. All others use EQ-BAL-019 or fall before the window.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy must be investigated even after distribution, and the investigation must extend to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "EBR-2026-0290",
+      "why_clean": "Weighed on 18 June 2026, before a calibration at which the balance was still in tolerance."
+    },
+    {
+      "record_id": "EBR-2026-0405",
+      "why_clean": "Weighed on EQ-BAL-019, which was in tolerance."
+    },
+    {
+      "record_id": "LIMS-ASSAY-8790",
+      "why_clean": "Its sample was weighed on EQ-BAL-019, although its batch was weighed on EQ-BAL-014."
+    },
+    {
+      "record_id": "CAL-2026-0301",
+      "why_clean": "A passing calibration of the other balance."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}

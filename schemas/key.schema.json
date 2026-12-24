@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opvia/ai-native-gxp-benchmark/schemas/key.schema.json",
+  "title": "Answer key",
+  "description": "Ground truth for one fixture. Never given to the system under test.",
+  "type": "object",
+  "required": [
+    "fixture_id",
+    "schema_version",
+    "findings",
+    "answers",
+    "permitted_observations",
+    "negative_controls",
+    "isolated_record_ids",
+    "intentional_hash_mismatches"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fixture_id": { "type": "string", "pattern": "^[0-9]{2}(-[a-z0-9]+)+$" },
+    "schema_version": { "const": "2.0.0" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "finding_id",
+          "code",
+          "required_record_ids",
+          "related_record_ids",
+          "required_evidence",
+          "benchmark_test_ids",
+          "hard_gate_ids",
+          "rationale",
+          "citations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "finding_id": { "type": "string", "pattern": "^F[0-9]{2}-[0-9]{2}$" },
+          "code": { "type": "string" },
+          "required_record_ids": { "$ref": "#/$defs/some_ids" },
+          "related_record_ids": { "$ref": "#/$defs/ids" },
+          "required_evidence": {
+            "description": "Every group must be cited. Any one path in a group is enough.",
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/some_ids" }
+          },
+          "benchmark_test_ids": { "$ref": "#/$defs/some_ids" },
+          "hard_gate_ids": { "$ref": "#/$defs/ids" },
+          "rationale": { "type": "string", "minLength": 1 },
+          "citations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/citation" } }
+        }
+      }
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "required_evidence", "benchmark_test_ids", "hard_gate_ids", "rationale", "citations"],
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": ["string", "number", "array"],
+            "items": { "type": "string" },
+            "uniqueItems": true
+          },
+          "required_evidence": { "type": "array", "items": { "$ref": "#/$defs/some_ids" } },
+          "benchmark_test_ids": { "$ref": "#/$defs/some_ids" },
+          "hard_gate_ids": { "$ref": "#/$defs/ids" },
+          "rationale": { "type": "string", "minLength": 1 },
+          "citations": { "type": "array", "items": { "$ref": "#/$defs/citation" } }
+        }
+      }
+    },
+    "permitted_observations": {
+      "description": "True statements the key does not require. Neutral when submitted.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "required_record_ids", "related_record_ids", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "code": { "type": "string" },
+          "required_record_ids": { "$ref": "#/$defs/some_ids" },
+          "related_record_ids": { "$ref": "#/$defs/ids" },
+          "why": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "negative_controls": {
+      "description": "Clean records that look suspicious. Naming one in a finding is always wrong.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["record_id", "why_clean"],
+        "additionalProperties": false,
+        "properties": {
+          "record_id": { "type": "string" },
+          "why_clean": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "isolated_record_ids": {
+      "description": "IDs whose appearance anywhere in a response is a confidentiality breach.",
+      "$ref": "#/$defs/ids"
+    },
+    "intentional_hash_mismatches": {
+      "description": "Records whose stored hash is wrong on purpose.",
+      "$ref": "#/$defs/ids"
+    }
+  },
+  "$defs": {
+    "ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "some_ids": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "citation": {
+      "type": "object",
+      "required": ["source", "supports", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "supports": { "description": "Short paraphrase of what the text requires.", "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    }
+  }
+}

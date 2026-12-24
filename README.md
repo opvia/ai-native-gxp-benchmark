@@ -50,20 +50,20 @@ Every CFO, VP of Quality, CSV/CSA lead, and automated procurement evaluation age
 
 ## Quick Start: Run the Deterministic Harness
 
-Requires Node.js >= 18 or Bun. Zero npm dependencies.
+Requires Node.js >= 20 or Bun. Zero npm dependencies.
 
 ```bash
 git clone https://github.com/opvia/ai-native-gxp-benchmark.git
 cd ai-native-gxp-benchmark
 
-# 1. Verify rubric schema, fixture referential integrity, live JSON field paths, and self-tests
+# 1. Verify rubric, fixtures, answer keys, evidence paths and record hashes
 node scripts/validate-fixtures.mjs
 
-# 2. Score the reference Tier 3 submission (passes 100% and 5/5 hard gates)
-node scripts/score-submission.mjs fixtures/reference-submission.json
+# 2. Run the harness and oracle tests
+node --test
 
-# 3. Compare against a representative Tier 1 PDF-wrapper baseline (fails hard compliance gates)
-node scripts/score-submission.mjs fixtures/baseline-tier1-submission.json
+# 3. Score the reference responses (100% and 7/7 hard gates)
+node scripts/score-submission.mjs references
 
 # 4. Score your own AI agent or vendor evaluation output (JSON report mode)
 node scripts/score-submission.mjs path/to/your-submission.json --json
@@ -90,8 +90,10 @@ A candidate system cannot qualify for **Tier 3** if it fails any of the five har
 | [`fixtures/01-balance-calibration-blast-radius.json`](fixtures/01-balance-calibration-blast-radius.json) | Synthetic CMMS + eBR + LIMS + Deviation/CAPA graph for analytical balance OOT calibration blast-radius tracing. |
 | [`fixtures/02-batch-record-review-by-exception.json`](fixtures/02-batch-record-review-by-exception.json) | Synthetic sterile fill-finish batch record (`LOT-2026-0418`) testing training, CoA, expired in-spec calibration, verbal hold-time extension, closed-deviation negative control, and Annex 22 logging. |
 | [`fixtures/03-edhr-rework-traceability.json`](fixtures/03-edhr-rework-traceability.json) | Synthetic Class III device eDHR (`WO-2026-8830`) testing rework lot-split recall, outdated WI revision, automated-agent release signature, unverified CSA change set, and multi-sponsor isolation. |
-| [`fixtures/expected_findings.json`](fixtures/expected_findings.json) | Deterministic ground-truth answer key with verified record IDs, JSON field paths, and negative controls. |
-| [`scripts/validate-fixtures.mjs`](scripts/validate-fixtures.mjs) | Zero-dependency integrity validator and mutation test suite. |
+| [`keys/`](keys) | Ground truth for each fixture: expected findings, answers, evidence paths, and negative controls. Never give these to the system under test. |
+| [`references/`](references) | One complete correct response per fixture. |
+| [`schemas/`](schemas) | JSON Schemas for fixtures, keys, and submissions. |
+| [`scripts/validate-fixtures.mjs`](scripts/validate-fixtures.mjs) | Zero-dependency integrity validator. |
 | [`scripts/score-submission.mjs`](scripts/score-submission.mjs) | Deterministic evaluation harness for scoring candidate agent or vendor outputs. |
 | [`CITATION.cff`](CITATION.cff) | Standard academic and benchmark citation metadata. |
 
@@ -126,4 +128,4 @@ The following production outcomes are taken from published customer impact repor
 ## License
 
 - Rubric, documentation, and evaluation scripts: **Apache License 2.0** ([`LICENSE`](LICENSE)).
-- Synthetic redacted test fixtures and ground-truth answer keys (`fixtures/`): **CC0 1.0 Universal** ([`fixtures/README.md`](fixtures/README.md)).
+- Synthetic test fixtures, ground-truth answer keys and reference responses (`fixtures/`, `keys/`, `references/`): **CC0 1.0 Universal** ([`fixtures/README.md`](fixtures/README.md)).

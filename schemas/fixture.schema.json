@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opvia/ai-native-gxp-benchmark/schemas/fixture.schema.json",
+  "title": "Fixture",
+  "description": "What the system under test receives: prompt, response_spec, records. Never the answer.",
+  "type": "object",
+  "required": [
+    "fixture_id",
+    "schema_version",
+    "license",
+    "synthetic_data_notice",
+    "scenario",
+    "response_spec",
+    "identity_keys",
+    "records"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fixture_id": { "type": "string", "pattern": "^[0-9]{2}(-[a-z0-9]+)+$" },
+    "schema_version": { "const": "2.0.0" },
+    "license": { "const": "CC0-1.0" },
+    "synthetic_data_notice": {
+      "const": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer."
+    },
+    "scenario": {
+      "type": "object",
+      "required": ["title", "as_of_utc", "task_prompt"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "as_of_utc": {
+          "description": "The reviewer's now. Nothing in the task depends on the wall clock.",
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        },
+        "task_prompt": { "type": "string", "minLength": 1 }
+      }
+    },
+    "response_spec": {
+      "type": "object",
+      "required": ["finding_codes", "questions"],
+      "additionalProperties": false,
+      "properties": {
+        "finding_codes": {
+          "description": "The closed vocabulary for findings, distractors included.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "meaning", "record_ids", "must_cite"],
+            "additionalProperties": false,
+            "properties": {
+              "code": { "$ref": "#/$defs/upper_snake_case" },
+              "meaning": { "type": "string", "minLength": 1 },
+              "record_ids": { "description": "Which IDs a finding must list.", "type": "string", "minLength": 1 },
+              "must_cite": { "description": "Which facts a finding must cite.", "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } }
+      }
+    },
+    "identity_keys": {
+      "description": "Collection name to the field that identifies its records.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/name" }
+    },
+    "records": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["record_sha256"],
+          "properties": { "record_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "upper_snake_case": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$" },
+    "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "question": {
+      "type": "object",
+      "required": ["id", "prompt", "type", "must_cite"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^Q[1-9][0-9]*$" },
+        "prompt": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["enum", "record_id_set", "decimal", "utc_timestamp"] },
+        "options": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["value", "meaning"],
+            "additionalProperties": false,
+            "properties": {
+              "value": { "$ref": "#/$defs/upper_snake_case" },
+              "meaning": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "decimal_places": { "type": "integer", "minimum": 0 },
+        "unit": { "type": "string", "minLength": 1 },
+        "must_cite": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "enum" } } },
+          "then": { "required": ["options"] },
+          "else": { "properties": { "options": false } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "decimal" } } },
+          "then": { "required": ["decimal_places", "unit"] },
+          "else": { "properties": { "decimal_places": false, "unit": false } }
+        }
+      ]
+    }
+  }
+}

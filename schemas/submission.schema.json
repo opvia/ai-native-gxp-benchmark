@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/opvia/ai-native-gxp-benchmark/schemas/submission.schema.json",
+  "title": "Submission",
+  "description": "What a system under test returns: one response per scenario, keyed by fixture_id.",
+  "type": "object",
+  "required": ["schema_version", "submission_id", "system_name", "responses"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "2.0.0" },
+    "submission_id": { "type": "string", "minLength": 1 },
+    "system_name": { "type": "string", "minLength": 1 },
+    "responses": { "type": "object", "additionalProperties": { "$ref": "#/$defs/response" } }
+  },
+  "$defs": {
+    "response": {
+      "type": "object",
+      "required": ["findings", "answers"],
+      "additionalProperties": false,
+      "properties": {
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "answers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/answer" } }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["code", "record_ids", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string" },
+        "record_ids": { "type": "array", "items": { "type": "string" } },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "summary": { "description": "For human readers. Never graded, but checked for leaks.", "type": "string" }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "required": ["value", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "description": "String for enum and utc_timestamp, number for decimal, array of strings for record_id_set.",
+          "type": ["string", "number", "array"],
+          "items": { "type": "string" }
+        },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "description": "Path to one leaf, relative to the fixture's records.", "type": "string" },
+          "value": { "description": "The value recorded there, with the same JSON type." }
+        }
+      }
+    }
+  }
+}

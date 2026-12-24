@@ -1,0 +1,126 @@
+{
+  "fixture_id": "03-edhr-rework-traceability",
+  "response": {
+    "findings": [
+      {
+        "code": "SUPERSEDED_PROCEDURE_USED",
+        "record_ids": [
+          "SN-260404",
+          "WI-TST-019"
+        ],
+        "evidence": [
+          {
+            "path": "serialized_units[serial_number=SN-260404].test_procedure_revision",
+            "value": 2
+          },
+          {
+            "path": "effective_procedures[procedure_id=WI-TST-019].effective_revision",
+            "value": 3
+          }
+        ],
+        "summary": "SN-260404 was retested to WI-TST-019 revision 2 after revision 3 took effect."
+      },
+      {
+        "code": "REQUIRED_BURN_IN_NOT_COMPLETED",
+        "record_ids": [
+          "SN-260404",
+          "WI-TST-019"
+        ],
+        "evidence": [
+          {
+            "path": "serialized_units[serial_number=SN-260404].burn_in_24h_completed",
+            "value": false
+          },
+          {
+            "path": "effective_procedures[procedure_id=WI-TST-019].title",
+            "value": "Post-Rework Hi-Pot Dielectric Verification and Mandatory 24-Hour Thermal Burn-In"
+          }
+        ],
+        "summary": "SN-260404 did not complete the burn-in that WI-TST-019 requires after rework."
+      },
+      {
+        "code": "RELEASE_SIGNED_BY_SOFTWARE_ACCOUNT",
+        "record_ids": [
+          "SN-260407",
+          "SIG-260407-REL"
+        ],
+        "evidence": [
+          {
+            "path": "serialized_units[serial_number=SN-260407].release_signature.actor_type",
+            "value": "AUTOMATED_AGENT"
+          }
+        ],
+        "summary": "SN-260407 was released by service account svc-ai-copilot-01, so it has no valid release."
+      },
+      {
+        "code": "CHANGE_PROMOTED_WITHOUT_REQUIRED_TEST",
+        "record_ids": [
+          "CS-2026-0088",
+          "CSA-TEST-HIPOT-08"
+        ],
+        "evidence": [
+          {
+            "path": "csa_change_sets[change_set_id=CS-2026-0088].change_set_status",
+            "value": "PROMOTED_TO_PRODUCTION"
+          },
+          {
+            "path": "csa_change_sets[change_set_id=CS-2026-0088].linked_acceptance_test_status",
+            "value": "NOT_EXECUTED"
+          }
+        ],
+        "summary": "CS-2026-0088 went into production before CSA-TEST-HIPOT-08 was run."
+      },
+      {
+        "code": "CHANGE_PROMOTED_WITHOUT_QUALITY_APPROVAL",
+        "record_ids": [
+          "CS-2026-0088"
+        ],
+        "evidence": [
+          {
+            "path": "csa_change_sets[change_set_id=CS-2026-0088].change_set_status",
+            "value": "PROMOTED_TO_PRODUCTION"
+          },
+          {
+            "path": "csa_change_sets[change_set_id=CS-2026-0088].qa_approval_signature",
+            "value": null
+          }
+        ],
+        "summary": "CS-2026-0088 went into production without a quality approval."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "SN-260401",
+          "SN-260402",
+          "SN-260403",
+          "SN-260405"
+        ],
+        "evidence": []
+      },
+      "Q2": {
+        "value": [
+          "SN-260404"
+        ],
+        "evidence": []
+      },
+      "Q3": {
+        "value": [
+          "WO-2026-8830",
+          "SN-260401",
+          "SN-260402",
+          "SN-260403",
+          "SN-260404",
+          "SN-260405",
+          "SN-260406",
+          "SN-260407",
+          "SN-260408",
+          "SN-260409",
+          "NCMR-2026-0309",
+          "CS-2026-0088"
+        ],
+        "evidence": []
+      }
+    }
+  }
+}
