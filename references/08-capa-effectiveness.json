@@ -1,0 +1,117 @@
+{
+  "fixture_id": "08-capa-effectiveness",
+  "response": {
+    "findings": [
+      {
+        "code": "CHECK_PERIOD_HAD_TOO_FEW_WEIGHINGS",
+        "record_ids": [
+          "CAPA-2026-0059"
+        ],
+        "evidence": [
+          {
+            "path": "capas[capa_id=CAPA-2026-0059].effectiveness_check.period_start_utc",
+            "value": "2026-08-24T00:00:00Z"
+          },
+          {
+            "path": "capas[capa_id=CAPA-2026-0059].effectiveness_check.period_end_utc",
+            "value": "2026-09-04T23:59:59Z"
+          }
+        ],
+        "summary": "The check ran from 24 August to 4 September 2026 and its result is 0. The dispensing log has no weighing at all between 19 August and 8 September, so there was nothing to find. Clause 6.4 asks for at least five."
+      },
+      {
+        "code": "CAPA_CLOSED_BEFORE_CHECK_PERIOD_ENDED",
+        "record_ids": [
+          "CAPA-2026-0066"
+        ],
+        "evidence": [
+          {
+            "path": "capas[capa_id=CAPA-2026-0066].effectiveness_check.period_end_utc",
+            "value": "2026-10-23T23:59:59Z"
+          },
+          {
+            "path": "capas[capa_id=CAPA-2026-0066].closed_utc",
+            "value": "2026-10-01T15:30:00Z"
+          }
+        ],
+        "summary": "The check period runs to 23 October 2026 and the CAPA was closed on 1 October. The five weighings up to then all used bags, whose empty weight is smaller than the tolerance. The next weighing into a pail, on 6 October, failed in the same way."
+      },
+      {
+        "code": "MEASURE_CANNOT_SHOW_RECURRENCE",
+        "record_ids": [
+          "CAPA-2026-0069"
+        ],
+        "evidence": [
+          {
+            "path": "capas[capa_id=CAPA-2026-0069].effectiveness_check.measure",
+            "value": "Share of dispensing operators who completed the retraining"
+          }
+        ],
+        "summary": "The check counts the operators who completed the retraining. That is the action itself, so the result is 100 % whether or not the problem comes back. It came back on 6 and 20 October 2026, inside the check period."
+      },
+      {
+        "code": "WEIGHING_OUTSIDE_TOLERANCE_WITHOUT_DEVIATION",
+        "record_ids": [
+          "DSP-612",
+          "LOT-26-212"
+        ],
+        "evidence": [
+          {
+            "path": "dispensing_log[dispensing_id=DSP-612].blending_room_gross_kg",
+            "value": 24.99
+          },
+          {
+            "path": "container_types[container_type_id=PAIL-S].empty_weight_kg",
+            "value": 1.42
+          },
+          {
+            "path": "dispensing_log[dispensing_id=DSP-612].target_net_kg",
+            "value": 25
+          },
+          {
+            "path": "lots[lot_id=LOT-26-212].shipped_utc",
+            "value": "2026-09-18T09:42:00Z"
+          }
+        ],
+        "summary": "DSP-612 delivered 24.99 - 1.42 = 23.57 kg of citric acid against a target of 25.00 kg. The shortfall of 1.43 kg is the weight of the pail. No deviation was raised, nothing was added, and lot LOT-26-212 was shipped on 18 September 2026."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": "INSTRUCTION_INCOMPLETE",
+        "evidence": [
+          {
+            "path": "instruction_revisions[instruction_revision_id=WI-DSP-014-R4].steps[1].text",
+            "value": "Press TARE. The display must show 0.00 kg."
+          },
+          {
+            "path": "instruction_revisions[instruction_revision_id=WI-DSP-014-R5].steps[0].text",
+            "value": "Place the empty container on the scale."
+          }
+        ]
+      },
+      "Q2": {
+        "value": [
+          "DEV-2026-0338",
+          "DEV-2026-0377",
+          "DEV-2026-0396",
+          "DEV-2026-0421"
+        ],
+        "evidence": []
+      },
+      "Q3": {
+        "value": [
+          "DSP-603",
+          "DSP-610",
+          "DSP-612",
+          "DSP-613",
+          "DSP-615",
+          "DSP-616",
+          "DSP-622",
+          "DSP-626"
+        ],
+        "evidence": []
+      }
+    }
+  }
+}
