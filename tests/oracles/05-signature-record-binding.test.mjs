@@ -233,8 +233,8 @@ test("the rest of the records agree with each other", () => {
   const labels = content("PKR-52017");
   assert.equal(labels.labels_used + labels.labels_destroyed, labels.labels_issued);
   const certificate = content("COA-52017");
-  for (const [test, field] of [["AS", "assay_pct"], ["DI", "released_in_30_min_pct"], ["ML", "total_aerobic_count_cfu_per_g"]]) {
-    assert.equal(certificate[field], content(`LAB-52017-${test}`)[field]);
+  for (const [id, field] of [["LAB-52017-AS", "assay_pct"], ["LAB-52017-DI", "released_in_30_min_pct"], ["LAB-52017-ML", "total_aerobic_count_cfu_per_g"]]) {
+    assert.equal(certificate[field], content(id)[field]);
+    assert.ok(signaturesOn(id).at(-1).signed_utc < qualityRecords.get("COA-52017").work_completed_utc);
   }
-  assert.ok(["AS", "DI", "ML"].every((test) => signaturesOn(`LAB-52017-${test}`).at(-1).signed_utc < qualityRecords.get("COA-52017").work_completed_utc));
 });
