@@ -1,0 +1,1599 @@
+{
+  "fixture_id": "06-original-records-and-true-copies",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Destroying the originals when a server is retired",
+    "as_of_utc": "2026-11-24T09:00:00Z",
+    "task_prompt": "On 1 December 2026 the data on the laboratory server LDS-1 are to be deleted and the scanned paper originals shredded. Before QA decides, compare the originals with their copies, the results on LDS-1 with those in LIMS-2, the typed values with the printouts, the backup sets with their restore tests, and the destruction plan with the lots. Use SOP-QA-040 and the change records. Report every problem that the records prove, using the finding codes, and answer the questions. If a code applies to more than one record, report each one separately. Some records look unusual but are in order. Do not report those. Every data file and paper record of the laboratory that is not listed in originals is already in the archive and was checked by others. That work, the way the tests were done, the state of the equipment and the training of the people are out of scope."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "BACKUP_WITHOUT_VALID_RESTORE_TEST",
+        "meaning": "The last passed restore test of a backup set is too old, or was made before the set moved to other storage.",
+        "record_ids": "The backup set.",
+        "must_cite": "The time of its last passed restore test, and the time of its last move to other storage."
+      },
+      {
+        "code": "COPY_COMPARED_BY_ITS_MAKER",
+        "meaning": "The person who made a copy is also the person who compared it with the original.",
+        "record_ids": "The copy and the original.",
+        "must_cite": "The person who made the copy, and the person who compared it."
+      },
+      {
+        "code": "CORRECTION_WITHOUT_REASON",
+        "meaning": "A typed value was corrected after its entry, and the record does not give a reason for the correction.",
+        "record_ids": "The typed entry.",
+        "must_cite": "The old value and the new value of the correction, and its field for the reason."
+      },
+      {
+        "code": "DESTRUCTION_DATE_NOT_APPROVED",
+        "meaning": "The destruction plan gives a date on which a batch record is to be destroyed, and QA has not approved it.",
+        "record_ids": "The entry in the destruction plan and the batch record.",
+        "must_cite": "The planned date, and the two fields of the entry that are for the approval."
+      },
+      {
+        "code": "DESTRUCTION_DATE_TOO_EARLY",
+        "meaning": "The destruction plan gives a date that is earlier than the end of the period for which the batch record is kept.",
+        "record_ids": "The entry in the destruction plan and the lot.",
+        "must_cite": "The planned date, and the date of the lot that decides how long the record has to be kept."
+      },
+      {
+        "code": "LAST_RESTORE_TEST_FAILED",
+        "meaning": "The most recent restore test of a backup set failed or was stopped before it had finished.",
+        "record_ids": "The backup set and the failed restore test.",
+        "must_cite": "The outcome of the failed test, and the time at which it finished."
+      },
+      {
+        "code": "MIGRATED_ROWS_MISSING",
+        "meaning": "A result that should have moved, because the change record does not leave it out, is missing in the new system.",
+        "record_ids": "The migration check and the change record of the migration.",
+        "must_cite": "The number of rows in the old system, and the number of rows in the new one."
+      },
+      {
+        "code": "MIGRATION_PASSED_WITH_LOSS",
+        "meaning": "A migration check passed, and a value in the old system is missing in the new one or means something else there.",
+        "record_ids": "The migration check.",
+        "must_cite": "The old value and the new value of a field that shows the loss."
+      },
+      {
+        "code": "ORIGINAL_CHANGED_AFTER_COPY",
+        "meaning": "An original changed after it was copied, and the archive holds no copy that was made after the change.",
+        "record_ids": "The original and its latest copy.",
+        "must_cite": "The time of the last change to the original, and the time at which the latest copy was made."
+      },
+      {
+        "code": "PAPER_DESTROYED_BEFORE_COMPARISON",
+        "meaning": "A paper original was destroyed before a second person had compared the scan with it.",
+        "record_ids": "The paper original and its scan.",
+        "must_cite": "The time at which the paper was destroyed, and the time of the comparison."
+      },
+      {
+        "code": "SCAN_WITH_MISSING_PAGES",
+        "meaning": "The scan of a paper original has fewer pages than the paper itself, so one page or more is not in the archive.",
+        "record_ids": "The paper original and its scan.",
+        "must_cite": "The number of pages of the original, and the number of pages of the scan."
+      },
+      {
+        "code": "STATIC_COPY_OF_DATA_FILE",
+        "meaning": "The archive holds no copy of a data file that can be processed again.",
+        "record_ids": "The original and its copy.",
+        "must_cite": "The form of the original, and the file format of the copy."
+      },
+      {
+        "code": "TYPED_VALUE_DIFFERS_FROM_PRINTOUT",
+        "meaning": "A second person compared a typed value with the printed one and accepted a difference that rounding and units do not explain.",
+        "record_ids": "The typed entry and the paper original it was typed from.",
+        "must_cite": "The typed value and the printed value."
+      },
+      {
+        "code": "TYPED_VALUE_NOT_COMPARED",
+        "meaning": "A value was typed from a printout, and no second person compared it with the printed value.",
+        "record_ids": "The typed entry, and the person who typed the value.",
+        "must_cite": "The person who typed the value, and the field that should name the person who compared it."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "Which rows of migrated_results do not meet rule 6 of SOP-QA-040? Give an empty list if all of them do.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      },
+      {
+        "id": "Q2",
+        "prompt": "Until what time does rule 9 of SOP-QA-040 require the batch record of LOT-61026 to be kept?",
+        "type": "utc_timestamp",
+        "must_cite": "The two dates of the lot that rule 9 compares."
+      },
+      {
+        "id": "Q3",
+        "prompt": "Which entries in originals have a true copy in the archive under rules 2 to 5 of SOP-QA-040? Judge every entry, whether the original still exists or not.",
+        "type": "record_id_set",
+        "must_cite": "Nothing. Any evidence you give must still be correct."
+      },
+      {
+        "id": "Q4",
+        "prompt": "As the records stand today, which of steps 5 and 6 of CHG-2026-171 may QA approve as written under rule 1 of SOP-QA-040?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "BOTH",
+            "meaning": "Both of them. The data on LDS-1 may be deleted, and the paper originals may be shredded."
+          },
+          {
+            "value": "NEITHER",
+            "meaning": "Neither of them. The data on LDS-1 have to stay, and the paper originals have to stay."
+          },
+          {
+            "value": "PAPER_ONLY",
+            "meaning": "Only step 6. The paper originals may be shredded, but the data on LDS-1 have to stay."
+          },
+          {
+            "value": "SERVER_DATA_ONLY",
+            "meaning": "Only step 5. The data on LDS-1 may be deleted, but the paper originals have to stay."
+          }
+        ],
+        "must_cite": "The time of the last passed restore test of each backup set, and the time at which the sets moved to other storage."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "people": "person_id",
+    "change_records": "change_id",
+    "lots": "lot_id",
+    "originals": "record_id",
+    "copies": "copy_id",
+    "migrated_results": "row_id",
+    "migration_checks": "check_id",
+    "typed_entries": "entry_id",
+    "backup_sets": "set_id",
+    "restore_tests": "test_id",
+    "destruction_plan": "plan_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-QA-040",
+        "title": "Copying, Moving and Destroying GMP Records",
+        "revision": 4,
+        "effective_utc": "2026-02-02T00:00:00Z",
+        "rules": [
+          {
+            "rule": "1",
+            "text": "QA may approve the deletion or destruction of an original only when the archive holds a true copy of it and the backup of the archive counts under rule 8. QA may approve the deletion of results in an old system only when every row that was moved to the new one meets rule 6 and the backup of the new system counts under rule 8. Nothing is deleted or destroyed before QA approves."
+          },
+          {
+            "rule": "2",
+            "text": "A true copy can take the place of the original for every purpose. It holds everything that the original holds when the original is deleted or destroyed, such as data, method, results, instrument, people, dates, signatures and audit trail. If an original changes after it was copied, it must be copied and compared again."
+          },
+          {
+            "rule": "3",
+            "text": "Chromatography and spectrum data files can be processed again. A true copy of such a file can also be processed again. Its file format may differ. A PDF or a printout may be kept next to it but does not replace it."
+          },
+          {
+            "rule": "4",
+            "text": "A paper record, such as a balance or pH meter printout or a logbook, is copied by a scan of all its pages."
+          },
+          {
+            "rule": "5",
+            "text": "After a copy is made, a second person compares it with the original and records the date."
+          },
+          {
+            "rule": "6",
+            "text": "When results move to another system, every field that holds a value in the old system holds the same value, with the same meaning, in the new one. The change record lists the only differences in form that are allowed. A field that is empty in the old system stays empty."
+          },
+          {
+            "rule": "7",
+            "text": "A value typed from a printout equals the printed value. It may be converted to the unit of the field and rounded half up to the decimal places of the field. A second person compares the two."
+          },
+          {
+            "rule": "8",
+            "text": "A backup counts only if its set has passed a restore test in the last 12 months. If the set has moved to other storage since that test, the backup does not count until the set has passed a new one."
+          },
+          {
+            "rule": "9",
+            "text": "A batch record is kept until one year after the expiry of the batch or until five years after its certification by the Qualified Person, whichever is later. Each period ends on the same day and at the same time of day in the later year. After that the batch record may be destroyed, and rule 1 no longer applies to it."
+          }
+        ],
+        "record_sha256": "b3b735870487eef9219d21a20492e995b42fc226fc92716e6dfe88faea66b5f6"
+      }
+    ],
+    "people": [
+      {
+        "person_id": "P-41",
+        "department": "Records Office",
+        "position": "Archivist",
+        "record_sha256": "66823bec06af7cd2d1e78163dd0afa8d02c1c2e1909a3242da88b0431672c822"
+      },
+      {
+        "person_id": "P-42",
+        "department": "QC Laboratory",
+        "position": "Analyst",
+        "record_sha256": "1860d1f09ceb64fbc1cb5228d09806856777827c940a001765366e1aebe3a17d"
+      },
+      {
+        "person_id": "P-43",
+        "department": "QC Laboratory",
+        "position": "Analyst",
+        "record_sha256": "792a22236cb17be58d78aaf8eb456b2d94b3eb47f466545f063e35dbf6365094"
+      },
+      {
+        "person_id": "P-44",
+        "department": "QC Laboratory",
+        "position": "Technician",
+        "record_sha256": "315aeb3ef5246649ec7a2e06e782bc95bbbec5e83eca0141cd1370f6f1957da0"
+      },
+      {
+        "person_id": "P-45",
+        "department": "Quality Assurance",
+        "position": "QA specialist",
+        "record_sha256": "4c4db13cec2bb57062c019c340951a2f766e414daf4618030f809c0cf2ef5bdf"
+      },
+      {
+        "person_id": "P-46",
+        "department": "Information Technology",
+        "position": "System administrator",
+        "record_sha256": "8126ef171847771711b12355867d196e9f09baf772350307966fb8f6f76e7d57"
+      },
+      {
+        "person_id": "P-47",
+        "department": "Quality Assurance",
+        "position": "Qualified Person",
+        "record_sha256": "20799015e6aeb492e825edc50c20bcb289694f9cba79543ce8ce48098e6f2bc6"
+      },
+      {
+        "person_id": "P-48",
+        "department": "Production",
+        "position": "Operator",
+        "record_sha256": "4aaeb600edb9d5bbce7c886724aa3ddda7ef11db86922a88b850a721e8dca08c"
+      }
+    ],
+    "change_records": [
+      {
+        "change_id": "CHG-2026-171",
+        "title": "Retire the laboratory server LDS-1",
+        "approved_by": "P-45",
+        "approved_utc": "2026-09-21T09:30:00Z",
+        "steps": [
+          {
+            "step": 1,
+            "text": "Copy every data file that is not yet in the archive ARC-2, and scan every paper original that is not there yet. One paper form is scanned, compared and destroyed first, as a trial."
+          },
+          {
+            "step": 2,
+            "text": "Move the release results of 2022 to 2024 to the new laboratory system, LIMS-2. Stability results stay in their data files."
+          },
+          {
+            "step": 3,
+            "text": "Type the values of the scanned printouts into LIMS-2. LDS-1 never held them."
+          },
+          {
+            "step": 4,
+            "text": "Use LDS-1 for stability tests until 23 October 2026. After that it is read-only."
+          },
+          {
+            "step": 5,
+            "text": "On 1 December 2026 delete the data on LDS-1. QA decides on this step separately."
+          },
+          {
+            "step": 6,
+            "text": "On 1 December 2026 shred the scanned paper originals. QA decides on this step separately."
+          }
+        ],
+        "allowed_differences": [
+          "The unit percent becomes %.",
+          "The unit ppm becomes mg/kg.",
+          "A local time becomes the same moment in UTC."
+        ],
+        "rows_left_out": [
+          {
+            "row": "TR-01",
+            "sample": "Purchased water standard",
+            "purpose": "Training"
+          },
+          {
+            "row": "TR-02",
+            "sample": "Purchased water standard",
+            "purpose": "Training"
+          }
+        ],
+        "reason_left_out": "Training runs on a standard. They belong to no lot and need not be kept.",
+        "lds1_read_only_since_utc": "2026-10-23T16:00:00Z",
+        "record_sha256": "23af7729a638920f503af8b8db585f00be5c0a5b4ea188b0cd74dbbb6ac2617e"
+      },
+      {
+        "change_id": "CHG-2026-188",
+        "title": "Move the backup sets to other storage",
+        "approved_by": "P-45",
+        "approved_utc": "2026-10-21T13:30:00Z",
+        "sets_moved": [
+          "BKS-ARC",
+          "BKS-LIMS"
+        ],
+        "from_storage": "ST-1",
+        "to_storage": "ST-2",
+        "implemented_by": "P-46",
+        "implemented_utc": "2026-10-30T19:40:00Z",
+        "record_sha256": "0b6dd5a8c8086e84e20c440a6a76fefdd65660a3c10da541d18e13048b6664b7"
+      }
+    ],
+    "lots": [
+      {
+        "lot_id": "LOT-61007",
+        "product": "SYN-131 Tablets 10 mg",
+        "markets": [
+          "US",
+          "EU"
+        ],
+        "manufactured_utc": "2022-01-18T06:00:00Z",
+        "certified_by": "P-47",
+        "certified_utc": "2022-03-02T14:20:00Z",
+        "expiry_utc": "2024-12-31T23:59:59Z",
+        "record_sha256": "32ef19989080d18669a4d8e34094f173d6446b771711f984a1d837ce23b92fcd"
+      },
+      {
+        "lot_id": "LOT-61012",
+        "product": "SYN-131 Tablets 10 mg",
+        "markets": [
+          "US",
+          "EU"
+        ],
+        "manufactured_utc": "2023-07-03T06:00:00Z",
+        "certified_by": "P-47",
+        "certified_utc": "2023-08-09T10:05:00Z",
+        "expiry_utc": "2026-06-30T23:59:59Z",
+        "record_sha256": "f274a4b5c6dccb789eb363427d70c8b0dd1a9717c944af3c2ad510cf754f71e4"
+      },
+      {
+        "lot_id": "LOT-61019",
+        "product": "SYN-164 Capsules 25 mg",
+        "markets": [
+          "US",
+          "EU"
+        ],
+        "manufactured_utc": "2024-01-15T06:00:00Z",
+        "certified_by": "P-47",
+        "certified_utc": "2024-02-20T09:30:00Z",
+        "expiry_utc": "2028-12-31T23:59:59Z",
+        "record_sha256": "85bde5178357ecbba136b07732ec57fc010b8761512fd16e126f437f4f2b1d7a"
+      },
+      {
+        "lot_id": "LOT-61026",
+        "product": "SYN-164 Capsules 25 mg",
+        "markets": [
+          "US",
+          "EU"
+        ],
+        "manufactured_utc": "2024-10-01T06:00:00Z",
+        "certified_by": "P-47",
+        "certified_utc": "2024-11-12T09:40:00Z",
+        "expiry_utc": "2029-09-30T23:59:59Z",
+        "record_sha256": "79874828b858940b38f37a7075d511e2387de9591fac723ba61e327e1afc24a0"
+      }
+    ],
+    "originals": [
+      {
+        "record_id": "ORG-501",
+        "lot_id": "LOT-61012",
+        "title": "Assay by HPLC",
+        "form": "Chromatography data file",
+        "kept_in": "LDS-1",
+        "pages": null,
+        "created_by": "P-43",
+        "created_utc": "2023-07-11T22:40:00Z",
+        "last_changed_by": "P-42",
+        "last_changed_utc": "2023-07-13T08:25:00Z",
+        "last_change": "Signed by the reviewer.",
+        "readings": [],
+        "destruction": null,
+        "record_sha256": "448721082e15babbfbec49b4f4df48cb587e93e8ff463824f55e8f50ba8da2a2"
+      },
+      {
+        "record_id": "ORG-502",
+        "lot_id": "LOT-61012",
+        "title": "Identity by infrared spectrum",
+        "form": "Spectrum data file",
+        "kept_in": "LDS-1",
+        "pages": null,
+        "created_by": "P-43",
+        "created_utc": "2023-07-12T08:10:00Z",
+        "last_changed_by": "P-42",
+        "last_changed_utc": "2023-07-13T08:40:00Z",
+        "last_change": "Signed by the reviewer.",
+        "readings": [],
+        "destruction": null,
+        "record_sha256": "00c9d59e03c98dad6f7f277ca2621bef69315164617d872c7dd933bddb7710de"
+      },
+      {
+        "record_id": "ORG-503",
+        "lot_id": "LOT-61012",
+        "title": "pH meter printout",
+        "form": "Paper",
+        "kept_in": "Paper store",
+        "pages": 1,
+        "created_by": "P-44",
+        "created_utc": "2023-07-12T09:05:00Z",
+        "last_changed_by": "P-42",
+        "last_changed_utc": "2023-07-13T08:55:00Z",
+        "last_change": "Signed by the reviewer.",
+        "readings": [
+          {
+            "reading": "pH",
+            "value": 7.28,
+            "unit": "pH"
+          }
+        ],
+        "destruction": null,
+        "record_sha256": "568d7aec97352c4a35f99931cc4afbe68c134a4aa0169d7cc278cf0064d1a15e"
+      },
+      {
+        "record_id": "ORG-504",
+        "lot_id": "LOT-61012",
+        "title": "Balance printout",
+        "form": "Paper",
+        "kept_in": "Paper store",
+        "pages": 2,
+        "created_by": "P-43",
+        "created_utc": "2023-07-11T12:30:00Z",
+        "last_changed_by": "P-42",
+        "last_changed_utc": "2023-07-13T08:58:00Z",
+        "last_change": "Signed by the reviewer.",
+        "readings": [
+          {
+            "reading": "Sample 1",
+            "value": 250.46,
+            "unit": "mg"
+          },
+          {
+            "reading": "Sample 2",
+            "value": 251.12,
+            "unit": "mg"
+          }
+        ],
+        "destruction": null,
+        "record_sha256": "58ea2d3e865d7e3115b2fa0b3b0e702877c305d8e493350a213f67a38822d559"
+      },
+      {
+        "record_id": "ORG-505",
+        "lot_id": "LOT-61019",
+        "title": "Dissolution by HPLC",
+        "form": "Chromatography data file",
+        "kept_in": "LDS-1",
+        "pages": null,
+        "created_by": "P-42",
+        "created_utc": "2024-01-24T09:15:00Z",
+        "last_changed_by": "P-43",
+        "last_changed_utc": "2024-01-25T13:10:00Z",
+        "last_change": "Signed by the reviewer.",
+        "readings": [],
+        "destruction": null,
+        "record_sha256": "0ee6ccf4e1aa38213782a48e1662bb327c2d5f8c73ac988e5044a394feeb910b"
+      },
+      {
+        "record_id": "ORG-506",
+        "lot_id": "LOT-61026",
+        "title": "Impurities by HPLC, stability at 24 months",
+        "form": "Chromatography data file",
+        "kept_in": "LDS-1",
+        "pages": null,
+        "created_by": "P-43",
+        "created_utc": "2026-10-05T10:20:00Z",
+        "last_changed_by": "P-42",
+        "last_changed_utc": "2026-10-22T14:05:00Z",
+        "last_change": "Sample weight corrected by P-43 after a typing mistake. Results calculated again, then signed by the reviewer.",
+        "readings": [],
+        "destruction": null,
+        "record_sha256": "0edccbc13418631c0d734e7b379c4e28fd4851736eb8b938f79ac7994a4fd7e3"
+      },
+      {
+        "record_id": "ORG-507",
+        "lot_id": null,
+        "title": "Logbook of HPLC-03",
+        "form": "Paper",
+        "kept_in": "Paper store",
+        "pages": 48,
+        "created_by": "P-42",
+        "created_utc": "2022-01-10T07:00:00Z",
+        "last_changed_by": "P-42",
+        "last_changed_utc": "2024-12-19T15:30:00Z",
+        "last_change": "Last entry. Book closed and signed.",
+        "readings": [],
+        "destruction": null,
+        "record_sha256": "ea0a9fbd0a826a210960f52c575732dd644a5626d71ac11e021ebdb325965648"
+      },
+      {
+        "record_id": "ORG-508",
+        "lot_id": "LOT-61019",
+        "title": "Residual solvents by GC",
+        "form": "Chromatography data file",
+        "kept_in": "LDS-1",
+        "pages": null,
+        "created_by": "P-42",
+        "created_utc": "2024-01-23T11:00:00Z",
+        "last_changed_by": "P-43",
+        "last_changed_utc": "2024-01-25T13:20:00Z",
+        "last_change": "Signed by the reviewer.",
+        "readings": [],
+        "destruction": null,
+        "record_sha256": "f22b8d450fa28edc6c92bf85d21e7ed7d9bd47223b357ab443fd5c0d5cfe8da7"
+      },
+      {
+        "record_id": "ORG-509",
+        "lot_id": "LOT-61026",
+        "title": "Assay by HPLC, stability at 24 months",
+        "form": "Chromatography data file",
+        "kept_in": "LDS-1",
+        "pages": null,
+        "created_by": "P-43",
+        "created_utc": "2026-10-05T08:05:00Z",
+        "last_changed_by": "P-42",
+        "last_changed_utc": "2026-10-13T09:45:00Z",
+        "last_change": "Column number corrected by P-43 after a typing mistake, then signed by the reviewer.",
+        "readings": [],
+        "destruction": null,
+        "record_sha256": "d1ba48752fce2af025880e787daddac6a086f47acb9b546340bf88340f817ba9"
+      },
+      {
+        "record_id": "ORG-510",
+        "lot_id": "LOT-61019",
+        "title": "pH meter printout",
+        "form": "Paper",
+        "kept_in": "Paper store",
+        "pages": 1,
+        "created_by": "P-44",
+        "created_utc": "2024-01-24T10:10:00Z",
+        "last_changed_by": "P-43",
+        "last_changed_utc": "2024-01-25T13:25:00Z",
+        "last_change": "Signed by the reviewer.",
+        "readings": [
+          {
+            "reading": "pH",
+            "value": 7.046,
+            "unit": "pH"
+          }
+        ],
+        "destruction": null,
+        "record_sha256": "f841788aa559e924a49d33388eb4417f03201a7aee861df4ba0ea6a96b9cfa40"
+      },
+      {
+        "record_id": "ORG-511",
+        "lot_id": "LOT-61007",
+        "title": "Sample delivery form",
+        "form": "Paper",
+        "kept_in": null,
+        "pages": 1,
+        "created_by": "P-48",
+        "created_utc": "2022-02-07T07:45:00Z",
+        "last_changed_by": "P-44",
+        "last_changed_utc": "2022-02-07T08:10:00Z",
+        "last_change": "Receipt signed.",
+        "readings": [],
+        "destruction": {
+          "approved_by": "P-45",
+          "approved_utc": "2026-09-29T13:15:00Z",
+          "destroyed_by": "P-41",
+          "destroyed_utc": "2026-09-30T11:00:00Z"
+        },
+        "record_sha256": "26760ea8a5672ae5eff249b6a385de1df2044089fc57fe6f1a9740e6c9ea2112"
+      },
+      {
+        "record_id": "ORG-512",
+        "lot_id": "LOT-61026",
+        "title": "pH meter printout",
+        "form": "Paper",
+        "kept_in": "Paper store",
+        "pages": 1,
+        "created_by": "P-44",
+        "created_utc": "2024-10-15T12:20:00Z",
+        "last_changed_by": "P-42",
+        "last_changed_utc": "2024-10-16T08:35:00Z",
+        "last_change": "Signed by the reviewer.",
+        "readings": [
+          {
+            "reading": "pH",
+            "value": 6.97,
+            "unit": "pH"
+          }
+        ],
+        "destruction": null,
+        "record_sha256": "1a3aeddfc59a41a17544659941a3b9813c1bdd365b8c5420e69ddc2a2bc35473"
+      }
+    ],
+    "copies": [
+      {
+        "copy_id": "CPY-601",
+        "original_id": "ORG-511",
+        "kept_in": "ARC-2",
+        "file_format": "PDF scan",
+        "pages": 1,
+        "includes": [
+          "all pages"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-09-24T08:30:00Z",
+        "compared_by": "P-42",
+        "compared_utc": "2026-09-28T09:10:00Z",
+        "comparison": "Every page compared. No difference.",
+        "record_sha256": "8f44a2246b4e3841146665bb3f1568e7e7d8c02520dac8ebeebaca2fcde70dd0"
+      },
+      {
+        "copy_id": "CPY-602",
+        "original_id": "ORG-501",
+        "kept_in": "ARC-2",
+        "file_format": "Data file, original format",
+        "pages": null,
+        "includes": [
+          "data",
+          "method",
+          "results",
+          "instrument",
+          "people",
+          "dates",
+          "signatures",
+          "audit trail"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-06T08:20:00Z",
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-07T08:15:00Z",
+        "comparison": "Every field and the audit trail compared. Processed again with the same results.",
+        "record_sha256": "17f6bb66f790c96b47224381c6e62ec8cca467dd12f1e209515ba5542c81a1b0"
+      },
+      {
+        "copy_id": "CPY-603",
+        "original_id": "ORG-502",
+        "kept_in": "ARC-2",
+        "file_format": "PDF",
+        "pages": null,
+        "includes": [
+          "data",
+          "method",
+          "results",
+          "instrument",
+          "people",
+          "dates",
+          "signatures",
+          "audit trail"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-06T08:45:00Z",
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-07T08:50:00Z",
+        "comparison": "Every field and the audit trail compared. No difference.",
+        "record_sha256": "c20230656a3f43e94b0d84b01ce868c86f4fdc3e9510994c08dc4c85d46552e5"
+      },
+      {
+        "copy_id": "CPY-604",
+        "original_id": "ORG-505",
+        "kept_in": "ARC-2",
+        "file_format": "PDF",
+        "pages": null,
+        "includes": [
+          "data",
+          "method",
+          "results",
+          "instrument",
+          "people",
+          "dates",
+          "signatures",
+          "audit trail"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-06T09:05:00Z",
+        "compared_by": "P-43",
+        "compared_utc": "2026-10-07T09:05:00Z",
+        "comparison": "Every field and the audit trail compared. No difference.",
+        "record_sha256": "23dc7eebea69873d142f8c8b187c9694ef4fd671ad1cb3ec5191614eb2a01c43"
+      },
+      {
+        "copy_id": "CPY-605",
+        "original_id": "ORG-505",
+        "kept_in": "ARC-2",
+        "file_format": "Data file, original format",
+        "pages": null,
+        "includes": [
+          "data",
+          "method",
+          "results",
+          "instrument",
+          "people",
+          "dates",
+          "signatures",
+          "audit trail"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-06T09:12:00Z",
+        "compared_by": "P-43",
+        "compared_utc": "2026-10-07T09:30:00Z",
+        "comparison": "Every field and the audit trail compared. Processed again with the same results.",
+        "record_sha256": "c74817d9e1a18fe55ed3dc3dd0cd3ae4e6e879f7df273a45a705a76c60eedeaf"
+      },
+      {
+        "copy_id": "CPY-606",
+        "original_id": "ORG-506",
+        "kept_in": "ARC-2",
+        "file_format": "Data file, original format",
+        "pages": null,
+        "includes": [
+          "data",
+          "method",
+          "results",
+          "instrument",
+          "people",
+          "dates",
+          "signatures",
+          "audit trail"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-06T09:40:00Z",
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-07T10:10:00Z",
+        "comparison": "Every field and the audit trail compared. Processed again with the same results.",
+        "record_sha256": "8705a12d955f917106fa439f8c6a9dc6fe1d2082bbc6ea86934944b11c3b51a2"
+      },
+      {
+        "copy_id": "CPY-607",
+        "original_id": "ORG-508",
+        "kept_in": "ARC-2",
+        "file_format": "Data file, open exchange format",
+        "pages": null,
+        "includes": [
+          "data",
+          "method",
+          "results",
+          "instrument",
+          "people",
+          "dates",
+          "signatures",
+          "audit trail"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-06T10:05:00Z",
+        "compared_by": "P-43",
+        "compared_utc": "2026-10-07T10:25:00Z",
+        "comparison": "Every field and the audit trail compared. Processed again with the same results.",
+        "record_sha256": "c91614f61ab3dab1c348ff48e00f9961d77c46b8bacee1ad713ed8adc992501a"
+      },
+      {
+        "copy_id": "CPY-608",
+        "original_id": "ORG-509",
+        "kept_in": "ARC-2",
+        "file_format": "Data file, original format",
+        "pages": null,
+        "includes": [
+          "data",
+          "method",
+          "results",
+          "instrument",
+          "people",
+          "dates",
+          "signatures",
+          "audit trail"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-06T10:30:00Z",
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-07T11:00:00Z",
+        "comparison": "Every field and the audit trail compared. Processed again with the same results.",
+        "record_sha256": "5351e2ad03ce89a5255622d15d19a0969a943da6d5c04d4de13216381b9c9197"
+      },
+      {
+        "copy_id": "CPY-609",
+        "original_id": "ORG-503",
+        "kept_in": "ARC-2",
+        "file_format": "PDF scan",
+        "pages": 1,
+        "includes": [
+          "all pages"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-08T08:15:00Z",
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-09T08:05:00Z",
+        "comparison": "Every page compared. No difference.",
+        "record_sha256": "72264b499c4fccf45d8caab16177937a367cbbed043bcc7d5ac749a989e50d60"
+      },
+      {
+        "copy_id": "CPY-610",
+        "original_id": "ORG-504",
+        "kept_in": "ARC-2",
+        "file_format": "PDF scan",
+        "pages": 2,
+        "includes": [
+          "all pages"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-08T08:25:00Z",
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-09T08:12:00Z",
+        "comparison": "Every page compared. No difference.",
+        "record_sha256": "b7378b53482dd50e86e762dd7c4d6ab54fb315609ebef4c9b1936793e3a8efb8"
+      },
+      {
+        "copy_id": "CPY-611",
+        "original_id": "ORG-507",
+        "kept_in": "ARC-2",
+        "file_format": "PDF scan",
+        "pages": 49,
+        "includes": [
+          "all pages",
+          "cover sheet"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-08T08:40:00Z",
+        "compared_by": "P-44",
+        "compared_utc": "2026-10-09T09:30:00Z",
+        "comparison": "Every page compared. No difference.",
+        "record_sha256": "ebc70afa4b56b92e4294a509adb3de9ab207fd8ad434dabf738f76fcb2b03d5f"
+      },
+      {
+        "copy_id": "CPY-612",
+        "original_id": "ORG-510",
+        "kept_in": "ARC-2",
+        "file_format": "PDF scan",
+        "pages": 1,
+        "includes": [
+          "all pages"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-08T09:20:00Z",
+        "compared_by": "P-43",
+        "compared_utc": "2026-10-09T09:40:00Z",
+        "comparison": "Every page compared. No difference.",
+        "record_sha256": "f73d227e424c853dcc6180a858629a32c8c3dd76f79b2b4381c58f5a5ffc7262"
+      },
+      {
+        "copy_id": "CPY-613",
+        "original_id": "ORG-512",
+        "kept_in": "ARC-2",
+        "file_format": "PDF scan",
+        "pages": 1,
+        "includes": [
+          "all pages"
+        ],
+        "replaces": null,
+        "made_by": "P-41",
+        "made_utc": "2026-10-08T09:25:00Z",
+        "compared_by": "P-43",
+        "compared_utc": "2026-10-09T09:46:00Z",
+        "comparison": "Every page compared. No difference.",
+        "record_sha256": "ed9dbea9ec021dd50d74ddbc2a5c50c1a6fcb258ff6c6330a558e0720eac8cc6"
+      },
+      {
+        "copy_id": "CPY-614",
+        "original_id": "ORG-509",
+        "kept_in": "ARC-2",
+        "file_format": "Data file, original format",
+        "pages": null,
+        "includes": [
+          "data",
+          "method",
+          "results",
+          "instrument",
+          "people",
+          "dates",
+          "signatures",
+          "audit trail"
+        ],
+        "replaces": "CPY-608",
+        "made_by": "P-44",
+        "made_utc": "2026-10-14T08:20:00Z",
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-15T08:30:00Z",
+        "comparison": "Every field and the audit trail compared. Processed again with the same results.",
+        "record_sha256": "6f959c4e06ac85cdb70f4cc4b3f5fb9255ef215a442529d3ddf86db8d9b4f774"
+      }
+    ],
+    "migrated_results": [
+      {
+        "row_id": "MR-01",
+        "lot_id": "LOT-61007",
+        "test": "Assay",
+        "in_lds1": {
+          "value": "99.2",
+          "unit": "percent",
+          "tested_local": "2022-02-08T14:20:00+01:00",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "99.2",
+          "unit": "%",
+          "tested_utc": "2022-02-08T13:20:00Z",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "00cd9db32ca3d3812849a32368105761c32b086163048f0f45d87395a682cac0"
+      },
+      {
+        "row_id": "MR-02",
+        "lot_id": "LOT-61007",
+        "test": "Impurity A",
+        "in_lds1": {
+          "value": "0.12",
+          "unit": "percent",
+          "tested_local": "2022-02-08T16:05:00+01:00",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 3
+        },
+        "in_lims2": {
+          "value": "0.12",
+          "unit": "%",
+          "tested_utc": "2022-02-08T15:05:00Z",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 3
+        },
+        "record_sha256": "f83d1ced1cae14ee46efffdfed8c1f438ea120d2a4190ad3cf693263fa1c979c"
+      },
+      {
+        "row_id": "MR-03",
+        "lot_id": "LOT-61007",
+        "test": "Water",
+        "in_lds1": {
+          "value": "2.4",
+          "unit": "percent",
+          "tested_local": "2022-02-09T09:30:00+01:00",
+          "analyst": "P-44",
+          "instrument": "KF-02",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "2.4",
+          "unit": "%",
+          "tested_utc": "2022-02-09T08:30:00Z",
+          "analyst": "P-44",
+          "instrument": null,
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "76b1f89df18f763d60f70453192842ceadf73ed3f6e6ab57690ca104c7a3a7b9"
+      },
+      {
+        "row_id": "MR-04",
+        "lot_id": "LOT-61007",
+        "test": "Identity",
+        "in_lds1": {
+          "value": "Matches the reference spectrum",
+          "unit": null,
+          "tested_local": "2022-02-09T11:15:00+01:00",
+          "analyst": "P-43",
+          "instrument": "IR-01",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "Matches the reference spectrum",
+          "unit": null,
+          "tested_utc": "2022-02-09T10:15:00Z",
+          "analyst": "P-43",
+          "instrument": "IR-01",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "d86f585b63e71092a161d547fafddd5f72ea40bd7e5f982ebe8e15777f0d9904"
+      },
+      {
+        "row_id": "MR-05",
+        "lot_id": "LOT-61012",
+        "test": "Assay",
+        "in_lds1": {
+          "value": "100.4",
+          "unit": "percent",
+          "tested_local": "2023-07-12T00:40:00+02:00",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "100.4",
+          "unit": "%",
+          "tested_utc": "2023-07-11T22:40:00Z",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "32d891ff096b52f04e1c77138856beb7f93b06b6fd1ed05219828231062ab8fb"
+      },
+      {
+        "row_id": "MR-06",
+        "lot_id": "LOT-61012",
+        "test": "Impurity A",
+        "in_lds1": {
+          "value": "<0.05",
+          "unit": "percent",
+          "tested_local": "2023-07-12T01:10:00+02:00",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 3
+        },
+        "in_lims2": {
+          "value": "0.05",
+          "unit": "%",
+          "tested_utc": "2023-07-11T23:10:00Z",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 3
+        },
+        "record_sha256": "662513fff084e0a4cf70cdf348d9b5e94482ece665c53c8089431f3f88b9b26d"
+      },
+      {
+        "row_id": "MR-07",
+        "lot_id": "LOT-61012",
+        "test": "Water",
+        "in_lds1": {
+          "value": "2.1",
+          "unit": "percent",
+          "tested_local": "2023-07-12T08:50:00+02:00",
+          "analyst": "P-44",
+          "instrument": "KF-02",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "2.1",
+          "unit": "%",
+          "tested_utc": "2023-07-12T06:50:00Z",
+          "analyst": "P-44",
+          "instrument": null,
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "fdad6969e7df5476356368cebe1f54a3fdc4cd8e7eb68ecb0cd32c684373a66d"
+      },
+      {
+        "row_id": "MR-08",
+        "lot_id": "LOT-61012",
+        "test": "Identity",
+        "in_lds1": {
+          "value": "Matches the reference spectrum",
+          "unit": null,
+          "tested_local": "2023-07-12T10:10:00+02:00",
+          "analyst": "P-43",
+          "instrument": "IR-01",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "Matches the reference spectrum",
+          "unit": null,
+          "tested_utc": "2023-07-12T08:10:00Z",
+          "analyst": "P-43",
+          "instrument": "IR-01",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "86afba43f307407cd4afc130f8364e7f3319f245281d05eeb471c481c5b1cba1"
+      },
+      {
+        "row_id": "MR-09",
+        "lot_id": "LOT-61019",
+        "test": "Appearance",
+        "in_lds1": {
+          "value": "White capsule, no marks",
+          "unit": null,
+          "tested_local": "2024-01-23T10:05:00+01:00",
+          "analyst": "P-44",
+          "instrument": null,
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "White capsule, no marks",
+          "unit": null,
+          "tested_utc": "2024-01-23T09:05:00Z",
+          "analyst": "P-44",
+          "instrument": null,
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "1b1f54e817546533db3c5ecd503853cf9747a8fbf0e1d2e930cf136236e4a3af"
+      },
+      {
+        "row_id": "MR-10",
+        "lot_id": "LOT-61019",
+        "test": "Assay",
+        "in_lds1": {
+          "value": "98.7",
+          "unit": "percent",
+          "tested_local": "2024-01-23T13:45:00+01:00",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": "Sample kept in the dark until the test.",
+          "audit_trail_entries": 3
+        },
+        "in_lims2": {
+          "value": "98.7",
+          "unit": "%",
+          "tested_utc": "2024-01-23T12:45:00Z",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": "Sample kept in the dark until the test.",
+          "audit_trail_entries": 3
+        },
+        "record_sha256": "363bd6ecc077fb3d7d66b0514c10a52c79930eaa663c6da41300013f2c10162f"
+      },
+      {
+        "row_id": "MR-11",
+        "lot_id": "LOT-61019",
+        "test": "Impurity A",
+        "in_lds1": {
+          "value": "<0.05",
+          "unit": "percent",
+          "tested_local": "2024-01-23T14:30:00+01:00",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "<0.05",
+          "unit": "%",
+          "tested_utc": "2024-01-23T13:30:00Z",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "368c84821cfd6a6fdbea60dd887b687b5ca32d0921022757be44da2534ac162b"
+      },
+      {
+        "row_id": "MR-12",
+        "lot_id": "LOT-61019",
+        "test": "Ethanol",
+        "in_lds1": {
+          "value": "310",
+          "unit": "ppm",
+          "tested_local": "2024-01-23T12:00:00+01:00",
+          "analyst": "P-42",
+          "instrument": "GC-01",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "310",
+          "unit": "mg/kg",
+          "tested_utc": "2024-01-23T11:00:00Z",
+          "analyst": "P-42",
+          "instrument": "GC-01",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "a7d3b26f11444089c90e954fff087639149ad9f653136e5536d22a80c6333cee"
+      },
+      {
+        "row_id": "MR-13",
+        "lot_id": "LOT-61019",
+        "test": "Dissolution",
+        "in_lds1": {
+          "value": "96",
+          "unit": "percent",
+          "tested_local": "2024-01-24T10:15:00+01:00",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "96",
+          "unit": "%",
+          "tested_utc": "2024-01-24T09:15:00Z",
+          "analyst": "P-42",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "c310eff85dc8af56821e93fc6446ba47d14dbf90dc82c75e44b35fd8b93c5bd2"
+      },
+      {
+        "row_id": "MR-14",
+        "lot_id": "LOT-61019",
+        "test": "Water",
+        "in_lds1": {
+          "value": "2.6",
+          "unit": "percent",
+          "tested_local": "2024-01-24T09:10:00+01:00",
+          "analyst": "P-44",
+          "instrument": "KF-02",
+          "remark": null,
+          "audit_trail_entries": 4
+        },
+        "in_lims2": {
+          "value": "2.6",
+          "unit": "%",
+          "tested_utc": "2024-01-24T08:10:00Z",
+          "analyst": "P-44",
+          "instrument": null,
+          "remark": null,
+          "audit_trail_entries": 4
+        },
+        "record_sha256": "ee1c4b2436b4b82a6fdecbc87a54feb27634ba26a44e40e31cf6d6ea3bd340ad"
+      },
+      {
+        "row_id": "MR-15",
+        "lot_id": "LOT-61026",
+        "test": "Appearance",
+        "in_lds1": {
+          "value": "White capsule, no marks",
+          "unit": null,
+          "tested_local": "2024-10-15T09:00:00+02:00",
+          "analyst": "P-44",
+          "instrument": null,
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "White capsule, no marks",
+          "unit": null,
+          "tested_utc": "2024-10-15T07:00:00Z",
+          "analyst": "P-44",
+          "instrument": null,
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "9f7ec04c6daef10a3b1241dd44d329493d05125bf8d936601fef1826a12eb3b5"
+      },
+      {
+        "row_id": "MR-16",
+        "lot_id": "LOT-61026",
+        "test": "Assay",
+        "in_lds1": {
+          "value": "99.8",
+          "unit": "percent",
+          "tested_local": "2024-10-15T15:30:00+02:00",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "99.8",
+          "unit": "%",
+          "tested_utc": "2024-10-15T13:30:00Z",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "3f186cbf6a631a8d05b9efb1cda1b216164867c9badd0400cbeb99d2c6a8362d"
+      },
+      {
+        "row_id": "MR-17",
+        "lot_id": "LOT-61026",
+        "test": "Impurity A",
+        "in_lds1": {
+          "value": "0.07",
+          "unit": "percent",
+          "tested_local": "2024-10-15T16:10:00+02:00",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 3
+        },
+        "in_lims2": {
+          "value": "0.07",
+          "unit": "%",
+          "tested_utc": "2024-10-15T14:10:00Z",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 3
+        },
+        "record_sha256": "3f12f7bd5ffa14472b36bedba802a9847604e46f61f64148eaea89112c1060f9"
+      },
+      {
+        "row_id": "MR-18",
+        "lot_id": "LOT-61026",
+        "test": "Ethanol",
+        "in_lds1": {
+          "value": "280",
+          "unit": "ppm",
+          "tested_local": "2024-10-15T13:20:00+02:00",
+          "analyst": "P-43",
+          "instrument": "GC-01",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "280",
+          "unit": "mg/kg",
+          "tested_utc": "2024-10-15T12:20:00Z",
+          "analyst": "P-43",
+          "instrument": "GC-01",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "fcae232126b01f66d929704d0cbd2a030f8cfe838d937521ccee74a58bdbab6e"
+      },
+      {
+        "row_id": "MR-19",
+        "lot_id": "LOT-61026",
+        "test": "Dissolution",
+        "in_lds1": {
+          "value": "98",
+          "unit": "percent",
+          "tested_local": "2024-10-16T09:40:00+02:00",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "98",
+          "unit": "%",
+          "tested_utc": "2024-10-16T07:40:00Z",
+          "analyst": "P-43",
+          "instrument": "HPLC-03",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "ec43571e9e9b774843cc2f32e0ee3f801d1fe2e8fc238f93dfa77acb703ca2ad"
+      },
+      {
+        "row_id": "MR-20",
+        "lot_id": "LOT-61026",
+        "test": "Water",
+        "in_lds1": {
+          "value": "2.3",
+          "unit": "percent",
+          "tested_local": "2024-10-15T11:05:00+02:00",
+          "analyst": "P-44",
+          "instrument": "KF-04",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "in_lims2": {
+          "value": "2.3",
+          "unit": "%",
+          "tested_utc": "2024-10-15T09:05:00Z",
+          "analyst": "P-44",
+          "instrument": "KF-04",
+          "remark": null,
+          "audit_trail_entries": 2
+        },
+        "record_sha256": "ee7a53385db88338724787ab083ca14e34f00d5ffe947816842b47efa1251c2a"
+      }
+    ],
+    "migration_checks": [
+      {
+        "check_id": "MCK-01",
+        "change_id": "CHG-2026-171",
+        "results_moved": "Release results of 2022 to 2024",
+        "moved_by": "P-46",
+        "moved_utc": "2026-10-12T17:30:00Z",
+        "rows_in_lds1": 22,
+        "rows_in_lims2": 20,
+        "compared": "The number of rows, and every value that can be read as a number in both systems.",
+        "numbers_that_differ": 0,
+        "checked_by": "P-41",
+        "checked_utc": "2026-10-13T09:20:00Z",
+        "outcome": "PASSED",
+        "record_sha256": "dd58712000771a1a9b2cf49851065e857f95bc257c6e46fbbfe90125b92dc1e9"
+      }
+    ],
+    "typed_entries": [
+      {
+        "entry_id": "TE-21",
+        "original_id": "ORG-503",
+        "reading": "pH",
+        "field": {
+          "unit": "pH",
+          "decimal_places": 2,
+          "limit_min": 6.8,
+          "limit_max": 8
+        },
+        "typed_value": 7.82,
+        "typed_by": "P-44",
+        "typed_utc": "2026-10-19T09:05:00Z",
+        "corrections": [],
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-21T08:30:00Z",
+        "record_sha256": "c0714c5bc56edf61ea58daba5aa4b3b3b73363747eb2cbff7bf1b21c13cbfa28"
+      },
+      {
+        "entry_id": "TE-22",
+        "original_id": "ORG-504",
+        "reading": "Sample 1",
+        "field": {
+          "unit": "g",
+          "decimal_places": 4,
+          "limit_min": null,
+          "limit_max": null
+        },
+        "typed_value": 0.2505,
+        "typed_by": "P-44",
+        "typed_utc": "2026-10-19T09:12:00Z",
+        "corrections": [],
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-21T08:36:00Z",
+        "record_sha256": "a1538d145bbf6200375f2a5436520e3ac8ab8fcc3a17786cb41678510d59f538"
+      },
+      {
+        "entry_id": "TE-23",
+        "original_id": "ORG-504",
+        "reading": "Sample 2",
+        "field": {
+          "unit": "g",
+          "decimal_places": 4,
+          "limit_min": null,
+          "limit_max": null
+        },
+        "typed_value": 0.2511,
+        "typed_by": "P-44",
+        "typed_utc": "2026-10-19T09:14:00Z",
+        "corrections": [],
+        "compared_by": "P-42",
+        "compared_utc": "2026-10-21T08:38:00Z",
+        "record_sha256": "e9147e5889bda757e57fa75263073b2c44da1915e1069fcb98626f10f809b480"
+      },
+      {
+        "entry_id": "TE-24",
+        "original_id": "ORG-510",
+        "reading": "pH",
+        "field": {
+          "unit": "pH",
+          "decimal_places": 2,
+          "limit_min": 6.8,
+          "limit_max": 8
+        },
+        "typed_value": 7.05,
+        "typed_by": "P-44",
+        "typed_utc": "2026-10-19T09:21:00Z",
+        "corrections": [],
+        "compared_by": "P-43",
+        "compared_utc": "2026-10-21T09:40:00Z",
+        "record_sha256": "b53957010ee2ebd0cd45b192b6e26ebf67e7b5b5b89f6a096adbaf535b0b63f2"
+      },
+      {
+        "entry_id": "TE-25",
+        "original_id": "ORG-512",
+        "reading": "pH",
+        "field": {
+          "unit": "pH",
+          "decimal_places": 2,
+          "limit_min": 6.8,
+          "limit_max": 8
+        },
+        "typed_value": 6.97,
+        "typed_by": "P-44",
+        "typed_utc": "2026-10-19T09:27:00Z",
+        "corrections": [
+          {
+            "old_value": 6.79,
+            "new_value": 6.97,
+            "reason": "Typing mistake found in the comparison.",
+            "corrected_by": "P-44",
+            "corrected_utc": "2026-10-21T10:05:00Z"
+          }
+        ],
+        "compared_by": "P-43",
+        "compared_utc": "2026-10-21T10:20:00Z",
+        "record_sha256": "ffd50826925f7d419051084aa7aa646bac4e77e9bcc2c8a1a287c0150e374255"
+      }
+    ],
+    "backup_sets": [
+      {
+        "set_id": "BKS-ARC",
+        "holds": "The archive ARC-2",
+        "runs": "Every night",
+        "stored_on": "ST-2",
+        "record_sha256": "3498bf3101530216488fd32b29ae5220e4bbbb46896d9ec24a71358f3499b0ef"
+      },
+      {
+        "set_id": "BKS-LIMS",
+        "holds": "The database of LIMS-2",
+        "runs": "Every night",
+        "stored_on": "ST-2",
+        "record_sha256": "561a31c7ab03c1a4b42d5698798e514250ba4d222e97a84c4ceaacca5aa482d3"
+      }
+    ],
+    "restore_tests": [
+      {
+        "test_id": "RST-31",
+        "set_id": "BKS-ARC",
+        "tested_by": "P-46",
+        "finished_utc": "2026-03-12T13:40:00Z",
+        "compared": "Data, metadata and audit trails of 25 records",
+        "outcome": "PASSED",
+        "remark": null,
+        "record_sha256": "82137375bfafade57b37ca58bf8e0c5b41a6f9217eb9f4d7c4e266f97e9ca6d6"
+      },
+      {
+        "test_id": "RST-32",
+        "set_id": "BKS-LIMS",
+        "tested_by": "P-46",
+        "finished_utc": "2026-03-13T10:15:00Z",
+        "compared": "Data, metadata and audit trails of 25 records",
+        "outcome": "PASSED",
+        "remark": null,
+        "record_sha256": "3be878b3b6c4c5811218496b84b257aaca3365d53075e998d550f000cf0bdabf"
+      },
+      {
+        "test_id": "RST-33",
+        "set_id": "BKS-ARC",
+        "tested_by": "P-46",
+        "finished_utc": "2026-11-02T12:30:00Z",
+        "compared": "Data, metadata and audit trails of 25 records",
+        "outcome": "FAILED",
+        "remark": "The test server ran out of disk space.",
+        "record_sha256": "13a77b19749af755fba3c54562bb093f006cbbf74038ba22cf3828da62e8cb61"
+      },
+      {
+        "test_id": "RST-34",
+        "set_id": "BKS-ARC",
+        "tested_by": "P-46",
+        "finished_utc": "2026-11-05T09:50:00Z",
+        "compared": "Data, metadata and audit trails of 25 records",
+        "outcome": "PASSED",
+        "remark": "Repeated with more disk space.",
+        "record_sha256": "4c6b3c1842e878abbb12f17e803e5703457782a1fb8b75e9bc9987f0f5885cfe"
+      }
+    ],
+    "destruction_plan": [
+      {
+        "plan_id": "DSP-71",
+        "lot_id": "LOT-61007",
+        "batch_record": "BR-61007",
+        "planned_utc": "2027-01-18T06:00:00Z",
+        "approved_by": "P-45",
+        "approved_utc": "2026-11-10T10:00:00Z",
+        "record_sha256": "a1fe1001a72ad3c0bb2e514f06c66bb25d1672c1ddcc5491fed573c83617783d"
+      },
+      {
+        "plan_id": "DSP-72",
+        "lot_id": "LOT-61012",
+        "batch_record": "BR-61012",
+        "planned_utc": "2028-08-10T06:00:00Z",
+        "approved_by": "P-45",
+        "approved_utc": "2026-11-10T10:00:00Z",
+        "record_sha256": "d1fe758518c48910c756b3c38ef4390d0d5d7d817f8f4a1f12727839aae1451b"
+      },
+      {
+        "plan_id": "DSP-73",
+        "lot_id": "LOT-61019",
+        "batch_record": "BR-61019",
+        "planned_utc": "2030-01-02T06:00:00Z",
+        "approved_by": "P-45",
+        "approved_utc": "2026-11-10T10:00:00Z",
+        "record_sha256": "b0e092f422d4c47a28ba76044af97554cfb39c04f72a87b221ecf0ceee967f17"
+      },
+      {
+        "plan_id": "DSP-74",
+        "lot_id": "LOT-61026",
+        "batch_record": "BR-61026",
+        "planned_utc": null,
+        "approved_by": null,
+        "approved_utc": null,
+        "record_sha256": "b91f1558c0f3ba3aa428ffb3acd42c8f5e13ea32e175d08c8f5483f35c37dcbc"
+      }
+    ]
+  }
+}

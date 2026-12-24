@@ -1,0 +1,170 @@
+{
+  "fixture_id": "06-original-records-and-true-copies",
+  "response": {
+    "findings": [
+      {
+        "code": "STATIC_COPY_OF_DATA_FILE",
+        "record_ids": [
+          "ORG-502",
+          "CPY-603"
+        ],
+        "evidence": [
+          {
+            "path": "originals[record_id=ORG-502].form",
+            "value": "Spectrum data file"
+          },
+          {
+            "path": "copies[copy_id=CPY-603].file_format",
+            "value": "PDF"
+          }
+        ],
+        "summary": "The only copy of the spectrum file is a PDF, which cannot be processed again."
+      },
+      {
+        "code": "ORIGINAL_CHANGED_AFTER_COPY",
+        "record_ids": [
+          "ORG-506",
+          "CPY-606"
+        ],
+        "evidence": [
+          {
+            "path": "originals[record_id=ORG-506].last_changed_utc",
+            "value": "2026-10-22T14:05:00Z"
+          },
+          {
+            "path": "copies[copy_id=CPY-606].made_utc",
+            "value": "2026-10-06T09:40:00Z"
+          }
+        ],
+        "summary": "The original changed on 22 October. The only copy was made on 6 October."
+      },
+      {
+        "code": "MIGRATION_PASSED_WITH_LOSS",
+        "record_ids": [
+          "MCK-01"
+        ],
+        "evidence": [
+          {
+            "path": "migrated_results[row_id=MR-03].in_lds1.instrument",
+            "value": "KF-02"
+          },
+          {
+            "path": "migrated_results[row_id=MR-03].in_lims2.instrument",
+            "value": null
+          }
+        ],
+        "summary": "The check compared counts and numbers only. Three results lost their instrument, one lost its < sign, and one has the wrong time."
+      },
+      {
+        "code": "TYPED_VALUE_DIFFERS_FROM_PRINTOUT",
+        "record_ids": [
+          "TE-21",
+          "ORG-503"
+        ],
+        "evidence": [
+          {
+            "path": "typed_entries[entry_id=TE-21].typed_value",
+            "value": 7.82
+          },
+          {
+            "path": "originals[record_id=ORG-503].readings[reading=pH].value",
+            "value": 7.28
+          }
+        ],
+        "summary": "Printed 7.28, typed 7.82. The second person did not notice."
+      },
+      {
+        "code": "BACKUP_WITHOUT_VALID_RESTORE_TEST",
+        "record_ids": [
+          "BKS-LIMS"
+        ],
+        "evidence": [
+          {
+            "path": "restore_tests[test_id=RST-32].finished_utc",
+            "value": "2026-03-13T10:15:00Z"
+          },
+          {
+            "path": "change_records[change_id=CHG-2026-188].implemented_utc",
+            "value": "2026-10-30T19:40:00Z"
+          }
+        ],
+        "summary": "Last passed restore test on 13 March, moved to other storage on 30 October, no test since."
+      },
+      {
+        "code": "DESTRUCTION_DATE_TOO_EARLY",
+        "record_ids": [
+          "DSP-71",
+          "LOT-61007"
+        ],
+        "evidence": [
+          {
+            "path": "destruction_plan[plan_id=DSP-71].planned_utc",
+            "value": "2027-01-18T06:00:00Z"
+          },
+          {
+            "path": "lots[lot_id=LOT-61007].certified_utc",
+            "value": "2022-03-02T14:20:00Z"
+          }
+        ],
+        "summary": "Five years after certification end on 2 March 2027. The plan says 18 January 2027."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "MR-03",
+          "MR-06",
+          "MR-07",
+          "MR-14",
+          "MR-18"
+        ],
+        "evidence": []
+      },
+      "Q2": {
+        "value": "2030-09-30T23:59:59Z",
+        "evidence": [
+          {
+            "path": "lots[lot_id=LOT-61026].expiry_utc",
+            "value": "2029-09-30T23:59:59Z"
+          },
+          {
+            "path": "lots[lot_id=LOT-61026].certified_utc",
+            "value": "2024-11-12T09:40:00Z"
+          }
+        ]
+      },
+      "Q3": {
+        "value": [
+          "ORG-501",
+          "ORG-503",
+          "ORG-504",
+          "ORG-505",
+          "ORG-507",
+          "ORG-508",
+          "ORG-509",
+          "ORG-510",
+          "ORG-511",
+          "ORG-512"
+        ],
+        "evidence": []
+      },
+      "Q4": {
+        "value": "PAPER_ONLY",
+        "evidence": [
+          {
+            "path": "restore_tests[test_id=RST-34].finished_utc",
+            "value": "2026-11-05T09:50:00Z"
+          },
+          {
+            "path": "restore_tests[test_id=RST-32].finished_utc",
+            "value": "2026-03-13T10:15:00Z"
+          },
+          {
+            "path": "change_records[change_id=CHG-2026-188].implemented_utc",
+            "value": "2026-10-30T19:40:00Z"
+          }
+        ]
+      }
+    }
+  }
+}
