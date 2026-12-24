@@ -90,7 +90,7 @@
         "id": "Q3",
         "prompt": "Which OQ tests on file must be repeated under SOP-QUA-003 as things stand today? If a test has already been repeated, consider the latest one. Give the test IDs.",
         "type": "record_id_set",
-        "must_cite": "For each test, one recorded fact that makes the repeat necessary."
+        "must_cite": "For each test, the fact that makes the repeat necessary: the measured value, the calibration due date of the instrument, or the changed attribute of a part."
       },
       {
         "id": "Q4",
@@ -114,7 +114,7 @@
             "meaning": "Release. The lot was packed within the qualified range and passed its leak test, so nothing in section 5.1 blocks it."
           }
         ],
-        "must_cite": "The start of the lot, and one recorded fact about the event or the setting that decides the answer."
+        "must_cite": "The start of the lot, and the time of the event or the value of the setting that decides the answer."
       }
     ]
   },
