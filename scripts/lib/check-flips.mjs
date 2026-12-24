@@ -133,13 +133,15 @@ function* checkListPatch(list, { add = [], remove = [] }, name) {
     yield `there is no list in ${name} to add to or remove from`;
     return;
   }
-  for (const id of add) if (list.includes(id)) yield `adds ${id}, which is in ${name}`;
-  for (const id of remove) if (!list.includes(id)) yield `removes ${id}, which is not in ${name}`;
+  const present = new Set(list.map(quote));
+  const show = (entry) => (typeof entry === "string" ? entry : quote(entry));
+  for (const entry of add) if (present.has(quote(entry))) yield `adds ${show(entry)}, which is in ${name}`;
+  for (const entry of remove) if (!present.has(quote(entry))) yield `removes ${show(entry)}, which is not in ${name}`;
 }
 
 function* checkSelectors(keys) {
   const items = keys.flatMap(({ findings = {}, answers = {} }) => [...Object.values(findings), ...Object.values(answers)]);
-  const evidence = items.map((item) => item?.required_evidence ?? []).filter(Array.isArray);
+  const evidence = items.map((item) => item?.required_evidence).map((groups) => (isListPatch(groups) ? groups.add : groups)).filter(Array.isArray);
   for (const path of evidence.flat(2)) {
     if (selectsByPosition(path)) yield `path ${path} must select the record by its ID, because flips may move records`;
   }

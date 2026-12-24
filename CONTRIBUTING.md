@@ -146,7 +146,7 @@ A model may have been trained on this repository and remember its answers. A fli
 | Field | What it holds |
 |---|---|
 | `records` | `change` names a field, its published value and the new one. `add` takes new records by collection, without a hash. `remove` takes record IDs |
-| `key` | only what becomes different. `null` removes a finding or a negative control. A new finding needs every field. For a finding or answer that stays, name the fields that change. Change a list of IDs with `{ "add": [...], "remove": [...] }`: what several flips say this way adds up |
+| `key` | only what becomes different. `null` removes a finding or a negative control. A new finding needs every field. For a finding or answer that stays, name the fields that change. Change a list, of IDs or of evidence, with `{ "add": [...], "remove": [...] }`: what several flips say this way adds up |
 | `key.isolated_record_ids` | what to `add` to that list and what to `remove` from it, for a flip that changes data of the other party |
 | `together` | what holds when several flips apply that change the same thing |
 | `fixed_answers` | multiple-choice questions whose answer no small change can move, each with the reason |

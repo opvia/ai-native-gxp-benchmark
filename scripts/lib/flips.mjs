@@ -93,7 +93,12 @@ export const isListPatch = (value) => value !== null && typeof value === "object
 const patchFields = (item = {}, change) =>
   ({ ...item, ...mapValues(change, (value, field) => (isListPatch(value) && Array.isArray(item[field]) ? patchList(item[field], value) : value)) });
 
-const patchList = (list, { add = [], remove = [] } = {}) => [...new Set([...list, ...add])].filter((entry) => !remove.includes(entry));
+/** An entry is an ID, or a group of evidence paths, which counts as a whole. */
+function patchList(list, { add = [], remove = [] } = {}) {
+  const entries = new Map([...list, ...add].map((entry) => [JSON.stringify(entry), entry]));
+  for (const entry of remove) entries.delete(JSON.stringify(entry));
+  return [...entries.values()];
+}
 
 /** The shortest response that satisfies a key: the required records, and the first path of every evidence group. */
 function shortestResponse(records, { findings, answers }) {

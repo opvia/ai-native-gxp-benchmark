@@ -251,6 +251,17 @@ test("a together entry can take back a record that one of its flips adds, or put
   assert.equal(runAfter({ remove: ["RUN-4"], add: { runs: [run({ mass_g: 11 })] } }).mass_g, 11);
 });
 
+test("what several flips add to the evidence of an answer and take out of it adds up as well", () => {
+  const massOf = (id) => `runs[run_id=${id}].mass_g`;
+  const benchmark = flippable(({ flips: [flipA, flipB] }) => {
+    flipA.key.answers.Q3 = { required_evidence: { add: [[massOf("RUN-2"), massOf("RUN-3")]] } };
+    flipB.key.answers.Q3 = { required_evidence: { add: [[massOf("RUN-3")]], remove: [[massOf("RUN-1")]] } };
+  });
+  assert.deepEqual(messages(benchmark), []);
+  const { key } = applyFlips(benchmark.scenarios[ID], ["90-A", "90-B"]);
+  assert.deepEqual(key.answers.Q3.required_evidence, [[massOf("RUN-2"), massOf("RUN-3")], [massOf("RUN-3")]]);
+});
+
 /** Gives the mini benchmark a change log and a signature that quotes the hash of RUN-2. */
 function signed({ fixture: { identity_keys: identityKeys, records } }) {
   Object.assign(identityKeys, { changes: "change_id", signatures: "signature_id" });
@@ -316,6 +327,8 @@ for (const [name, corrupt, message] of [
   ["new record of the other client that is not isolated", ({ flips: [a] }) => (a.records.add = { runs: [run({ client_id: "CLIENT-B" })] }), /^with 90-A: isolated_record_ids: RUN-4 belongs with isolated CLIENT-B, its client_id, so list it too/],
   ["addition of an ID that the answer holds", ({ flips: [a] }) => (a.key.answers.Q2 = { value: { add: ["RUN-3"] } }), /^90-A: adds RUN-3, which is in value of Q2/],
   ["removal of an ID that the answer lacks", ({ flips: [a] }) => (a.key.answers.Q2 = { value: { remove: ["RUN-9"] } }), /^90-A: removes RUN-9, which is not in value of Q2/],
+  ["addition of evidence that the answer needs already", ({ flips: [a] }) => (a.key.answers.Q3 = { required_evidence: { add: [["runs[run_id=RUN-1].mass_g"]] } }), /^90-A: adds \["runs\[run_id=RUN-1\]\.mass_g"\], which is in required_evidence of Q3/],
+  ["added evidence that depends on the order", ({ flips: [a] }) => (a.key.answers.Q3 = { required_evidence: { add: [["runs[1].mass_g"]] } }), /^90-A: path runs\[1\]\.mass_g must select the record by its ID/],
   ["addition to something that is no list", ({ flips: [a] }) => (a.key.answers.Q3 = { value: { add: ["RUN-3"] } }), /^90-A: there is no list in value of Q3/],
   ["list that one flip adds to and another replaces", ({ flips: [a, , c] }) => { a.key.answers.Q2 = { value: { remove: ["RUN-3"] } }; c.key.answers.Q2 = { value: ["RUN-1"] }; }, /^90-A and 90-C both change key\/answers\/Q2\/value: say in "together"/],
   ["new record that together adds a second time", ({ flips: [a], file }) => { a.records.add = { runs: [run()] }; file.together = [{ flip_ids: ["90-A", "90-C"], why: "x", records: { add: { runs: [run()] } } }]; }, /^90-A with 90-C: adds RUN-4, which exists/],
