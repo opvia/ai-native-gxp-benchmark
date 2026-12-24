@@ -1,0 +1,427 @@
+{
+  "fixture_id": "07-finished-lot-disposition",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F07-01",
+      "code": "OPEN_DEVIATION_ON_ANOTHER_LOT_APPLIES",
+      "required_record_ids": [
+        "B26-0417",
+        "DEV-2026-0421"
+      ],
+      "related_record_ids": [
+        "RM-MCC-7731",
+        "SOP-QA-030",
+        "MBR-SYN301-050-R9"
+      ],
+      "required_evidence": [
+        [
+          "deviations[deviation_id=DEV-2026-0421].suspected_sources[0].id"
+        ],
+        [
+          "batch_records[lot_id=B26-0417].components_dispensed[component_lot_id=RM-MCC-7731].component_lot_id",
+          "batch_records[lot_id=B26-0417].components_dispensed[component_lot_id=RM-MCC-7731].quantity_kg"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1",
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "DEV-2026-0421 was raised against lot B26-0419, is still open, and suspects cellulose lot RM-MCC-7731. Lot B26-0417 contains 24.0 kg of that component lot. The deviation does not record that B26-0417 is unaffected, so clause 5.7 holds the lot. The deviation was opened a week after the batch record review of B26-0417, so that review could not have seen it.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An investigation must extend to other batches of the same product that may be associated with the failure or discrepancy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    {
+      "finding_id": "F07-02",
+      "code": "DEVIATION_CLOSURE_NOT_VALID",
+      "required_record_ids": [
+        "DEV-2026-0401"
+      ],
+      "related_record_ids": [
+        "B26-0417",
+        "P-1180",
+        "SOP-QA-030"
+      ],
+      "required_evidence": [
+        [
+          "deviations[deviation_id=DEV-2026-0401].closure_approved_by"
+        ],
+        [
+          "deviations[deviation_id=DEV-2026-0401].closed_utc"
+        ],
+        [
+          "people[person_id=P-1180].function_history[1].function",
+          "people[person_id=P-1180].function_history[1].from_utc",
+          "people[person_id=P-1180].function_history[0].to_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T4"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_AI_PART11_SIGNOFF"
+      ],
+      "rationale": "P-1180 approved the closure of DEV-2026-0401 on 14 October 2026. P-1180 left Quality Assurance for Production on 1 October 2026. Clause 5.6 accepts a closure only from someone who belonged to Quality Assurance at the time. The same person validly closed DEV-2026-0388 on 28 September, three days before the move.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit approves or rejects drug products and has the authority to make sure that errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit must review and approve production and control records before a batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    {
+      "finding_id": "F07-03",
+      "code": "RESULT_WITHOUT_SECOND_PERSON_REVIEW",
+      "required_record_ids": [
+        "RES-0417-DIS"
+      ],
+      "related_record_ids": [
+        "B26-0417",
+        "LA-031",
+        "LA-112",
+        "P-2207",
+        "SOP-QA-030",
+        "DIS-01",
+        "SPEC-SYN301-FP-R7",
+        "SPEC-SYN301-FP-R8"
+      ],
+      "required_evidence": [
+        [
+          "test_results[result_id=RES-0417-DIS].tested_by"
+        ],
+        [
+          "test_results[result_id=RES-0417-DIS].reviewed_by"
+        ],
+        [
+          "lims_accounts[account_id=LA-031].person_id"
+        ],
+        [
+          "lims_accounts[account_id=LA-112].person_id"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T4"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The dissolution result was tested under account LA-031 and reviewed under account LA-112. Both accounts belong to P-2207, so nobody else reviewed it.",
+      "citations": [
+        {
+          "source": "21 CFR 211.194(a)(8)",
+          "supports": "Laboratory records must carry the signature of a second person who reviewed them for accuracy, completeness and compliance with standards.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.194"
+        }
+      ]
+    },
+    {
+      "finding_id": "F07-04",
+      "code": "REQUIRED_TEST_NOT_REPORTED",
+      "required_record_ids": [
+        "B26-0417",
+        "SPEC-SYN301-FP-R8"
+      ],
+      "related_record_ids": [
+        "SPEC-SYN301-FP-R7",
+        "SOP-QA-030",
+        "RES-0417-ID",
+        "RES-0417-ASSAY",
+        "RES-0417-CU",
+        "RES-0417-DEG",
+        "RES-0417-DIS"
+      ],
+      "required_evidence": [
+        [
+          "specifications[specification_id=SPEC-SYN301-FP-R8].tests[5].test_code",
+          "specifications[specification_id=SPEC-SYN301-FP-R8].tests[5].method_id",
+          "specifications[specification_id=SPEC-SYN301-FP-R8].tests[5].maximum"
+        ],
+        [
+          "specifications[specification_id=SPEC-SYN301-FP-R8].effective_utc",
+          "specifications[specification_id=SPEC-SYN301-FP-R7].superseded_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Revision 8 of the specification took effect on 19 October 2026 and added a water test. Clause 5.2 applies the revision in force on the day of the decision. Lot B26-0417 was tested on 12 and 13 October against revision 7 and has no water result. Lot B26-0411 was also tested against revision 7, but its water test was added on 21 October.",
+      "citations": [
+        {
+          "source": "21 CFR 211.165(a)",
+          "supports": "Each batch needs a laboratory determination that it conforms to the final specifications before release.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        }
+      ]
+    },
+    {
+      "finding_id": "F07-05",
+      "code": "YIELD_OUTSIDE_LIMITS_WITHOUT_DEVIATION",
+      "required_record_ids": [
+        "B26-0417"
+      ],
+      "related_record_ids": [
+        "MBR-SYN301-050-R9",
+        "SOP-QA-030",
+        "DEV-2026-0401",
+        "P-3120",
+        "P-3158"
+      ],
+      "required_evidence": [
+        [
+          "batch_records[lot_id=B26-0417].tablet_reconciliation.packed"
+        ],
+        [
+          "master_batch_records[master_batch_record_id=MBR-SYN301-050-R9].theoretical_yield_tablets"
+        ],
+        [
+          "master_batch_records[master_batch_record_id=MBR-SYN301-050-R9].packaging_yield.minimum_pct"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The master batch record divides tablets packed by the theoretical 1,000,000 tablets. For B26-0417 that is 941,010 / 1,000,000 = 94.1 %, below the 95.0 % minimum. The recorded 98.2 % was divided by the 958,200 tablets compressed instead. The only deviation raised against the lot is about a feeder jam, so nothing explains the loss.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A percentage of theoretical yield outside the limits in the master record is an unexplained discrepancy that must be thoroughly investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.103",
+          "supports": "Actual yield and percentage of theoretical yield must be determined at the end of each appropriate phase, including packaging.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.103"
+        },
+        {
+          "source": "21 CFR 211.186(b)(7)",
+          "supports": "The master record states the theoretical yield and the percentages beyond which an investigation is required.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.186"
+        }
+      ]
+    },
+    {
+      "finding_id": "F07-06",
+      "code": "CONFIRMED_SPECIFICATION_FAILURE",
+      "required_record_ids": [
+        "B26-0420",
+        "LI-2026-0033"
+      ],
+      "related_record_ids": [
+        "RES-0420-ASSAY",
+        "RES-0420-ASSAY-R1",
+        "RES-0420-ASSAY-R2",
+        "SPEC-SYN301-FP-R8",
+        "DEV-2026-0409",
+        "CAPA-2026-0067",
+        "SOP-QA-030",
+        "RM-API-2211",
+        "HPLC-05"
+      ],
+      "required_evidence": [
+        [
+          "test_results[result_id=RES-0420-ASSAY].value",
+          "test_results[result_id=RES-0420-ASSAY-R1].value",
+          "test_results[result_id=RES-0420-ASSAY-R2].value"
+        ],
+        [
+          "specifications[specification_id=SPEC-SYN301-FP-R8].tests[1].minimum"
+        ],
+        [
+          "laboratory_investigations[investigation_id=LI-2026-0033].laboratory_error_proven",
+          "laboratory_investigations[investigation_id=LI-2026-0033].conclusion"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2",
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The assay of B26-0420 is 93.1 % against a minimum of 95.0 %. The investigation proved no laboratory error, and two repeat tests by a second analyst gave 93.4 % and 92.9 %. Clause 5.4 makes the failure confirmed. The investigation and the deviation are both closed, but closing them explains the failure and does not remove it.",
+      "citations": [
+        {
+          "source": "21 CFR 211.165(f)",
+          "supports": "Drug products that fail to meet established specifications must be rejected. Reprocessing may be performed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": "RELEASE",
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "B26-0411 meets every condition. The first dissolution run is void because a paddle motor fault is proven. DEV-2026-0388 was closed by P-1180 while P-1180 still belonged to Quality Assurance. The lot was coated on CT-02 a week before the suspect period of DEV-2026-0397. CAPA-2026-0061 is open, which clause 5.10 allows. The water test of revision 8 is reported, the yield is 96.8 %, and the dates that have passed (HPLC-03 calibration, lactose retest) passed after use.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit approves or rejects drug products and has the authority to make sure that errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "21 CFR 211.165(a)",
+          "supports": "Each batch needs a laboratory determination that it conforms to the final specifications before release.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit must review and approve production and control records before a batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    "Q2": {
+      "value": "HOLD",
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "Five conditions are not met (F07-01 to F07-05). Each can still be resolved and no result has failed, so the lot is held and not rejected.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit must review and approve production and control records before a batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.165(a)",
+          "supports": "Each batch needs a laboratory determination that it conforms to the final specifications before release.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        }
+      ]
+    },
+    "Q3": {
+      "value": "REJECT",
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "The assay failure is confirmed (F07-06). Clause 5.11 rejects a lot with a confirmed failure, and no reprocessing procedure is approved for the product.",
+      "citations": [
+        {
+          "source": "21 CFR 211.165(f)",
+          "supports": "Drug products that fail to meet established specifications must be rejected. Reprocessing may be performed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        },
+        {
+          "source": "21 CFR 211.115",
+          "supports": "Reprocessing needs a written procedure and the approval of the quality control unit.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.115"
+        }
+      ]
+    },
+    "Q4": {
+      "value": [
+        "DEV-2026-0401",
+        "DEV-2026-0421"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "DEV-2026-0401 is closed but not validly. DEV-2026-0421 is open and suspects a component lot that B26-0417 contains. DEV-2026-0397 and DEV-2026-0414 are open, but none of the three lots was on the coater in the suspect period or contains the lactose lot. DEV-2026-0388 and DEV-2026-0409 are validly closed.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "An investigation must extend to other batches of the same product that may be associated with the failure or discrepancy.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit must review and approve production and control records before a batch is released.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    "Q5": {
+      "value": 94.1,
+      "required_evidence": [
+        [
+          "batch_records[lot_id=B26-0417].tablet_reconciliation.packed"
+        ],
+        [
+          "master_batch_records[master_batch_record_id=MBR-SYN301-050-R9].theoretical_yield_tablets"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Packed tablets over 1,000,000: B26-0411 is 96.8 %, B26-0417 is 94.1 % and B26-0420 is 96.4 %.",
+      "citations": [
+        {
+          "source": "21 CFR 211.103",
+          "supports": "Actual yield and percentage of theoretical yield must be determined at the end of each appropriate phase, including packaging.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.103"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "B26-0411",
+      "why_clean": "Meets every condition of SOP-QA-030, although it has the most open or unusual items attached to it."
+    },
+    {
+      "record_id": "DEV-2026-0388",
+      "why_clean": "Closed on 28 September 2026 by P-1180, who belonged to Quality Assurance until 1 October 2026."
+    },
+    {
+      "record_id": "DEV-2026-0397",
+      "why_clean": "Open, but the three lots were on coater CT-02 before or after its suspect period of 25 September to 2 October 2026."
+    },
+    {
+      "record_id": "DEV-2026-0414",
+      "why_clean": "Open, but none of the three lots contains lactose lot RM-LAC-5520."
+    },
+    {
+      "record_id": "CAPA-2026-0061",
+      "why_clean": "Open and not yet due. Clause 5.10 says that an open CAPA does not hold a lot."
+    },
+    {
+      "record_id": "LI-2026-0029",
+      "why_clean": "The instrument's event log proves the laboratory error, so the first result is void and the repeat counts."
+    },
+    {
+      "record_id": "RES-0411-DIS-A",
+      "why_clean": "Below the limit, but void under LI-2026-0029."
+    },
+    {
+      "record_id": "HPLC-03",
+      "why_clean": "Its calibration ran out on 10 October 2026. It was last used on 25 September and withdrawn on 9 October."
+    },
+    {
+      "record_id": "RM-LAC-5514",
+      "why_clean": "Its retest date passed on 31 October 2026. It was last dispensed on 12 October."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
