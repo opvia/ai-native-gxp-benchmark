@@ -51,6 +51,8 @@ export function disclosureOf(id) {
   return (folded) => parts.length > 0 && pattern.test(folded);
 }
 
+export const wordCount = (text) => text.trim().split(/\s+/).length;
+
 /** One line of output, with characters that could move the cursor, start a new line or hide text shown as \uXXXX. */
 export function printable(line) {
   const escape = (unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`;
