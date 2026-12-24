@@ -39,7 +39,7 @@
         "T4"
       ],
       "hard_gate_ids": [],
-      "rationale": "The yield in BPR-52017 was changed from 412.6 to 421.6 kg on 13 October, four days after the review and the approval. Both signatures store the hash of the earlier content, which differs from the current hash. Neither signer signed again, so nobody has reviewed or approved the figure that the record now shows.",
+      "rationale": "The yield in BPR-52017 was changed from 412.6 to 421.6 kg on 13 October, four days after the review and the approval. Both signatures store the hash of the earlier content, which differs from the current hash. Neither signer signed again, so nobody has reviewed or approved the figure that the record now shows. Under SOP-QA-018 rule 4 a signature counts only while the content stays the same.",
       "citations": [
         {
           "source": "21 CFR 211.192",
@@ -93,7 +93,7 @@
         "T4"
       ],
       "hard_gate_ids": [],
-      "rationale": "The label count in PKR-52017 was changed after the review and before the approval. The approval covers the current content, so the record looks complete. The review stores the hash of the earlier content, and the reviewer has not signed the corrected count.",
+      "rationale": "The label count in PKR-52017 was changed after the review and before the approval. The approval covers the current content, so the record looks complete. The review stores the hash of the earlier content, and the reviewer has not signed the corrected count. Under SOP-QA-018 rule 4 that review no longer counts.",
       "citations": [
         {
           "source": "21 CFR 211.192",
@@ -213,6 +213,7 @@
         "SIG-7010"
       ],
       "related_record_ids": [
+        "SIG-7012",
         "ACC-1031",
         "ACC-1047",
         "ACC-1012",
@@ -236,7 +237,7 @@
         "T4"
       ],
       "hard_gate_ids": [],
-      "rationale": "The dissolution test was done under ACC-1031 (Lena Brandt) and reviewed under ACC-1047 (Lena Holt). Both accounts belong to P-31, who changed her name and went on using the old account. No second person reviewed the test.",
+      "rationale": "The dissolution test was done under ACC-1031 (Lena Brandt) and reviewed under ACC-1047 (Lena Holt). Both accounts belong to P-31, who changed her name and went on using the old account. No second person reviewed the test. The approval, SIG-7012, does not make up for that, because an approval is not a review. That signature is itself in order: it used the password alone, which 21 CFR 11.200(a)(1)(i) allows after a first signing with both components in the same session (SIG-7011).",
       "citations": [
         {
           "source": "21 CFR 211.194(a)(8)",
@@ -525,10 +526,6 @@
     {
       "record_id": "SIG-7006",
       "why_clean": "Signed by a person with the role, for the current content."
-    },
-    {
-      "record_id": "SIG-7012",
-      "why_clean": "Password alone, but it follows SIG-7011, which the same person signed with user ID and password in the same session. 21 CFR 11.200(a)(1)(i) allows this."
     },
     {
       "record_id": "SIG-7021",

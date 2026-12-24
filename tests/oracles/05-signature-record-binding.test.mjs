@@ -130,6 +130,21 @@ test("the detectors cover the whole vocabulary and find exactly the expected fin
   assert.deepEqual(found.map(line).sort(), expected.map(line).sort());
 });
 
+test("a code gives one finding for each record, as the task says, and a finding may name the other signatures on its record", () => {
+  const recordOf = (id) =>
+    qualityRecords.has(id) ? id
+      : r.signature_log.find((s) => s.signature_id === id)?.signs_record_id
+        ?? r.printouts.find((p) => p.printout_id === id)?.prints_record_id;
+  const subjects = read("keys").findings.map((f) => {
+    const records = [...new Set(f.required_record_ids.map(recordOf).filter(Boolean))];
+    assert.equal(records.length, 1);
+    const allowed = [...f.required_record_ids, ...f.related_record_ids];
+    for (const s of signaturesOn(records[0])) assert.ok(allowed.includes(s.signature_id), s.signature_id);
+    return `${f.code} ${records[0]}`;
+  });
+  assert.equal(new Set(subjects).size, subjects.length);
+});
+
 test("the permitted observation is the signature that no person executed", () => {
   const byNobody = r.signature_log.filter((s) => signers(s).length === 0).map((s) => ["SIGNER_WITHOUT_ROLE", s.signature_id]);
   assert.deepEqual(read("keys").permitted_observations.map((p) => [p.code, ...p.required_record_ids]), byNobody);
