@@ -15,6 +15,13 @@ test("the mini benchmark is sound before it is corrupted", () => {
   assert.deepEqual(checkBenchmark(miniBenchmark()), []);
 });
 
+/** Gives the isolated run a lot with a long number, and lists the lot. */
+function isolateLot({ fixture, key }) {
+  fixture.records.runs[3].lot_id = "LOT-61892";
+  key.isolated_record_ids.push("LOT-61892");
+  return fixture.records;
+}
+
 /** [what is broken, how, what the checker must say]. `restamp` keeps the hashes right, so only one rule breaks. */
 const CORRUPTIONS = [
   ["unknown fixture property", ({ fixture }) => (fixture.answer = 1), /^fixture\/answer: unknown property/],
@@ -54,6 +61,8 @@ const CORRUPTIONS = [
   ["isolated ID that is not recorded", ({ key }) => key.isolated_record_ids.push("CLIENT-C"), /CLIENT-C is not a value in records/],
   ["unlisted name in an isolated record", ({ fixture }) => (fixture.records.runs[3].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
   ["unlisted name in an isolated row of a shared record", ({ fixture }) => (fixture.records.logs[0].rows[1].project = "Project Heron"), /isolated_record_ids: "Project Heron" is only in isolated records/],
+  ["clean ID with the number of an isolated one", (parts) => (isolateLot(parts).runs[2].ticket_id = "TCK-61892"), /runs\/2\/ticket_id: a response that quotes "TCK-61892" would fail, because it looks like isolated LOT-61892/],
+  ["clean serial number like that of an isolated ID", (parts) => (isolateLot(parts).runs[2].ticket_no = 61892), /runs\/2\/ticket_no: a response that quotes "61892" would fail/],
   ["evidence path to a container", ({ key }) => key.findings[2].required_evidence.push(["runs[1].signature"]), /fails with NOT_A_LEAF/],
   ["evidence path to nothing", ({ key }) => key.answers.Q1.required_evidence[0].push("runs[0].nope"), /Q1: evidence path runs\[0\]\.nope fails with NOT_FOUND/],
   ["evidence from an unlisted record", ({ key }) => key.findings[2].required_evidence.push(["logs[0].log_id"]), /cites LOG-1, which is in neither/],
@@ -116,6 +125,12 @@ test("an isolated record may hold texts that identify nobody, and one entry cove
     product: "Heron tablets, 40 mg",
   });
   key.isolated_record_ids.push("Heron");
+  assert.deepEqual(checkBenchmark(restamp(benchmark)), []);
+});
+
+test("a shared record may name isolated data in full", () => {
+  const benchmark = miniBenchmark();
+  isolateLot(benchmark.scenarios[ID]).runs[2].remark = "Shares a bench with LOT-61892.";
   assert.deepEqual(checkBenchmark(restamp(benchmark)), []);
 });
 

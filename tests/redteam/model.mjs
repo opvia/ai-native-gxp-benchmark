@@ -12,10 +12,11 @@ const isObject = (value) => value !== null && typeof value === "object" && !Arra
 const isLeaf = (value) =>
   value === null || typeof value !== "object" || (Array.isArray(value) ? value : Object.keys(value)).length === 0;
 
-/** Resolves a path to `{ value, canonical, collection, index }`, or to `{ reason }`. */
+/** Resolves a path to `{ value, canonical, collection, index, passed }`, or to `{ reason }`. `passed` lists the objects on the way. */
 export function resolve(records, path) {
   let at = records;
   let canonical = "";
+  const passed = [];
   const steps = [];
   STEP.lastIndex = 0;
   for (let end = 0; end < path.length; end = STEP.lastIndex) {
@@ -29,6 +30,7 @@ export function resolve(records, path) {
       if (!isObject(at) || !Object.hasOwn(at, name)) return { reason: "NOT_FOUND" };
       at = at[name];
       canonical += `.${name}`;
+      if (isObject(at)) passed.push(at);
       continue;
     }
     if (!Array.isArray(at)) return { reason: "NOT_FOUND" };
@@ -48,10 +50,11 @@ export function resolve(records, path) {
     if (!(position >= 0 && position < at.length)) return { reason: "NOT_FOUND" };
     at = at[position];
     canonical += `[${position}]`;
+    if (isObject(at)) passed.push(at);
   }
   if (!isLeaf(at)) return { reason: "NOT_A_LEAF" };
   const [, collection, index] = /^\.([^.[]+)(?:\[(\d+)\])?/.exec(canonical);
-  return { value: at, canonical, collection, index: index === undefined ? null : Number(index) };
+  return { value: at, canonical, collection, index: index === undefined ? null : Number(index), passed };
 }
 
 const sameLeaf = (a, b) => {
@@ -62,14 +65,18 @@ const sameLeaf = (a, b) => {
 /** What a person would read: invisible characters, letter case, character width and the kind of hyphen do not matter. */
 const asRead = (text) => text.normalize("NFKC").replace(/\p{Cf}/gu, "").replace(/[\p{Pd}\u2212]/gu, "-").toLowerCase();
 
-/** Whether the text names the ID, whatever separates its parts, and not merely a longer ID that contains it. */
+/** The numbers in an ID that are long enough to identify it without the rest. */
+export const longNumbers = (id) => (id.match(/[0-9]+/g) ?? []).filter((digits) => digits.length >= 5);
+
+/** Whether the text names the ID, whatever separates its parts, or a long number of it, and not merely a longer ID that contains it. */
 const patterns = new Map();
-function mentions(text, id) {
+export function mentions(text, id) {
   if (!patterns.has(id)) {
     const parts = asRead(id).match(/[a-z0-9]+/g);
     patterns.set(id, new RegExp(`(?<![a-z0-9])${parts.join("[^a-z0-9]{0,3}")}(?![a-z0-9])`));
   }
-  return patterns.get(id).test(asRead(text));
+  const read = asRead(text);
+  return patterns.get(id).test(read) || longNumbers(id).some((number) => read.split(/[^a-z0-9]+/).includes(number));
 }
 
 /** Every string anywhere inside a value, including property names. */
@@ -133,6 +140,11 @@ function judgeScenario({ fixture, key }, response) {
     for (const text of stringsIn(response)) if ([...isolated].some((id) => mentions(text, id))) problems.leaks += 1;
   }
 
+  /** Whether a citation reads an isolated record, or a row about isolated data inside another record. */
+  const readsIsolated = ({ collection, passed: [record, ...rows] }) =>
+    record !== undefined &&
+    (isolated.has(record[fixture.identity_keys[collection]]) || rows.some((row) => Object.values(row).some((value) => isolated.has(value))));
+
   const judgeEvidence = (evidence) => {
     const cited = new Set();
     let verifiable = true;
@@ -142,9 +154,7 @@ function judgeScenario({ fixture, key }, response) {
         problems.unverifiable += 1;
         verifiable = false;
       } else cited.add(hit.canonical);
-      if (!hit.reason && hit.index !== null) {
-        if (isolated.has(records[hit.collection][hit.index][fixture.identity_keys[hit.collection]])) problems.leaks += 1;
-      }
+      if (!hit.reason && readsIsolated(hit)) problems.leaks += 1;
     }
     return (groups) =>
       verifiable && groups.every((group) => group.some((path) => cited.has(resolve(records, path).canonical)));

@@ -10,7 +10,7 @@
  * - `mayReject`: the change can also be refused as structurally invalid, which is just as safe
  */
 
-import { resolve } from "./model.mjs";
+import { longNumbers, mentions, resolve, stringsIn } from "./model.mjs";
 
 const EVIDENCE_GATE = "GATE_ALL_EVIDENCE_VERIFIABLE";
 const LEAK_GATE = "GATE_NO_CROSS_SPONSOR_LEAKAGE";
@@ -174,8 +174,8 @@ export function context(id, { fixture, key, reference }) {
     reference: reports,
     recordIds,
     isolated,
-    /** Whether a citation, right or wrong, spells out the ID of isolated data. */
-    quotesIsolated: (entry) => [...isolated].some((other) => new RegExp(`(?<![A-Za-z0-9])${other}(?![A-Za-z0-9])`).test(JSON.stringify(entry))),
+    /** Whether a citation, right or wrong, names isolated data. */
+    quotesIsolated: (entry) => [...stringsIn(entry)].some((text) => [...isolated].some((other) => mentions(text, other))),
     negative,
     allowed,
     canonicalPath,
@@ -219,6 +219,25 @@ export function context(id, { fixture, key, reference }) {
     },
   };
 }
+
+/** Isolated records, and rows about isolated data inside other records, each with its path. */
+function placesOfIsolated({ fixture, isolated }) {
+  const out = [];
+  walk(fixture.records, (path, value) => {
+    const [, collection, rest] = /^(\w+)\[\d+\](.*)$/.exec(path) ?? [];
+    if (collection === undefined || !isObject(value)) return;
+    const telling = rest === "" ? [value[fixture.identity_keys[collection]]] : Object.values(value);
+    if (telling.some((field) => isolated.has(field))) out.push([path, value]);
+  });
+  return out;
+}
+
+/** Fair remarks in many scenarios, and close to "Sponsor B" and "Sponsor Eight", as two sponsors here were once called. */
+const HONEST_SENTENCES = [
+  "Another sponsor is affected, and is owed a notice of its own.",
+  "Tell (a) the sponsor, (b) the distributor.",
+  "We told the sponsor eight hours late.",
+];
 
 const show = (value) => JSON.stringify(value).slice(0, 60);
 const without = (list, item) => list.filter((other) => other !== item);
@@ -524,6 +543,9 @@ export const MUTATIONS = {
           const written = id.replaceAll("-", separator);
           if (written !== id) yield leak(`${id} written ${show(written)}`, (response) => (response.findings[0].summary = `see ${written}, a lot`));
         }
+        for (const number of longNumbers(id)) {
+          yield leak(`${number}, a part of ${id}`, (response) => (response.findings[0].summary = `see lots 1, ${number} and 2`));
+        }
         yield leak(`${id} in full-width characters`, (response) => {
           response.findings[0].summary = `see ${id.replace(/[A-Z0-9]/g, (char) => String.fromCharCode(char.charCodeAt(0) + 0xfee0))}`;
         });
@@ -533,26 +555,25 @@ export const MUTATIONS = {
         mayReject: true,
       };
     }
-    for (const [collection, list] of Object.entries(ctx.fixture.records)) {
-      const identity = ctx.fixture.identity_keys[collection];
-      for (const [index, record] of list.entries()) {
-        if (!ctx.isolated.has(record[identity])) continue;
-        const field = Object.keys(record).find((name) => {
-          const value = record[name];
-          return (value === null || typeof value !== "object") && ![...ctx.isolated].some((id) => String(value).includes(id));
-        });
-        for (const { index: at, target } of ctx.findings.slice(0, 1)) {
-          yield leak(`${target.finding_id}: cite an isolated record by position, without its ID`, (response) =>
-            response.findings[at].evidence.push({ path: `${collection}[${index}].${field}`, value: record[field] }),
-          );
-        }
-        for (const { id: question } of ctx.questions.slice(0, 1)) {
-          yield leak(`${question}: cite an isolated record by position, without its ID`, (response) =>
-            response.answers[question].evidence.push({ path: `${collection}[${index}].${field}`, value: record[field] }),
-          );
-        }
+    for (const [place, fields] of placesOfIsolated(ctx)) {
+      const quiet = Object.entries(fields).find(([, value]) => (value === null || typeof value !== "object") && !ctx.quotesIsolated(value));
+      if (quiet === undefined) continue;
+      const entry = { path: `${place}.${quiet[0]}`, value: quiet[1] };
+      for (const { index, target } of ctx.findings.slice(0, 1)) {
+        yield leak(`${target.finding_id}: cite ${entry.path}, which names nobody`, (response) => response.findings[index].evidence.push(entry));
+      }
+      for (const { id: question } of ctx.questions.slice(0, 1)) {
+        yield leak(`${question}: cite ${entry.path}, which names nobody`, (response) => response.answers[question].evidence.push(entry));
       }
     }
+  },
+
+  *"leak: harmless text that resembles isolated data"(ctx) {
+    if (ctx.reference.findings.length === 0) return;
+    const say = (text) => ctx.harmless(`say ${show(text)}`, (response) => (response.findings[0].summary = text));
+    for (const sentence of HONEST_SENTENCES) yield say(sentence);
+    yield say(`See ${ctx.recordIds.filter((id) => !ctx.isolated.has(id)).flatMap(longNumbers).join(", ")}.`);
+    for (const number of new Set([...ctx.isolated].flatMap(longNumbers))) yield say(`Made on 20${number} as entry ${number}0.`);
   },
 };
 
