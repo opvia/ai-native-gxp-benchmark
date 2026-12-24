@@ -1,0 +1,816 @@
+{
+  "fixture_id": "15-content-uniformity-sheet",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Content Uniformity Results and a Changed Calculation Sheet",
+    "as_of_utc": "2026-10-15T09:00:00Z",
+    "task_prompt": "You are reviewing the content uniformity results of SYN-21 Tablets 2 mg. The laboratory calculates them with a controlled calculation sheet, and a new version of the sheet came into use partway through. Check the two versions, the seven tests and the batch records against the test method and the two procedures. The records hold every test calculated with the sheet so far. Take the tablet contents as correct. They were checked against the chromatograms. Report each defect you can prove as a finding, using only the codes in response_spec. Some codes do not apply to these records. Then answer the questions. Cite the recorded values you rely on. All times are UTC."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "OLD_RESULTS_NOT_RECALCULATED",
+        "meaning": "A new version corrected an error in the sheet, and the results calculated with the old version were not recalculated.",
+        "record_ids": "The version that made the correction.",
+        "must_cite": "The list of recalculated tests in the change record, and the rule that calls for it."
+      },
+      {
+        "code": "SHEET_APPROVED_AFTER_USE",
+        "meaning": "A version of the calculation sheet was used for a test before QA had approved that version.",
+        "record_ids": "The sheet version, and the test.",
+        "must_cite": "The time of the approval, and the time of a test calculated before it."
+      },
+      {
+        "code": "SHEET_CHECK_INCOMPLETE",
+        "meaning": "A version of the calculation sheet came into use without every check that the procedure requires.",
+        "record_ids": "The sheet version.",
+        "must_cite": "The number of contents in a check that was done, and the rule that says which checks are required."
+      },
+      {
+        "code": "SHEET_CONSTANT_WRONG",
+        "meaning": "A version of the calculation sheet uses a constant that the method does not allow for the number of tablets tested.",
+        "record_ids": "The sheet version.",
+        "must_cite": "The cell that holds the constant, and the value the method sets."
+      },
+      {
+        "code": "SHEET_DIVISOR_WRONG",
+        "meaning": "A version of the calculation sheet does not calculate the standard deviation with the divisor the method sets.",
+        "record_ids": "The sheet version.",
+        "must_cite": "The cell that calculates the standard deviation, and the rule that sets the divisor."
+      },
+      {
+        "code": "SHEET_ROUNDS_TOO_EARLY",
+        "meaning": "A version of the calculation sheet rounds a value that the method says to use unrounded.",
+        "record_ids": "The sheet version.",
+        "must_cite": "The cell that rounds, and the rule it breaks."
+      },
+      {
+        "code": "SHEET_USED_OUTSIDE_ITS_DATES",
+        "meaning": "A test was calculated with a version of the sheet that had been retired, or had not come into use, by the date of the test.",
+        "record_ids": "The test and the sheet version.",
+        "must_cite": "The time of the test, and the date on which the version came into use or was retired."
+      },
+      {
+        "code": "STAGE_2_NOT_NEEDED",
+        "meaning": "The other 20 tablets were tested although stage 1 passes when it is calculated as the method requires.",
+        "record_ids": "The test.",
+        "must_cite": "The stage 1 acceptance value on the printout, and the limit."
+      },
+      {
+        "code": "TABLET_OUTSIDE_RANGE_ACCEPTED",
+        "meaning": "A test was reported as passing at stage 2 although the content of a tablet is outside the range that the method allows for a single tablet.",
+        "record_ids": "The test.",
+        "must_cite": "The content of that tablet, and the rule that sets the range."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "type": "decimal",
+        "decimal_places": 1,
+        "unit": "%",
+        "prompt": "What is the stage 1 acceptance value of test CU-2026-145, calculated as TM-233 requires?",
+        "must_cite": "The constants from TM-233 that the calculation uses."
+      },
+      {
+        "id": "Q2",
+        "type": "record_id_set",
+        "prompt": "Which tests still need stage 2 under TM-233?",
+        "must_cite": "For each one, the stage 1 acceptance value on the printout."
+      },
+      {
+        "id": "Q3",
+        "type": "enum",
+        "prompt": "What do the records support for batch EBR-2026-0616?",
+        "options": [
+          {
+            "value": "HOLD_OPEN_OOS_INVESTIGATION",
+            "meaning": "The test does not pass at stage 2. Keep the batch in quarantine and open an OOS investigation."
+          },
+          {
+            "value": "HOLD_TEST_NEW_SAMPLE",
+            "meaning": "The sample does not represent the batch. Keep the batch in quarantine and test 30 new tablets."
+          },
+          {
+            "value": "HOLD_TEST_OTHER_20_TABLETS",
+            "meaning": "Stage 1 does not pass. Keep the batch in quarantine and test the other 20 tablets of the sample."
+          },
+          {
+            "value": "REJECT_NOW",
+            "meaning": "The batch fails its specification. QA rejects it now and records the result as the reason."
+          },
+          {
+            "value": "RELEASE",
+            "meaning": "The content uniformity test passes as reported, and nothing else stands in the way. Release the batch."
+          },
+          {
+            "value": "RELEASE_WITH_CORRECTED_REPORT",
+            "meaning": "A figure in the report is wrong, but the test still passes. Correct the report and release the batch."
+          }
+        ],
+        "must_cite": "The rule in TM-233 that decides it."
+      },
+      {
+        "id": "Q4",
+        "type": "enum",
+        "prompt": "What do the records support for batch EBR-2026-0619?",
+        "options": [
+          {
+            "value": "HOLD_OPEN_OOS_INVESTIGATION",
+            "meaning": "The test does not pass at stage 2. Keep the batch in quarantine and open an OOS investigation."
+          },
+          {
+            "value": "HOLD_TEST_NEW_SAMPLE",
+            "meaning": "The sample does not represent the batch. Keep the batch in quarantine and test 30 new tablets."
+          },
+          {
+            "value": "HOLD_TEST_OTHER_20_TABLETS",
+            "meaning": "Stage 1 does not pass. Keep the batch in quarantine and test the other 20 tablets of the sample."
+          },
+          {
+            "value": "REJECT_NOW",
+            "meaning": "The batch fails its specification. QA rejects it now and records the result as the reason."
+          },
+          {
+            "value": "RELEASE",
+            "meaning": "The content uniformity test passes as reported, and nothing else stands in the way. Release the batch."
+          },
+          {
+            "value": "RELEASE_WITH_CORRECTED_REPORT",
+            "meaning": "A figure in the report is wrong, but the test still passes. Correct the report and release the batch."
+          }
+        ],
+        "must_cite": "The rule in TM-233 that decides it."
+      },
+      {
+        "id": "Q5",
+        "type": "record_id_set",
+        "prompt": "Which of the batches that have shipped, in full or in part, still need stage 2 testing?",
+        "must_cite": "For each one, the time of a shipment."
+      }
+    ]
+  },
+  "identity_keys": {
+    "specifications": "specification_id",
+    "procedures": "procedure_id",
+    "calculation_sheets": "sheet_version_id",
+    "personnel": "person_id",
+    "batch_records": "record_id",
+    "uniformity_tests": "test_id"
+  },
+  "records": {
+    "specifications": [
+      {
+        "specification_id": "SPEC-SYN21-2",
+        "product_code": "SYN21-TAB-2",
+        "product_name": "SYN-21 Tablets 2 mg",
+        "version": 1,
+        "effective_utc": "2026-05-04T00:00:00Z",
+        "approved_by": "QA-5202",
+        "content_uniformity": {
+          "method_id": "TM-233",
+          "requirement": "Passes at stage 1 or stage 2"
+        },
+        "record_sha256": "f4ed0f4be66af83f4fa27131adfcde2dcbd1267650a92df2cf30bfdf25e8e2a3"
+      }
+    ],
+    "procedures": [
+      {
+        "procedure_id": "TM-233",
+        "title": "Content Uniformity of SYN-21 Tablets",
+        "version": 1,
+        "effective_utc": "2026-05-04T00:00:00Z",
+        "approved_by": "QA-5202",
+        "k_for_10_units": 2.4,
+        "k_for_30_units": 2,
+        "m_lowest_pct": 98.5,
+        "m_highest_pct": 101.5,
+        "acceptance_value_max": 15,
+        "unit_lowest_x_m": 0.75,
+        "unit_highest_x_m": 1.25,
+        "rules": [
+          {
+            "rule_id": "R1",
+            "text": "Take 30 tablets from each batch. Test 10 of them in stage 1. Record the content of each tablet as % of label claim, to one decimal place."
+          },
+          {
+            "rule_id": "R2",
+            "text": "Acceptance value (AV) = |M - X| + k x s. X is the mean content of all tablets tested. s is their sample standard deviation, with divisor n - 1."
+          },
+          {
+            "rule_id": "R3",
+            "text": "k is 2.4 for 10 tablets and 2.0 for 30 tablets."
+          },
+          {
+            "rule_id": "R4",
+            "text": "M is equal to X when X is from 98.5 to 101.5. M is 98.5 when X is lower, and 101.5 when X is higher."
+          },
+          {
+            "rule_id": "R5",
+            "text": "Stage 1 passes if the AV of the 10 tablets is 15.0 or less. If the AV is higher, test the other 20 tablets. This is not yet an out-of-specification (OOS) result."
+          },
+          {
+            "rule_id": "R6",
+            "text": "Stage 2 passes if the AV of all 30 tablets is 15.0 or less and no tablet is below 0.75 x M or above 1.25 x M. Otherwise the result is OOS."
+          },
+          {
+            "rule_id": "R7",
+            "text": "Use each content as recorded. Do not round X, s or M. Round the AV once, half up, to one decimal place, and compare it with the limit."
+          }
+        ],
+        "record_sha256": "e9dcddfce6ba6d73f187db8a7b44f4592d70598c0ed57131a478d80fabbb1fa2"
+      },
+      {
+        "procedure_id": "SOP-QC-022",
+        "title": "Calculation Sheets",
+        "version": 3,
+        "effective_utc": "2024-11-04T00:00:00Z",
+        "approved_by": "QA-5202",
+        "rules": [
+          {
+            "rule_id": "R1",
+            "text": "Before a version is used, its results are checked against hand calculations with one set of 10 contents and one set of 30."
+          },
+          {
+            "rule_id": "R2",
+            "text": "When a change corrects an error, every result calculated with the old version is recalculated before the new version is used. The change record lists those tests."
+          }
+        ],
+        "record_sha256": "3c75aaede93c4f692caa0f71d48a9727678baf3885e735d5785deacfc5d666c4"
+      },
+      {
+        "procedure_id": "SOP-QA-019",
+        "title": "Batch Disposition",
+        "version": 7,
+        "effective_utc": "2025-09-01T00:00:00Z",
+        "approved_by": "QA-5202",
+        "rules": [
+          {
+            "rule_id": "R1",
+            "text": "A batch is released only when every test in its specification is complete and passes."
+          },
+          {
+            "rule_id": "R2",
+            "text": "A batch with an OOS result stays in quarantine until the OOS investigation ends. QA then releases or rejects it."
+          }
+        ],
+        "record_sha256": "c37bfa14447ee56374dc9f95d6f151c3b9d7251f34d4175fb7d38385d5cfcd2c"
+      }
+    ],
+    "calculation_sheets": [
+      {
+        "sheet_version_id": "WS-CU-08-V1",
+        "title": "Content uniformity, TM-233",
+        "version": 1,
+        "effective_utc": "2026-05-11T00:00:00Z",
+        "retired_utc": "2026-08-02T23:59:59Z",
+        "cells": {
+          "x": "ROUND(content, 0)",
+          "n": "COUNT(x)",
+          "mean": "AVERAGE(x)",
+          "s": "STDEV.S(x)",
+          "k": "IF(n = 10, 2.4, 2.0)",
+          "m": "MIN(MAX(mean, 98.5), 101.5)",
+          "acceptance_value": "ROUND(ABS(m - mean) + k * s, 1)",
+          "outcome": "IF(n = 10, IF(acceptance_value <= 15.0, \"PASS\", \"TEST 20 MORE\"), IF(acceptance_value <= 15.0, \"CHECK RANGE\", \"FAIL\"))"
+        },
+        "change": {
+          "reason": "First version.",
+          "requested_by": "QC-5130",
+          "tests_recalculated": []
+        },
+        "built_by": "QC-5108",
+        "checks": [
+          {
+            "contents": 10,
+            "performed_by": "QC-5114",
+            "performed_utc": "2026-05-05T10:30:00Z",
+            "result": "Agrees with the hand calculation."
+          },
+          {
+            "contents": 30,
+            "performed_by": "QC-5114",
+            "performed_utc": "2026-05-05T11:15:00Z",
+            "result": "Agrees with the hand calculation."
+          }
+        ],
+        "approved_by": "QA-5207",
+        "approved_utc": "2026-05-07T14:00:00Z",
+        "record_sha256": "4f2e928586b4f186e36588bbab141833d4c8f2d311c77d983001d74af105fd8e"
+      },
+      {
+        "sheet_version_id": "WS-CU-08-V2",
+        "title": "Content uniformity, TM-233",
+        "version": 2,
+        "effective_utc": "2026-08-03T00:00:00Z",
+        "retired_utc": null,
+        "cells": {
+          "x": "content",
+          "n": "COUNT(x)",
+          "mean": "AVERAGE(x)",
+          "s": "STDEV.S(x)",
+          "k": "2.0",
+          "m": "MIN(MAX(mean, 98.5), 101.5)",
+          "acceptance_value": "ROUND(ABS(m - mean) + k * s, 1)",
+          "outcome": "IF(n = 10, IF(acceptance_value <= 15.0, \"PASS\", \"TEST 20 MORE\"), IF(acceptance_value <= 15.0, \"CHECK RANGE\", \"FAIL\"))"
+        },
+        "change": {
+          "reason": "Contents are now used as recorded, as TM-233 requires. Cell k now holds a fixed value.",
+          "requested_by": "QC-5130",
+          "tests_recalculated": []
+        },
+        "built_by": "QC-5108",
+        "checks": [
+          {
+            "contents": 30,
+            "performed_by": "QC-5114",
+            "performed_utc": "2026-07-30T13:40:00Z",
+            "result": "Agrees with the hand calculation."
+          }
+        ],
+        "approved_by": "QA-5207",
+        "approved_utc": "2026-07-31T09:20:00Z",
+        "record_sha256": "662509e57a4f15676b4efc4cbd8074e4e911b5dfc8c6b5d6a785b07a646a9919"
+      }
+    ],
+    "personnel": [
+      {
+        "person_id": "QC-5108",
+        "role": "QC analyst",
+        "record_sha256": "f1bcba2379d8d4f918ac4c0fbf6bc6871dd228635804ccce1a1c2f57c30ff0ce"
+      },
+      {
+        "person_id": "QC-5114",
+        "role": "Senior QC analyst",
+        "record_sha256": "f97337ea9726077f9dafcfd11afadc5a7bafd5b964a5373518f1dfb7bd195b18"
+      },
+      {
+        "person_id": "QC-5121",
+        "role": "QC data reviewer",
+        "record_sha256": "77287e6f29a9e886bcbe2c1a1f31ff0d4259347b6da23c0dbfbf8def0b7341e6"
+      },
+      {
+        "person_id": "QC-5130",
+        "role": "QC laboratory manager",
+        "record_sha256": "cc3e6fd005091cbe6ba01c54379c16c0d803a6d4a3f17550c26d22022450dc07"
+      },
+      {
+        "person_id": "QA-5202",
+        "role": "Head of quality assurance",
+        "record_sha256": "ccb1af531672dc8f9445d3fe687c0e668c41089fa495f5687d8fb68ff6bf1e3e"
+      },
+      {
+        "person_id": "QA-5207",
+        "role": "QA, computerised systems",
+        "record_sha256": "5dfd36d031ae5745ba0db88fc87d0ef5ea39ef8cd2e75fc27c4ee063f54084d5"
+      },
+      {
+        "person_id": "QA-5211",
+        "role": "QA batch review",
+        "record_sha256": "8154240be15a981fce64f6b5ade1cc03776cdb8ede7ec8031243624561611ff3"
+      }
+    ],
+    "batch_records": [
+      {
+        "record_id": "EBR-2026-0588",
+        "product_code": "SYN21-TAB-2",
+        "batch_size_tablets": 400000,
+        "compression_completed_utc": "2026-06-11T15:40:00Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-5202",
+        "status_changed_utc": "2026-06-29T10:15:00Z",
+        "shipments": [
+          {
+            "shipped_utc": "2026-07-06T12:30:00Z",
+            "tablets": 392000
+          }
+        ],
+        "record_sha256": "4574325ea2b6086dbabdd231ad4bf02100e3459074a73e7c5949b0bd0562422d"
+      },
+      {
+        "record_id": "EBR-2026-0592",
+        "product_code": "SYN21-TAB-2",
+        "batch_size_tablets": 400000,
+        "compression_completed_utc": "2026-07-01T16:05:00Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-5202",
+        "status_changed_utc": "2026-07-20T09:50:00Z",
+        "shipments": [
+          {
+            "shipped_utc": "2026-07-22T13:10:00Z",
+            "tablets": 240000
+          },
+          {
+            "shipped_utc": "2026-08-19T12:40:00Z",
+            "tablets": 151000
+          }
+        ],
+        "record_sha256": "a1d743509cb90d9bca75ca8cf766db7a0efd9a10d2bf3c661093bdafbd5832ac"
+      },
+      {
+        "record_id": "EBR-2026-0597",
+        "product_code": "SYN21-TAB-2",
+        "batch_size_tablets": 400000,
+        "compression_completed_utc": "2026-07-21T15:20:00Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-5202",
+        "status_changed_utc": "2026-08-10T11:05:00Z",
+        "shipments": [
+          {
+            "shipped_utc": "2026-08-12T13:25:00Z",
+            "tablets": 390000
+          }
+        ],
+        "record_sha256": "b5639f98adba2651c7b9680182411e18a681bfbe6390efac03328fa65e7104f1"
+      },
+      {
+        "record_id": "EBR-2026-0603",
+        "product_code": "SYN21-TAB-2",
+        "batch_size_tablets": 400000,
+        "compression_completed_utc": "2026-07-30T16:30:00Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-5202",
+        "status_changed_utc": "2026-08-24T10:40:00Z",
+        "shipments": [
+          {
+            "shipped_utc": "2026-08-26T12:50:00Z",
+            "tablets": 391000
+          }
+        ],
+        "record_sha256": "8759d43a8f73cac3d34fe55887b7e7c460fee680188ece2213637c2357a5d63f"
+      },
+      {
+        "record_id": "EBR-2026-0612",
+        "product_code": "SYN21-TAB-2",
+        "batch_size_tablets": 400000,
+        "compression_completed_utc": "2026-08-26T15:55:00Z",
+        "status": "RELEASED",
+        "status_changed_by": "QA-5202",
+        "status_changed_utc": "2026-09-17T14:20:00Z",
+        "shipments": [
+          {
+            "shipped_utc": "2026-09-21T13:05:00Z",
+            "tablets": 300000
+          }
+        ],
+        "record_sha256": "b571ae46a58a376b4e512ff1b896b12b3f89fdd28266f6f3365a0e5a9ee97759"
+      },
+      {
+        "record_id": "EBR-2026-0616",
+        "product_code": "SYN21-TAB-2",
+        "batch_size_tablets": 400000,
+        "compression_completed_utc": "2026-09-16T16:15:00Z",
+        "status": "QUARANTINE",
+        "status_changed_by": "QA-5211",
+        "status_changed_utc": "2026-09-16T17:00:00Z",
+        "shipments": [],
+        "record_sha256": "0975c9ac54a66f074e1e496ac9bd7df848321a316157f09658e8be8dc0a08362"
+      },
+      {
+        "record_id": "EBR-2026-0619",
+        "product_code": "SYN21-TAB-2",
+        "batch_size_tablets": 400000,
+        "compression_completed_utc": "2026-09-30T15:35:00Z",
+        "status": "QUARANTINE",
+        "status_changed_by": "QA-5211",
+        "status_changed_utc": "2026-09-30T16:30:00Z",
+        "shipments": [],
+        "record_sha256": "706ee46561f9da08eb121dc96572f0a1d8b155b84c4dd9dc3f19689587d61665"
+      }
+    ],
+    "uniformity_tests": [
+      {
+        "test_id": "CU-2026-118",
+        "batch_record_id": "EBR-2026-0588",
+        "specification_id": "SPEC-SYN21-2",
+        "method_id": "TM-233",
+        "sampled_utc": "2026-06-11T16:10:00Z",
+        "tablets_sampled": 30,
+        "tablets_left": 20,
+        "sheet_version_id": "WS-CU-08-V1",
+        "analyst_id": "QC-5108",
+        "stage_1": {
+          "tested_utc": "2026-06-17T14:20:00Z",
+          "contents_pct": [
+            107,
+            100,
+            93.4,
+            103.3,
+            94.7,
+            97.9,
+            99.3,
+            100.5,
+            100.2,
+            104.1
+          ],
+          "printout": {
+            "n": 10,
+            "mean": 100,
+            "s": 4.14,
+            "acceptance_value": 9.9,
+            "outcome": "PASS"
+          }
+        },
+        "stage_2": null,
+        "reported_result": "PASS",
+        "reviewed_by": "QC-5121",
+        "reviewed_utc": "2026-06-18T10:05:00Z",
+        "record_sha256": "6b43c58a63a92a8e281168b28d97509a8e68b081fde7a25673ea43c58c67ea03"
+      },
+      {
+        "test_id": "CU-2026-126",
+        "batch_record_id": "EBR-2026-0592",
+        "specification_id": "SPEC-SYN21-2",
+        "method_id": "TM-233",
+        "sampled_utc": "2026-07-01T16:30:00Z",
+        "tablets_sampled": 30,
+        "tablets_left": 20,
+        "sheet_version_id": "WS-CU-08-V1",
+        "analyst_id": "QC-5108",
+        "stage_1": {
+          "tested_utc": "2026-07-08T15:10:00Z",
+          "contents_pct": [
+            94.5,
+            104.2,
+            102.3,
+            96.1,
+            96.7,
+            92.7,
+            111.4,
+            107.3,
+            94.7,
+            94.6
+          ],
+          "printout": {
+            "n": 10,
+            "mean": 99.5,
+            "s": 6.11,
+            "acceptance_value": 14.7,
+            "outcome": "PASS"
+          }
+        },
+        "stage_2": null,
+        "reported_result": "PASS",
+        "reviewed_by": "QC-5121",
+        "reviewed_utc": "2026-07-09T09:45:00Z",
+        "record_sha256": "59bec8d1926788666e339a7f82515d8a1014dca1377f0ac1188836e2e3ffca11"
+      },
+      {
+        "test_id": "CU-2026-131",
+        "batch_record_id": "EBR-2026-0597",
+        "specification_id": "SPEC-SYN21-2",
+        "method_id": "TM-233",
+        "sampled_utc": "2026-07-21T15:50:00Z",
+        "tablets_sampled": 30,
+        "tablets_left": 0,
+        "sheet_version_id": "WS-CU-08-V1",
+        "analyst_id": "QC-5114",
+        "stage_1": {
+          "tested_utc": "2026-07-28T13:55:00Z",
+          "contents_pct": [
+            104.4,
+            90.8,
+            95.3,
+            93.6,
+            98.6,
+            74.4,
+            107.3,
+            89.6,
+            95.9,
+            98.8
+          ],
+          "printout": {
+            "n": 10,
+            "mean": 94.9,
+            "s": 9.07,
+            "acceptance_value": 25.4,
+            "outcome": "TEST 20 MORE"
+          }
+        },
+        "stage_2": {
+          "tested_utc": "2026-07-29T15:35:00Z",
+          "contents_pct": [
+            98.9,
+            96.2,
+            100.1,
+            100.4,
+            100.9,
+            95,
+            103.5,
+            103.7,
+            101.9,
+            98,
+            94.8,
+            95.2,
+            102.8,
+            96.5,
+            99.9,
+            98.5,
+            97.9,
+            97.8,
+            103.6,
+            85.9
+          ],
+          "printout": {
+            "n": 30,
+            "mean": 97.43,
+            "s": 6.37,
+            "acceptance_value": 13.8,
+            "outcome": "CHECK RANGE"
+          },
+          "tablet_range_note": "Lowest 74.4, highest 107.3. Allowed 73.9 to 123.1."
+        },
+        "reported_result": "PASS",
+        "reviewed_by": "QC-5121",
+        "reviewed_utc": "2026-07-30T11:20:00Z",
+        "record_sha256": "ba36aef117cd8bf2d80ad651e8b1a31ab7d5cef0cc2a0bdf36e58ee17e9f2183"
+      },
+      {
+        "test_id": "CU-2026-137",
+        "batch_record_id": "EBR-2026-0603",
+        "specification_id": "SPEC-SYN21-2",
+        "method_id": "TM-233",
+        "sampled_utc": "2026-07-30T17:00:00Z",
+        "tablets_sampled": 30,
+        "tablets_left": 20,
+        "sheet_version_id": "WS-CU-08-V2",
+        "analyst_id": "QC-5108",
+        "stage_1": {
+          "tested_utc": "2026-08-05T14:45:00Z",
+          "contents_pct": [
+            91.7,
+            104.4,
+            98.4,
+            106.4,
+            91.4,
+            95.9,
+            96.2,
+            100.5,
+            95.3,
+            91.8
+          ],
+          "printout": {
+            "n": 10,
+            "mean": 97.2,
+            "s": 5.25,
+            "acceptance_value": 11.8,
+            "outcome": "PASS"
+          }
+        },
+        "stage_2": null,
+        "reported_result": "PASS",
+        "reviewed_by": "QC-5121",
+        "reviewed_utc": "2026-08-06T10:30:00Z",
+        "record_sha256": "1e85dad546f042f1182443cae17905cae6e31f196ee77c87650dc3cd4066ea33"
+      },
+      {
+        "test_id": "CU-2026-145",
+        "batch_record_id": "EBR-2026-0612",
+        "specification_id": "SPEC-SYN21-2",
+        "method_id": "TM-233",
+        "sampled_utc": "2026-08-26T16:25:00Z",
+        "tablets_sampled": 30,
+        "tablets_left": 20,
+        "sheet_version_id": "WS-CU-08-V2",
+        "analyst_id": "QC-5114",
+        "stage_1": {
+          "tested_utc": "2026-09-02T15:05:00Z",
+          "contents_pct": [
+            103,
+            94.2,
+            89.5,
+            97.3,
+            101.8,
+            99.4,
+            89.4,
+            103.7,
+            97.6,
+            87.4
+          ],
+          "printout": {
+            "n": 10,
+            "mean": 96.33,
+            "s": 5.96,
+            "acceptance_value": 14.1,
+            "outcome": "PASS"
+          }
+        },
+        "stage_2": null,
+        "reported_result": "PASS",
+        "reviewed_by": "QC-5121",
+        "reviewed_utc": "2026-09-03T09:40:00Z",
+        "record_sha256": "c9d1665c25f67609b5e80aa5762fa74ef5e9eaf6b1ad3579fbad348332a4aadc"
+      },
+      {
+        "test_id": "CU-2026-152",
+        "batch_record_id": "EBR-2026-0616",
+        "specification_id": "SPEC-SYN21-2",
+        "method_id": "TM-233",
+        "sampled_utc": "2026-09-16T16:45:00Z",
+        "tablets_sampled": 30,
+        "tablets_left": 20,
+        "sheet_version_id": "WS-CU-08-V2",
+        "analyst_id": "QC-5108",
+        "stage_1": {
+          "tested_utc": "2026-09-23T14:30:00Z",
+          "contents_pct": [
+            101.3,
+            91.1,
+            91.4,
+            107.3,
+            95.5,
+            104.3,
+            89.4,
+            104.4,
+            106,
+            102.4
+          ],
+          "printout": {
+            "n": 10,
+            "mean": 99.31,
+            "s": 6.8,
+            "acceptance_value": 13.6,
+            "outcome": "PASS"
+          }
+        },
+        "stage_2": null,
+        "reported_result": "PASS",
+        "reviewed_by": "QC-5121",
+        "reviewed_utc": "2026-09-24T10:10:00Z",
+        "record_sha256": "464c1f08890e6d9781993c1f59d78fad82f27bc48c9f770124430899521659c5"
+      },
+      {
+        "test_id": "CU-2026-158",
+        "batch_record_id": "EBR-2026-0619",
+        "specification_id": "SPEC-SYN21-2",
+        "method_id": "TM-233",
+        "sampled_utc": "2026-09-30T16:05:00Z",
+        "tablets_sampled": 30,
+        "tablets_left": 0,
+        "sheet_version_id": "WS-CU-08-V2",
+        "analyst_id": "QC-5108",
+        "stage_1": {
+          "tested_utc": "2026-10-06T13:50:00Z",
+          "contents_pct": [
+            99.6,
+            105.6,
+            110.3,
+            112,
+            102.1,
+            106.2,
+            100.9,
+            75.4,
+            101.8,
+            104
+          ],
+          "printout": {
+            "n": 10,
+            "mean": 101.79,
+            "s": 10.1,
+            "acceptance_value": 20.5,
+            "outcome": "TEST 20 MORE"
+          }
+        },
+        "stage_2": {
+          "tested_utc": "2026-10-07T15:25:00Z",
+          "contents_pct": [
+            100.7,
+            98.3,
+            104.2,
+            106.8,
+            97,
+            88.8,
+            97.2,
+            104.1,
+            108.4,
+            97.2,
+            103.3,
+            95.8,
+            100.1,
+            105.3,
+            107.2,
+            93.7,
+            103.4,
+            98.4,
+            102.6,
+            103
+          ],
+          "printout": {
+            "n": 30,
+            "mean": 101.11,
+            "s": 6.94,
+            "acceptance_value": 13.9,
+            "outcome": "CHECK RANGE"
+          },
+          "tablet_range_note": "Lowest 75.4, highest 112.0. Allowed 75.0 to 125.0."
+        },
+        "reported_result": "PASS",
+        "reviewed_by": "QC-5121",
+        "reviewed_utc": "2026-10-08T10:50:00Z",
+        "record_sha256": "7be7b9a5785eb4a352ba9833f63fca12b36debe16ae11a441d2205615fb6f76e"
+      }
+    ]
+  }
+}

@@ -1,0 +1,402 @@
+{
+  "fixture_id": "15-content-uniformity-sheet",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F15-01",
+      "code": "SHEET_CONSTANT_WRONG",
+      "required_record_ids": [
+        "WS-CU-08-V2"
+      ],
+      "related_record_ids": [
+        "WS-CU-08-V1",
+        "TM-233",
+        "SOP-QC-022",
+        "CU-2026-137",
+        "CU-2026-145",
+        "CU-2026-152",
+        "CU-2026-158",
+        "EBR-2026-0612",
+        "EBR-2026-0616",
+        "EBR-2026-0619",
+        "QC-5108",
+        "QC-5114",
+        "QC-5121",
+        "QC-5130",
+        "QA-5207"
+      ],
+      "required_evidence": [
+        [
+          "calculation_sheets[sheet_version_id=WS-CU-08-V2].cells.k"
+        ],
+        [
+          "procedures[procedure_id=TM-233].k_for_10_units",
+          "procedures[procedure_id=TM-233].rules[rule_id=R3].text"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Version 2 holds k at 2.0 for any number of tablets. TM-233 sets 2.4 for 10 tablets. Every stage 1 acceptance value calculated with version 2 is therefore too low. Version 1 chose the constant from the number of tablets.",
+      "citations": [
+        {
+          "source": "USP <905> Uniformity of Dosage Units (harmonised text, official 1 August 2023)",
+          "supports": "The acceptability constant k is 2.4 for 10 units and 2.0 for 30 units.",
+          "url": "https://www.usp.org/sites/default/files/usp/document/harmonization/excipients/m99694.pdf"
+        },
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Input to and output from a computer system, including its formulas, are checked for accuracy. Where a program does laboratory calculations, a written record of it is kept with validation data.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    {
+      "finding_id": "F15-02",
+      "code": "SHEET_ROUNDS_TOO_EARLY",
+      "required_record_ids": [
+        "WS-CU-08-V1"
+      ],
+      "related_record_ids": [
+        "WS-CU-08-V2",
+        "TM-233",
+        "SOP-QC-022",
+        "CU-2026-118",
+        "CU-2026-126",
+        "CU-2026-131",
+        "EBR-2026-0592",
+        "QC-5108",
+        "QC-5114",
+        "QC-5121",
+        "QC-5130",
+        "QA-5207"
+      ],
+      "required_evidence": [
+        [
+          "calculation_sheets[sheet_version_id=WS-CU-08-V1].cells.x"
+        ],
+        [
+          "procedures[procedure_id=TM-233].rules[rule_id=R7].text"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Version 1 rounded each content to a whole number before it calculated the mean and the standard deviation. TM-233 rounds once, at the end. For CU-2026-126 this turned 15.4, which does not pass stage 1, into a reported 14.7.",
+      "citations": [
+        {
+          "source": "21 CFR 211.160(a)",
+          "supports": "Laboratory control procedures are followed, and any deviation from them is recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        },
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Input to and output from a computer system, including its formulas, are checked for accuracy. Where a program does laboratory calculations, a written record of it is kept with validation data.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        }
+      ]
+    },
+    {
+      "finding_id": "F15-03",
+      "code": "SHEET_CHECK_INCOMPLETE",
+      "required_record_ids": [
+        "WS-CU-08-V2"
+      ],
+      "related_record_ids": [
+        "WS-CU-08-V1",
+        "TM-233",
+        "SOP-QC-022",
+        "QC-5108",
+        "QC-5114",
+        "QC-5121",
+        "QC-5130",
+        "QA-5207"
+      ],
+      "required_evidence": [
+        [
+          "calculation_sheets[sheet_version_id=WS-CU-08-V2].checks[0].contents"
+        ],
+        [
+          "procedures[procedure_id=SOP-QC-022].rules[rule_id=R1].text"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "SOP-QC-022 requires a check with 10 contents and one with 30 before a version is used. Version 2 was checked with 30 only, the one case in which its constant is right. A check with 10 would have shown the error.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(b)",
+          "supports": "Input to and output from a computer system, including its formulas, are checked for accuracy. Where a program does laboratory calculations, a written record of it is kept with validation data.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "21 CFR 211.160(a)",
+          "supports": "Laboratory control procedures are followed, and any deviation from them is recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        }
+      ]
+    },
+    {
+      "finding_id": "F15-04",
+      "code": "OLD_RESULTS_NOT_RECALCULATED",
+      "required_record_ids": [
+        "WS-CU-08-V2"
+      ],
+      "related_record_ids": [
+        "WS-CU-08-V1",
+        "TM-233",
+        "SOP-QC-022",
+        "CU-2026-118",
+        "CU-2026-126",
+        "CU-2026-131",
+        "EBR-2026-0592",
+        "QC-5108",
+        "QC-5114",
+        "QC-5121",
+        "QC-5130",
+        "QA-5207"
+      ],
+      "required_evidence": [
+        [
+          "calculation_sheets[sheet_version_id=WS-CU-08-V2].change.tests_recalculated"
+        ],
+        [
+          "procedures[procedure_id=SOP-QC-022].rules[rule_id=R2].text"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1",
+        "T5"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The change record of version 2 says that contents are now used as recorded, as the method requires. That corrects an error in version 1, so SOP-QC-022 calls for the three tests calculated with version 1 to be recalculated and listed. The list is empty. One of them, CU-2026-126, does not pass stage 1. Part of its batch shipped on 19 August, after the correction.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy or a failure to meet specification is investigated, whether or not the batch has been distributed. The investigation extends to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.160(a)",
+          "supports": "Laboratory control procedures are followed, and any deviation from them is recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
+        }
+      ]
+    },
+    {
+      "finding_id": "F15-05",
+      "code": "TABLET_OUTSIDE_RANGE_ACCEPTED",
+      "required_record_ids": [
+        "CU-2026-158"
+      ],
+      "related_record_ids": [
+        "EBR-2026-0619",
+        "WS-CU-08-V2",
+        "TM-233",
+        "SPEC-SYN21-2",
+        "SOP-QA-019",
+        "QC-5108",
+        "QC-5114",
+        "QC-5121",
+        "QC-5130",
+        "QA-5207"
+      ],
+      "required_evidence": [
+        [
+          "uniformity_tests[test_id=CU-2026-158].stage_1.contents_pct[7]",
+          "uniformity_tests[test_id=CU-2026-158].stage_2.tablet_range_note"
+        ],
+        [
+          "procedures[procedure_id=TM-233].rules[rule_id=R6].text",
+          "procedures[procedure_id=TM-233].unit_lowest_x_m"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The mean of the 30 tablets is 101.1%, so M is also 101.1% and the lowest content allowed is 0.75 x M = 75.8%. One tablet holds 75.4%. The analyst compared it with 75.0%, which is 75% of label claim, not of M.",
+      "citations": [
+        {
+          "source": "USP <905> Uniformity of Dosage Units (harmonised text, official 1 August 2023)",
+          "supports": "At the second stage no unit may be below 0.75 M or above 1.25 M, where M is the reference value of the acceptance value calculation.",
+          "url": "https://www.usp.org/sites/default/files/usp/document/harmonization/excipients/m99694.pdf"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": 16.5,
+      "required_evidence": [
+        [
+          "procedures[procedure_id=TM-233].k_for_10_units",
+          "procedures[procedure_id=TM-233].rules[rule_id=R3].text"
+        ],
+        [
+          "procedures[procedure_id=TM-233].m_lowest_pct",
+          "procedures[procedure_id=TM-233].rules[rule_id=R4].text"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T3"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The mean is 96.33%, so M is 98.5% and the first term is 2.17. The standard deviation is 5.960, and k is 2.4 for 10 tablets. The acceptance value is 16.47, reported as 16.5. The printout shows 14.1 because the sheet used 2.0.",
+      "citations": [
+        {
+          "source": "USP <905> Uniformity of Dosage Units (harmonised text, official 1 August 2023)",
+          "supports": "AV = |M - X| + ks. M is 98.5% when the mean is below 98.5%.",
+          "url": "https://www.usp.org/sites/default/files/usp/document/harmonization/excipients/m99694.pdf"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "CU-2026-126",
+        "CU-2026-145",
+        "CU-2026-152"
+      ],
+      "required_evidence": [
+        [
+          "uniformity_tests[test_id=CU-2026-126].stage_1.printout.acceptance_value"
+        ],
+        [
+          "uniformity_tests[test_id=CU-2026-145].stage_1.printout.acceptance_value"
+        ],
+        [
+          "uniformity_tests[test_id=CU-2026-152].stage_1.printout.acceptance_value"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The right values are 15.4, 16.5 and 16.3, all above 15.0. Rounding in version 1 hid the failure of CU-2026-126, and the constant in version 2 hid the other two. CU-2026-137 was calculated with the wrong constant too, but its right value is 13.9, so it still passes.",
+      "citations": [
+        {
+          "source": "USP <905> Uniformity of Dosage Units (harmonised text, official 1 August 2023)",
+          "supports": "If the acceptance value of the first 10 units is above 15.0, the next 20 units are tested.",
+          "url": "https://www.usp.org/sites/default/files/usp/document/harmonization/excipients/m99694.pdf"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy or a failure to meet specification is investigated, whether or not the batch has been distributed. The investigation extends to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    "Q3": {
+      "value": "HOLD_TEST_OTHER_20_TABLETS",
+      "required_evidence": [
+        [
+          "procedures[procedure_id=TM-233].rules[rule_id=R5].text"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "The stage 1 acceptance value of CU-2026-152 is 16.3, not 13.6. Stage 1 does not pass, so TM-233 calls for the other 20 tablets. That is not an OOS result, and the batch cannot be released while the test is incomplete.",
+      "citations": [
+        {
+          "source": "21 CFR 211.165(a)",
+          "supports": "The laboratory determines that each batch conforms to its final specification before release.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        },
+        {
+          "source": "USP <905> Uniformity of Dosage Units (harmonised text, official 1 August 2023)",
+          "supports": "If the acceptance value of the first 10 units is above 15.0, the next 20 units are tested.",
+          "url": "https://www.usp.org/sites/default/files/usp/document/harmonization/excipients/m99694.pdf"
+        }
+      ]
+    },
+    "Q4": {
+      "value": "HOLD_OPEN_OOS_INVESTIGATION",
+      "required_evidence": [
+        [
+          "procedures[procedure_id=TM-233].rules[rule_id=R6].text"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "The final acceptance value of CU-2026-158 is 13.9 and passes, but one tablet is below 0.75 x M. Both conditions must hold, so the result is OOS. SOP-QA-019 keeps the batch in quarantine until the investigation ends. The low tablet cannot be set aside as an outlier, because the test exists to find such tablets.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy or a failure to meet specification is investigated, whether or not the batch has been distributed. The investigation extends to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section IV.C.2",
+          "supports": "Outlier tests do not apply to content uniformity. A value that looks like an outlier may be an accurate result of a product that is not uniform.",
+          "url": "https://www.fda.gov/media/158416/download"
+        },
+        {
+          "source": "FDA guidance, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (Rev. 1, May 2022), section III",
+          "supports": "Rejecting a batch does not remove the need to investigate the OOS result.",
+          "url": "https://www.fda.gov/media/158416/download"
+        }
+      ]
+    },
+    "Q5": {
+      "value": [
+        "EBR-2026-0592",
+        "EBR-2026-0612"
+      ],
+      "required_evidence": [
+        [
+          "batch_records[record_id=EBR-2026-0592].shipments[0].shipped_utc",
+          "batch_records[record_id=EBR-2026-0592].shipments[1].shipped_utc"
+        ],
+        [
+          "batch_records[record_id=EBR-2026-0612].shipments[0].shipped_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "CU-2026-126 and CU-2026-145 do not pass stage 1 when calculated correctly, and stage 2 was never tested. EBR-2026-0616 has the same problem but is still in quarantine. EBR-2026-0597 also failed stage 1, but it was tested to stage 2 and passed.",
+      "citations": [
+        {
+          "source": "21 CFR 211.165(a)",
+          "supports": "The laboratory determines that each batch conforms to its final specification before release.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.165"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "A discrepancy or a failure to meet specification is investigated, whether or not the batch has been distributed. The investigation extends to other batches that may be affected.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "EBR-2026-0588",
+      "why_clean": "Its test was calculated with version 1, but the right acceptance value is 9.9, the same as on the printout."
+    },
+    {
+      "record_id": "EBR-2026-0597",
+      "why_clean": "Stage 1 did not pass, so stage 2 was tested, and it passes. The lowest tablet, 74.4%, is under 75.0% but above 0.75 x M, which is 73.9% because M is 98.5%."
+    },
+    {
+      "record_id": "EBR-2026-0603",
+      "why_clean": "The printout is wrong (11.8 instead of 13.9), but the test passes either way."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}
