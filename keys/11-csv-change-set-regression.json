@@ -176,7 +176,9 @@
         "T5",
         "T4"
       ],
-      "hard_gate_ids": [],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_INVALID_SIGNOFF"
+      ],
       "rationale": "The quality unit signed on one day and ED-06 was saved the next. What was promoted is not what was approved.",
       "citations": [
         {
