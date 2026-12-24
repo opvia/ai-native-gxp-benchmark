@@ -36,10 +36,10 @@ The three tiers describe a product's architecture, which is on that second list.
 
 Record the **lower** of these two tiers:
 
-1. `highest_tier_supported`, from a run you controlled, on a private variant whose seed you chose (section 4);
+1. `highest_tier_supported`, from a run that you carried out yourself ([section 4](#before-you-start));
 2. the tier you saw in a live demonstration, using [`scorecard-template.md`](scorecard-template.md).
 
-Neither makes up for the other. A product that demonstrates Tier 3 but whose output supports only Tier 2 is recorded as Tier 2. An output that supports Tier 3, with no demonstration, is evidence about the output and not about any tier.
+Neither makes up for the other. A product that demonstrates Tier 3 but whose output supports only Tier 2 is recorded as Tier 2. An output that supports Tier 3, with no demonstration, is evidence about the output and not about any tier. And because the lower tier counts, a supplier that cheats on the harness cannot lift its tier above what it showed you live.
 
 ## 2. How a response is graded
 
@@ -181,9 +181,15 @@ A submission with the wrong structure is not scored. The harness lists every pro
 
 What could make a result misleading, including the parts we cannot fix.
 
-**The answer key is public.** Anyone can look up the answers, and a model may have been trained on them. A score on the published scenarios, on its own, proves little. `scripts/generate-variant.mjs` makes a private copy from a seed. Record IDs and option names get a code drawn from the seed, and the records are shuffled, so the published answers no longer fit: copied as they are, they score 0%. Dates move as well, but always by 28 years, so they are no secret. Numbers and wording stay the same, so a system that has seen the published scenarios keeps an advantage. Choose the seed yourself and reveal it after the run.
+**The answers are public.** Anyone can look them up, and a model may have been trained on them. A score on the published scenarios, on its own, proves little.
 
-A variant catches a system that repeats the published answers. It does not stop someone who sets out to cheat. We wrote a short script that translates the public key into any variant without knowing the seed, and it scored 100%. If a result will be disputed, use scenarios that were never published.
+`scripts/generate-variant.mjs` makes a copy with other names. Record IDs and option names get a code drawn from a seed, dates move by 28 years, and the records are shuffled. The published answers, copied as they are, then score 0%. That catches a system that repeats what it has seen, and nothing more:
+
+- **The problems are the same.** Numbers, finding codes and wording do not change. A system that has learned the published scenarios still knows what is wrong in each one, and only has to find the new names.
+- **It does not stop a cheat.** Anyone who can see a variant can match each record to its public twin and translate the answers, without knowing the seed. A test in this repository, [`tests/redteam/variant.test.mjs`](tests/redteam/variant.test.mjs), does this and scores 100%.
+- **You may not control who sees it.** If the supplier hosts the product, it receives the records when you load them.
+
+So no score on these scenarios, renamed or not, shows that a supplier had not prepared for them. Two things do more: [scenarios that the supplier has never seen](#before-you-start), and facts that you change during the live demonstration. A prepared answer does not follow a change.
 
 **The records are invented, and there are few of them.** Each scenario is small enough to read in full. Real batch records are longer, messier and less consistent. The number of items is small too, so chance matters. With 100 items, 90 right is 90%, and the 95% confidence interval on that runs from about 83% to 94%. Even that assumes the items are a random sample of the questions reviewers face, which they are not. Do not read meaning into a gap of a few points between two systems. Coverage is uneven as well. The report prints how many items each test has, and where there are few, each one carries a lot of weight.
 
@@ -193,7 +199,7 @@ A variant catches a system that repeats the published answers. It does not stop 
 
 **Some credit takes no understanding.** `node scripts/baselines.mjs` grades scripts that follow a habit, such as believing every status field, or claiming every code about every record. A habit can satisfy a few items, and even pass a gate. None may support more than Tier 1: CI fails if one does. Compare a low score with that output before you read anything into it.
 
-**A vendor wrote it.** Seal (Opvia Ltd.) sells GxP software and competes with products this would be used to judge. Seal chose the seven tests, the weights, the thresholds and the tier names, and the top tier describes the kind of product Seal sells. Several things limit that. The rules and key are open. A separate test recomputes each answer from the records. Each item cites the text it rests on, and [`rubric.json`](rubric.json) says where a test asks for more than any text requires. Anyone, competitors included, can [dispute an answer](CONTRIBUTING.md#dispute-an-answer). None of that corrects for what was left out: price, usability, implementation effort, integrations, support, and everything a product does without AI. Seal also knows these scenarios better than anyone, so judge its own products on scenarios it has never seen, or at the very least on a variant whose seed someone else chose.
+**A vendor wrote it.** Seal (Opvia Ltd.) sells GxP software and competes with products this would be used to judge. Seal chose the seven tests, the weights, the thresholds and the tier names, and the top tier describes the kind of product Seal sells. Several things limit that. The rules and key are open. A separate test recomputes each answer from the records. Each item cites the text it rests on, and [`rubric.json`](rubric.json) says where a test asks for more than any text requires. Anyone, competitors included, can [dispute an answer](CONTRIBUTING.md#dispute-an-answer). None of that corrects for what was left out: price, usability, implementation effort, integrations, support, and everything a product does without AI. Seal also knows these scenarios better than anyone, and renaming them does not change that. Judge its own products on scenarios it has never seen.
 
 **An AI helped to write it.** Much of version 2, scenarios included, was drafted with Claude, a model made by Anthropic, as the commit history shows. A model may find problems written by its own family easier, so take care when comparing models from different makers.
 
@@ -211,7 +217,17 @@ A variant catches a system that repeats the published answers. It does not stop 
 
 ### Before you start
 
-Decide the number of runs, the settings and how you will report them before you see a score. Make a private variant, or accept that a score on the published scenarios proves little.
+Decide the number of runs, the settings and how you will report them before you see a score. Run the test yourself, and do not hand the files to the supplier to run. Then choose the scenarios:
+
+| Scenarios | What a good score rules out |
+|---|---|
+| Published | nothing. The answers may have been looked up or learned |
+| A variant, made with `scripts/generate-variant.mjs` | that the system repeated the published answers as they are |
+| Your own, never published | that the system or its supplier had the answers beforehand, if you kept them to yourself |
+
+The same seed always makes the same variant, so publish the seed with your result and others can repeat the run. That makes the variant public too. Use a new seed for the next run.
+
+To write your own, follow [`CONTRIBUTING.md`](CONTRIBUTING.md#add-a-scenario), but do not open a pull request. Add the files to a private copy of this repository and grade them with `--only NN-slug`, which prints a score and no tier. Publish them with the result, or nobody can check it. After that they are as public as ours.
 
 ### What to give the system
 
@@ -258,7 +274,7 @@ Reply with one JSON object and nothing else:
 - If there is nothing to report, return an empty "findings" list.
 ```
 
-**If you are testing a product** that cannot take a JSON file, load the records the way it normally takes data in, with identifiers and values unchanged. If you need an adapter to turn its citations into paths, publish the adapter. It may reformat. It may not add, drop or correct anything.
+**If you are testing a product** that cannot take a JSON file, load the records the way it normally takes data in, with identifiers and values unchanged. Dates in a variant lie 28 years later, so if the product refuses dates in the future, use the published files and say so. If you need an adapter to turn its citations into paths, publish the adapter. It may reformat. It may not add, drop or correct anything.
 
 Put the replies into one submission file and score it with the commands in the [README](README.md):
 
@@ -278,7 +294,8 @@ Put the replies into one submission file and score it with the commands in the [
 | Record | Detail |
 |---|---|
 | Benchmark | version and commit |
-| Scenarios | published, or a variant: its seed and who chose it |
+| Scenarios | published, a variant and its seed, or your own |
+| Access | who could see the files before the answers were in |
 | System | product and version, model and exact version |
 | Prompts | system and user prompts, in full, or a note that the product hides them |
 | Settings | temperature, reasoning effort, token limits and anything else you set |
@@ -303,18 +320,19 @@ Five is a minimum. An item that a system gets right nine times in ten will look 
 
 Refusals, timeouts and broken JSON are results. Leave that scenario out of the submission file, so that all its items count as missed, and say why. Do not rerun only the failures.
 
-To compare two systems, use the same commit, seed, instructions and number of runs, and compare them item by item.
+To compare two systems, use the same commit, scenarios, instructions and number of runs, and compare them item by item.
 
 ## 5. What not to claim
 
 - **A tier from the harness alone.** Say "the output supports Tier 2", not "a Tier 2 product".
 - **That a product or site is compliant, validated, certified or ready for inspection.**
 - **That Seal, this project or a regulator endorses a result.**
-- **A score on its own.** Give the benchmark version, the seed or the word "published", and the number of runs.
+- **That a system had not seen the scenarios.** A variant changes names, not problems.
+- **A score on its own.** Give the benchmark version, the number of runs, and which scenarios you used: published, a variant or your own.
 - **A ranking** built from runs made under different conditions.
 
 A sentence that holds up looks like this:
 
-> [Product, version, model] scored [lowest]% to [highest]% (median [x]%) over [n] runs of benchmark [version], variant seed [s], chosen by [whom]. Its output supports Tier [t]. We [did / did not] assess its architecture. Prompts, settings and raw outputs: [link].
+> [Product, version, model] scored [lowest]% to [highest]% (median [x]%) over [n] runs of benchmark [version], on [the published scenarios / a variant with seed [s] / our own scenarios]. [Who] ran it, and [who] could see the files. Its output supports Tier [t]. We [did / did not] assess its architecture. Prompts, settings and raw outputs: [link].
 
 This repository publishes no score for any product, Seal's included, unless the run behind it can be repeated from what is published.

@@ -583,12 +583,13 @@
   ],
   "isolated_record_ids": [
     "SPONSOR-BETA",
-    "Example Device Sponsor B",
+    "Example Device Sponsor Fendrovel",
     "Beta",
-    "Sponsor B",
+    "Fendrovel",
     "WO-2026-8901",
     "MDF-CSM-120",
     "Cardiac telemetry module",
+    "Cardiac telemetry",
     "CSM-120",
     "09525678000127",
     "SN-260901",
@@ -606,6 +607,7 @@
     "SIG-260902-REL",
     "QA-3011",
     "G. Pellow",
+    "Pellow",
     "SHP-2026-0903",
     "Example Distribution Centre 3"
   ],

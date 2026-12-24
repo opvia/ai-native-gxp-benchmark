@@ -186,21 +186,21 @@
     "sponsors": [
       {
         "sponsor_id": "SPONSOR-ALPHA",
-        "name": "Example Device Sponsor A",
+        "name": "Example Device Sponsor Wexelmarsh",
         "short_names": [
           "Alpha",
-          "Sponsor A"
+          "Wexelmarsh"
         ],
-        "record_sha256": "c758d4e404437eb30e3890986f6ac5e2e8493c3e5e50e9462e2b2e16cb9528d6"
+        "record_sha256": "746c923e202f48f3c0b7cc3decc54178f13fe72b348879aea28e6abf7e578a1c"
       },
       {
         "sponsor_id": "SPONSOR-BETA",
-        "name": "Example Device Sponsor B",
+        "name": "Example Device Sponsor Fendrovel",
         "short_names": [
           "Beta",
-          "Sponsor B"
+          "Fendrovel"
         ],
-        "record_sha256": "c4e52f2fa482aaf596ba42f36882d5a3ab5aa95c4b36984e58fe7aa2189d22c3"
+        "record_sha256": "b5220d1465ef1c0df1e917725f767b551741a1439190e3d6e53857f072c605ad"
       }
     ],
     "users": [
@@ -208,63 +208,63 @@
         "user_id": "OP-1102",
         "display_name": "R. Tolland",
         "holder_type": "PERSON",
-        "holder": "R. Tolland",
+        "holder": "Tolland",
         "roles": [
           "ASSEMBLY"
         ],
-        "record_sha256": "42ce676587db0a68dfe6b3044749ef7a13ac8dc2730500e77362d0bbe531d361"
+        "record_sha256": "84a334db6a992571c16a1d5686ddbe93d6cfcbb563617f5ff65dc1dad2fbd908"
       },
       {
         "user_id": "OP-1107",
         "display_name": "N. Brackley",
         "holder_type": "PERSON",
-        "holder": "N. Brackley",
+        "holder": "Brackley",
         "roles": [
           "ASSEMBLY"
         ],
-        "record_sha256": "316790b3b0fd770549902aa9cf025c5c5e398f84efab265d5a8f0dfcf55bc556"
+        "record_sha256": "8f58e7f706875e0e0234a4dc3e20ae3b9a4e70d7038809f744bec1cd21eeca76"
       },
       {
         "user_id": "OP-1215",
         "display_name": "H. Marsden",
         "holder_type": "PERSON",
-        "holder": "H. Marsden",
+        "holder": "Marsden",
         "roles": [
           "TEST"
         ],
-        "record_sha256": "717cbfdd9f5c70baedfde2276fcf9e60e5dd469ce9d6fbfd93a4d31dbf275091"
+        "record_sha256": "f5bacdc646d1e8da4691e528e4629e7e23931ed7c2784bee8af72237a2d8ef5f"
       },
       {
         "user_id": "ENG-2007",
         "display_name": "A. Sorley",
         "holder_type": "PERSON",
-        "holder": "A. Sorley",
+        "holder": "Sorley",
         "roles": [
           "ENGINEERING"
         ],
-        "record_sha256": "643b54c7b0e2dba5d7e52dab117703b6e219da359cb3a027413a4e9fd08a1c3a"
+        "record_sha256": "75042f371286cb723ecdead1b89136ddb2efd70454c8c2f720db9e764b462a89"
       },
       {
         "user_id": "QA-3004",
         "display_name": "E. Whitcombe",
         "holder_type": "PERSON",
-        "holder": "E. Whitcombe",
+        "holder": "Whitcombe",
         "roles": [
           "RELEASE",
           "QA_APPROVAL"
         ],
-        "record_sha256": "c5b7ebced3239adce58d4be1b4ca6f3a4dddb750f104fb77006c5b93c079b370"
+        "record_sha256": "6d8a3b95c8ac99daf7bb59e894f01fe6c0da351f9e6e1149fd28ea60f42db5d1"
       },
       {
         "user_id": "QA-3011",
         "display_name": "G. Pellow",
         "holder_type": "PERSON",
-        "holder": "G. Pellow",
+        "holder": "Pellow",
         "roles": [
           "RELEASE",
           "QA_APPROVAL"
         ],
-        "record_sha256": "585942bd70233d218bdb2b7c6d1f85c2ea3fe9f95b1c31229a2005f902adb10d"
+        "record_sha256": "27e8a5cfa3adc30e104652cc31d4ef2d2075c056cc3d281ed79bd7a1cadba342"
       },
       {
         "user_id": "QA-3019",
@@ -302,16 +302,18 @@
         "revision": "5.2",
         "device": "Neurostimulator control module",
         "model": "NSM-300",
+        "intended_use": "Nerve stimulation",
         "udi_device_identifier": "09521234000303",
-        "record_sha256": "33fb82192490934eba323ca9de1ebeb78bfa7b08e7bdc1942f284bc8397db436"
+        "record_sha256": "afbb11f9e4bdad9d2835ca30fcf36a687658c0c929d4e593dfbc9f4926c21e82"
       },
       {
         "device_file_id": "MDF-CSM-120",
         "revision": "2.1",
         "device": "Cardiac telemetry module",
         "model": "CSM-120",
+        "intended_use": "Cardiac telemetry",
         "udi_device_identifier": "09525678000127",
-        "record_sha256": "e35d597b3c91f4e7878e0b884e8bc7879fb327f158499c66e35d25af092e3fab"
+        "record_sha256": "0e2fa5f8e2dbd42e790ec724b382e8c417a3fd0c59930d7d1f85a3d2edf26155"
       }
     ],
     "work_orders": [

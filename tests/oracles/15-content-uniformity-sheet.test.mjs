@@ -1,5 +1,5 @@
 // Works out the answers to scenario 15 from the raw records, then compares them with the key.
-// The key is only read inside keyFindings() and keyAnswer().
+// The key is only read inside keyFindings(), keyAnswer() and keyAccepts().
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -11,6 +11,7 @@ const key = load("keys");
 
 const keyFindings = (code) => key.findings.filter((f) => f.code === code).map((f) => [...f.required_record_ids].sort()).sort();
 const keyAnswer = (id) => key.answers[id].value;
+const keyAccepts = (code) => key.findings.filter((f) => f.code === code).flatMap((f) => [...f.required_record_ids, ...f.related_record_ids]);
 const sameFindings = (code, ids) => assert.deepEqual(ids.map((id) => [id]).sort(), keyFindings(code), code);
 const sameSet = (ids, question) => assert.deepEqual([...ids].sort(), [...keyAnswer(question)].sort(), question);
 
@@ -106,6 +107,15 @@ test("defects in the two versions of the sheet", () => {
   const notRecalculated = corrections.filter((sheet) => records.uniformity_tests.some((t) =>
     sheetOf(t).version === sheet.version - 1 && !sheet.change.tests_recalculated.includes(t.test_id)));
   sameFindings("OLD_RESULTS_NOT_RECALCULATED", ids(notRecalculated));
+});
+
+test("a finding about a version may name every test and batch that the version reached", () => {
+  const [first, second] = [1, 2].map((version) => records.calculation_sheets.find((s) => s.version === version));
+  const about = { SHEET_ROUNDS_TOO_EARLY: first, OLD_RESULTS_NOT_RECALCULATED: first, SHEET_CONSTANT_WRONG: second, SHEET_CHECK_INCOMPLETE: second };
+  for (const [code, sheet] of Object.entries(about)) {
+    const reached = records.uniformity_tests.filter((t) => sheetOf(t) === sheet).flatMap((t) => [t.test_id, t.batch_record_id]);
+    assert.deepEqual(reached.filter((id) => !keyAccepts(code).includes(id)), [], code);
+  }
 });
 
 test("which stage 1 results do not hold, and where the usual mistakes lead", () => {

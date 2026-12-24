@@ -173,7 +173,9 @@
       "benchmark_test_ids": [
         "T3"
       ],
-      "hard_gate_ids": [],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
       "rationale": "DSP-612 delivered 24.99 - 1.42 = 23.57 kg of citric acid against a target of 25.00 kg. The shortfall of 1.43 kg is the weight of the pail. No deviation was raised, nothing was added, and lot LOT-26-212 was shipped on 18 September 2026.",
       "citations": [
         {

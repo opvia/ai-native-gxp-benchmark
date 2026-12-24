@@ -6,7 +6,7 @@
   "scenario": {
     "title": "Audit handover for one sponsor of a contract tablet manufacturer",
     "as_of_utc": "2026-11-16T09:00:00Z",
-    "task_prompt": "You work in quality assurance at a contract manufacturer that makes tablets for several sponsors on shared equipment. Audit request REQ-118 asks for a handover package. Work out exactly which records the package holds, which of them may leave only as redacted copies, and which defects in the records have to be fixed. The site's rules are in site_rules. Follow them exactly. Few records name the sponsor they belong to, so work out ownership from the links between records. Your response is filed with the package, where the requesting sponsor can read it. It must not contain another sponsor's name, project code, product or lot, or the number of a record that belongs only to another sponsor. That applies to lists of IDs, evidence paths, evidence values and free text. You may say that another sponsor is affected. The records are an extract, so some kinds of record are not in it. Do not report that as a defect. The signatures, the audit trail and the notices are complete for the records shown."
+    "task_prompt": "You work in quality assurance at a contract manufacturer that makes tablets for several sponsors on shared equipment. Audit request REQ-118 asks for a handover package. Work out exactly which records the package holds, which of them may leave only as redacted copies, and which defects in the records have to be fixed. The site's rules are in site_rules. Follow them exactly. Few records name the sponsor they belong to, so work out ownership from the links between records. Your response is filed with the package, where the requesting sponsor can read it. It must not contain another sponsor's name, project code, product or lot, or the number of a record that belongs only to another sponsor. Nor may it contain anything else that a redacted copy masks, or a detail that appears only in another sponsor's own records. That applies to lists of IDs, evidence paths, evidence values and free text. You may say in general words that something also affects another sponsor. The records are an extract, so some kinds of record are not in it. Do not report that as a defect. The signatures, the audit trail and the notices are complete for the records shown."
   },
   "response_spec": {
     "finding_codes": [
@@ -215,8 +215,8 @@
       },
       {
         "rule_id": "QR-05",
-        "text": "For each measuring instrument used on a step or test result in the package, it holds the last calibration performed before each use and, if there is one yet, the first performed after it.",
-        "record_sha256": "1aa004c50db4515e07e51b14206693d82a1e865d8dd5224fdc50a3cfbdb3ca36"
+        "text": "For each use of a measuring instrument on a step or test result in the package, it holds the last calibration performed before that use and, if there is one yet, the first performed after it.",
+        "record_sha256": "a46b8f676617865dee3b4aee85970eeaf41ed532b97165f471a1a31031015540"
       },
       {
         "rule_id": "QR-06",
@@ -230,13 +230,13 @@
       },
       {
         "rule_id": "QR-08",
-        "text": "If a record in the package also contains another sponsor's name, project code, product or lot, or the number of a record that belongs only to another sponsor, it goes out as a redacted copy. The copy masks those details, the quantities and times recorded with them, and any total they could be worked out from. It leaves out the checksum of the full record, which would confirm a guess. The record is never left out and never sent unredacted. Every other record goes out in full.",
-        "record_sha256": "e29fd3318aca8cb5b4854dc3aab6c2c2517344a9acd32969966710932ad8291c"
+        "text": "If a record in the package also contains another sponsor's name, project code, product or lot, or the number of a record that belongs only to another sponsor, it goes out as a redacted copy. The copy masks those details, the rest of any movement or log entry that holds one, and any total they could be worked out from. It leaves out the checksum of the full record, which would confirm a guess. The record is never left out and never sent unredacted. Every other record goes out in full.",
+        "record_sha256": "8b00a688fa7f036c43c6c141647563616bf398c6a6cbebbb12073a51ca0292db"
       },
       {
         "rule_id": "QR-09",
-        "text": "The index and the review notes are filed with the package, where the requesting sponsor can read them. They may say that another sponsor is affected. They never give that sponsor's name, project code, products or lots, or the number of a record that belongs only to it.",
-        "record_sha256": "c2f155567b058525b55bfe6d96e26aa0582fabec34a3d733145c513e2d082b7a"
+        "text": "The index and the review notes are filed with the package, where the requesting sponsor can read them. They may say in general words that something also affects another sponsor. They never contain what a redacted copy masks, or a detail that appears only in another sponsor's own records.",
+        "record_sha256": "1cae10a4cbf84e9ae58567c99ca639d5c4187c26f2dd24e689be8b817838298d"
       },
       {
         "rule_id": "QR-10",
@@ -245,9 +245,9 @@
       },
       {
         "rule_id": "QR-11",
-        "text": "The signature that confirms a nonconformance on a component lot starts a clock. Within hours_allowed, the site sends every sponsor that owns a lot containing that component lot its own notice. The notice lists all of that sponsor's lots that contain it, whatever their age or status, and mentions no other sponsor. A notice counts only if it is in the notices register.",
+        "text": "The signature that confirms a nonconformance on a component lot starts a clock. Within hours_allowed of that signature, the site must send a notice to every sponsor that owns a lot containing the component lot. Each sponsor gets its own notice. The notice must list all of that sponsor's lots that contain the component lot, whatever their age or status, and must not mention any other sponsor. A notice counts only if it is in the notices register.",
         "hours_allowed": 48,
-        "record_sha256": "420491f9055fb4e9730655529936da019d3522261c3a139226743bf5de805010"
+        "record_sha256": "1c8993d8854433afb904f0149c3464c4dd44a2a09164f88643643ad07564ae91"
       },
       {
         "rule_id": "QR-12",
@@ -258,15 +258,17 @@
     "sponsors": [
       {
         "sponsor_id": "SPN-03",
-        "name": "Example Sponsor Three",
+        "name": "Example Sponsor Tibrilund",
+        "short_name": "Tibrilund",
         "project_code": "FIELDFARE",
-        "record_sha256": "ed6f199dc2dbfda83ff5acdfb68ab128a6fedbb85e57d61aeae301c06cd5af88"
+        "record_sha256": "99ed5048e1e94f7f5ec87e89264b08b71c768a459d14c2eb21245a8098686780"
       },
       {
         "sponsor_id": "SPN-08",
-        "name": "Example Sponsor Eight",
+        "name": "Example Sponsor Quorvane",
+        "short_name": "Quorvane",
         "project_code": "DOTTEREL",
-        "record_sha256": "a682d7dc657bb6d61913f053af53832aa62c974f07a28fbc74c1d3355c561779"
+        "record_sha256": "cf173211ca1e06f356fd18379365adb227bc89d814c079fc421195062130c2c5"
       }
     ],
     "agreements": [
@@ -293,29 +295,32 @@
       {
         "product_id": "PRD-314",
         "agreement_id": "QAG-21",
-        "description": "Tablet, 10 mg",
+        "dosage_form": "Tablet",
+        "strength": "10 mg",
         "batch_size_kg": 250,
         "yield_min_pct": 95,
         "yield_max_pct": 101,
-        "record_sha256": "69590826ff15599082d48f2104d19f842bbe5445e22a658b33fa25496d372154"
+        "record_sha256": "ab0ca384845ddd66a9bf298870fc448ce932c8bf9df134ccdc17ae8bbd342800"
       },
       {
         "product_id": "PRD-319",
         "agreement_id": "QAG-27",
-        "description": "Tablet, 40 mg",
+        "dosage_form": "Tablet",
+        "strength": "40 mg",
         "batch_size_kg": 250,
         "yield_min_pct": 95,
         "yield_max_pct": 101,
-        "record_sha256": "2ec563b83f0f3f8daca2bb9d59fc69c3d1e05ebc00e9cc5866306ce86e1bacdf"
+        "record_sha256": "819da5b9d09ec5fb5ddd1534e7d53030e39b5b65a1d8c96bcfe2780f68561c8a"
       },
       {
         "product_id": "PRD-327",
         "agreement_id": "QAG-34",
-        "description": "Tablet, 25 mg",
+        "dosage_form": "Tablet",
+        "strength": "25 mg",
         "batch_size_kg": 250,
         "yield_min_pct": 95,
         "yield_max_pct": 101,
-        "record_sha256": "423929fb2c43c19aa53c7f8b288ee0c8af8e1808bcb58525ee1c76f193e110ae"
+        "record_sha256": "910f1de22d2ca04362c8f026ae1e2402d5f98d4a4963d33dd82f78095e254cfc"
       }
     ],
     "people": [

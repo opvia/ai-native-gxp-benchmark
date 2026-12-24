@@ -15,6 +15,7 @@ const weights = index(records.reference_weights, "weight_id");
 const solutions = index(records.standard_solutions, "solution_id");
 const shippedBatches = new Set(records.shipments.map((s) => s.batch_record_id));
 const at = (utc) => Date.parse(utc);
+const weeklyChecks = [...records.interim_checks].sort((a, b) => at(a.performed_utc) - at(b.performed_utc));
 const sorted = (ids) => [...ids].sort();
 const hundredths = (mg) => Math.round(mg * 100);
 
@@ -84,7 +85,7 @@ test("the key lists exactly the findings that follow from the records", () => {
   for (const w of affected()) if (!fitForUse(w)) derived.push(["WEIGHING_NOT_FIT_FOR_USE", w.holder]);
   for (const w of reliesOn) {
     const last = records.calibration_records.filter((c) => c.equipment_id === w.balance && at(c.performed_utc) < at(w.utc)).sort((a, b) => at(b.performed_utc) - at(a.performed_utc))[0];
-    if (at(w.utc) > at(last.next_due_utc)) derived.push(["BALANCE_PAST_DUE_AT_USE", ...sorted([w.balance, w.holder])]);
+    if (at(w.utc) > at(last.next_due_utc)) derived.push(["BALANCE_USED_AFTER_CALIBRATION_DUE_DATE", ...sorted([w.balance, w.holder])]);
   }
 
   // The same balance reads high in proportion to the load again, after the CAPA was closed.
@@ -92,8 +93,16 @@ test("the key lists exactly the findings that follow from the records", () => {
     const before = capa.as_found_errors.map((p) => ({ load_g: p.load_g, mg: p.error_mg }));
     if (at(capa.closed_utc) < at(failed.performed_utc) && readsHighInProportion(before) && readsHighInProportion(foundErrors)) derived.push(["CLOSED_CAPA_DID_NOT_PREVENT_RECURRENCE", ...sorted([capa.record_id, failed.calibration_id])]);
   }
+  for (const capa of records.deviations_and_capas.filter((r) => r.record_type === "CAPA" && r.closed_utc)) {
+    for (const plan of plans.values()) if (plan.introduced_by === capa.record_id && at(plan.effective_utc) > at(capa.closed_utc)) derived.push(["CAPA_CLOSED_BEFORE_ACTION_TOOK_EFFECT", ...sorted([capa.record_id, plan.plan_id])]);
+  }
+  for (const b of records.batch_records.filter((x) => x.released_utc)) {
+    for (const d of records.deviations_and_capas.filter((r) => b.linked_deviation_ids.includes(r.record_id))) {
+      if (!d.closed_utc || at(d.closed_utc) > at(b.released_utc)) derived.push(["BATCH_RELEASED_WITH_OPEN_DEVIATION", ...sorted([b.record_id, d.record_id])]);
+    }
+  }
   for (const plan of plans.values()) if (hundredths(plan.limit_mg) > tolerance(plan.equipment_id, plan.load_g)) derived.push(["CHECK_LIMIT_WIDER_THAN_TOLERANCE", plan.plan_id]);
-  for (const check of records.interim_checks) if (!withinLimit(check)) derived.push(["CHECK_RESULT_OUTSIDE_LIMIT", ...sorted([check.check_id, check.plan_id])]);
+  for (const check of records.interim_checks) if (!withinLimit(check)) derived.push(["CHECK_RECORDED_AS_PASS_OUTSIDE_LIMIT", ...sorted([check.check_id, check.plan_id])]);
   for (const deviation of records.deviations_and_capas.filter((r) => r.record_type === "DEVIATION" && !r.closed_utc && r.equipment_id !== failed.equipment_id)) {
     for (const b of records.batch_records) {
       if (inScope.has(b.record_id) && b.linked_deviation_ids.includes(deviation.record_id)) derived.push(["OPEN_DEVIATION_DOES_NOT_COVER_BALANCE", ...sorted([b.record_id, deviation.record_id])]);
@@ -138,7 +147,7 @@ test("each common mistake gives a different answer", () => {
 test("the readings of the weekly checks do not support a later window either", () => {
   for (const check of records.interim_checks) assert.ok(Math.abs(error(check)) > tolerance(check.equipment_id, check.load_g), check.check_id);
   // They drift steadily towards the as-found error, so there is no jump to date the failure by.
-  const drift = records.interim_checks.map(error);
+  const drift = weeklyChecks.map(error);
   drift.slice(1).forEach((value, i) => assert.ok(value > drift[i] && value - drift[i] <= 60));
   assert.ok(error(failed.as_found.at(-1)) >= drift.at(-1));
 });
@@ -156,9 +165,9 @@ test("everything else in the records is in order", () => {
     else assert.equal(c.next_due_utc.slice(0, 10), new Date(at(c.performed_utc) + balances.get(c.equipment_id).calibration_interval_days * day).toISOString().slice(0, 10));
   }
   assert.equal(balances.get(failed.equipment_id).status, "OUT_OF_SERVICE");
-  records.interim_checks.forEach((c, i) => {
+  weeklyChecks.forEach((c, i) => {
     assert.equal(new Date(c.performed_utc).getUTCDay(), 1, "the plan says Monday");
-    if (i > 0) assert.equal(Math.round((at(c.performed_utc) - at(records.interim_checks[i - 1].performed_utc)) / day), 7);
+    if (i > 0) assert.equal(Math.round((at(c.performed_utc) - at(weeklyChecks[i - 1].performed_utc)) / day), 7);
     assert.equal(c.load_g, plans.get(c.plan_id).load_g);
     assert.ok(inDate(plans.get(c.plan_id).weight_id, c.performed_utc));
     assert.ok(uncertainty(plans.get(c.plan_id).weight_id, c.load_g) * 4 <= tolerance(c.equipment_id, c.load_g));

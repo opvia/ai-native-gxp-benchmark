@@ -128,13 +128,13 @@
       "rationale": "The pH meter was due for calibration on 5 October 2026 and was used on 8 October. It passed a check in buffer before use and its next calibration on 9 October, and its reading of 6.84 is in range. None of that puts the use inside the interval, which is what clause 4.4 asks for.",
       "citations": [
         {
-          "source": "21 CFR 211.68(a)",
-          "supports": "Equipment must be routinely calibrated according to a written program.",
-          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+          "source": "21 CFR 211.160(b)(4)",
+          "supports": "Laboratory controls include calibrating instruments at suitable intervals under a written program that contains schedules.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.160"
         },
         {
-          "source": "21 CFR 211.160(b)(4)",
-          "supports": "Instruments are calibrated at suitable intervals under a written program. Instruments that do not meet established specifications must not be used.",
+          "source": "21 CFR 211.160(a)",
+          "supports": "Laboratory control requirements must be followed. Any deviation from a written laboratory control must be recorded and justified.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.160"
         }
       ]
@@ -153,6 +153,9 @@
         "STEP-08",
         "MS-080",
         "MS-100",
+        "OP-1033",
+        "OP-1058",
+        "EQ-MIX-002",
         "OP-1012",
         "OP-1061",
         "OP-1077",
@@ -230,8 +233,8 @@
       "rationale": "The shift supervisor has to approve the start of sterile filtration. The only trace of that approval is a comment that reports a phone call, and the list of signed approvals is empty. For the start of filling, the supervisor did sign.",
       "citations": [
         {
-          "source": "21 CFR 211.188(b)(11)",
-          "supports": "The batch record identifies the persons who perform and who directly supervise or check each significant step.",
+          "source": "21 CFR 211.188",
+          "supports": "The batch record must include complete information relating to the production and control of the batch.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.188"
         },
         {
@@ -254,8 +257,10 @@
         "SOP-QA-021",
         "MS-060",
         "MS-080",
+        "MS-100",
         "STEP-06",
         "STEP-08",
+        "STEP-09",
         "FLT-5531",
         "EQ-FLT-009",
         "SOP-MFG-042",
@@ -322,18 +327,13 @@
       "citations": [
         {
           "source": "21 CFR 211.68(b)",
-          "supports": "Input to and output from a computer system must be checked for accuracy.",
+          "supports": "Output from a computer system must be checked for accuracy. How much and how often depends on how complex and reliable the system is.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.68"
         },
         {
           "source": "21 CFR 211.22(d)",
           "supports": "The procedures that apply to the quality control unit must be in writing and must be followed.",
           "url": "https://www.ecfr.gov/current/title-21/section-211.22"
-        },
-        {
-          "source": "EU GMP Annex 22, consultation draft, 10.5",
-          "supports": "Draft text, not in force. Where a model gives an input to a decision made by a person, records of the human review should be kept.",
-          "url": "https://health.ec.europa.eu/document/download/5f38a92d-bb8e-4264-8898-ea076e926db6_en?filename=mp_vol4_chap4_annex22_consultation_guideline_en.pdf"
         }
       ]
     }
