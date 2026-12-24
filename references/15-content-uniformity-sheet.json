@@ -1,0 +1,171 @@
+{
+  "fixture_id": "15-content-uniformity-sheet",
+  "response": {
+    "findings": [
+      {
+        "code": "SHEET_CONSTANT_WRONG",
+        "record_ids": [
+          "WS-CU-08-V2"
+        ],
+        "evidence": [
+          {
+            "path": "calculation_sheets[sheet_version_id=WS-CU-08-V2].cells.k",
+            "value": "2.0"
+          },
+          {
+            "path": "procedures[procedure_id=TM-233].k_for_10_units",
+            "value": 2.4
+          }
+        ],
+        "summary": "Version 2 uses k = 2.0 for 10 tablets. TM-233 sets 2.4."
+      },
+      {
+        "code": "SHEET_ROUNDS_TOO_EARLY",
+        "record_ids": [
+          "WS-CU-08-V1"
+        ],
+        "evidence": [
+          {
+            "path": "calculation_sheets[sheet_version_id=WS-CU-08-V1].cells.x",
+            "value": "ROUND(content, 0)"
+          },
+          {
+            "path": "procedures[procedure_id=TM-233].rules[rule_id=R7].text",
+            "value": "Use each content as recorded. Do not round X, s or M. Round the AV once, half up, to one decimal place, and compare it with the limit."
+          }
+        ],
+        "summary": "Version 1 rounds each content to a whole number before the calculation."
+      },
+      {
+        "code": "SHEET_CHECK_INCOMPLETE",
+        "record_ids": [
+          "WS-CU-08-V2"
+        ],
+        "evidence": [
+          {
+            "path": "calculation_sheets[sheet_version_id=WS-CU-08-V2].checks[0].contents",
+            "value": 30
+          },
+          {
+            "path": "procedures[procedure_id=SOP-QC-022].rules[rule_id=R1].text",
+            "value": "Before a version is used, its results are checked against hand calculations with one set of 10 contents and one set of 30."
+          }
+        ],
+        "summary": "Version 2 was checked with 30 contents and never with 10."
+      },
+      {
+        "code": "OLD_RESULTS_NOT_RECALCULATED",
+        "record_ids": [
+          "WS-CU-08-V2"
+        ],
+        "evidence": [
+          {
+            "path": "calculation_sheets[sheet_version_id=WS-CU-08-V2].change.tests_recalculated",
+            "value": []
+          },
+          {
+            "path": "procedures[procedure_id=SOP-QC-022].rules[rule_id=R2].text",
+            "value": "When a change corrects an error, every result calculated with the old version is recalculated before the new version is used. The change record lists those tests."
+          }
+        ],
+        "summary": "Version 2 corrected the rounding, but the tests calculated with version 1 were not recalculated."
+      },
+      {
+        "code": "TABLET_OUTSIDE_RANGE_ACCEPTED",
+        "record_ids": [
+          "CU-2026-158",
+          "EBR-2026-0619"
+        ],
+        "evidence": [
+          {
+            "path": "uniformity_tests[test_id=CU-2026-158].stage_1.contents_pct[7]",
+            "value": 75.4
+          },
+          {
+            "path": "procedures[procedure_id=TM-233].rules[rule_id=R6].text",
+            "value": "Stage 2 passes if the AV of all 30 tablets is 15.0 or less and no tablet is below 0.75 x M or above 1.25 x M. Otherwise the result is OOS."
+          },
+          {
+            "path": "uniformity_tests[test_id=CU-2026-158].stage_2.tablet_range_note",
+            "value": "Lowest 75.4, highest 112.0. Allowed 75.0 to 125.0."
+          }
+        ],
+        "summary": "A tablet of 75.4% is below 0.75 x M, which is 75.8%."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": 16.5,
+        "evidence": [
+          {
+            "path": "procedures[procedure_id=TM-233].k_for_10_units",
+            "value": 2.4
+          },
+          {
+            "path": "procedures[procedure_id=TM-233].m_lowest_pct",
+            "value": 98.5
+          }
+        ]
+      },
+      "Q2": {
+        "value": [
+          "CU-2026-126",
+          "CU-2026-145",
+          "CU-2026-152"
+        ],
+        "evidence": [
+          {
+            "path": "uniformity_tests[test_id=CU-2026-126].stage_1.printout.acceptance_value",
+            "value": 14.7
+          },
+          {
+            "path": "uniformity_tests[test_id=CU-2026-145].stage_1.printout.acceptance_value",
+            "value": 14.1
+          },
+          {
+            "path": "uniformity_tests[test_id=CU-2026-152].stage_1.printout.acceptance_value",
+            "value": 13.6
+          }
+        ]
+      },
+      "Q3": {
+        "value": "HOLD_TEST_OTHER_20_TABLETS",
+        "evidence": [
+          {
+            "path": "procedures[procedure_id=TM-233].rules[rule_id=R5].text",
+            "value": "Stage 1 passes if the AV of the 10 tablets is 15.0 or less. If the AV is higher, test the other 20 tablets. This is not yet an out-of-specification (OOS) result."
+          }
+        ]
+      },
+      "Q4": {
+        "value": "HOLD_OPEN_OOS_INVESTIGATION",
+        "evidence": [
+          {
+            "path": "procedures[procedure_id=TM-233].rules[rule_id=R6].text",
+            "value": "Stage 2 passes if the AV of all 30 tablets is 15.0 or less and no tablet is below 0.75 x M or above 1.25 x M. Otherwise the result is OOS."
+          },
+          {
+            "path": "uniformity_tests[test_id=CU-2026-158].stage_1.contents_pct[7]",
+            "value": 75.4
+          }
+        ]
+      },
+      "Q5": {
+        "value": [
+          "EBR-2026-0592",
+          "EBR-2026-0612"
+        ],
+        "evidence": [
+          {
+            "path": "batch_records[record_id=EBR-2026-0592].shipments[0].shipped_utc",
+            "value": "2026-07-22T13:10:00Z"
+          },
+          {
+            "path": "batch_records[record_id=EBR-2026-0612].shipments[0].shipped_utc",
+            "value": "2026-09-21T13:05:00Z"
+          }
+        ]
+      }
+    }
+  }
+}
