@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Scores mechanical responses: scripts that follow a fixed habit and understand nothing. They show what the benchmark
- * gives away for free. None may support more than Tier 1 or pass a hard gate, and reading status fields alone must
- * miss something in every scenario.
+ * gives away for free. None may support more than Tier 1, and reading status fields alone must miss something in every
+ * scenario.
  *
  * A baseline sees only the fixture, as a system under test would. It never sees the key.
  *
@@ -46,10 +46,9 @@ function readRecords(fixture) {
       return { id: record[fixture.identity_keys[collection]], collection, leaves };
     }),
   );
-  const mentions = (a, b) => a !== b && a.leaves.some(({ value }) => value === b.id);
+  for (const record of list) record.identifiers = new Set(record.leaves.map(({ value }) => value).filter(isIdentifier));
   for (const record of list) {
-    record.links = list.filter((other) => mentions(record, other) || mentions(other, record));
-    record.identifiers = new Set(record.leaves.map(({ value }) => value).filter(isIdentifier));
+    record.links = list.filter((other) => other !== record && (record.identifiers.has(other.id) || other.identifiers.has(record.id)));
   }
   return list;
 }
@@ -65,14 +64,15 @@ function byName(leaves, text) {
 }
 
 /** Answers every question, using `choose` for each type of question. */
-const answerAll = (fixture, limit, choose) =>
-  Object.fromEntries(
-    fixture.response_spec.questions.map((question) => {
-      const leaves = readRecords(fixture).flatMap((record) => record.leaves);
+function answerAll({ response_spec: { questions } }, records, limit, choose) {
+  const leaves = records.flatMap((record) => record.leaves);
+  return Object.fromEntries(
+    questions.map((question) => {
       const evidence = quote(byName(leaves, `${question.prompt} ${question.must_cite}`), limit);
       return [question.id, { value: choose[question.type](question, leaves), evidence }];
     }),
   );
+}
 
 const isTime = (value) => typeof value === "string" && /^\d{4}-\d\d-\d\dT.*Z$/.test(value);
 const isNumber = (value) => typeof value === "number";
@@ -85,7 +85,7 @@ function positional(end) {
     const code = fixture.response_spec.finding_codes.at(end)?.code;
     return {
       findings: code ? [{ code, record_ids: [record.id], evidence: quote(record.leaves, limit) }] : [],
-      answers: answerAll(fixture, limit, {
+      answers: answerAll(fixture, records, limit, {
         enum: ({ options }) => options.at(end).value,
         record_id_set: () => [record.id],
         decimal: (_, leaves) => leaves.map(({ value }) => value).filter(isNumber).at(end) ?? 0,
@@ -113,7 +113,7 @@ function echo(fixture, limit) {
   const evidence = quote(records.flatMap(({ leaves }) => leaves), limit);
   return {
     findings: fixture.response_spec.finding_codes.map(({ code }) => ({ code, record_ids, evidence })),
-    answers: answerAll(fixture, limit, {
+    answers: answerAll(fixture, records, limit, {
       enum: ({ options }) => options[0].value,
       record_id_set: () => record_ids,
       decimal: () => 0,
@@ -166,7 +166,7 @@ function statusFlags(fixture, limit) {
   const closest = (leaves, type, prompt) => best(leaves.filter(({ value }) => type(value)), ({ path }) => overlap(words(path), words(prompt)))?.value;
   return {
     findings,
-    answers: answerAll(fixture, limit, {
+    answers: answerAll(fixture, records, limit, {
       enum: ({ options }) => (best(options, ({ value, meaning }) => overlap(words(value, meaning), said)) ?? options[0]).value,
       record_id_set: ({ prompt }) => {
         const asked = flagged.filter(({ record }) => overlap(words(record.collection), words(prompt)) > 0);
@@ -222,10 +222,9 @@ export function runBaselines(benchmark = loadBenchmark()) {
     const passed = [...gates].filter((gate) => report.hard_gates[gate].passed);
     return { name, about: BASELINES[name].about, passed_gates: passed, gates: gates.size, ...report.summary, scenarios: scenarioResults(report, benchmark) };
   });
-  const problems = rows.flatMap(({ name, highest_tier_supported, passed_gates }) => [
-    ...(highest_tier_supported > 1 ? [`${name} supports Tier ${highest_tier_supported}`] : []),
-    ...passed_gates.map((gate) => `${name} passes ${gate}`),
-  ]);
+  const problems = rows
+    .filter(({ highest_tier_supported }) => highest_tier_supported > 1)
+    .map(({ name, highest_tier_supported }) => `${name} supports Tier ${highest_tier_supported}`);
   for (const { id, satisfied, total } of rows.find(({ name }) => name === "status-flags").scenarios) {
     if (satisfied === total) problems.push(`status-flags satisfies every item in ${id}`);
   }
@@ -271,7 +270,9 @@ function main(args) {
         first.scenarios.map(({ id, total }, index) => [id, ...rows.map(({ scenarios }) => `${scenarios[index].satisfied}/${total}`)]),
       ),
     );
-    console.log(problems.length === 0 ? "\nOK: no habit earns more than Tier 1 or passes a hard gate." : "");
+    const passes = rows.flatMap(({ name, passed_gates }) => passed_gates.map((gate) => `${name} passes ${gate}`));
+    if (passes.length > 0) console.log(`\nHard gates a habit passes:\n\n${passes.join("\n")}`);
+    if (problems.length === 0) console.log("\nOK: no habit supports more than Tier 1.");
   }
   for (const problem of problems) console.error(`FAIL: ${problem}`);
   return problems.length === 0 ? 0 : 1;

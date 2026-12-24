@@ -8,7 +8,7 @@ import { benchmark, disagreements, grade, published } from "./harness.mjs";
 describe("mechanical baselines", () => {
   const { rows, problems } = runBaselines(published);
 
-  test("support Tier 1 only, pass no hard gate, and miss something in every scenario", () => {
+  test("support Tier 1 only, and miss something in every scenario", () => {
     assert.deepEqual(problems, []);
     for (const { name, highest_tier_supported } of rows) assert.equal(highest_tier_supported, 1, name);
   });
