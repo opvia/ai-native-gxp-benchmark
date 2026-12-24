@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Checks that the benchmark is sound: fixtures, keys, references, hashes, rubric and text rules.
+ * Checks that the benchmark is sound: fixtures, keys, references, oracles, hashes, rubric and text rules.
  * Exit codes: 0 sound, 1 problems found, 2 the files could not be read.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkBenchmark } from "./lib/integrity.mjs";
@@ -28,6 +28,12 @@ function* textFiles(directory) {
 try {
   const benchmark = loadBenchmark(ROOT);
   const problems = checkBenchmark(benchmark).map(({ scenario, message }) => `${scenario ?? "benchmark"}: ${message}`);
+  for (const id of Object.keys(benchmark.scenarios)) {
+    // Only an oracle, which works the answers out from the records, shows that the key follows from them.
+    const oracle = `tests/oracles/${id}.test.mjs`;
+    if (!existsSync(join(ROOT, oracle))) problems.push(`${id}: has no oracle, which would be ${oracle}`);
+    else if (!readFileSync(join(ROOT, oracle), "utf8").includes(id)) problems.push(`${id}: its oracle ${oracle} never names it`);
+  }
   for (const file of textFiles(ROOT)) {
     if (readFileSync(file, "utf8").includes(EM_DASH)) problems.push(`${relative(ROOT, file)}: contains an em dash`);
   }
