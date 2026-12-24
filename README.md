@@ -87,6 +87,7 @@ Tier 3 also has to show the change control, sponsor separation and AI log behind
 | [`scorecard-template.md`](scorecard-template.md) | the live demonstration |
 | [`scripts/score-submission.mjs`](scripts/score-submission.mjs) | grades a submission |
 | [`scripts/validate-fixtures.mjs`](scripts/validate-fixtures.mjs) | checks the repository |
+| [`scripts/baselines.mjs`](scripts/baselines.mjs) | grades scripts that understand nothing, to show what the benchmark gives away |
 | [`schemas/`](schemas/) | file formats |
 | [`tests/`](tests/) | tests of the harness, and oracles, which work the answers out again from the records |
 

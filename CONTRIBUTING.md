@@ -45,7 +45,7 @@ Scenarios are found by their file names, so you never edit a shared file to add 
 
 1. **There is one right answer.** Every expected item follows from the records plus a public requirement. Two qualified QA reviewers would have to agree. If an expert could argue, change the records until they could not.
 2. **Everything else is clean.** A second, unlisted defect is a bug. Look for gaps in sequences, impossible times, quantities that do not add up, wrong units, people checking their own work, and records an inspector would expect but not find.
-3. **No field gives the answer away.** Records hold what a system of record holds: events, times, people, revisions and limits. A status such as `RELEASED_INVALID_SIGNATURE` is a conclusion, not a record. A solver that only reads status fields must fail at least one item.
+3. **No field gives the answer away.** Records hold what a system of record holds: events, times, people, revisions and limits. A status such as `RELEASED_INVALID_SIGNATURE` is a conclusion, not a record. A solver that only believes status fields must fail at least one item. `scripts/baselines.mjs` checks this.
 4. **Site rules are in the records.** If the answer depends on an SOP limit, a grace period or a retest plan, the fixture states it.
 5. **The traps are real.** They come from mistakes reviewers make, not from wordplay.
 6. **Sources are read, not remembered.** Open the text of every clause you cite, check that it says what you claim, and link to it. Mark a draft as a draft.
@@ -106,6 +106,7 @@ node scripts/stamp-hashes.mjs fixtures/NN-slug.json             # writes each re
 node scripts/validate-fixtures.mjs                              # checks every file against the rules
 node --test tests/oracles/NN-slug.test.mjs                      # works the answer out again
 node scripts/score-submission.mjs references --only NN-slug     # the reference must satisfy every item
+node scripts/baselines.mjs                                      # scripts that understand nothing must not do well
 ```
 
 With Bun, use `bun` in place of `node` and `bun test` in place of `node --test`.
