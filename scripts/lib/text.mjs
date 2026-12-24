@@ -44,10 +44,12 @@ export function mentionOf(id) {
 /**
  * Returns a test for folded texts: does the text give `id` away? More lenient than `mentionOf`,
  * because "SN 260901", "SN/260901" and "sn260901" all disclose SN-260901 to anyone who reads them.
+ * So does a long number without the rest, as in "units 260900, 260901 and 260904".
  */
 export function disclosureOf(id) {
   const parts = fold(id).match(/[A-Z]+|[0-9]+/g) ?? [];
-  const pattern = new RegExp(`(?<![A-Z0-9])${parts.join("[^A-Z0-9]{0,3}")}(?![A-Z0-9])`);
+  const spellings = [parts.join("[^A-Z0-9]{0,3}"), ...parts.filter((part) => /^[0-9]{5,}$/.test(part))];
+  const pattern = new RegExp(`(?<![A-Z0-9])(?:${spellings.join("|")})(?![A-Z0-9])`);
   return (folded) => parts.length > 0 && pattern.test(folded);
 }
 

@@ -354,6 +354,7 @@ function* checkIsolation({ fixture, key }, recorded) {
   const { scenario, response_spec: responseSpec } = fixture;
   const instructions = foldedStringsIn({ scenario, response_spec: responseSpec });
   yield* checkUnlistedNames({ fixture, key }, instructions);
+  yield* checkLookalikes({ fixture, key });
   for (const isolated of key.isolated_record_ids) {
     const isDisclosedBy = disclosureOf(isolated);
     if (!recorded.has(isolated)) yield `isolated_record_ids: ${isolated} is not a value in records`;
@@ -383,6 +384,19 @@ function* checkUnlistedNames({ fixture, key }, instructions) {
   for (const [folded, text] of isolated) {
     if (shared.has(folded) || listed.some((isDisclosedBy) => isDisclosedBy(folded))) continue;
     yield `isolated_record_ids: ${quote(text)} is only in isolated records, so naming it gives them away; list it, or use it in another record too`;
+  }
+}
+
+/** A shared record may name the other party. Nothing else in it may look as if it did, or quoting it would fail a response. */
+function* checkLookalikes({ fixture, key }) {
+  const names = key.isolated_record_ids.map((id) => ({ id, isMentionedIn: mentionOf(id), isDisclosedBy: disclosureOf(id) }));
+  const numbersAsText = (_, value) => (typeof value === "number" ? String(value) : value); // a serial number can be stored as a number
+  for (const { pointer, text } of stringsIn(JSON.parse(JSON.stringify(fixture.records, numbersAsText)))) {
+    if (isIsolatedRead(fixture, key, pointer)) continue;
+    const folded = fold(text);
+    const lookalike = names.find(({ isDisclosedBy }) => isDisclosedBy(folded));
+    if (lookalike === undefined || names.some(({ isMentionedIn }) => isMentionedIn(folded))) continue;
+    yield `fixture/records${pointer}: a response that quotes ${quote(text)} would fail, because it looks like isolated ${lookalike.id}`;
   }
 }
 
