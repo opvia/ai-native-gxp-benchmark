@@ -1,0 +1,280 @@
+{
+  "fixture_id": "10-csa-function-risk-determination",
+  "response": {
+    "findings": [
+      {
+        "code": "CHECK_INSTRUCTION_NOT_EFFECTIVE",
+        "record_ids": [
+          "FN-02",
+          "CK-02",
+          "WI-222"
+        ],
+        "evidence": [
+          {
+            "path": "check_instructions[instruction_id=WI-222].effective_until_utc",
+            "value": "2026-12-01T06:00:00Z"
+          },
+          {
+            "path": "systems[system_id=SYS-DHS].go_live_utc",
+            "value": "2026-12-01T06:00:00Z"
+          }
+        ],
+        "summary": "The instruction for the manual leakage test ends when the system goes live."
+      },
+      {
+        "code": "CHECK_ON_SAMPLE_ONLY",
+        "record_ids": [
+          "FN-03",
+          "CK-03"
+        ],
+        "evidence": [
+          {
+            "path": "downstream_checks[check_id=CK-03].quantity_handled",
+            "value": 4
+          },
+          {
+            "path": "downstream_checks[check_id=CK-03].quantity_checked",
+            "value": 1
+          }
+        ],
+        "summary": "One container of four is checked."
+      },
+      {
+        "code": "CHECK_AGAINST_OWN_OUTPUT",
+        "record_ids": [
+          "FN-05",
+          "CK-05"
+        ],
+        "evidence": [
+          {
+            "path": "downstream_checks[check_id=CK-05].compares_with_source_id",
+            "value": "SRC-05"
+          },
+          {
+            "path": "reference_sources[source_id=SRC-05].written_by",
+            "value": "FN-05"
+          }
+        ],
+        "summary": "The packing screen line is written by the function under test."
+      },
+      {
+        "code": "CHECK_TOO_LATE",
+        "record_ids": [
+          "FN-06",
+          "CK-06"
+        ],
+        "evidence": [
+          {
+            "path": "process_steps[step_id=ST-240].sequence",
+            "value": 240
+          },
+          {
+            "path": "process_steps[step_id=ST-230].sequence",
+            "value": 230
+          }
+        ],
+        "summary": "The review follows closure."
+      },
+      {
+        "code": "CHECK_ON_OTHER_ITEM",
+        "record_ids": [
+          "FN-08",
+          "CK-08"
+        ],
+        "evidence": [
+          {
+            "path": "functions[function_id=FN-08].affects_risk_item_id",
+            "value": "RI-08"
+          },
+          {
+            "path": "downstream_checks[check_id=CK-08].examines_risk_item_id",
+            "value": "RI-12"
+          }
+        ],
+        "summary": "The check reads temperature, not humidity."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": "NOT_HIGH_ROUTE_C",
+        "evidence": [
+          {
+            "path": "downstream_checks[check_id=CK-01].quantity_checked",
+            "value": 80
+          },
+          {
+            "path": "downstream_checks[check_id=CK-01].examines_risk_item_id",
+            "value": "RI-01"
+          },
+          {
+            "path": "downstream_checks[check_id=CK-01].compares_with_source_id",
+            "value": "SRC-01"
+          },
+          {
+            "path": "functions[function_id=FN-01].configuration",
+            "value": "SET_BY_SITE"
+          }
+        ]
+      },
+      "Q2": {
+        "value": "HIGH_ROUTE_A",
+        "evidence": [
+          {
+            "path": "risk_items[risk_item_id=RI-02].severity",
+            "value": 5
+          },
+          {
+            "path": "check_instructions[instruction_id=WI-222].effective_until_utc",
+            "value": "2026-12-01T06:00:00Z"
+          }
+        ]
+      },
+      "Q3": {
+        "value": "HIGH_ROUTE_B",
+        "evidence": [
+          {
+            "path": "risk_items[risk_item_id=RI-03].severity",
+            "value": 3
+          },
+          {
+            "path": "downstream_checks[check_id=CK-03].quantity_checked",
+            "value": 1
+          }
+        ]
+      },
+      "Q4": {
+        "value": "NOT_HIGH_ROUTE_C",
+        "evidence": [
+          {
+            "path": "downstream_checks[check_id=CK-04].quantity_checked",
+            "value": 4
+          },
+          {
+            "path": "downstream_checks[check_id=CK-04].examines_risk_item_id",
+            "value": "RI-04"
+          },
+          {
+            "path": "downstream_checks[check_id=CK-04].compares_with_source_id",
+            "value": "SRC-04"
+          },
+          {
+            "path": "functions[function_id=FN-04].configuration",
+            "value": "SET_BY_SITE"
+          }
+        ]
+      },
+      "Q5": {
+        "value": "HIGH_ROUTE_B",
+        "evidence": [
+          {
+            "path": "risk_items[risk_item_id=RI-05].severity",
+            "value": 3
+          },
+          {
+            "path": "reference_sources[source_id=SRC-05].written_by",
+            "value": "FN-05"
+          }
+        ]
+      },
+      "Q6": {
+        "value": "HIGH_ROUTE_A",
+        "evidence": [
+          {
+            "path": "risk_items[risk_item_id=RI-06].severity",
+            "value": 5
+          },
+          {
+            "path": "downstream_checks[check_id=CK-06].step_id",
+            "value": "ST-240"
+          }
+        ]
+      },
+      "Q7": {
+        "value": "NOT_HIGH_ROUTE_C",
+        "evidence": [
+          {
+            "path": "risk_items[risk_item_id=RI-07].severity",
+            "value": 1
+          },
+          {
+            "path": "functions[function_id=FN-07].configuration",
+            "value": "SET_BY_SITE"
+          }
+        ]
+      },
+      "Q8": {
+        "value": "NOT_HIGH_ROUTE_D",
+        "evidence": [
+          {
+            "path": "risk_items[risk_item_id=RI-08].severity",
+            "value": 1
+          },
+          {
+            "path": "functions[function_id=FN-08].configuration",
+            "value": "AS_SUPPLIED"
+          },
+          {
+            "path": "supplier_test_summaries[summary_id=STS-01].version_tested",
+            "value": "6.4.2"
+          },
+          {
+            "path": "systems[system_id=SYS-DHS].installed_version",
+            "value": "6.4.2"
+          }
+        ]
+      },
+      "Q9": {
+        "value": "NOT_HIGH_ROUTE_C",
+        "evidence": [
+          {
+            "path": "risk_items[risk_item_id=RI-09].severity",
+            "value": 1
+          },
+          {
+            "path": "functions[function_id=FN-09].configuration",
+            "value": "AS_SUPPLIED"
+          },
+          {
+            "path": "supplier_test_summaries[summary_id=STS-04].version_tested",
+            "value": "6.3.0"
+          },
+          {
+            "path": "systems[system_id=SYS-DHS].installed_version",
+            "value": "6.4.2"
+          }
+        ]
+      },
+      "Q10": {
+        "value": "OUTSIDE_GENERAL_BUSINESS",
+        "evidence": [
+          {
+            "path": "functions[function_id=FN-10].business_process",
+            "value": "Payroll"
+          }
+        ]
+      },
+      "Q11": {
+        "value": "OUTSIDE_DEVICE_SOFTWARE",
+        "evidence": [
+          {
+            "path": "functions[function_id=FN-11].system_id",
+            "value": "SYS-AP20"
+          },
+          {
+            "path": "systems[system_id=SYS-AP20].runs_on",
+            "value": "Finished AP-20 pump"
+          }
+        ]
+      },
+      "Q12": {
+        "value": "HIGH_ROUTE_A",
+        "evidence": [
+          {
+            "path": "risk_items[risk_item_id=RI-11].severity",
+            "value": 5
+          }
+        ]
+      }
+    }
+  }
+}

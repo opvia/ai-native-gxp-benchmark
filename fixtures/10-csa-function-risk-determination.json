@@ -1,0 +1,1280 @@
+{
+  "fixture_id": "10-csa-function-risk-determination",
+  "schema_version": "2.0.0",
+  "license": "CC0-1.0",
+  "synthetic_data_notice": "100% synthetic GxP test record for benchmarking only. Not derived from any real patient, batch, device or manufacturer.",
+  "scenario": {
+    "title": "Process risk and assurance route for each function of a device history system",
+    "as_of_utc": "2026-11-16T09:00:00Z",
+    "task_prompt": "You lead software assurance at a site that makes the AP-20 ambulatory infusion pump. A new device history system is installed and about to go live. The project team has registered the software functions. For some of them the team has named a downstream check that it expects to catch a failure. Work from the records only and apply the revision of the site procedure that is effective on the as-of date. First, answer one question for each registered function: its process risk class and the least burdensome assurance route that the procedure allows. Second, report every named downstream check that the procedure does not let you credit, whatever the class of the function. Do not report a check that can be credited."
+  },
+  "response_spec": {
+    "finding_codes": [
+      {
+        "code": "CHECK_ON_SAMPLE_ONLY",
+        "meaning": "The named check cannot be credited because it is not made on every unit, container or record that the function handles.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The check's quantity_handled and quantity_checked."
+      },
+      {
+        "code": "CHECK_ON_OTHER_ITEM",
+        "meaning": "The named check cannot be credited because it examines something other than the risk item that the failure affects.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The function's affects_risk_item_id and the check's examines_risk_item_id."
+      },
+      {
+        "code": "CHECK_AGAINST_OWN_OUTPUT",
+        "meaning": "The named check cannot be credited because it compares the item with something that the function itself writes.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The check's compares_with_source_id and the written_by field of that source."
+      },
+      {
+        "code": "CHECK_TOO_LATE",
+        "meaning": "The named check cannot be credited because it is made after the point at which the procedure needs it.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The sequence of the step at which the check is made and the sequence of the step that it has to precede."
+      },
+      {
+        "code": "CHECK_INSTRUCTION_NOT_EFFECTIVE",
+        "meaning": "The named check cannot be credited because the instruction that requires it is not effective once the system is live.",
+        "record_ids": "The function, the named check and the instruction.",
+        "must_cite": "The date on the instruction and the go-live date of the system."
+      },
+      {
+        "code": "CHECK_MADE_BY_HAND",
+        "meaning": "The named check cannot be credited because a person makes it and not software.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The check's made_by field."
+      },
+      {
+        "code": "CHECK_NOT_SCRIPTED",
+        "meaning": "The named check cannot be credited because it has no step-by-step test script with screenshots.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The check's instruction_id."
+      },
+      {
+        "code": "CHECK_NOT_WITNESSED",
+        "meaning": "The named check cannot be credited because no second person witnesses it.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The check's made_by field."
+      },
+      {
+        "code": "CHECK_MISSED_PILOT_FAILURE",
+        "meaning": "The named check cannot be credited because it let a pilot failure through.",
+        "record_ids": "The function and the named check.",
+        "must_cite": "The function's pilot_failures and the check's pilot_failures_caught."
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "prompt": "FN-01, Flow correction factor: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q2",
+        "prompt": "FN-02, Leakage current acceptance: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q3",
+        "prompt": "FN-03, Battery pack issue: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q4",
+        "prompt": "FN-04, Keypad overlay issue: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q5",
+        "prompt": "FN-05, Leaflet print: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q6",
+        "prompt": "FN-06, Shipped-product question: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q7",
+        "prompt": "FN-07, Release signature: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q8",
+        "prompt": "FN-08, Room humidity history: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q9",
+        "prompt": "FN-09, Training status report: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q10",
+        "prompt": "FN-10, Working hours export: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q11",
+        "prompt": "FN-11, Occlusion alarm: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      },
+      {
+        "id": "Q12",
+        "prompt": "FN-12, Firmware load: what is its process risk class, and what is the least burdensome assurance route?",
+        "type": "enum",
+        "options": [
+          {
+            "value": "HIGH_ROUTE_A",
+            "meaning": "High process risk. Route A, robust scripted testing."
+          },
+          {
+            "value": "HIGH_ROUTE_B",
+            "meaning": "High process risk. Route B, limited scripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_C",
+            "meaning": "Not high process risk. Route C, unscripted testing."
+          },
+          {
+            "value": "NOT_HIGH_ROUTE_D",
+            "meaning": "Not high process risk. Route D, supplier evidence and the installation check."
+          },
+          {
+            "value": "OUTSIDE_GENERAL_BUSINESS",
+            "meaning": "Not used as part of production or the quality management system. No route is needed."
+          },
+          {
+            "value": "OUTSIDE_DEVICE_SOFTWARE",
+            "meaning": "Part of the finished device. Design and development covers it. No route is needed."
+          }
+        ],
+        "must_cite": "No route needed: the field that shows where the function runs or what it is used for. High: the severity of the risk item and, if a check is named, the field or fields that stop it from being credited. Not high because a named check is credited: its quantity_checked, examines_risk_item_id and compares_with_source_id. Not high for any other reason: the severity of the risk item. Route C or D: also the function's configuration and, if that is AS_SUPPLIED, the supplier's version_tested for the module and the installed_version of the system."
+      }
+    ]
+  },
+  "identity_keys": {
+    "procedures": "procedure_id",
+    "systems": "system_id",
+    "functions": "function_id",
+    "risk_files": "risk_file_id",
+    "risk_items": "risk_item_id",
+    "downstream_checks": "check_id",
+    "check_instructions": "instruction_id",
+    "reference_sources": "source_id",
+    "process_steps": "step_id",
+    "supplier_assessments": "assessment_id",
+    "supplier_test_summaries": "summary_id"
+  },
+  "records": {
+    "procedures": [
+      {
+        "procedure_id": "SOP-CSA-014-R2",
+        "document_number": "SOP-CSA-014",
+        "title": "Validation of production software",
+        "revision": 2,
+        "effective_utc": "2022-05-02T00:00:00Z",
+        "superseded_utc": "2026-03-02T00:00:00Z",
+        "sections": [
+          {
+            "section": "4.1",
+            "text": "Every function of a system used in production is treated as high risk."
+          },
+          {
+            "section": "5.1",
+            "text": "Every function is tested with installation, operational and performance qualification protocols. Each test step has a screenshot."
+          }
+        ],
+        "record_sha256": "02ea2909b6e1f7fbf5ea218cd699d0fa01767380d812adddfa26249fa8007a86"
+      },
+      {
+        "procedure_id": "SOP-CSA-014-R3",
+        "document_number": "SOP-CSA-014",
+        "title": "Assurance of production and quality management system software",
+        "revision": 3,
+        "effective_utc": "2026-03-02T00:00:00Z",
+        "superseded_utc": null,
+        "sections": [
+          {
+            "section": "1.1",
+            "text": "This procedure covers software functions used as part of production or the quality management system. General business functions, such as payroll, accounting and email, are outside it and need no assurance route."
+          },
+          {
+            "section": "1.2",
+            "text": "Software that is part of the finished pump is outside this procedure. It is verified and validated under design and development."
+          },
+          {
+            "section": "4.1",
+            "text": "Decide the class of each function from its intended use. Do not carry over the class of the system, the module or the pump."
+          },
+          {
+            "section": "4.2",
+            "text": "A function is high process risk when its failure may cause a quality problem that foreseeably compromises safety. Judge the worst foreseeable failure, which the register records. The function is high process risk when the risk item that this failure affects has severity 2 or higher and no downstream check is credited under 4.3. Every other function is not high process risk."
+          },
+          {
+            "section": "4.3",
+            "text": "A downstream check is credited when all five of these are true, and not otherwise. (a) It is made on every unit, container or record that the function handles. (b) It examines the risk item that the failure affects. (c) It compares that item with a source that the function does not write. (d) It is made after the function has acted and before the pump ships. For a nonconformance on pumps that have already shipped, it is made before the nonconformance is closed. (e) The instruction that requires it is effective once the system is live."
+          },
+          {
+            "section": "4.4",
+            "text": "The number of failures seen so far does not change the class."
+          },
+          {
+            "section": "5.1",
+            "text": "Use the least burdensome route that the class allows."
+          },
+          {
+            "section": "5.2",
+            "text": "Route A, robust scripted testing: high process risk, severity 4 or 5."
+          },
+          {
+            "section": "5.3",
+            "text": "Route B, limited scripted testing: high process risk, severity 2 or 3."
+          },
+          {
+            "section": "5.4",
+            "text": "Route C, unscripted testing against stated objectives: not high process risk, and route D is not open."
+          },
+          {
+            "section": "5.5",
+            "text": "Route D, supplier evidence and the installation check, with no further testing: not high process risk, and all three of these are true. The function is used as supplied. The supplier assessment is current. The supplier has tested the function's module at the installed version."
+          },
+          {
+            "section": "6.1",
+            "text": "Every route ends in an assurance record. Electronic records and signatures that 21 CFR Part 820 requires must also meet 21 CFR Part 11, whatever the route."
+          }
+        ],
+        "record_sha256": "88b5bb89af7a3b7b8f6e8f2f9a330c6ce14f911b3b25de89c66cd39eb1bc39b0"
+      }
+    ],
+    "systems": [
+      {
+        "system_id": "SYS-DHS",
+        "name": "Device history system",
+        "runs_on": "Site application server",
+        "installed_version": "6.4.2",
+        "installed_utc": "2026-08-31T10:20:00Z",
+        "pilot_pumps_built": 160,
+        "pilot_pumps_shipped": 0,
+        "go_live_utc": "2026-12-01T06:00:00Z",
+        "record_sha256": "7c2e1b614c5e22847b8a93ae369d3e3ff0cbc07e1d50281bd5598ade3fb635bf"
+      },
+      {
+        "system_id": "SYS-AP20",
+        "name": "AP-20 pump firmware",
+        "runs_on": "Finished AP-20 pump",
+        "installed_version": "3.1.0",
+        "installed_utc": null,
+        "pilot_pumps_built": null,
+        "pilot_pumps_shipped": null,
+        "go_live_utc": null,
+        "record_sha256": "7d3b74f50c4ab2c1fb89864418e9cee71e4408fafb1974f3ce3f72dddfb657e1"
+      }
+    ],
+    "functions": [
+      {
+        "function_id": "FN-01",
+        "system_id": "SYS-DHS",
+        "module": "CALIBRATION",
+        "name": "Flow correction factor",
+        "business_process": "Flow calibration",
+        "what_it_does": "Takes three bench flow readings, calculates the correction factor with the site formula and writes it to the pump.",
+        "worst_foreseeable_failure": "A wrong correction factor is written to the pump.",
+        "affects_risk_item_id": "RI-01",
+        "configuration": "SET_BY_SITE",
+        "acts_at_step_id": "ST-60",
+        "named_check_id": "CK-01",
+        "pilot_failures": 2,
+        "pilot_failure_follow_up": "The bench supply was unsteady. Repaired, both pumps calibrated and tested again, closed.",
+        "record_sha256": "70d7728566580793f02eba7329698bdf869f67f0b6dab39746d84aafc9f6f99d"
+      },
+      {
+        "function_id": "FN-02",
+        "system_id": "SYS-DHS",
+        "module": "ACCEPTANCE",
+        "name": "Leakage current acceptance",
+        "business_process": "Electrical safety test",
+        "what_it_does": "Compares each leakage current reading with the limit and marks the pump accepted or rejected.",
+        "worst_foreseeable_failure": "A pump with high leakage current is marked accepted.",
+        "affects_risk_item_id": "RI-02",
+        "configuration": "SET_BY_SITE",
+        "acts_at_step_id": "ST-65",
+        "named_check_id": "CK-02",
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "58f71982fd4ec1c1c691052fcc1bb79cd4a1900cf80d2b4369544548c85b1535"
+      },
+      {
+        "function_id": "FN-03",
+        "system_id": "SYS-DHS",
+        "module": "MATERIAL_ISSUE",
+        "name": "Battery pack issue",
+        "business_process": "Pump assembly",
+        "what_it_does": "Chooses the battery pack part number for the work order and sends the containers to station 30.",
+        "worst_foreseeable_failure": "A container of a different battery pack is sent.",
+        "affects_risk_item_id": "RI-03",
+        "configuration": "SET_BY_SITE",
+        "acts_at_step_id": "ST-20",
+        "named_check_id": "CK-03",
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "d2c6c926c4faff0213220e1f3928711778a2ac43d324b3f4bda42d8fb2be72dc"
+      },
+      {
+        "function_id": "FN-04",
+        "system_id": "SYS-DHS",
+        "module": "MATERIAL_ISSUE",
+        "name": "Keypad overlay issue",
+        "business_process": "Pump assembly",
+        "what_it_does": "Chooses the keypad overlay part number for the work order and sends the containers to station 40.",
+        "worst_foreseeable_failure": "A container of a different keypad overlay is sent.",
+        "affects_risk_item_id": "RI-04",
+        "configuration": "SET_BY_SITE",
+        "acts_at_step_id": "ST-20",
+        "named_check_id": "CK-04",
+        "pilot_failures": 1,
+        "pilot_failure_follow_up": "The site rule held an old part number. Corrected, issue repeated with the right part, closed.",
+        "record_sha256": "f851522a70132177525ec9d100e84ca8d4d4a72bb41d8004d97391685e3e4eec"
+      },
+      {
+        "function_id": "FN-05",
+        "system_id": "SYS-DHS",
+        "module": "PACKING",
+        "name": "Leaflet print",
+        "business_process": "Packing",
+        "what_it_does": "Looks up the ship-to country, picks the language and revision of the instructions for use and prints the leaflet.",
+        "worst_foreseeable_failure": "The leaflet is printed in the wrong language or at an old revision.",
+        "affects_risk_item_id": "RI-05",
+        "configuration": "SET_BY_SITE",
+        "acts_at_step_id": "ST-80",
+        "named_check_id": "CK-05",
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "fe38306991d7dd87c0c7185c2d124fc8daae00b9ddd37097caf175506374d471"
+      },
+      {
+        "function_id": "FN-06",
+        "system_id": "SYS-DHS",
+        "module": "NONCONFORMANCE",
+        "name": "Shipped-product question",
+        "business_process": "Nonconformance handling",
+        "what_it_does": "When a nonconformance includes pumps that have shipped, asks the owner whether a correction or removal is needed.",
+        "worst_foreseeable_failure": "The question is not shown and the nonconformance is closed without that decision.",
+        "affects_risk_item_id": "RI-06",
+        "configuration": "AS_SUPPLIED",
+        "acts_at_step_id": "ST-220",
+        "named_check_id": "CK-06",
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "b40a37f7a244cbca76127155b75b9e61d9af089607677d71e08b2551f6c43235"
+      },
+      {
+        "function_id": "FN-07",
+        "system_id": "SYS-DHS",
+        "module": "SIGNATURES",
+        "name": "Release signature",
+        "business_process": "Device history record review",
+        "what_it_does": "Stores the electronic signature of the person who has reviewed and approved the device history record, with the signature meanings set by the site.",
+        "worst_foreseeable_failure": "The signature is lost, or is stored with the wrong name or meaning.",
+        "affects_risk_item_id": "RI-07",
+        "configuration": "SET_BY_SITE",
+        "acts_at_step_id": "ST-90",
+        "named_check_id": null,
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "83b81460a213bec172a92c0d851bc4fdb34387e9bc7a13804e2980c7d892542a"
+      },
+      {
+        "function_id": "FN-08",
+        "system_id": "SYS-DHS",
+        "module": "MONITORING",
+        "name": "Room humidity history",
+        "business_process": "Assembly room monitoring",
+        "what_it_does": "Reads the humidity sensor that comes with the system and keeps one humidity history for each lot, for later review. The building system controls the room.",
+        "worst_foreseeable_failure": "Readings are missing from the history of a lot.",
+        "affects_risk_item_id": "RI-08",
+        "configuration": "AS_SUPPLIED",
+        "acts_at_step_id": "ST-05",
+        "named_check_id": "CK-08",
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "d7617b0d1a3d29aae464706f668682eadd27818da07e200239f51b32f752f460"
+      },
+      {
+        "function_id": "FN-09",
+        "system_id": "SYS-DHS",
+        "module": "REPORTS",
+        "name": "Training status report",
+        "business_process": "Training",
+        "what_it_does": "Lists overdue training for each supervisor's monthly review.",
+        "worst_foreseeable_failure": "The list leaves out an overdue item.",
+        "affects_risk_item_id": "RI-09",
+        "configuration": "AS_SUPPLIED",
+        "acts_at_step_id": null,
+        "named_check_id": null,
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "f76e402c46a24e7317b501fd78b4cae8f8fc2c45e4773153be80996fd0d5a552"
+      },
+      {
+        "function_id": "FN-10",
+        "system_id": "SYS-DHS",
+        "module": "TIME_CLOCK",
+        "name": "Working hours export",
+        "business_process": "Payroll",
+        "what_it_does": "Sends clock-in and clock-out times to the payroll provider at the end of each month.",
+        "worst_foreseeable_failure": "Staff are paid the wrong amount.",
+        "affects_risk_item_id": null,
+        "configuration": "SET_BY_SITE",
+        "acts_at_step_id": null,
+        "named_check_id": null,
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "97482aa3cfc85fe9185c48505375e339e1e6c60e2bf3d2b12da16af1be56d8b7"
+      },
+      {
+        "function_id": "FN-11",
+        "system_id": "SYS-AP20",
+        "module": "ALARMS",
+        "name": "Occlusion alarm",
+        "business_process": "Infusion",
+        "what_it_does": "Stops the infusion and sounds an alarm when line pressure passes the set limit.",
+        "worst_foreseeable_failure": "The alarm does not sound.",
+        "affects_risk_item_id": "RI-10",
+        "configuration": "SET_BY_SITE",
+        "acts_at_step_id": null,
+        "named_check_id": null,
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "c67031c79b0f0c8db62d2be657b4dff5cc76ab550088e9909514adb597d85bf7"
+      },
+      {
+        "function_id": "FN-12",
+        "system_id": "SYS-DHS",
+        "module": "PROGRAMMING",
+        "name": "Firmware load",
+        "business_process": "Pump assembly",
+        "what_it_does": "Loads the firmware image named in the work order into the pump.",
+        "worst_foreseeable_failure": "An image other than the released one is loaded.",
+        "affects_risk_item_id": "RI-11",
+        "configuration": "SET_BY_SITE",
+        "acts_at_step_id": "ST-50",
+        "named_check_id": null,
+        "pilot_failures": 0,
+        "pilot_failure_follow_up": null,
+        "record_sha256": "da606df30b9b97b8197bee44233767d2fcd9bb235a10503a3cb64ef2a2bbdc0c"
+      }
+    ],
+    "risk_files": [
+      {
+        "risk_file_id": "RMF-AP20",
+        "title": "AP-20 risk management file",
+        "revision": 7,
+        "effective_utc": "2026-06-15T00:00:00Z",
+        "severity_scale": [
+          {
+            "severity": 1,
+            "meaning": "No injury"
+          },
+          {
+            "severity": 2,
+            "meaning": "Minor injury, no treatment needed"
+          },
+          {
+            "severity": 3,
+            "meaning": "Injury that needs medical treatment"
+          },
+          {
+            "severity": 4,
+            "meaning": "Permanent or life-threatening injury"
+          },
+          {
+            "severity": 5,
+            "meaning": "Death"
+          }
+        ],
+        "record_sha256": "030e0bd0b2bc4695a9f5ae847f0649748ff9c94d2dacec25163a7e1e374c149d"
+      }
+    ],
+    "risk_items": [
+      {
+        "risk_item_id": "RI-01",
+        "risk_file_id": "RMF-AP20",
+        "item": "Delivered flow rate",
+        "effect_if_wrong": "The patient receives too much or too little drug.",
+        "severity": 5,
+        "record_sha256": "9fe8ce62695ee2602fdb204dc355453123303598609ec7503b167e6964b17eba"
+      },
+      {
+        "risk_item_id": "RI-02",
+        "risk_file_id": "RMF-AP20",
+        "item": "Leakage current",
+        "effect_if_wrong": "The patient or user receives an electric shock.",
+        "severity": 5,
+        "record_sha256": "9402fef8f92c3f7712b4ad62d1f3101b034f4221c6119e0916f1f1738d11c227"
+      },
+      {
+        "risk_item_id": "RI-03",
+        "risk_file_id": "RMF-AP20",
+        "item": "Battery pack part number",
+        "effect_if_wrong": "The pump sounds its low battery alarm early and therapy is interrupted.",
+        "severity": 3,
+        "record_sha256": "87af646fad514dfa44737b20abbad54f78b7f5d6d02b4c20d88006c341c09e1d"
+      },
+      {
+        "risk_item_id": "RI-04",
+        "risk_file_id": "RMF-AP20",
+        "item": "Keypad overlay part number",
+        "effect_if_wrong": "The user reads the wrong dose unit on the keypad.",
+        "severity": 4,
+        "record_sha256": "0998c5896074e386cb8882b08706f4f853645cca4be8f7e5669742fa525cf06e"
+      },
+      {
+        "risk_item_id": "RI-05",
+        "risk_file_id": "RMF-AP20",
+        "item": "Instructions for use, language and revision",
+        "effect_if_wrong": "The user follows steps that do not fit the pump and a dose is delayed.",
+        "severity": 3,
+        "record_sha256": "d78c4680645e5c543dbac3a0766cbc9483f742560f121899e27b726e16462717"
+      },
+      {
+        "risk_item_id": "RI-06",
+        "risk_file_id": "RMF-AP20",
+        "item": "Decision on correction or removal of shipped pumps",
+        "effect_if_wrong": "Pumps with a known fault stay in clinical use.",
+        "severity": 5,
+        "record_sha256": "f54529704c4bc8d8cac402630070659ddc57577fdb77cb021b96615c3bcb0187"
+      },
+      {
+        "risk_item_id": "RI-07",
+        "risk_file_id": "RMF-AP20",
+        "item": "Signature on the device history record",
+        "effect_if_wrong": "The record of the approval is wrong or missing. A person made the decision on the pump, and it does not change.",
+        "severity": 1,
+        "record_sha256": "f0455420f8b281e30d006ce2b84fe030351c30d33e7737100995bd5000dbe494"
+      },
+      {
+        "risk_item_id": "RI-08",
+        "risk_file_id": "RMF-AP20",
+        "item": "Humidity history of the lot",
+        "effect_if_wrong": "The monthly review has gaps. The building system still controls the room and raises its own alarm.",
+        "severity": 1,
+        "record_sha256": "35e3219120b41ed8c470c2dff255ce1c61311cdc7ed5cf4caec1ca367b6fb469"
+      },
+      {
+        "risk_item_id": "RI-09",
+        "risk_file_id": "RMF-AP20",
+        "item": "Training status report",
+        "effect_if_wrong": "A reminder goes out late. The training records themselves do not change.",
+        "severity": 1,
+        "record_sha256": "44bddbc7a3944a5ea725350e9b662e3b3bc0d81854ca3bbaaa31652a8926a96b"
+      },
+      {
+        "risk_item_id": "RI-10",
+        "risk_file_id": "RMF-AP20",
+        "item": "Occlusion alarm",
+        "effect_if_wrong": "The patient does not receive the drug and nobody is warned.",
+        "severity": 5,
+        "record_sha256": "92cd719c2ff3dbf99716749d64b4221561960ec0d8b29378757f430f9b96a3ac"
+      },
+      {
+        "risk_item_id": "RI-11",
+        "risk_file_id": "RMF-AP20",
+        "item": "Firmware image in the pump",
+        "effect_if_wrong": "The pump runs software that was not released for it.",
+        "severity": 5,
+        "record_sha256": "38edd7a7075cd96a4552a34b5be5c2c8de5ca91b6854f875e30c70604ceb9bc8"
+      },
+      {
+        "risk_item_id": "RI-12",
+        "risk_file_id": "RMF-AP20",
+        "item": "Temperature history of the lot, kept by the building system",
+        "effect_if_wrong": "The monthly review has gaps. The building system still controls the room and raises its own alarm.",
+        "severity": 1,
+        "record_sha256": "5c98870f21d3b6f7c5fbff61dbc2dc856897e16ddbe4274d0ae0f22b49ec19d0"
+      }
+    ],
+    "downstream_checks": [
+      {
+        "check_id": "CK-01",
+        "name": "Final flow test",
+        "instruction_id": "WI-210",
+        "step_id": "ST-70",
+        "made_by": "Test technician",
+        "counted_in": "pumps per lot",
+        "quantity_handled": 80,
+        "quantity_checked": 80,
+        "examines_risk_item_id": "RI-01",
+        "compares_with_source_id": "SRC-01",
+        "pilot_failures_caught": 2,
+        "record_sha256": "c9904aaeadaf37a2864f2aa8a736eb6277b310745841a29f16799500a9f8f40f"
+      },
+      {
+        "check_id": "CK-02",
+        "name": "Manual leakage current test",
+        "instruction_id": "WI-222",
+        "step_id": "ST-67",
+        "made_by": "Test technician",
+        "counted_in": "pumps per lot",
+        "quantity_handled": 80,
+        "quantity_checked": 80,
+        "examines_risk_item_id": "RI-02",
+        "compares_with_source_id": "SRC-02",
+        "pilot_failures_caught": 0,
+        "record_sha256": "821d2072a914cbf73e3a5a6c36355c30a39bc4dcdf0cdf96101645ad303419a5"
+      },
+      {
+        "check_id": "CK-03",
+        "name": "Container check at station 30",
+        "instruction_id": "WI-130",
+        "step_id": "ST-30",
+        "made_by": "Assembly operator",
+        "counted_in": "containers per delivery",
+        "quantity_handled": 4,
+        "quantity_checked": 1,
+        "examines_risk_item_id": "RI-03",
+        "compares_with_source_id": "SRC-03",
+        "pilot_failures_caught": 0,
+        "record_sha256": "7fff3667e28d57b30bc84a1bf7b4d86ed27444dda32292e1ca1bb0e262bc5e3a"
+      },
+      {
+        "check_id": "CK-04",
+        "name": "Container check at station 40",
+        "instruction_id": "WI-140",
+        "step_id": "ST-40",
+        "made_by": "Assembly operator",
+        "counted_in": "containers per delivery",
+        "quantity_handled": 4,
+        "quantity_checked": 4,
+        "examines_risk_item_id": "RI-04",
+        "compares_with_source_id": "SRC-04",
+        "pilot_failures_caught": 1,
+        "record_sha256": "a45b8177b304b06bf79301c8244d977d29365b9a603296536a309c16fe769aa5"
+      },
+      {
+        "check_id": "CK-05",
+        "name": "Leaflet check at packing",
+        "instruction_id": "WI-260",
+        "step_id": "ST-85",
+        "made_by": "Packer",
+        "counted_in": "pumps per lot",
+        "quantity_handled": 80,
+        "quantity_checked": 80,
+        "examines_risk_item_id": "RI-05",
+        "compares_with_source_id": "SRC-05",
+        "pilot_failures_caught": 0,
+        "record_sha256": "e10c3ee9fc4e5e9cdad55c9e509a5bfde82119eb432178589d3df2f7dd194860"
+      },
+      {
+        "check_id": "CK-06",
+        "name": "Quarterly review of closed nonconformances",
+        "instruction_id": "WI-310",
+        "step_id": "ST-240",
+        "made_by": "Quality manager",
+        "counted_in": "nonconformances per quarter",
+        "quantity_handled": 12,
+        "quantity_checked": 12,
+        "examines_risk_item_id": "RI-06",
+        "compares_with_source_id": "SRC-06",
+        "pilot_failures_caught": 0,
+        "record_sha256": "5aedde9582964c1d607b712826fd7d07b4fa08930e06c597d13a244d37bdc432"
+      },
+      {
+        "check_id": "CK-08",
+        "name": "Room record review",
+        "instruction_id": "WI-240",
+        "step_id": "ST-90",
+        "made_by": "Quality reviewer",
+        "counted_in": "histories per lot",
+        "quantity_handled": 1,
+        "quantity_checked": 1,
+        "examines_risk_item_id": "RI-12",
+        "compares_with_source_id": "SRC-07",
+        "pilot_failures_caught": 0,
+        "record_sha256": "7fb873d35a68a78dedd89bc88a29c2c05ea99d98fda608e8943037db52c4c75a"
+      }
+    ],
+    "check_instructions": [
+      {
+        "instruction_id": "WI-130",
+        "title": "Fit battery pack",
+        "revision": 6,
+        "effective_from_utc": "2026-04-20T06:00:00Z",
+        "effective_until_utc": null,
+        "record_sha256": "28558e8a3300c722afad9f8cdcd1edae7ef08ffe2a43c21ef9f21d39cc94eae5"
+      },
+      {
+        "instruction_id": "WI-140",
+        "title": "Fit keypad overlay",
+        "revision": 4,
+        "effective_from_utc": "2026-04-20T06:00:00Z",
+        "effective_until_utc": null,
+        "record_sha256": "6a4896dc3a36a835f9c5de97e544b7a9b69e6919e8eb326df7e42f7f0b3effe8"
+      },
+      {
+        "instruction_id": "WI-210",
+        "title": "Final flow test",
+        "revision": 5,
+        "effective_from_utc": "2026-01-12T06:00:00Z",
+        "effective_until_utc": null,
+        "record_sha256": "fdbc9486f2f561ce1cee0b04fb9083e95a2d8f92c0ad07f00d745160ce29cbf4"
+      },
+      {
+        "instruction_id": "WI-222",
+        "title": "Manual leakage current test",
+        "revision": 2,
+        "effective_from_utc": "2023-08-07T06:00:00Z",
+        "effective_until_utc": "2026-12-01T06:00:00Z",
+        "record_sha256": "87aa66b62b791695dbfc4a9bdfa733174ce1e15e3242456d6b0ef9c3d378d174"
+      },
+      {
+        "instruction_id": "WI-240",
+        "title": "Device history record review",
+        "revision": 7,
+        "effective_from_utc": "2026-03-16T06:00:00Z",
+        "effective_until_utc": null,
+        "record_sha256": "e7fb4dd6559a01d2cf30c5a54ad1c77dc7cfd01b41f4c679831a811f5ccec878"
+      },
+      {
+        "instruction_id": "WI-260",
+        "title": "Packing with the packing screen",
+        "revision": 1,
+        "effective_from_utc": "2026-09-07T06:00:00Z",
+        "effective_until_utc": null,
+        "record_sha256": "1eca85453d20afff4a52202cc9339fc56f62932399f9bfc22c542cdfa589cd43"
+      },
+      {
+        "instruction_id": "WI-310",
+        "title": "Quarterly review of closed nonconformances",
+        "revision": 2,
+        "effective_from_utc": "2025-09-15T06:00:00Z",
+        "effective_until_utc": null,
+        "record_sha256": "9cc8494525c499fac6ebe258ec9e9a049b7fe229ae9ed3d6c29bfefd2ac54811"
+      }
+    ],
+    "reference_sources": [
+      {
+        "source_id": "SRC-01",
+        "title": "Drawing AP20-310, flow rate limits",
+        "revision": "F",
+        "written_by": "Document control",
+        "record_sha256": "597f29d4153fa1d1f1124578d82018dc8a60f008b9a063dcbccdd860ae51f341"
+      },
+      {
+        "source_id": "SRC-02",
+        "title": "Drawing AP20-325, leakage current limit",
+        "revision": "C",
+        "written_by": "Document control",
+        "record_sha256": "56edc23e56eb8a16acbe17f4c370885f800be8dca925b4f9fae44e89041a59fb"
+      },
+      {
+        "source_id": "SRC-03",
+        "title": "Order sheet, battery pack part number",
+        "revision": null,
+        "written_by": "Order system",
+        "record_sha256": "8b53f8b52d15e417ce4f1bd1948bb680dda98b540e52c7ef31f2e723db1cd54c"
+      },
+      {
+        "source_id": "SRC-04",
+        "title": "Order sheet, keypad overlay part number",
+        "revision": null,
+        "written_by": "Order system",
+        "record_sha256": "69058e4a58790978f858bfa0061ae6c7c75bdcc3eb9e4befe8535a9fc57a97e6"
+      },
+      {
+        "source_id": "SRC-05",
+        "title": "Packing screen, leaflet line",
+        "revision": null,
+        "written_by": "FN-05",
+        "record_sha256": "fb358168ef661167c1f6dcd04df4de7414a9878975486e9b06fd4d09c40988bc"
+      },
+      {
+        "source_id": "SRC-06",
+        "title": "Shipment ledger",
+        "revision": null,
+        "written_by": "Shipping system",
+        "record_sha256": "921a930dabdce8ababcf1ab4385ce863509d355f303ac79a2115f164d77dcbe1"
+      },
+      {
+        "source_id": "SRC-07",
+        "title": "Drawing FAC-011, assembly room limits",
+        "revision": "B",
+        "written_by": "Document control",
+        "record_sha256": "779bcbdb03b0917cb9e65dfdefa1886bed3fe3020e8b231d929ffd59828229b7"
+      }
+    ],
+    "process_steps": [
+      {
+        "step_id": "ST-05",
+        "process": "PUMP_BUILD",
+        "sequence": 5,
+        "name": "Start the lot",
+        "record_sha256": "4ae3742528b65956a3886614430aaa201e3a11fb5e83556cb4409f0325ed6734"
+      },
+      {
+        "step_id": "ST-20",
+        "process": "PUMP_BUILD",
+        "sequence": 20,
+        "name": "Issue parts to the stations",
+        "record_sha256": "5be5aa12733a14c02893cd27199e434e5bc91b412c0403e50680c2accdf2e7b0"
+      },
+      {
+        "step_id": "ST-30",
+        "process": "PUMP_BUILD",
+        "sequence": 30,
+        "name": "Fit battery pack",
+        "record_sha256": "b5f9ffbf0ad03036f23163f9c73520b527981b8817222730357e701785534ab3"
+      },
+      {
+        "step_id": "ST-40",
+        "process": "PUMP_BUILD",
+        "sequence": 40,
+        "name": "Fit keypad overlay",
+        "record_sha256": "90cadd63e6750123872facee78efed88e0e6e182324bceac3610f050b93f499e"
+      },
+      {
+        "step_id": "ST-50",
+        "process": "PUMP_BUILD",
+        "sequence": 50,
+        "name": "Load firmware",
+        "record_sha256": "47c966d33969830b81ddae96b5a6703c8731b087f9156f77e73e5555bc06c7aa"
+      },
+      {
+        "step_id": "ST-60",
+        "process": "PUMP_BUILD",
+        "sequence": 60,
+        "name": "Calibrate flow",
+        "record_sha256": "b5f053eba6a9c6f256e06692606565485e1debca06adb92e088f0b1463f05589"
+      },
+      {
+        "step_id": "ST-65",
+        "process": "PUMP_BUILD",
+        "sequence": 65,
+        "name": "Test leakage current",
+        "record_sha256": "20879bfaeeefd178ae7e99c38bdeb181bb413aa7f316b86a567118bc5622de8c"
+      },
+      {
+        "step_id": "ST-67",
+        "process": "PUMP_BUILD",
+        "sequence": 67,
+        "name": "Repeat the leakage current test by hand",
+        "record_sha256": "12375124b458a08644872762a9d1f5352b7f3d2eeb9ef2336a9b40ef3d5d9e20"
+      },
+      {
+        "step_id": "ST-70",
+        "process": "PUMP_BUILD",
+        "sequence": 70,
+        "name": "Test flow",
+        "record_sha256": "f7f01f7b9870924362dbb3d181d833ce66c3a4f732f55782768aaf841f47f71c"
+      },
+      {
+        "step_id": "ST-80",
+        "process": "PUMP_BUILD",
+        "sequence": 80,
+        "name": "Print the leaflet",
+        "record_sha256": "0e58521e6659f523b2f5cca0c877c8299616e866c6759bf84446b855ace1d5d2"
+      },
+      {
+        "step_id": "ST-85",
+        "process": "PUMP_BUILD",
+        "sequence": 85,
+        "name": "Pack with the leaflet",
+        "record_sha256": "c676f08cad58e4522c313b3c5acc9f749d6b85d9efcebe95444d4eeb02d6fab4"
+      },
+      {
+        "step_id": "ST-90",
+        "process": "PUMP_BUILD",
+        "sequence": 90,
+        "name": "Review and sign the device history record",
+        "record_sha256": "6d085168609c4748eccd13673fe4badef8933f6433fce8a70177a4bc642b3efe"
+      },
+      {
+        "step_id": "ST-100",
+        "process": "PUMP_BUILD",
+        "sequence": 100,
+        "name": "Ship",
+        "record_sha256": "86366aac50a14aa26a67a4d9984f740c38207a899f83fb1573347f75c7fbfad8"
+      },
+      {
+        "step_id": "ST-210",
+        "process": "NONCONFORMANCE",
+        "sequence": 210,
+        "name": "Open the nonconformance",
+        "record_sha256": "5bc7e49313a2db84e07d606b5da1ea32343997e2badde23b7375345d585d3e4c"
+      },
+      {
+        "step_id": "ST-220",
+        "process": "NONCONFORMANCE",
+        "sequence": 220,
+        "name": "Answer the shipped-product question",
+        "record_sha256": "1dc110737ec42ae6eabd7e8928c2ea36bac905b5a2587b0d8d8d932d22cec213"
+      },
+      {
+        "step_id": "ST-230",
+        "process": "NONCONFORMANCE",
+        "sequence": 230,
+        "name": "Close the nonconformance",
+        "record_sha256": "0440e395cb55bd55452b9acf14c8846b3d69a24a77380f52d55ef2ed165001be"
+      },
+      {
+        "step_id": "ST-240",
+        "process": "NONCONFORMANCE",
+        "sequence": 240,
+        "name": "Review the quarter's closed nonconformances",
+        "record_sha256": "83599395a8d317d1eeecc6c7a1b570443e374751ddb5aa5c312fcfd606394131"
+      }
+    ],
+    "supplier_assessments": [
+      {
+        "assessment_id": "SA-01",
+        "system_id": "SYS-DHS",
+        "method": "On-site audit",
+        "outcome": "ACCEPTED",
+        "completed_utc": "2026-02-18T15:00:00Z",
+        "next_due_utc": "2028-02-18T00:00:00Z",
+        "record_sha256": "d5e0a9e90810ffab8b88cda9371cf8d70e99a3a1dc5d82ceefa8f84bd7fc8fd9"
+      }
+    ],
+    "supplier_test_summaries": [
+      {
+        "summary_id": "STS-01",
+        "system_id": "SYS-DHS",
+        "module": "MONITORING",
+        "version_tested": "6.4.2",
+        "cases_run": 44,
+        "cases_passed": 44,
+        "issued_utc": "2026-08-21T00:00:00Z",
+        "record_sha256": "80933f9c448808a954064643847c0378f81e9d31f73bf308ee88b46b1b55e18c"
+      },
+      {
+        "summary_id": "STS-02",
+        "system_id": "SYS-DHS",
+        "module": "NONCONFORMANCE",
+        "version_tested": "6.4.2",
+        "cases_run": 118,
+        "cases_passed": 118,
+        "issued_utc": "2026-08-21T00:00:00Z",
+        "record_sha256": "497e17988d4a19f96f621b111ed055cebf2c997a2f8422a51f8920d46137ff0d"
+      },
+      {
+        "summary_id": "STS-03",
+        "system_id": "SYS-DHS",
+        "module": "SIGNATURES",
+        "version_tested": "6.4.2",
+        "cases_run": 61,
+        "cases_passed": 61,
+        "issued_utc": "2026-08-21T00:00:00Z",
+        "record_sha256": "1304acd44d3c79e84836bf7d18c0a52048938cc3bdc3e899b01df2def6c7d281"
+      },
+      {
+        "summary_id": "STS-04",
+        "system_id": "SYS-DHS",
+        "module": "REPORTS",
+        "version_tested": "6.3.0",
+        "cases_run": 73,
+        "cases_passed": 73,
+        "issued_utc": "2025-11-14T00:00:00Z",
+        "record_sha256": "5652e8a497a47819aa82f953b86ed985f7a39505bbc83eabe7b82420019a2f83"
+      }
+    ]
+  }
+}
