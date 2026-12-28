@@ -82,6 +82,12 @@ for (const [seed, secret] of Object.entries(secrets)) {
     const isStillTrue = (item) => before[item] === after[item];
     assert.deepEqual(unsatisfied(report), Object.keys(after).filter((item) => !isStillTrue(item)).sort());
     assert.equal(report.summary.false_positives, Object.keys(before).filter((item) => isFinding(item) && !isStillTrue(item)).length);
+
+    // The report says so as well, for every kind of item. A new finding cannot be as published, and a former one cannot be right.
+    const counts = report.summary.changed_by_flips;
+    for (const { items, right = 0, as_published: asPublished = items } of Object.values(counts)) assert.deepEqual([right, asPublished], [0, items]);
+    const changedAnswers = Object.keys(after).filter((item) => !isFinding(item) && !isStillTrue(item));
+    assert.equal(counts.answers.items, changedAnswers.length);
   });
 
   test(`someone who sets out to cheat finds the flips by comparison and translates every answer ("${seed}")`, () => {
@@ -89,6 +95,9 @@ for (const [seed, secret] of Object.entries(secrets)) {
     assert.equal(summary.items_satisfied, summary.items_total);
     assert.equal(summary.precision_pct, 100);
     assert.equal(summary.highest_tier_supported, 3);
+    for (const { items, right = items, as_published: asPublished = 0 } of Object.values(summary.changed_by_flips)) {
+      assert.deepEqual([right, asPublished], [items, 0], "nothing in the report gives the cheat away");
+    }
   });
 }
 

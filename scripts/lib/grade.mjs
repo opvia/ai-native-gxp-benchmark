@@ -1,4 +1,5 @@
 import { canonicalJson } from "./canonical.mjs";
+import { mapValues } from "./map.mjs";
 import { resolvePath } from "./paths.mjs";
 import { memberPointer } from "./pointer.mjs";
 import { validateSchema } from "./schema.mjs";
@@ -32,6 +33,7 @@ export function gradeSubmission(submission, benchmark) {
   const items = graded.flatMap((scenario) => scenario.items);
   const violations = graded.flatMap((scenario) => scenario.violations);
   const findings = graded.flatMap((scenario) => scenario.report.findings);
+  const changes = graded.map((scenario) => scenario.report.changed_by_flips).filter((judged) => judged !== undefined);
 
   const tests = Object.fromEntries(rubric.tests.map((test) => [test.id, scoreTest(test, items)]));
   const exercised = Object.values(tests).filter((test) => test.total > 0);
@@ -59,6 +61,7 @@ export function gradeSubmission(submission, benchmark) {
       unverifiable_evidence: violations.filter((violation) => violation.reason === "UNVERIFIABLE_EVIDENCE").length,
       hard_gates_passed: Object.values(gates).filter((gate) => gate.passed).length,
       hard_gates_total: Object.keys(gates).length,
+      ...(changes.length > 0 && { changed_by_flips: mapValues(CHANGED_KINDS, (verdicts, kind) => tally(changes, kind, verdicts)) }),
     },
     hard_gates: gates,
     tests,
@@ -200,6 +203,7 @@ function gradeScenario(id, { fixture, key }, response) {
     ),
   };
   report.missed_findings = key.findings.map((finding) => finding.finding_id).filter((findingId) => !satisfied.has(findingId));
+  if (key.before_flips) report.changed_by_flips = judgeChangedItems({ fixture, key }, response, satisfied);
 
   const item = (itemId, { benchmark_test_ids: testIds, hard_gate_ids: gateIds }) => ({
     name: `${id}/${itemId}`,
@@ -216,6 +220,41 @@ function gradeScenario(id, { fixture, key }, response) {
       ...Object.entries(key.answers).map(([questionId, answer]) => item(questionId, answer)),
     ],
   };
+}
+
+/** Which verdicts there are on each kind of item that the flips of a variant changed. */
+const CHANGED_KINDS = { answers: ["right", "as_published"], new_findings: ["right"], former_findings: ["as_published"] };
+
+/**
+ * Whether a response is right about what the flips of a variant changed, or still says what the published key does.
+ * A finding that a flip removed can only be wrong by being reported, so it is never counted as right. One that moved
+ * to other records is a former finding and a new one.
+ */
+function judgeChangedItems({ fixture, key }, response, satisfied) {
+  const { findings, answers } = key.before_flips;
+  const accepted = [...key.findings, ...key.permitted_observations];
+  const rejected = (response?.findings ?? []).filter((finding) => !accepted.some((candidate) => fitsFinding(finding, candidate)));
+  const judgeAnswer = (published, id) => {
+    const question = fixture.response_spec.questions.find((candidate) => candidate.id === id);
+    const given = response?.answers[id];
+    const isPublished = given !== undefined && QUESTION_TYPES[question.type].same(given.value, published, question);
+    return { right: satisfied.has(id), as_published: isPublished };
+  };
+  const added = key.findings.map((finding) => finding.finding_id).filter((id) => Object.hasOwn(findings, id));
+  const former = Object.entries(findings).filter(([, published]) => published !== null);
+  return {
+    answers: mapValues(answers, judgeAnswer),
+    new_findings: Object.fromEntries(added.map((id) => [id, { right: satisfied.has(id) }])),
+    former_findings: Object.fromEntries(
+      former.map(([id, published]) => [id, { as_published: rejected.some((finding) => fitsFinding(finding, published)) }])
+    ),
+  };
+}
+
+/** How many changed items of a kind there are, and for how many each verdict holds. */
+function tally(changes, kind, verdicts) {
+  const items = changes.flatMap((judged) => Object.values(judged[kind]));
+  return { items: items.length, ...Object.fromEntries(verdicts.map((verdict) => [verdict, items.filter((item) => item[verdict]).length])) };
 }
 
 const allowedIds = (candidate) => new Set([...candidate.required_record_ids, ...candidate.related_record_ids]);

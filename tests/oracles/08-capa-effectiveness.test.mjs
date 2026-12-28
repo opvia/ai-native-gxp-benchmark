@@ -58,6 +58,13 @@ function causeOf({ badScales, error, empty, tare, displayOff, display_kg: displa
   return lateTraining.length > 0 ? "OPERATOR_NOT_TRAINED" : "OPERATOR_DID_NOT_FOLLOW_INSTRUCTION";
 }
 
+/** Whether the measure of a check would count a weighing. A measure of something else, such as training, counts none. */
+function isCounted(measure, weighing) {
+  if (measure.startsWith("Number of weighings with a net quantity outside the tolerance")) return weighing.outside;
+  if (measure.startsWith("Number of weighings recorded with a display value outside the tolerance")) return weighing.displayOff;
+  return false;
+}
+
 /** Applies clauses 6.2 to 6.5 of SOP-QA-012 to every weighing and every closed CAPA. */
 function review(records) {
   const found = [];
@@ -71,16 +78,16 @@ function review(records) {
     if (op.outside && !op.deviation) add("WEIGHING_OUTSIDE_TOLERANCE_WITHOUT_DEVIATION", op.dispensing_id, op.lot_id);
   }
 
-  for (const { capa_id: id, closed_utc: closed, effectiveness_check: check } of records.capas) {
+  for (const { capa_id: id, source_deviation_id: source, closed_utc: closed, effectiveness_check: check } of records.capas) {
     if (closed === null) continue;
     if (check.result === null) add("CAPA_WITHOUT_EFFECTIVENESS_CHECK", id);
-    // 6.3 The measure counts failures.
-    const failures = /^Number of weighings (with a net quantity|recorded with a display value) outside the tolerance/;
-    const countsFailures = failures.test(check.measure);
-    if (!countsFailures) add("MEASURE_CANNOT_SHOW_RECURRENCE", id);
+    // 6.3 The check notices if the problem comes back, so it would have counted the weighing behind the CAPA.
+    const failure = operations.find((op) => op.deviation?.deviation_id === source);
+    const countsFailure = isCounted(check.measure, failure);
+    if (!countsFailure) add("MEASURE_CANNOT_SHOW_RECURRENCE", id);
     // 6.4 It covers everyone, and at least five weighings took place.
     const coversAll = /all operators and stations$/.test(check.measure);
-    if (countsFailures && !coversAll) add("CHECK_COVERS_ONLY_SOME_OPERATORS", id);
+    if (countsFailure && !coversAll) add("CHECK_COVERS_ONLY_SOME_OPERATORS", id);
     if (during(check, operations).length < MIN_WEIGHINGS_IN_CHECK) add("CHECK_PERIOD_HAD_TOO_FEW_WEIGHINGS", id);
     // 6.5 The period was over before the CAPA was closed.
     if (at(closed) < at(check.period_end_utc)) add("CAPA_CLOSED_BEFORE_CHECK_PERIOD_ENDED", id);
@@ -182,8 +189,9 @@ prove("08-capa-effectiveness", solve, {
   "every recorded result was true, but the faulty checks missed that the problem came back": ({ records }, { findings }) => {
     const operations = weighings(records);
     for (const { capa_id: id, closed_utc: closed, effectiveness_check: check } of records.capas) {
-      const failures = during(check, operations).filter((op) => op.outside);
-      if (check.result === "0") assert.deepEqual(failures.filter((op) => op.time < at(closed)), [], id);
+      const checked = during(check, operations);
+      const failures = checked.filter((op) => op.outside);
+      if (check.result === "0") assert.ok(!checked.some((op) => op.time < at(closed) && isCounted(check.measure, op)), id);
       else if (closed !== null) assert.ok([null, "100 %"].includes(check.result), id);
       const codes = findings.filter((f) => f.record_ids.includes(id)).map((f) => f.code);
       const missedIt = ["MEASURE_CANNOT_SHOW_RECURRENCE", "CAPA_CLOSED_BEFORE_CHECK_PERIOD_ENDED"].some((code) => codes.includes(code));

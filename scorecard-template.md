@@ -67,6 +67,7 @@ Run this yourself. [Section 4 of the methodology](METHODOLOGY.md#4-running-it-so
 | Weighted score: lowest, median, highest | | | |
 | Precision: lowest, median, highest | | | |
 | Hard gates failed in any run | | | |
+| Items that flips changed: how many right, and how many as published | | | |
 | Highest tier supported, in the worst run | | | |
 
 ## 4. The tier

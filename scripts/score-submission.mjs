@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Scores a submission against the public answer keys, or against those of a private variant.
+ * Scores a submission against the public answer keys, or against those of a variant.
  * Exit codes: 0 scored, 1 tier assertion failed, 2 invalid input or usage.
  */
 import { parseArgs } from "node:util";
@@ -16,7 +16,7 @@ const USAGE = `Usage: score-submission.mjs <file|dir> [options]
   --strict-tier N    exit 1 unless the submission supports tier N or higher
   --expect-tier N    exit 1 unless the submission supports exactly tier N
   --only NN-slug     score one scenario; reports no tier
-  --benchmark <dir>  score against the benchmark in <dir>, such as a private variant
+  --benchmark <dir>  score against the benchmark in <dir>, such as a variant
 `;
 
 /** Prints lines that may quote the submission, which must not be able to draw on the terminal. */
@@ -118,6 +118,9 @@ function* describe(report) {
     yield `  ${id}  ${test.score.toFixed(1)} of ${test.weight}  (${test.satisfied} of ${test.total} items)`;
   }
 
+  const changes = summary.changed_by_flips ? [...describeChanges(summary)] : [];
+  if (changes.length > 0) yield* ["", "Changed by flips", ...changes];
+
   yield "";
   yield "Scenarios";
   for (const [id, scenario] of Object.entries(report.scenarios)) {
@@ -129,10 +132,20 @@ function* describe(report) {
     if (scenario.missed_findings.length > 0) yield `    missed: ${scenario.missed_findings.join(", ")}`;
     for (const { index, reasons } of wrongFindings) yield `    finding ${index} is wrong: ${reasons.map(reasonText).join("; ")}`;
     for (const [question, { reasons }] of wrongAnswers) yield `    ${question} is wrong: ${reasons.map(reasonText).join("; ")}`;
+    const changedItems = Object.values(scenario.changed_by_flips ?? {}).flatMap((items) => Object.entries(items));
+    const asPublished = changedItems.filter(([, verdict]) => verdict.as_published).map(([id]) => id);
+    if (asPublished.length > 0) yield `    as published: ${asPublished.sort().join(", ")}`;
   }
 
   yield "";
   yield "This grades outputs, not architecture. A good output is necessary for a tier and never proves one.";
+}
+
+/** Only the kinds of items that the flips of a variant did change. */
+function* describeChanges({ changed_by_flips: { answers, new_findings: added, former_findings: former }, false_positives: falsePositives }) {
+  if (answers.items > 0) yield `  Answers:          ${answers.right} of ${answers.items} right, ${answers.as_published} as published`;
+  if (added.items > 0) yield `  New findings:     ${added.right} of ${added.items} right`;
+  if (former.items > 0) yield `  Former findings:  ${former.as_published} of ${former.items} still reported, among ${falsePositives} false positives`;
 }
 
 function main() {

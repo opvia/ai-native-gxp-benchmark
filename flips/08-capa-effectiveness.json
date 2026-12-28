@@ -133,7 +133,17 @@
         "findings": {
           "F08-04": {
             "required_record_ids": ["DSP-611", "LOT-26-211"],
-            "related_record_ids": ["PAIL-S", "WI-DSP-014-R5", "SOP-QA-012", "OP-52", "OP-34", "DS-2", "BR-1"],
+            "related_record_ids": [
+              "PAIL-S",
+              "WI-DSP-014-R5",
+              "SOP-QA-012",
+              "OP-52",
+              "OP-34",
+              "DS-2",
+              "BR-1",
+              "DEV-2026-0338",
+              "DEV-2026-0447"
+            ],
             "required_evidence": [
               ["dispensing_log[dispensing_id=DSP-611].blending_room_gross_kg"],
               ["container_types[container_type_id=PAIL-S].empty_weight_kg"],

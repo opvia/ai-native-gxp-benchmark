@@ -1,4 +1,4 @@
-/** A private variant must pose problems of the same kind, and the published answers must be worth nothing on it. */
+/** A variant must pose problems of the same kind, and the published answers must be worth nothing on it. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hashRecord } from "../../scripts/lib/canonical.mjs";
@@ -21,8 +21,9 @@ const published = loadBenchmark();
 const textsOf = ({ fixture, key, reference }) =>
   [...stringsIn([fixture, key, reference])].filter(({ pointer }) => !pointer.includes("/citations")).map(({ text }) => text);
 
-const datesOf = (scenario) =>
-  textsOf(scenario)
+/** What was true before the flips is left out, because only a variant says it. */
+const datesOf = ({ key: { before_flips: _former, ...key }, ...scenario }) =>
+  textsOf({ ...scenario, key })
     .flatMap((text) => text.match(/(?<!\d)\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\dZ)?/g) ?? [])
     .map((date) => Date.parse(date))
     .sort((a, b) => a - b);
@@ -101,7 +102,7 @@ test("the key does not show in the fixture: what is renamed depends on the fixtu
 function rewritten(text) {
   const benchmark = miniBenchmark();
   const [run] = benchmark.scenarios[ID].fixture.records.runs;
-  Object.assign(run, { note: text, form: "SIG-RUN-1-A", lot: "B26-0411", offset: "UTC-5" });
+  Object.assign(run, { note: text, form: "SIG-RUN-1-A", lot: "B26-0411", offset: "UTC-5", method: "WI-14-R3" });
   const { fixture } = makeVariant(restamp(benchmark), "s").scenarios[ID];
   const mark = fixture.response_spec.questions[0].options[0].value.split("_").at(-1);
   return fixture.records.runs.find(({ note }) => note !== undefined).note.replaceAll(mark, "#");
@@ -111,6 +112,7 @@ for (const [text, expected] of [
   ["RUN-1 and OP-7, then RUN-2.", "RUN-#-1 and OP-#-7, then RUN-#-2."],
   ["RUN-1-S02 is a step of RUN-1", "RUN-#-1-S02 is a step of RUN-#-1"],
   ["form SIG-RUN-1-A holds another ID", "form SIG-#-RUN-#-1-A holds another ID"],
+  ["WI-14-R3, WI-14-R2 or just WI-14, but not WI-1", "WI-#-14-R3, WI-#-14-R2 or just WI-#-14, but not WI-1"],
   ["RUN-12 and SCALE-1B are not in the records", "RUN-12 and SCALE-1B are not in the records"],
   ["9 November 2026, 2026-10-12 and CAPA-2027-014", "9 November 2054, 2054-10-12 and CAPA-2055-014"],
   ["lot B26-0411 of project PRJ-07-26Q4", "lot B54-#-0411 of project PRJ-07-54Q4"],
