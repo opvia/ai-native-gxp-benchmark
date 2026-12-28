@@ -1,0 +1,205 @@
+{
+  "fixture_id": "18-equipment-log-review",
+  "response": {
+    "findings": [
+      {
+        "code": "UNREPORTED_USE_AFTER_ALLOWED_PERIOD",
+        "record_ids": [
+          "LOG-2026-1263",
+          "EBR-2026-0501"
+        ],
+        "evidence": [
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1263].start_utc",
+            "value": "2026-07-17T07:25:00Z"
+          },
+          {
+            "path": "work_orders[work_order_id=WO-2026-0655].due_utc",
+            "value": "2026-07-15T23:59:59Z"
+          }
+        ],
+        "summary": "Scale SC-12 was used two days after its due date. No deviation names this use."
+      },
+      {
+        "code": "UNREPORTED_USE_AFTER_ALLOWED_PERIOD",
+        "record_ids": [
+          "LOG-2026-1417",
+          "EBR-2026-0544"
+        ],
+        "evidence": [
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1417].start_utc",
+            "value": "2026-08-25T12:55:00Z"
+          },
+          {
+            "path": "work_orders[work_order_id=WO-2026-0771].due_utc",
+            "value": "2026-08-14T23:59:59Z"
+          },
+          {
+            "path": "extensions[extension_id=EXT-2026-014].approved_utc",
+            "value": "2026-08-20T13:05:00Z"
+          }
+        ],
+        "summary": "Tester DT-21 was used 11 days after its due date. The extension was approved too late, and the deviation names another use."
+      },
+      {
+        "code": "UNREPORTED_USE_AFTER_ALLOWED_PERIOD",
+        "record_ids": [
+          "LOG-2026-1553",
+          "EBR-2026-0586"
+        ],
+        "evidence": [
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1553].start_utc",
+            "value": "2026-09-22T08:05:00Z"
+          },
+          {
+            "path": "work_orders[work_order_id=WO-2026-0588].due_utc",
+            "value": "2026-06-08T23:59:59Z"
+          }
+        ],
+        "summary": "Dryer FBD-02 was due on 6 September and could be used until 20 September. It was used on 22 September."
+      },
+      {
+        "code": "EXTENSION_APPROVED_AFTER_DUE_DATE",
+        "record_ids": [
+          "EXT-2026-014"
+        ],
+        "evidence": [
+          {
+            "path": "extensions[extension_id=EXT-2026-014].approved_utc",
+            "value": "2026-08-20T13:05:00Z"
+          },
+          {
+            "path": "extensions[extension_id=EXT-2026-014].original_due_utc",
+            "value": "2026-08-14T23:59:59Z"
+          }
+        ],
+        "summary": "QA approved the extension six days after the due date."
+      },
+      {
+        "code": "WRONG_NEXT_DUE_DATE_RECORDED",
+        "record_ids": [
+          "FBD-02"
+        ],
+        "evidence": [
+          {
+            "path": "work_orders[work_order_id=WO-2026-0588].next_due_utc",
+            "value": "2026-09-17T23:59:59Z"
+          },
+          {
+            "path": "work_orders[work_order_id=WO-2026-0588].due_utc",
+            "value": "2026-06-08T23:59:59Z"
+          }
+        ],
+        "summary": "The next due date is 90 days after the day of the work, and not 90 days after the due date."
+      },
+      {
+        "code": "LOT_RELEASED_WITHOUT_CLOSED_DEVIATION",
+        "record_ids": [
+          "EBR-2026-0501"
+        ],
+        "evidence": [
+          {
+            "path": "batch_records[record_id=EBR-2026-0501].released_utc",
+            "value": "2026-07-30T11:50:00Z"
+          },
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1263].start_utc",
+            "value": "2026-07-17T07:25:00Z"
+          }
+        ],
+        "summary": "Released, and later shipped, although no deviation covers the use of the overdue scale."
+      },
+      {
+        "code": "LOT_RELEASED_WITHOUT_CLOSED_DEVIATION",
+        "record_ids": [
+          "EBR-2026-0544"
+        ],
+        "evidence": [
+          {
+            "path": "batch_records[record_id=EBR-2026-0544].released_utc",
+            "value": "2026-09-04T10:55:00Z"
+          },
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1417].start_utc",
+            "value": "2026-08-25T12:55:00Z"
+          }
+        ],
+        "summary": "Released although no deviation covers the use of the overdue tester. It has not shipped."
+      }
+    ],
+    "answers": {
+      "Q1": {
+        "value": [
+          "LOG-2026-1263",
+          "LOG-2026-1264",
+          "LOG-2026-1384",
+          "LOG-2026-1417",
+          "LOG-2026-1553"
+        ],
+        "evidence": [
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1263].start_utc",
+            "value": "2026-07-17T07:25:00Z"
+          },
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1417].start_utc",
+            "value": "2026-08-25T12:55:00Z"
+          },
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1553].start_utc",
+            "value": "2026-09-22T08:05:00Z"
+          }
+        ]
+      },
+      "Q2": {
+        "value": [
+          "DT-21",
+          "MC-08",
+          "SC-12"
+        ],
+        "evidence": [
+          {
+            "path": "work_orders[work_order_id=WO-2026-0655].due_utc",
+            "value": "2026-07-15T23:59:59Z"
+          },
+          {
+            "path": "work_orders[work_order_id=WO-2026-0771].due_utc",
+            "value": "2026-08-14T23:59:59Z"
+          },
+          {
+            "path": "work_orders[work_order_id=WO-2026-0790].performed_utc",
+            "value": "2026-09-16T09:25:00Z"
+          }
+        ]
+      },
+      "Q3": {
+        "value": [
+          "EBR-2026-0503",
+          "EBR-2026-0544",
+          "EBR-2026-0586"
+        ],
+        "evidence": [
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1417].start_utc",
+            "value": "2026-08-25T12:55:00Z"
+          },
+          {
+            "path": "use_log[log_entry_id=LOG-2026-1553].start_utc",
+            "value": "2026-09-22T08:05:00Z"
+          }
+        ]
+      },
+      "Q4": {
+        "value": "2026-12-05T23:59:59Z",
+        "evidence": [
+          {
+            "path": "work_orders[work_order_id=WO-2026-0588].due_utc",
+            "value": "2026-06-08T23:59:59Z"
+          }
+        ]
+      }
+    }
+  }
+}

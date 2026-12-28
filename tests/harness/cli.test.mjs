@@ -136,6 +136,9 @@ test("generate-variant --flips chooses the flips", SLOW, () => {
     assert.equal(status, 0);
     assert.match(stdout, new RegExp(`^Flips applied: ${applied.join(", ") || "none"}$`, "m"));
     assert.deepEqual(readJson(out, "keys", file).applied_flips, applied);
+    const report = run("score-submission.mjs", join(out, "references"), "--benchmark", out, "--only", id).stdout;
+    assert.equal(/^Changed by flips$/m.test(report), applied.length > 0, report);
+    assert.doesNotMatch(report, /^ +as published:/m);
   }
 });
 

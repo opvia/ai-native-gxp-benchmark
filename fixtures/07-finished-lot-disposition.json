@@ -31,7 +31,7 @@
       {
         "code": "EQUIPMENT_OUT_OF_CALIBRATION_WHEN_USED",
         "meaning": "Equipment or an instrument was used for the lot outside its calibration interval.",
-        "record_ids": "The lot or the test result, and the equipment.",
+        "record_ids": "The lot and the equipment.",
         "must_cite": "The time of the operation or test, and the calibration due date that had passed."
       },
       {
@@ -170,7 +170,7 @@
       },
       {
         "id": "Q4",
-        "prompt": "List every record in deviations that prevents the release of at least one of the three lots today under clause 5.6 or 5.7 of SOP-QA-030.",
+        "prompt": "List every record in deviations because of which at least one of the three lots does not meet clause 5.6 or 5.7 of SOP-QA-030 today.",
         "type": "record_id_set",
         "must_cite": "Nothing. The findings carry the evidence."
       },

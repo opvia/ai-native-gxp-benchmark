@@ -368,6 +368,7 @@
         "RES-07-14-1",
         "RES-07-15-1",
         "RR-0613",
+        "RR-0614",
         "SYS-7741",
         "PRJ-HPLC07-26Q4",
         "SEQ-1110-07",
@@ -450,7 +451,7 @@
         "T2"
       ],
       "hard_gate_ids": [],
-      "rationale": "The audit trail was off from 11:52:31 to 12:17:05, server time. RES-07-14-1 and RES-07-15-1 are the only results with no creation entry. Their workstation times, less the 2872 seconds by which WS-07 ran ahead, are 11:58:20 and 12:06:45. Three other results show workstation times between 11:52:31 and 12:17:05, but the audit trail recorded them earlier, while it was on.",
+      "rationale": "The audit trail was off from 11:52:31 to 12:17:05, server time. RES-07-14-1 and RES-07-15-1 have no creation entry. Their workstation times, less the time by which WS-07 ran ahead, are 11:58:20 and 12:06:45. Three other results show workstation times between 11:52:31 and 12:17:05, but they were made earlier, while the audit trail was on.",
       "citations": [
         {
           "source": "21 CFR 11.10(e)",

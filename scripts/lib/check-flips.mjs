@@ -1,8 +1,7 @@
 import { canonicalJson } from "./canonical.mjs";
-import { applyFlips, combinationsOf, isListPatch, patchesOf, patchKey } from "./flips.mjs";
+import { applyFlips, changedItems, combinationsOf, isListPatch, patchesOf, patchKey } from "./flips.mjs";
 import { fitsFinding } from "./grade.mjs";
 import { checkBenchmark, checkOptionLengths, countLonger, optionLengths } from "./integrity.mjs";
-import { mapValues } from "./map.mjs";
 import { locate } from "./paths.mjs";
 import { validateSchema } from "./schema.mjs";
 
@@ -190,18 +189,13 @@ function* checkOverlaps({ fixture, flips }) {
   }
 }
 
-/** What a key says is true, by finding or question ID and without the reasons. */
-const truthOf = ({ findings, answers }) => ({
-  ...Object.fromEntries(findings.map(({ finding_id: id, code, required_record_ids: ids }) => [id, canonicalJson([code, [...ids].sort()])])),
-  ...mapValues(answers, ({ value }) => canonicalJson(Array.isArray(value) ? [...value].sort() : value)),
-});
-
 /** Between them, the flips must make the published answers useless. */
 function* checkChoice({ fixture, key, flips }, versions) {
-  const published = truthOf(key);
-  const flipped = versions.filter(({ choice }) => choice.length === 1);
-  for (const { choice, key: newKey } of flipped) {
-    if (canonicalJson(truthOf(newKey)) === canonicalJson(published)) yield `flip ${choice[0]}: changes no finding and no answer`;
+  const flipped = versions
+    .filter(({ choice }) => choice.length === 1)
+    .map((version) => ({ ...version, changed: changedItems(fixture, key, version.key) }));
+  for (const { choice, changed } of flipped) {
+    if (changed.findings.length + changed.answers.length === 0) yield `flip ${choice[0]}: changes no finding and no answer`;
   }
 
   const used = new Set([...key.findings, ...key.permitted_observations].map(({ code }) => code));
@@ -212,7 +206,7 @@ function* checkChoice({ fixture, key, flips }, versions) {
   }
   const { fixed_answers: fixed = {} } = flips;
   for (const { id, type } of fixture.response_spec.questions) {
-    const changes = flipped.some((flip) => truthOf(flip.key)[id] !== published[id]);
+    const changes = flipped.some(({ changed }) => changed.answers.includes(id));
     if (type === "enum" && !changes && !Object.hasOwn(fixed, id)) {
       yield `flips: none of them changes the answer to ${id}; if the facts allow no such flip, say why in fixed_answers`;
     }
@@ -222,19 +216,20 @@ function* checkChoice({ fixture, key, flips }, versions) {
 }
 
 /** Every version meets the rules of the published one, and what a system may remember of that one is wrong wherever the truth changed. */
-function* checkVersions(id, { key, reference }, versions, benchmark) {
-  const before = truthOf(key);
+function* checkVersions(id, { fixture, key, reference }, versions, benchmark) {
   const broken = [];
   for (const { choice, ...scenario } of versions.filter((version) => version.choice.length > 0)) {
     if (broken.some((ids) => isPartOf(ids, choice))) continue; // it would only repeat the same problems
     const problems = checkBenchmark({ ...benchmark, scenarios: { [id]: scenario } })
       .filter((problem) => problem.scenario !== null)
       .map(({ message }) => message);
-    const after = truthOf(scenario.key);
-    for (const finding of scenario.key.findings.filter((item) => after[item.finding_id] !== before[item.finding_id])) {
-      if (reference.response.findings.some((remembered) => fitsFinding(remembered, finding))) {
-        problems.push(`${finding.finding_id}: has changed, but a finding of the published reference still fits it`);
-      }
+    const { findings: changed } = changedItems(fixture, key, scenario.key);
+    const isRemembered = (candidate) => reference.response.findings.some((finding) => fitsFinding(finding, candidate));
+    for (const finding of scenario.key.findings.filter((item) => changed.includes(item.finding_id))) {
+      if (isRemembered(finding)) problems.push(`${finding.finding_id}: has changed, but a finding of the published reference still fits it`);
+    }
+    for (const observation of scenario.key.permitted_observations.filter(isRemembered)) {
+      problems.push(`permitted_observations: ${observation.code} is a finding of the published reference, so remembering it costs nothing`);
     }
     if (problems.length > 0) broken.push(choice);
     yield* problems.map((message) => `with ${choice.join(" and ")}: ${message}`);

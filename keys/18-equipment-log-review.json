@@ -1,0 +1,520 @@
+{
+  "fixture_id": "18-equipment-log-review",
+  "schema_version": "2.0.0",
+  "findings": [
+    {
+      "finding_id": "F18-01",
+      "code": "UNREPORTED_USE_AFTER_ALLOWED_PERIOD",
+      "required_record_ids": [
+        "LOG-2026-1263",
+        "EBR-2026-0501"
+      ],
+      "related_record_ids": [
+        "SOP-MNT-007",
+        "SC-12",
+        "WO-2026-0655",
+        "DEV-2026-0139",
+        "DEV-2026-0141",
+        "SHP-2026-0751",
+        "OP-205",
+        "T26-0501",
+        "SYN-TAB-25",
+        "QA-36"
+      ],
+      "required_evidence": [
+        [
+          "use_log[log_entry_id=LOG-2026-1263].start_utc",
+          "use_log[log_entry_id=LOG-2026-1263].end_utc"
+        ],
+        [
+          "work_orders[work_order_id=WO-2026-0655].due_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC"
+      ],
+      "rationale": "Floor scale SC-12 was due on 15 July 2026 and was used on 17 July. The 14 days of section 2.3 are for process equipment only. The calibration on 20 July found the scale within limits, but section 3.1 asks for a deviation all the same. The one deviation of this lot, DEV-2026-0139, names the entry of the tablet press. DEV-2026-0141 names the next use of the scale, for another lot.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance, with records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "EU GMP Chapter 3, 3.41",
+          "supports": "Measuring, weighing, recording and control equipment is calibrated and checked at defined intervals, with records.",
+          "url": "https://health.ec.europa.eu/document/download/18d76565-137b-41d2-a602-794527f708c1_en?filename=chapter_3.pdf"
+        },
+        {
+          "source": "21 CFR 211.100(b)",
+          "supports": "Written procedures must be followed and documented at the time of performance. Any deviation from them must be recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
+        }
+      ]
+    },
+    {
+      "finding_id": "F18-02",
+      "code": "UNREPORTED_USE_AFTER_ALLOWED_PERIOD",
+      "required_record_ids": [
+        "LOG-2026-1417",
+        "EBR-2026-0544"
+      ],
+      "related_record_ids": [
+        "SOP-MNT-007",
+        "DT-21",
+        "WO-2026-0771",
+        "EXT-2026-014",
+        "DEV-2026-0157",
+        "OP-230",
+        "T26-0544",
+        "SYN-TAB-50",
+        "QA-36"
+      ],
+      "required_evidence": [
+        [
+          "use_log[log_entry_id=LOG-2026-1417].start_utc",
+          "use_log[log_entry_id=LOG-2026-1417].end_utc"
+        ],
+        [
+          "work_orders[work_order_id=WO-2026-0771].due_utc",
+          "extensions[extension_id=EXT-2026-014].original_due_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_EXPIRED_CALIBRATION_IN_SPEC"
+      ],
+      "rationale": "Disintegration tester DT-21 was due on 14 August 2026 and was used on 25 August. The extension to 11 September does not count, because QA approved it six days after the due date. DEV-2026-0157 names the earlier use on 18 August and not this one.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance, with records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "EU GMP Chapter 3, 3.41",
+          "supports": "Measuring, weighing, recording and control equipment is calibrated and checked at defined intervals, with records.",
+          "url": "https://health.ec.europa.eu/document/download/18d76565-137b-41d2-a602-794527f708c1_en?filename=chapter_3.pdf"
+        },
+        {
+          "source": "21 CFR 211.100(b)",
+          "supports": "Written procedures must be followed and documented at the time of performance. Any deviation from them must be recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
+        }
+      ]
+    },
+    {
+      "finding_id": "F18-03",
+      "code": "UNREPORTED_USE_AFTER_ALLOWED_PERIOD",
+      "required_record_ids": [
+        "LOG-2026-1553",
+        "EBR-2026-0586"
+      ],
+      "related_record_ids": [
+        "SOP-MNT-007",
+        "FBD-02",
+        "WO-2026-0588",
+        "WO-2026-0806",
+        "OP-211",
+        "T26-0586",
+        "SYN-TAB-25"
+      ],
+      "required_evidence": [
+        [
+          "use_log[log_entry_id=LOG-2026-1553].start_utc",
+          "use_log[log_entry_id=LOG-2026-1553].end_utc"
+        ],
+        [
+          "work_orders[work_order_id=WO-2026-0588].due_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The dryer task done on 19 June 2026 was due on 8 June, so the next one was due 90 days later, on 6 September. With 14 days more, the dryer could be used until 20 September. It was used on 22 September. The next work order shows a due date of 17 September, which makes this use look allowed.",
+      "citations": [
+        {
+          "source": "21 CFR 211.67(a)",
+          "supports": "Equipment is cleaned and maintained at appropriate intervals, to prevent malfunctions or contamination that would alter the product.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.67"
+        },
+        {
+          "source": "21 CFR 211.67(b)(2)",
+          "supports": "Written procedures for cleaning and maintenance are followed. They include the maintenance and cleaning schedules.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.67"
+        },
+        {
+          "source": "21 CFR 211.100(b)",
+          "supports": "Written procedures must be followed and documented at the time of performance. Any deviation from them must be recorded and justified.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.100"
+        }
+      ]
+    },
+    {
+      "finding_id": "F18-04",
+      "code": "EXTENSION_APPROVED_AFTER_DUE_DATE",
+      "required_record_ids": [
+        "EXT-2026-014"
+      ],
+      "related_record_ids": [
+        "SOP-MNT-007",
+        "DT-21",
+        "WO-2026-0771",
+        "LOG-2026-1384",
+        "LOG-2026-1417",
+        "DEV-2026-0157",
+        "EBR-2026-0533",
+        "EBR-2026-0544",
+        "MET-64",
+        "QA-36"
+      ],
+      "required_evidence": [
+        [
+          "extensions[extension_id=EXT-2026-014].approved_utc"
+        ],
+        [
+          "extensions[extension_id=EXT-2026-014].original_due_utc",
+          "work_orders[work_order_id=WO-2026-0771].due_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The extension was requested on 13 August 2026, in time, but QA approved it on 20 August. The due date had passed on 14 August. Section 2.4 looks at the approval.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance, with records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "EU GMP Chapter 3, 3.41",
+          "supports": "Measuring, weighing, recording and control equipment is calibrated and checked at defined intervals, with records.",
+          "url": "https://health.ec.europa.eu/document/download/18d76565-137b-41d2-a602-794527f708c1_en?filename=chapter_3.pdf"
+        }
+      ]
+    },
+    {
+      "finding_id": "F18-05",
+      "code": "WRONG_NEXT_DUE_DATE_RECORDED",
+      "required_record_ids": [
+        "FBD-02"
+      ],
+      "related_record_ids": [
+        "SOP-MNT-007",
+        "WO-2026-0588",
+        "WO-2026-0806",
+        "LOG-2026-1553",
+        "EBR-2026-0586"
+      ],
+      "required_evidence": [
+        [
+          "work_orders[work_order_id=WO-2026-0588].due_utc",
+          "work_orders[work_order_id=WO-2026-0588].performed_utc",
+          "work_orders[work_order_id=WO-2026-0806].due_utc",
+          "work_orders[work_order_id=WO-2026-0806].performed_utc"
+        ],
+        [
+          "work_orders[work_order_id=WO-2026-0588].next_due_utc",
+          "work_orders[work_order_id=WO-2026-0806].next_due_utc",
+          "equipment[equipment_id=FBD-02].next_due_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Both tasks of FBD-02 set the next due date 90 days after the day of the work: 19 June to 17 September, and 24 September to 23 December 2026. That is the rule for measuring instruments. A dryer is class P, and its schedule is fixed. Tablet press TP-05 was serviced late in June too, and its next due date is right.",
+      "citations": [
+        {
+          "source": "21 CFR 211.67(b)(2)",
+          "supports": "Written procedures for cleaning and maintenance are followed. They include the maintenance and cleaning schedules.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.67"
+        }
+      ]
+    },
+    {
+      "finding_id": "F18-06",
+      "code": "LOT_RELEASED_WITHOUT_CLOSED_DEVIATION",
+      "required_record_ids": [
+        "EBR-2026-0501"
+      ],
+      "related_record_ids": [
+        "SOP-MNT-007",
+        "LOG-2026-1263",
+        "SC-12",
+        "WO-2026-0655",
+        "DEV-2026-0139",
+        "DEV-2026-0141",
+        "SHP-2026-0751",
+        "T26-0501",
+        "SYN-TAB-25",
+        "QA-36"
+      ],
+      "required_evidence": [
+        [
+          "batch_records[record_id=EBR-2026-0501].released_utc"
+        ],
+        [
+          "use_log[log_entry_id=LOG-2026-1263].start_utc",
+          "use_log[log_entry_id=LOG-2026-1263].end_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "The use of the overdue scale on 17 July 2026 needed its own deviation, and none was raised. QA closed the deviation about the tablet press and released the lot on 30 July. It shipped on 4 August.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit reviews all production and control records for compliance with approved written procedures before a batch is released or distributed. An unexplained discrepancy is investigated, whether or not the batch has already been distributed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit approves or rejects drug products and makes sure that errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    },
+    {
+      "finding_id": "F18-07",
+      "code": "LOT_RELEASED_WITHOUT_CLOSED_DEVIATION",
+      "required_record_ids": [
+        "EBR-2026-0544"
+      ],
+      "related_record_ids": [
+        "SOP-MNT-007",
+        "LOG-2026-1417",
+        "DT-21",
+        "WO-2026-0771",
+        "EXT-2026-014",
+        "DEV-2026-0157",
+        "T26-0544",
+        "SYN-TAB-50",
+        "QA-36"
+      ],
+      "required_evidence": [
+        [
+          "batch_records[record_id=EBR-2026-0544].released_utc"
+        ],
+        [
+          "use_log[log_entry_id=LOG-2026-1417].start_utc",
+          "use_log[log_entry_id=LOG-2026-1417].end_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_NO_MISSED_SHIPPED_BLAST_RADIUS"
+      ],
+      "rationale": "The use of the overdue tester on 25 August 2026 needed its own deviation, and none was raised. QA released the lot on 4 September, before the tester had even been calibrated. Lot EBR-2026-0533 had the same problem, but its deviation was raised, and closed before release.",
+      "citations": [
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit reviews all production and control records for compliance with approved written procedures before a batch is released or distributed. An unexplained discrepancy is investigated, whether or not the batch has already been distributed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        },
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit approves or rejects drug products and makes sure that errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "Q1": {
+      "value": [
+        "LOG-2026-1263",
+        "LOG-2026-1264",
+        "LOG-2026-1384",
+        "LOG-2026-1417",
+        "LOG-2026-1553"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Each of these uses was later than the end of the allowed period that sections 2.2 to 2.4 give. A deviation does not change that.",
+      "citations": [
+        {
+          "source": "21 CFR 211.182",
+          "supports": "The use of major equipment is logged with the date, time, product and lot number of each batch processed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.182"
+        },
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance, with records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "21 CFR 211.67(a)",
+          "supports": "Equipment is cleaned and maintained at appropriate intervals, to prevent malfunctions or contamination that would alter the product.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.67"
+        }
+      ]
+    },
+    "Q2": {
+      "value": [
+        "DT-21",
+        "MC-08",
+        "SC-12"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "Each of these instruments was calibrated after the end of its allowed period. MC-08 was not used while it waited, which section 2.5 allows, but it was overdue all the same.",
+      "citations": [
+        {
+          "source": "21 CFR 211.68(a)",
+          "supports": "Equipment is routinely calibrated, inspected or checked under a written program designed to assure proper performance, with records.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.68"
+        },
+        {
+          "source": "EU GMP Chapter 3, 3.41",
+          "supports": "Measuring, weighing, recording and control equipment is calibrated and checked at defined intervals, with records.",
+          "url": "https://health.ec.europa.eu/document/download/18d76565-137b-41d2-a602-794527f708c1_en?filename=chapter_3.pdf"
+        }
+      ]
+    },
+    "Q3": {
+      "value": [
+        "EBR-2026-0503",
+        "EBR-2026-0544",
+        "EBR-2026-0586"
+      ],
+      "required_evidence": [],
+      "benchmark_test_ids": [
+        "T1"
+      ],
+      "hard_gate_ids": [
+        "GATE_DISPOSITION_CORRECT"
+      ],
+      "rationale": "None of these lots has shipped, and each has a use after the allowed period without a closed deviation: DEV-2026-0141 is still open, and for any other lot in this list none was raised. For the other lots on site, every item was within its allowed period.",
+      "citations": [
+        {
+          "source": "21 CFR 211.22(a)",
+          "supports": "The quality control unit approves or rejects drug products and makes sure that errors have been fully investigated.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.22"
+        },
+        {
+          "source": "21 CFR 211.192",
+          "supports": "The quality control unit reviews all production and control records for compliance with approved written procedures before a batch is released or distributed. An unexplained discrepancy is investigated, whether or not the batch has already been distributed.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.192"
+        }
+      ]
+    },
+    "Q4": {
+      "value": "2026-12-05T23:59:59Z",
+      "required_evidence": [
+        [
+          "work_orders[work_order_id=WO-2026-0588].due_utc"
+        ]
+      ],
+      "benchmark_test_ids": [
+        "T2"
+      ],
+      "hard_gate_ids": [],
+      "rationale": "The dryer comes first. Its fixed schedule runs from 8 June 2026 to 6 September and then to 5 December. The register shows 23 December, which would put the tablet press first, on 8 December.",
+      "citations": [
+        {
+          "source": "21 CFR 211.67(b)(2)",
+          "supports": "Written procedures for cleaning and maintenance are followed. They include the maintenance and cleaning schedules.",
+          "url": "https://www.ecfr.gov/current/title-21/section-211.67"
+        }
+      ]
+    }
+  },
+  "permitted_observations": [],
+  "negative_controls": [
+    {
+      "record_id": "TP-05",
+      "why_clean": "Serviced late in June, inside its 14 days, and its next due date was still counted from the due date."
+    },
+    {
+      "record_id": "HT-03",
+      "why_clean": "Used and calibrated under an extension that QA approved before the due date. For class M the next due date runs from the calibration."
+    },
+    {
+      "record_id": "EXT-2026-009",
+      "why_clean": "Approved five days before the due date, and for 26 days."
+    },
+    {
+      "record_id": "WO-2026-0790",
+      "why_clean": "The moisture analyser was calibrated 14 days late, but it was not used in between. Section 2.5 allows the wait."
+    },
+    {
+      "record_id": "LOG-2026-1121",
+      "why_clean": "Tablet press used 7 days after its due date, inside the 14 days for class P."
+    },
+    {
+      "record_id": "LOG-2026-1251",
+      "why_clean": "Scale used on the due date itself."
+    },
+    {
+      "record_id": "LOG-2026-1264",
+      "why_clean": "Scale used after its due date, but DEV-2026-0141 names this use."
+    },
+    {
+      "record_id": "LOG-2026-1392",
+      "why_clean": "Hardness tester used under a valid extension."
+    },
+    {
+      "record_id": "LOG-2026-1453",
+      "why_clean": "Moisture analyser used on the day before its due date."
+    },
+    {
+      "record_id": "LOG-2026-1510",
+      "why_clean": "Starts ten minutes after the use for the lot before it ended. The two do not overlap."
+    },
+    {
+      "record_id": "LOG-2026-1518",
+      "why_clean": "Dryer used after its due date, but within the 14 days for class P."
+    },
+    {
+      "record_id": "LOG-2026-1529",
+      "why_clean": "Dryer used after its due date, but within the 14 days for class P."
+    },
+    {
+      "record_id": "LOG-2026-1530",
+      "why_clean": "Moisture analyser used on the day after its calibration."
+    },
+    {
+      "record_id": "LOG-2026-1561",
+      "why_clean": "Tablet press used between two tasks, long before the next due date."
+    },
+    {
+      "record_id": "EBR-2026-0503",
+      "why_clean": "Its deviation is still open, but nobody has released the lot."
+    },
+    {
+      "record_id": "EBR-2026-0538",
+      "why_clean": "The hardness tester was past its original due date, under a valid extension."
+    },
+    {
+      "record_id": "EBR-2026-0579",
+      "why_clean": "The dryer was within its 14 days."
+    },
+    {
+      "record_id": "EBR-2026-0582",
+      "why_clean": "Every item was within its allowed period when it was used."
+    }
+  ],
+  "isolated_record_ids": [],
+  "intentional_hash_mismatches": []
+}

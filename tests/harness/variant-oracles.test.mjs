@@ -1,5 +1,5 @@
 /**
- * Runs the oracle of every scenario on a private variant. An oracle works out the truth from the raw
+ * Runs the oracle of every scenario on a variant. An oracle works out the truth from the raw
  * records, so it notices a variant that changes the truth. The key and the reference would not: they
  * are rewritten together with the fixture.
  */
