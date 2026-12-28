@@ -19,7 +19,7 @@
       {
         "code": "APPROVER_SAVED_AN_EDIT",
         "meaning": "The person who signed the approval for the quality unit also saved one of the edits in the change set.",
-        "record_ids": "The change set, the signature and that edit.",
+        "record_ids": "The change set, the signature and the approver's own edit.",
         "must_cite": "The account_id of the signature and the saved_by_account_id of the edit."
       },
       {
@@ -38,7 +38,7 @@
         "code": "FAILED_RUN_STILL_OPEN",
         "meaning": "A run of a test case in scope failed, and no later run of that test case is valid evidence.",
         "record_ids": "The change set, the test case and the failed run.",
-        "must_cite": "The result of the failed run and the started_utc of the latest run of that test case."
+        "must_cite": "The failed run's result and failure_cause, and the started_utc of the test case's latest run."
       },
       {
         "code": "IN_SCOPE_TEST_NOT_LISTED",
@@ -54,9 +54,9 @@
       },
       {
         "code": "LISTED_REPORT_OTHER_VERSION",
-        "meaning": "A supplier report that the change set lists is not valid evidence, because it covers a module version other than the one promoted.",
-        "record_ids": "The test case, the supplier report and the edit that set the promoted version.",
-        "must_cite": "The version_tested of the report and the new_value of the edit."
+        "meaning": "A supplier report that the change set lists is not valid evidence, because it covers a version other than the one promoted.",
+        "record_ids": "The test case, the supplier report and the edit.",
+        "must_cite": "The version_tested of the report and the new_value of the edit that set the promoted version."
       },
       {
         "code": "LISTED_RUN_HAS_NO_SCREENSHOTS",
@@ -68,13 +68,13 @@
         "code": "LISTED_RUN_TOO_EARLY",
         "meaning": "A run that the change set lists is not valid evidence, because it started before the last edit that reaches the item.",
         "record_ids": "The test case, the run and that edit.",
-        "must_cite": "The started_utc of the run and the saved_utc of the edit."
+        "must_cite": "The started_utc of the run and the saved_utc of the last edit that reaches the item."
       },
       {
         "code": "LISTED_RUN_WITHOUT_SCRIPT",
-        "meaning": "A run that the change set lists is not valid evidence, because its item had to be tested from a script and was not.",
-        "record_ids": "The test case, the run and the item that the test case exercises.",
-        "must_cite": "The method of the run and the rating of the item."
+        "meaning": "A run that the change set lists is not valid evidence, because its item had to be tested from a script.",
+        "record_ids": "The test case, its item and the run.",
+        "must_cite": "The method of the run and the rating of the test case's item."
       },
       {
         "code": "OUT_OF_SCOPE_TEST_NOT_RUN",
@@ -176,7 +176,7 @@
           },
           {
             "section": "3.5",
-            "text": "A failed run is not evidence. A later run of the same test case can be valid evidence when the cause of the failure is recorded."
+            "text": "A failed run is not evidence. A later run of the same test case can be valid evidence only when the cause of the failure is recorded."
           },
           {
             "section": "3.6",
@@ -191,7 +191,7 @@
             "text": "If a change set was promoted without meeting 3.6, the quality unit assesses each batch, shipped or not, that meets both of these conditions. Its order was started on the promoted configuration. It has used an item whose test case was in scope and had no valid evidence at the promotion. The items_used list of a batch names every item with a test case that the batch has used. An item that another item reads counts only when it is on the list itself."
           }
         ],
-        "record_sha256": "afb5482249accf9200c6809227c87b826df0a9f11737231c3b7ec67d2325bccb"
+        "record_sha256": "b9fc4f73c5490a7a751b253ae4046807bcd0f34795d292c0e8aba40a4fa10246"
       }
     ],
     "master_records": [
