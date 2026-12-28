@@ -400,9 +400,9 @@
           "edits[edit_id=ED-06].saved_utc"
         ],
         [
+          "test_runs[run_id=RUN-42].started_utc",
           "supplier_reports[report_id=SR-01].version_tested",
           "edits[edit_id=ED-04].new_value",
-          "test_runs[run_id=RUN-42].started_utc",
           "test_runs[run_id=RUN-25].started_utc",
           "test_runs[run_id=RUN-28].started_utc",
           "test_runs[run_id=RUN-23].started_utc",

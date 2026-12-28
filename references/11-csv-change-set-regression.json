@@ -187,8 +187,8 @@
             "value": "2026-11-10T16:45:00Z"
           },
           {
-            "path": "supplier_reports[report_id=SR-01].version_tested",
-            "value": "4.2.0"
+            "path": "test_runs[run_id=RUN-42].started_utc",
+            "value": "2026-11-05T10:15:00Z"
           }
         ]
       },
