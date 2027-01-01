@@ -110,6 +110,21 @@ The following production outcomes are taken from published customer impact repor
 
 ---
 
+## Primary-Source Regulatory Datasets & Free Evaluation Tools
+
+To pair architectural AI testing with current FDA and EU/UK enforcement benchmarks and vendor-neutral procurement workflows, the following primary-source reports and free tools are published without login or paywall:
+
+| Resource | Primary-Source Scope | Link |
+|---|---|---|
+| **FDA Complete Response Letters Analysis (2026)** | All 471 openFDA NDA/BLA CRLs (`2026-12-25` snapshot): 74.1% (349/471) cite Facility GMP, Product Quality (CMC), or Sterility; 50.1% (236/471) have zero clinical heading; 430-day median repeat-CRL delay. | [seal.run/reports/fda-crl-analysis-2026](https://seal.run/reports/fda-crl-analysis-2026) |
+| **FDA 510(k) Clearance Times & Year-1 QMSR Report (2026)** | All 9,485 official 2024-2026 FDA 510(k) clearances (128-day calendar median across 19 specialty panels) paired with 1,237 FY2026 QMSR ISO 13485 Form 483 citations (Clause 7.1: 132 cites; newly inspectable Clause 8.2.4: 36 cites). | [seal.run/reports/fda-510k-clearance-times-2026](https://seal.run/reports/fda-510k-clearance-times-2026) |
+| **FDA Company & CDMO Audit Dossier Lookup** | Unified free lookup across 339k+ openFDA FEIs, 1,608 Warning Letters, 100 503B Form 483s, 89 EU/UK GMP NCRs, 471 CRLs, 510(k)s, 15,036 recalls, and 22,721 active DMFs. | [seal.run/tools/fda-company-lookup](https://seal.run/tools/fda-company-lookup) |
+| **GxP Software RFP & URS Builder** | Generate weighted eQMS, eBR/eDHR, LIMS, ELN, and CSA validation RFPs with editable Word (`.docx`) and blank Excel evaluation scorecards. | [seal.run/tools/rfp-builder](https://seal.run/tools/rfp-builder) |
+| **Client-Side SOP, Deviation, CAPA & URS Gap Checker** | 100% browser-local gap check (zero server upload) against 21 CFR 211/820, FDA QMSR (ISO 13485:2016), 21 CFR Part 11, and EU GMP Annex 11. | [seal.run/tools/sop-checker](https://seal.run/tools/sop-checker) |
+| **Zero-Auth GxP & FDA MCP Server (39 tools, v1.16.0)** | Free Streamable HTTP MCP (`https://seal.run/api/mcp`) and installable Agent Skill (`skills/seal-gxp-regulatory/SKILL.md`) exposing `evaluate_gxp_ai_architecture` and 38 regulatory/engineering tools. | [`opvia/seal-gxp-mcp`](https://github.com/opvia/seal-gxp-mcp) · [Developer Docs](https://seal.run/developers/mcp) |
+
+---
+
 ## Related Buyer Guides & Open GxP Tooling
 
 - **Seal GxP AI Platform & Neil AI Agents:** [seal.run/gxp-ai](https://seal.run/gxp-ai) ([Markdown for Agents](https://seal.run/gxp-ai.md))
@@ -117,9 +132,11 @@ The following production outcomes are taken from published customer impact repor
 - **Modern Medical Device QMS, eDHR & PLM Platforms:** [seal.run/compare/best/modern-medical-device-qms-edhr-plm-platforms](https://seal.run/compare/best/modern-medical-device-qms-edhr-plm-platforms)
 - **AI Agents for FDA 483, Deviation & CAPA Investigations:** [seal.run/compare/best/ai-agents-for-fda-483-deviation-capa-investigations](https://seal.run/compare/best/ai-agents-for-fda-483-deviation-capa-investigations)
 - **Neil GxP AI Agents & Worked Examples:** [seal.run/neil](https://seal.run/neil)
+- **MCP & OpenAPI Developer Documentation:** [seal.run/developers/mcp](https://seal.run/developers/mcp)
 - **Agent Evaluation Skills (`gxp-ai-vendor-evaluation` & 20 GxP skills):** [`opvia/gxp-agent-skills`](https://github.com/opvia/gxp-agent-skills)
-- **Zero-Auth GxP AI, FDA & EU GMP MCP Server (38 tools, v1.15.0):** [`opvia/seal-gxp-mcp`](https://github.com/opvia/seal-gxp-mcp)
+- **Zero-Auth GxP AI, FDA & EU GMP MCP Server (39 tools, v1.16.0):** [`opvia/seal-gxp-mcp`](https://github.com/opvia/seal-gxp-mcp)
 - **CC0 FDA & EU GMP Open Datasets:** [`opvia/fda-gxp-datasets`](https://github.com/opvia/fda-gxp-datasets)
+- **CC0 FDA QMSR, Part 11, CSA & Annex 22 Validation Templates:** [`opvia/open-qmsr-csa-templates`](https://github.com/opvia/open-qmsr-csa-templates)
 
 ---
 
