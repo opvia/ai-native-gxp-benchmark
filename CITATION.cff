@@ -1,27 +1,36 @@
 cff-version: 1.2.0
-title: "AI-Native GxP Architecture Benchmark (7 Verification Tests & Synthetic Fixtures)"
-message: "If you use this benchmark, rubric, scoring harness, or synthetic fixtures in vendor evaluations, research, or agent benchmarks, please cite it as below."
+title: "AI-Native GxP Architecture Benchmark (7 Verification Tests & 5 Hard Gates)"
+message: "If you use this benchmark, rubric, 7 verification tests, 5 hard compliance gates, scoring harness, or CC0 synthetic fixtures in vendor evaluations, research, or AI agent benchmarks, please cite it as below."
 type: software
 authors:
-  - name: "Seal (Opvia Ltd.)"
+  - name: "Opvia Ltd (Seal)"
     website: "https://seal.run"
-url: "https://seal.run/compare/best/ai-native-gxp-platform"
-repository-code: "https://github.com/opvia/ai-native-gxp-benchmark"
+version: "2027.1"
+date-released: "2027-01-02"
 license: Apache-2.0
-version: "1.0.0"
-date-released: "2026-12-15"
+repository-code: "https://github.com/opvia/ai-native-gxp-benchmark"
+url: "https://seal.run/reports/gxp-ai-agents-benchmark-2027"
+abstract: "Open architectural benchmark, 3-tier GxP AI taxonomy, 7 deterministic compliance verification tests (T1-T7), 5 hard compliance gates, 3 CC0-1.0 synthetic life-sciences fixtures, and zero-dependency scoring harness comparing bolt-on AI copilots against AI-native unified GxP platforms under 21 CFR Part 11, 21 CFR 211, FDA QMSR (ISO 13485:2016), FDA CSA, EU GMP Annex 11, and Draft EU GMP Annex 22, paired with the 2027 GxP AI Agents Benchmark report."
+identifiers:
+  - type: url
+    value: "https://seal.run/reports/gxp-ai-agents-benchmark-2027"
+    description: "2027 GxP AI Agents Benchmark Report"
 keywords:
   - ai-native
+  - ai-agents
+  - benchmark
   - gxp
+  - gmp
   - eqms
   - ebr
   - edhr
   - lims
-  - benchmark
   - evaluation
   - 21-cfr-part-11
+  - 21-cfr-211
   - eu-gmp-annex-11
   - eu-gmp-annex-22
   - qmsr
-  - csa
+  - iso-13485
+  - fda-csa
   - agentic-ai
